@@ -164,7 +164,7 @@ def add(
             "Search query, e.g. 'fMRI OR \"functional MRI\"' (syntax: docs/search.md). "
             "PubMed and OpenAlex search title and abstract of journal articles, "
             "Semantic Scholar title and abstract of every publication type, "
-            "ScienceDirect the full text."
+            "ScienceDirect and Europe PMC the full text."
         ),
     ),
     year: Optional[str] = typer.Option(
@@ -174,7 +174,8 @@ def add(
             "Publication year of --search: 2026, or a range 2025:2026; by default 1990 "
             "onward (BOLD fMRI began in 1990). Each provider "
             "dates a work its own way: PubMed's [dp] (electronic or print date), "
-            "Semantic Scholar's year, OpenAlex's publication_year, ScienceDirect's date."
+            "Semantic Scholar's year, OpenAlex's publication_year, ScienceDirect's date, "
+            "Europe PMC's PUB_YEAR."
         ),
     ),
     provider: Optional[List[SearchProvider]] = typer.Option(

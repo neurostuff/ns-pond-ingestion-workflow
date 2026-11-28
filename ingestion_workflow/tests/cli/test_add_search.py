@@ -88,25 +88,29 @@ def test_every_provider_is_searched_and_counted_after_enrichment(config, tmp_pat
     ) in out
     assert "semantic_scholar: query=fMRI + misophonia year=1990-" in out
     assert "type:article,publication_year:>1989" in out
-    assert '{"qs": "fMRI AND misophonia", "date": "1990-9999"}: 73 found' in out
+    assert '{"qs": "fMRI AND misophonia", "date": "1990-9999"}: 80 found' in out
+    assert "europepmc: (fMRI AND misophonia) AND PUB_YEAR:[1990 TO *]\n    100 found" in out
     for line in [
-        "pubmed: 11 articles, 1 found by no other",
-        "semantic_scholar: 13 articles, 3 found by no other",
-        "openalex: 12 articles, 2 found by no other",
-        "sciencedirect: 73 articles, 70 found by no other",
+        "pubmed: 12 articles, 0 found by no other",
+        "semantic_scholar: 14 articles, 1 found by no other",
+        "openalex: 13 articles, 3 found by no other",
+        "sciencedirect: 80 articles, 60 found by no other",
+        "europepmc: 100 articles, 69 found by no other",
         # PubMed's hits carry PMIDs only; they meet the others' DOIs once enriched
-        "pubmed and semantic_scholar share 9",
+        "pubmed and semantic_scholar share 10",
         "pubmed and openalex share 10",
-        "pubmed and sciencedirect share 2",
-        "semantic_scholar and openalex share 9",
-        "87 distinct: 0 already in the catalog, 87 new",
+        "pubmed and sciencedirect share 3",
+        "semantic_scholar and openalex share 10",
+        "sciencedirect and europepmc share 20",
+        "164 distinct: 0 already in the catalog, 164 new",
         # each article is enriched and counted once, however many providers found it
-        "87 identifiers resolved to 87 new articles (0 already known)",
+        "164 identifiers resolved to 164 new articles (0 already known)",
         "2 semantic_scholar records have no DOI, PMID or PMCID and were not registered",
     ]:
         assert line in out
+    assert "not added" not in out  # no identifier refused
     with Catalog.open(tmp_path / "catalog") as catalog:
-        assert catalog.count_articles() == 87
+        assert catalog.count_articles() == 164
 
 
 @pytest.mark.vcr()
@@ -263,21 +267,25 @@ def test_a_search_is_kept_with_what_each_provider_found(config, tmp_path):
         assert run["query"] == "fMRI AND misophonia"
         assert run["years"] == "1990 onward"
         providers = run["providers"]
-        assert list(providers) == ["pubmed", "semantic_scholar", "openalex", "sciencedirect"]
+        assert list(providers) == [
+            "pubmed", "semantic_scholar", "openalex", "sciencedirect", "europepmc"
+        ]
         assert providers["sciencedirect"]["query"] == (
             '{"qs": "fMRI AND misophonia", "date": "1990-9999"}'
         )
         assert providers["semantic_scholar"]["query"] == (
             "query=fMRI + misophonia year=1990-"
         )
+        assert providers["europepmc"]["query"] == "(fMRI AND misophonia) AND PUB_YEAR:[1990 TO *]"
         assert {n: p["articles"] for n, p in providers.items()} == {
-            "pubmed": 11, "semantic_scholar": 13, "openalex": 12, "sciencedirect": 73,
+            "pubmed": 12, "semantic_scholar": 14, "openalex": 13, "sciencedirect": 80,
+            "europepmc": 100,
         }
         assert providers["semantic_scholar"]["without_id"] == 2
-        assert providers["semantic_scholar"]["records"] == 15
-        assert len(catalog.search_articles(1)) == 87
-        assert len(catalog.search_articles(1, only="sciencedirect")) == 70
-        assert len(catalog.search_articles(1, found_by=["pubmed", "openalex"])) == 11 + 12 - 10
+        assert providers["semantic_scholar"]["records"] == 16
+        assert len(catalog.search_articles(1)) == 164
+        assert len(catalog.search_articles(1, only="sciencedirect")) == 60
+        assert len(catalog.search_articles(1, found_by=["pubmed", "openalex"])) == 12 + 13 - 10
 
 
 @pytest.mark.vcr(ALL_PROVIDERS)
@@ -292,16 +300,17 @@ def test_the_articles_only_one_provider_found_are_a_manifest(config, tmp_path):
     _searches(
         config, "manifest", "1", "--out", str(rest),
         "--found-by", "pubmed", "--found-by", "semantic_scholar", "--found-by", "openalex",
+        "--found-by", "europepmc",
     )
 
-    assert f"70 articles -> {only}" in out
+    assert f"60 articles -> {only}" in out
     only_ids, rest_ids = _manifest_lines(only), _manifest_lines(rest)
-    assert len(only_ids) == 70 and len(rest_ids) == 17
+    assert len(only_ids) == 60 and len(rest_ids) == 104
     with Catalog.open(tmp_path / "catalog") as catalog:
         held_back = {catalog.resolve(Identifier(**row)).id for row in only_ids}
         kept = {catalog.resolve(Identifier(**row)).id for row in rest_ids}
         assert not held_back & kept
-        assert len(held_back | kept) == catalog.count_articles() == 87
+        assert len(held_back | kept) == catalog.count_articles() == 164
 
 
 @pytest.mark.vcr(ALL_PROVIDERS)
@@ -311,8 +320,9 @@ def test_searches_list_names_the_query_each_provider_was_sent(config):
 
     assert "search 1" in out and "years 1990 onward" in out
     assert "query fMRI AND misophonia" in out
-    assert "sciencedirect: 73 articles from 73 records, 0 without an id; sent {" in out
-    assert "semantic_scholar: 13 articles from 15 records, 2 without an id" in out
+    assert "sciencedirect: 80 articles from 80 records, 0 without an id; sent {" in out
+    assert "semantic_scholar: 14 articles from 16 records, 2 without an id" in out
+    assert "europepmc: 100 articles from 100 records, 0 without an id; sent (fMRI" in out
 
 
 @pytest.mark.vcr("test_a_second_run_finds_them_in_the_catalog.yaml")
@@ -348,7 +358,7 @@ def test_a_manifest_defaults_to_the_data_root_and_lists_articles_oldest_first(
     out = _searches(config, "manifest", "1", "--only-found-by", "sciencedirect")
 
     path = tmp_path / "data" / "manifests" / "search-1.jsonl"
-    assert f"70 articles -> {path}" in out
+    assert f"60 articles -> {path}" in out
     with Catalog.open(tmp_path / "catalog") as catalog:
         written = [catalog.resolve(Identifier(**row)).id for row in _manifest_lines(path)]
         assert written == catalog.search_articles(1, only="sciencedirect")

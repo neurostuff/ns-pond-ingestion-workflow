@@ -1,0 +1,170 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://www.ebi.ac.uk/europepmc/webservices/rest/search?cursorMark=%2A&format=json&pageSize=3&query=%28%22giant+panda%22+AND+neonate+AND+calls%29+AND+PUB_YEAR%3A%5B1990+TO+%2A%5D&resultType=lite
+  response:
+    body:
+      string: '{"version":"6.9","hitCount":8,"nextCursorMark":"AoIIP6oqYCgzNTMyNTk4OQ==","nextPageUrl":"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%22giant+panda%22+AND+neonate+AND+calls%29+AND+PUB_YEAR%3A%5B1990+TO+*%5D&cursorMark=AoIIP6oqYCgzNTMyNTk4OQ%3D%3D&resultType=lite&pageSize=3&format=json","request":{"queryString":"(\"giant
+        panda\" AND neonate AND calls) AND PUB_YEAR:[1990 TO *]","resultType":"lite","cursorMark":"*","pageSize":3,"sort":"","synonym":false},"resultList":{"result":[{"id":"IND609039913","source":"AGR","title":"The
+        sensitivity of giant panda mothers to neonate calls is maternal state dependent","authorString":"Zhao
+        L, Yang B, Cheng J, Lai Y, Shen S, Zhang G, Zhang H, Liu D.","journalTitle":"Animal
+        Behaviour","journalVolume":"224","pubYear":"2025","pageInfo":"Not Available","pubType":"journal
+        article","isOpenAccess":"N","inEPMC":"N","inPMC":"N","citedByCount":0,"hasReferences":"N","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"N","hasBook":"N","hasSuppl":"N","hasLabsLinks":"N","hasTMAccessionNumbers":"N","firstPublicationDate":"2025-06-01","firstIndexDate":"2026-01-16"},{"id":"37215528","source":"MED","pmid":"37215528","pmcid":"PMC10196708","fullTextIdList":{"fullTextId":["PMC10196708"]},"doi":"10.1016/j.xinn.2023.100434","title":"Comparative
+        analysis reveals epigenomic evolution related to species traits and genomic
+        imprinting in mammals.","authorString":"Hu Y, Yuan S, Du X, Liu J, Zhou W,
+        Wei F.","journalTitle":"Innovation (Camb)","issue":"3","journalVolume":"4","pubYear":"2023","journalIssn":"2666-6758","pageInfo":"100434","pubType":"research-article;
+        journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":16,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"Y","hasLabsLinks":"Y","hasTMAccessionNumbers":"N","firstPublicationDate":"2023-04-28","firstIndexDate":"2023-05-23"},{"id":"27272352","source":"MED","pmid":"27272352","pmcid":"PMC4895145","fullTextIdList":{"fullTextId":["PMC4895145"]},"doi":"10.1038/srep27509","title":"Giant
+        Panda Maternal Care: A Test of the Experience Constraint Hypothesis.","authorString":"Snyder
+        RJ, Perdue BM, Zhang Z, Maple TL, Charlton BD.","journalTitle":"Sci Rep","journalVolume":"6","pubYear":"2016","journalIssn":"2045-2322","pageInfo":"27509","pubType":"research
+        support, non-u.s. gov''t; research-article; journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":13,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"N","hasLabsLinks":"Y","hasTMAccessionNumbers":"Y","tmAccessionTypeList":{"accessionType":["doi"]},"firstPublicationDate":"2016-06-07","firstIndexDate":"2016-06-10"}]}}'
+    headers:
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;charset=UTF-8
+      Date:
+      - Sat, 28 Nov 2026 15:33:17 GMT
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - origin,access-control-request-method,access-control-request-headers,accept-encoding
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+    status:
+      code: 200
+      message: ''
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://www.ebi.ac.uk/europepmc/webservices/rest/search?cursorMark=AoIIP6oqYCgzNTMyNTk4OQ%3D%3D&format=json&pageSize=3&query=%28%22giant+panda%22+AND+neonate+AND+calls%29+AND+PUB_YEAR%3A%5B1990+TO+%2A%5D&resultType=lite
+  response:
+    body:
+      string: "{\"version\":\"6.9\",\"hitCount\":8,\"nextCursorMark\":\"AoIIPvQQcyg1NDE3MDMwMA==\",\"nextPageUrl\":\"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%22giant+panda%22+AND+neonate+AND+calls%29+AND+PUB_YEAR%3A%5B1990+TO+*%5D&cursorMark=AoIIPvQQcyg1NDE3MDMwMA%3D%3D&resultType=lite&pageSize=3&format=json\",\"request\":{\"queryString\":\"(\\\"giant
+        panda\\\" AND neonate AND calls) AND PUB_YEAR:[1990 TO *]\",\"resultType\":\"lite\",\"cursorMark\":\"AoIIP6oqYCgzNTMyNTk4OQ==\",\"pageSize\":3,\"sort\":\"\",\"synonym\":false},\"resultList\":{\"result\":[{\"id\":\"29992368\",\"source\":\"MED\",\"pmid\":\"29992368\",\"pmcid\":\"PMC6096499\",\"fullTextIdList\":{\"fullTextId\":[\"PMC6096499\"]},\"doi\":\"10.1007/s10886-018-0981-x\",\"title\":\"Female
+        Chemical Signalling Underlying Reproduction in Mammals.\",\"authorString\":\"Coombes
+        HA, Stockley P, Hurst JL.\",\"journalTitle\":\"J Chem Ecol\",\"issue\":\"9\",\"journalVolume\":\"44\",\"pubYear\":\"2018\",\"journalIssn\":\"0098-0331;
+        1573-1561; \",\"pageInfo\":\"851-873\",\"pubType\":\"review-article; review;
+        journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":44,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2018-07-11\",\"firstIndexDate\":\"2018-07-12\"},{\"id\":\"36594832\",\"source\":\"MED\",\"pmid\":\"36594832\",\"pmcid\":\"PMC9809533\",\"fullTextIdList\":{\"fullTextId\":[\"PMC9809533\"]},\"doi\":\"10.1002/jev2.12297\",\"title\":\"Dynamic
+        release of neuronal extracellular vesicles containing miR-21a-5p is induced
+        by hypoxia.\",\"authorString\":\"Korvenlaita N, G\xF3mez-Budia M, Scoyni F,
+        Pistono C, Giudice L, Eamen S, Loppi S, de Sande AH, Huremagic B, Bouvy-Liivrand
+        M, Hein\xE4niemi M, Kaikkonen MU, Cheng L, Hill AF, Kanninen KM, Jenster GW,
+        van Royen ME, Ramiro L, Montaner J, Batkova T, Mikulik R, Giugno R, Jolkkonen
+        J, Korhonen P, Malm T.\",\"journalTitle\":\"J Extracell Vesicles\",\"issue\":\"1\",\"journalVolume\":\"12\",\"pubYear\":\"2023\",\"journalIssn\":\"2001-3078\",\"pageInfo\":\"e12297\",\"pubType\":\"research
+        support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":32,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"Y\",\"dbCrossReferenceList\":{\"dbName\":[\"EMBL\"]},\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2023-01-01\",\"firstIndexDate\":\"2023-01-03\"},{\"id\":\"41188417\",\"source\":\"MED\",\"pmid\":\"41188417\",\"pmcid\":\"PMC12588390\",\"fullTextIdList\":{\"fullTextId\":[\"PMC12588390\"]},\"doi\":\"10.1038/s41431-025-01935-5\",\"title\":\"Abstracts
+        from the 58&lt;sup&gt;th&lt;/sup&gt; European Society of Human Genetics (ESHG)
+        Conference: Hybrid Posters.\",\"journalTitle\":\"Eur J Hum Genet\",\"issue\":\"suppl
+        1\",\"journalVolume\":\"33\",\"pubYear\":\"2025\",\"journalIssn\":\"1018-4813;
+        1476-5438; \",\"pageInfo\":\"508-1220\",\"pubType\":\"abstract; journal article\",\"isOpenAccess\":\"N\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":1,\"hasReferences\":\"N\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"refsnp\",\"refseq\",\"igsr\",\"pdb\",\"geo\",\"gen\",\"gwas\",\"ensembl\",\"omim\",\"orphadata\",\"uniprot\",\"nct\",\"doi\"]},\"firstPublicationDate\":\"2025-11-01\",\"firstIndexDate\":\"2025-11-05\"}]}}"
+    headers:
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;charset=UTF-8
+      Date:
+      - Sat, 28 Nov 2026 15:33:20 GMT
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - origin,access-control-request-method,access-control-request-headers,accept-encoding
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+    status:
+      code: 200
+      message: ''
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://www.ebi.ac.uk/europepmc/webservices/rest/search?cursorMark=AoIIPvQQcyg1NDE3MDMwMA%3D%3D&format=json&pageSize=3&query=%28%22giant+panda%22+AND+neonate+AND+calls%29+AND+PUB_YEAR%3A%5B1990+TO+%2A%5D&resultType=lite
+  response:
+    body:
+      string: '{"version":"6.9","hitCount":8,"nextCursorMark":"AoIIPmhR0ig0NzUyNjA1MQ==","nextPageUrl":"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%28%22giant+panda%22+AND+neonate+AND+calls%29+AND+PUB_YEAR%3A%5B1990+TO+*%5D&cursorMark=AoIIPmhR0ig0NzUyNjA1MQ%3D%3D&resultType=lite&pageSize=3&format=json","request":{"queryString":"(\"giant
+        panda\" AND neonate AND calls) AND PUB_YEAR:[1990 TO *]","resultType":"lite","cursorMark":"AoIIPvQQcyg1NDE3MDMwMA==","pageSize":3,"sort":"","synonym":false},"resultList":{"result":[{"id":"PMC9771673","source":"PMC","pmcid":"PMC9771673","fullTextIdList":{"fullTextId":["PMC9771673"]},"title":"P","journalTitle":"Saunders
+        Comprehensive Veterinary Dictionary","pubYear":"2020","pageInfo":"806-923","pubType":"chapter-article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":0,"hasReferences":"N","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"N","hasLabsLinks":"N","hasTMAccessionNumbers":"N","firstPublicationDate":"2020-10-16","firstIndexDate":"2023-01-02"},{"id":"PMC9771680","source":"PMC","pmcid":"PMC9771680","fullTextIdList":{"fullTextId":["PMC9771680"]},"title":"B","journalTitle":"Saunders
+        Comprehensive Veterinary Dictionary","pubYear":"2020","pageInfo":"106-167","pubType":"chapter-article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":0,"hasReferences":"N","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"N","hasLabsLinks":"N","hasTMAccessionNumbers":"N","firstPublicationDate":"2020-10-16","firstIndexDate":"2023-01-02"}]}}'
+    headers:
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;charset=UTF-8
+      Date:
+      - Sat, 28 Nov 2026 15:33:26 GMT
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - origin,access-control-request-method,access-control-request-headers,accept-encoding
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+    status:
+      code: 200
+      message: ''
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://www.ebi.ac.uk/europepmc/webservices/rest/search?cursorMark=AoIIPmhR0ig0NzUyNjA1MQ%3D%3D&format=json&pageSize=3&query=%28%22giant+panda%22+AND+neonate+AND+calls%29+AND+PUB_YEAR%3A%5B1990+TO+%2A%5D&resultType=lite
+  response:
+    body:
+      string: '{"version":"6.9","hitCount":8,"request":{"queryString":"(\"giant panda\"
+        AND neonate AND calls) AND PUB_YEAR:[1990 TO *]","resultType":"lite","cursorMark":"AoIIPmhR0ig0NzUyNjA1MQ==","pageSize":3,"sort":"","synonym":false},"resultList":{"result":[]}}'
+    headers:
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;charset=UTF-8
+      Date:
+      - Sat, 28 Nov 2026 15:33:32 GMT
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - origin,access-control-request-method,access-control-request-headers,accept-encoding
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+    status:
+      code: 200
+      message: ''
+version: 1
