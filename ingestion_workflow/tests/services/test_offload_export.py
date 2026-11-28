@@ -281,6 +281,31 @@ def test_evidence_waits_for_a_record_and_a_skipped_record_skips_it(ctx, tmp_path
     assert report.shards == [] and row["status"] == "skipped" and row["reason"] == RECORD_SKIPPED
 
 
+def test_an_evidence_skip_over_the_limit_is_asked_again_by_a_spec_that_sends_more(
+        ctx, tmp_path, fake_tokens):
+    """1,032 production papers were skipped as over ns-ev1's 52,000 input tokens. A skip is fresh
+    whatever its inputs, so only a spec that sends longer requests asks them again, as for
+    records; one that sends what ns-ev1 sent does not."""
+    from ingestion_workflow.catalog import Run, RunKind
+    from ingestion_workflow.pipeline.stages.offloaded import record_digest
+
+    _synced(ctx, ARTICLE, _paper(tmp_path / "pond", ARTICLE))
+    _recorded(ctx)
+    held = ctx.catalog.payload(ctx.catalog.artifact(ARTICLE, "record", "ns-27b"))
+    sent = json.loads((DATA / "paper-26klegjq7mhi/parse/coordinate_parse.json").read_text())
+    import_run(ctx.catalog, Run("ns-ev1-20261127", RunKind.MODEL, "evidence", "ns-27b",
+                                version=EV1_SPEC.version, model=EV1_SPEC.model,
+                                adapter=EV1_SPEC.adapter, created_at="2026-11-27"),
+               [{"article_id": ARTICLE, "status": "skipped", "text_sha256": sent["text_sha256"],
+                 "record_digest": record_digest(held),
+                 "reason": OVER.format(EV1_SPEC.max_input_tokens)}])
+    same = EV1_SPEC.model_copy(update={"version": "ns-ev1-r9"})
+    assert export(ctx, same, "vista", workers=1, now=NOW).fresh == 1
+    longer = EV1_SPEC.model_copy(update={"version": "ns-ev1-long", "max_input_tokens": 150_000})
+    report = export(ctx, longer, "vista", workers=1, now=NOW + timedelta(minutes=1))
+    assert report.fresh == 0 and len(report.shards) == 1
+
+
 TRIMMED = load_spec(Path(__file__).resolve().parents[3] / "configs" / "offload" / "ns-27b-f.json")
 
 

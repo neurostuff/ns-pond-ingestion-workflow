@@ -296,8 +296,7 @@ def _due(ctx: Context, spec: RunSpec, ids: List[str], report: ExportReport):
     and the skipped rows of the evidence whose record was skipped."""
     catalog = ctx.catalog
     stage = (RecordStage if spec.stage == "record" else EvidenceStage)(ctx.settings)
-    reach = (Reach(spec.version, spec.max_input_tokens, spec.record_text != "full")
-             if spec.stage == "record" else None)
+    reach = Reach(spec.version, spec.max_input_tokens, spec.record_text != "full")
     fresh = stage.fresh_sources(ctx, ids, catalog.artifacts(ids, stage.name),
                                 catalog.artifacts(ids, stage.requires), retry=retry_of(spec),
                                 reach=reach)
