@@ -26,7 +26,10 @@ from ingestion_workflow.pipeline.stages.record_upload import RecordUploadStage
 from ingestion_workflow.pipeline.stages.upload import GATED, UploadStage
 from study_schema.keys import key_for
 from study_schema.models import paper_parse as pp
-from test_record_upload import ARTICLE, BASE, PARSE, _chain, _plan, _send, ctx, neurostore  # noqa: F401
+from ingestion_workflow.services.offload.importer import import_run
+from test_record_upload import (  # noqa: F401
+    ARTICLE, BASE, EVIDENCE_RUN, EVIDENCED, PARSE, RECORD, RECORD_RUN, _chain, _plan, _send, ctx,
+    neurostore)
 
 V23 = json.loads((Path(__file__).resolve().parents[1] / "data" / "parse_revision"
                   / "26klegjq7mhi.v23.coordinate_parse.json").read_text())
@@ -75,6 +78,21 @@ def _upload(ctx):
 
 def _uploaded(ctx):
     return ctx.catalog.artifact(ARTICLE, "upload")
+
+
+def _extend_text(ctx) -> str:
+    """A supplement appended to the paper's text, as most of 2026-11-24's text changes were;
+    the new text's hash."""
+    study = _study(ctx)
+    paper_path = study / "parse" / "parsed_paper.json"
+    paper = json.loads(paper_path.read_text())
+    text_path = study / paper["text_path"]
+    text = text_path.read_bytes().decode("utf-8") + "\n\nSupplementary material\n\nTable S1 ...\n"
+    text_path.write_bytes(text.encode("utf-8"))
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    paper.update(text_sha256=digest, text_length=len(text))
+    paper_path.write_text(json.dumps(paper))
+    return digest
 
 
 def test_the_first_upload_is_a_plain_parse_and_keeps_what_it_sent(ctx, neurostore):
@@ -165,15 +183,7 @@ def test_a_supplement_appended_to_the_text_keeps_the_record_and_its_evidence(ctx
     did."""
     _chain(ctx)
     _upload(ctx)
-    study = _study(ctx)
-    paper_path = study / "parse" / "parsed_paper.json"
-    paper = json.loads(paper_path.read_text())
-    text_path = study / paper["text_path"]
-    text = text_path.read_bytes().decode("utf-8") + "\n\nSupplementary material\n\nTable S1 ...\n"
-    text_path.write_bytes(text.encode("utf-8"))
-    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    paper.update(text_sha256=digest, text_length=len(text))
-    paper_path.write_text(json.dumps(paper))
+    digest = _extend_text(ctx)
     extended = _renamed()
     extended["text_sha256"] = digest
     _synced(ctx, extended)
@@ -219,3 +229,66 @@ def test_neurostore_refuses_a_revision_of_a_parse_that_is_not_current(ctx, neuro
     _synced(ctx, _renamed())
     _, (outcome,) = _upload(ctx)
     assert outcome.status is Status.PERMANENT and "NOT_CURRENT" in outcome.error
+
+
+def _record_only(ctx):
+    """The record imported, its parse uploaded, and no evidence yet."""
+    import_run(ctx.catalog, RECORD_RUN, [{"article_id": ARTICLE, "status": "ok",
+                                          "text_sha256": PARSE["text_sha256"], "record": RECORD}])
+    _upload(ctx)
+
+
+def _evidence_of_the_carried_record(ctx, text_sha256):
+    """An evidence row asked after the revision: the export sends the parse's text and the
+    record as it is, so the row names the keys of the parse the record read."""
+    record = ctx.catalog.artifact(ARTICLE, "record", "ns-27b")
+    report = import_run(ctx.catalog, EVIDENCE_RUN, [
+        {"article_id": ARTICLE, "status": "ok", "text_sha256": text_sha256,
+         "record_digest": record.summary["record_digest"], "record": EVIDENCED}])
+    return report, ctx.catalog.artifact(ARTICLE, "evidence", "ns-27b")
+
+
+def test_evidence_asked_after_a_revision_imports_against_the_record_it_read(ctx, neurostore):
+    """On 2026-11-28, 411 papers' evidence was refused as naming keys the parse lacks: each
+    record was carried by a revision that renamed an analysis, and the importer checked the
+    record's keys against the new parse."""
+    _record_only(ctx)
+    _synced(ctx, _renamed())
+    _upload(ctx)
+    assert _plan(ctx, EvidenceStage(ctx.settings)).reasons == {AWAITS_IMPORT: 1}  # asked
+    report, evidence = _evidence_of_the_carried_record(ctx, PARSE["text_sha256"])
+    assert evidence.status is Status.OK, (evidence.error, report.lines())
+    assert evidence.summary["parse_keys"] == [KEY]
+    assert _plan(ctx, EvidenceStage(ctx.settings)).fresh == 1
+
+
+def test_evidence_of_a_carried_record_still_names_only_the_records_keys(ctx, neurostore):
+    """A key of the new parse the record does not name is not the record's evidence."""
+    _record_only(ctx)
+    renamed = _renamed()
+    _synced(ctx, renamed)
+    _upload(ctx)
+    stray = copy.deepcopy(EVIDENCED)
+    stray["analyses"][0]["source_table_analysis"]["value"] = renamed["analyses"][0]["key"]
+    record = ctx.catalog.artifact(ARTICLE, "record", "ns-27b")
+    import_run(ctx.catalog, EVIDENCE_RUN, [
+        {"article_id": ARTICLE, "status": "ok", "text_sha256": PARSE["text_sha256"],
+         "record_digest": record.summary["record_digest"], "record": stray}])
+    evidence = ctx.catalog.artifact(ARTICLE, "evidence", "ns-27b")
+    assert evidence.status is Status.FAILED
+    assert evidence.error.startswith("names 1 parse key(s)")
+
+
+def test_evidence_asked_after_a_supplement_was_appended_stays_fresh(ctx, neurostore):
+    """The export reads the extended text, so the evidence holds that text's hash; evidence
+    made before the revision holds the record's, and both are fresh."""
+    _record_only(ctx)
+    digest = _extend_text(ctx)
+    extended = _renamed()
+    extended["text_sha256"] = digest
+    _synced(ctx, extended)
+    _upload(ctx)
+    assert _uploaded(ctx).summary["revisions"][-1]["text"] == "extended"
+    report, evidence = _evidence_of_the_carried_record(ctx, digest)
+    assert evidence.status is Status.OK, (evidence.error, report.lines())
+    assert _plan(ctx, EvidenceStage(ctx.settings)).fresh == 1
