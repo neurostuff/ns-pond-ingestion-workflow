@@ -10,7 +10,6 @@ the model loads on the first. MinerU is the `mineru` extra (README).
 
 from __future__ import annotations
 
-import copy
 import importlib.util
 import logging
 import os
@@ -50,6 +49,9 @@ class MineruTable:
     footer: str
     #: The table's HTML, its leading header rows marked `<th>` (`mark_header_rows`).
     html: str
+    #: How many table blocks came before it, pieces joined to another counted: a captionless
+    #: table's id is its position, which a joined piece must not move.
+    position: int = 0
 
 
 @dataclass
@@ -125,6 +127,7 @@ def read_middle_json(middle: Mapping[str, Any]) -> MineruDocument:
     captions: List[Tuple[str, str]] = []
     tables: List[MineruTable] = []
     last_table_page: Optional[int] = None
+    blocks = 0
     for page in middle.get("pages") or []:
         for block in page.get("blocks") or []:
             kind = block.get("type")
@@ -144,10 +147,17 @@ def read_middle_json(middle: Mapping[str, Any]) -> MineruDocument:
                 html = mark_header_rows(body if isinstance(body, str) else "")
                 paragraphs.extend(p for p in (caption, table_text(html), footer) if p)
                 page_idx = page.get("page_idx")
+                joined = None
                 if (not caption and tables and isinstance(page_idx, int)
                         and isinstance(last_table_page, int) and page_idx == last_table_page + 1):
-                    caption, html = continued(tables[-1], html, caption)
-                tables.append(MineruTable(caption=caption, footer=footer, html=html))
+                    joined = continued(tables[-1], html)
+                if joined is not None:
+                    tables[-1].html = joined
+                    tables[-1].footer = " ".join(f for f in (tables[-1].footer, footer) if f)
+                else:
+                    tables.append(MineruTable(caption=caption, footer=footer, html=html,
+                                              position=blocks))
+                blocks += 1
                 last_table_page = page_idx
                 continue
             if kind == "list":
@@ -160,17 +170,19 @@ def read_middle_json(middle: Mapping[str, Any]) -> MineruDocument:
     return MineruDocument(text="\n\n".join(paragraphs), captions=captions, tables=tables)
 
 
-def continued(previous: MineruTable, html: str, caption: str) -> Tuple[str, str]:
-    """(caption, html) for a table that may be `previous` carried over a page break.
+def continued(previous: MineruTable, html: str) -> Optional[str]:
+    """`previous`'s HTML with the rows of `html` after its own, when `html` is `previous`
+    carried over a page break; None when it is not.
 
     MinerU reads each page on its own, so a table running onto the next page comes out
     as two: the first with its caption and header, the second with neither. Read alone,
     the second piece has no column names, and the extractor took its cluster size and
-    statistic for x and y (doi:10.1002/jnr.25176, Table 2's right hemisphere; 71 such
-    pieces read shifted in the production catalog, 2026-11-19). A captionless piece with
-    no header of its own, on the page after a table of the same width, gets that
-    table's header rows and its caption marked continued, as MinerU's own continued
-    pieces read ("Table 1. (continued)"). Each piece keeps its own rows.
+    statistic for x and y (doi:10.1002/jnr.25176). Given the header alone, its leading
+    rows still had no contrast: the lone-cell rows that label them ("Cortical
+    thickness", "SD<HC") were on the page before, and the extractor named an analysis
+    after each region (doi:10.4103/NRR.NRR-D-23-01651, Additional Table 2, seven pages).
+    So a captionless piece with no header of its own, on the page after a table of the
+    same width, joins that table.
 
     Equal width is not enough: a table with an empty leading column has the width of
     one shifted by a column, and its header over the other would name the wrong numbers.
@@ -179,28 +191,27 @@ def continued(previous: MineruTable, html: str, caption: str) -> Tuple[str, str]
     leaves the header at the foot of one page and every row on the next -- has nothing
     to compare, and width decides."""
     if _header_rows(html, after_titles=True) or not _header_rows(previous.html):
-        return caption, html
+        return None
     width = _width(html)
     if width != _width(previous.html):
-        return caption, html
+        return None
     head_kinds = _column_kinds(_rows(previous.html)[len(_header_rows(previous.html)):], width)
     if any(head_kinds) and not _same_columns(head_kinds, _column_kinds(_rows(html), width)):
-        return caption, html
+        return None
     import lxml.html
 
-    rows = _rows(html)
-    if not rows:
-        return caption, html
-    body = rows[0].getparent()
-    for row in reversed(_header_rows(previous.html)):
-        body.insert(0, copy.deepcopy(row))
+    rows, own = _rows(html), _rows(previous.html)
+    if not rows or not own:
+        return None
+    body = own[-1].getparent()
+    for row in rows:
+        body.append(row)
     table = body
     while table is not None and table.tag != "table":
         table = table.getparent()
     if table is None:
-        return caption, html
-    label = previous.caption.removesuffix(" (continued)")
-    return (f"{label} (continued)" if label else ""), lxml.html.tostring(table, encoding="unicode")
+        return None
+    return lxml.html.tostring(table, encoding="unicode")
 
 
 #: A cell that is nothing but a number: data, never a column name. A digit alone is not

@@ -1179,7 +1179,7 @@ def _extract_mineru_article(
 
     article_space = _article_space(full_text)
     extracted_tables: List[ExtractedTable] = []
-    for index, table in enumerate(document.tables):
+    for table in document.tables:
         html = normalize_text_tokens(table.html)
         if "<table" not in html.lower():
             # A caption whose body MinerU did not read: nothing to store but the caption,
@@ -1192,7 +1192,7 @@ def _extract_mineru_article(
             return path
 
         extracted_tables.append(_extracted_table(
-            download_result.identifier.slug, index, normalize_text_tokens(table.caption),
+            download_result.identifier.slug, table.position, normalize_text_tokens(table.caption),
             normalize_text_tokens(table.footer), table_frame(html), tables_dir, article_space,
             [t.table_id for t in extracted_tables], write_html,
         ))
