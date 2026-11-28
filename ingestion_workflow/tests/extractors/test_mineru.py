@@ -123,6 +123,21 @@ def test_a_table_continued_over_pages_keeps_each_piece(tmp_path):
     assert "Anterior temporal pole" not in Path(continued.raw_content_path).read_text()
 
 
+def test_a_joined_piece_leaves_the_next_tables_id_alone(tmp_path):
+    """A captionless table is named by its position among MinerU's tables, and a
+    page-split piece joined to the table before it still counts."""
+    middle = json.loads((Path(__file__).parents[1] / "data" / "garbled_coordinate_tables"
+                         / "mineru_jnr25176_continued.json").read_text())
+    body = "<table><tr><td>Group</td><td>n</td></tr><tr><td>HC</td><td>31</td></tr></table>"
+    middle["pages"].append({"page_idx": 20, "blocks": [
+        {"type": "table", "index": 0, "content": [{"type": "table_body", "content": body}]}]})
+
+    content = _extract_mineru_article(_download(tmp_path / "a.pdf"), middle, tmp_path)
+
+    assert len(content.tables) == 2
+    assert content.tables[1].table_id == "table-003"
+
+
 # -- the workers -------------------------------------------------------------------
 
 

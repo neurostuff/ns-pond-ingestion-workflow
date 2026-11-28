@@ -1,0 +1,39 @@
+{
+ "_source": "doi:10.4103/NRR.NRR-D-23-01651 (PMC11826451), NRR-20-3013_Suppl1.pdf pages 1-2: MinerU's table HTML as stored by the 2026-11-21 supplements read; the page layout around it is reduced to the two table blocks.",
+ "pages": [
+  {
+   "page_idx": 0,
+   "blocks": [
+    {
+     "type": "table",
+     "index": 0,
+     "content": [
+      {
+       "type": "table_caption",
+       "content": "Additional Table 2 Altered cerebral structure in SD patients compared with healthy controls"
+      },
+      {
+       "type": "table_body",
+       "content": "<table><tr><td>Brain regions</td><td>Cluster size (mm2)</td><td>Talairach coordinates (X, Y, Z)</td><td>Clusterwise P-value</td></tr><tr><td colspan=\"4\">Cortical thickness</td></tr><tr><td>SD&lt;HC</td><td></td><td></td><td></td></tr><tr><td>Left rostral middle frontal gyrus</td><td>337.83</td><td>-39.9, 28.4, 29.3</td><td>0.0002</td></tr><tr><td>Left lateral occipital cortex</td><td>279.18</td><td>-16.7, -96.2, -1.8</td><td>0.0002</td></tr><tr><td>Left rostral middle frontal gyrus</td><td>251.79</td><td>-36.3, 22.0, 19.1</td><td>0.0002</td></tr><tr><td>Left rostral middle frontal gyrus</td><td>153.27</td><td>-20.7, 54.3, -14.1</td><td>0.0002</td></tr><tr><td>Left fusiform gyrus</td><td>139.11</td><td>-40.3, -25.1, -16.7</td><td>0.0002</td></tr><tr><td>Left lateral occipital cortex</td><td>107.9</td><td>-44.0, -71.7, -2.3</td><td>0.0002</td></tr><tr><td>Left inferior parietal cortex</td><td>107.3</td><td>-37.7, -67.9, 40.4</td><td>0.0002</td></tr><tr><td>Left inferior temporal gyrus</td><td>98.68</td><td>-49.9, -14.8, -30.2</td><td>0.0002</td></tr><tr><td>Left pars triangularis</td><td>61.77</td><td>-50.1, 30.9, 2.4</td><td>0.0002</td></tr><tr><td>Left medial orbital frontal cortex</td><td>53.32</td><td>-5.4, 52.4, -19.9</td><td>0.0002</td></tr><tr><td>Left superior frontal gyrus</td><td>47.26</td><td>-8.5, 61.5, 13.3</td><td>0.0002</td></tr><tr><td>Left caudal middle frontal gyrus</td><td>39.74</td><td>-34.0, 5.7, 49.9</td><td>0.0002</td></tr><tr><td>Left supramarginal gyrus</td><td>17.33</td><td>-48.4, -49.2, 36.9</td><td>0.0002</td></tr></table>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "page_idx": 1,
+   "blocks": [
+    {
+     "type": "table",
+     "index": 0,
+     "content": [
+      {
+       "type": "table_body",
+       "content": "<table><tr><td>Left rostral anterior cingulate cortex</td><td>10.9</td><td>-5.7, 35.3, -6.0</td><td>0.0002</td></tr><tr><td>Left precuneus cortex</td><td>2.44</td><td>-10.3, -52.6, 35.6</td><td>0.0004</td></tr><tr><td>Right rostral middle frontal gyrus</td><td>656.82</td><td>37.4, 45.7, 17.3</td><td>0.0002</td></tr><tr><td>Right rostral middle frontal gyrus</td><td>200.83</td><td>23.9, 47.2, 14.1</td><td>0.0002</td></tr><tr><td>Right rostral middle frontal gyrus</td><td>192.34</td><td>21.7, 56.3, -13.5</td><td>0.0002</td></tr><tr><td>Right pars triangularis</td><td>67.78</td><td>41.4, 38.1, -0.7</td><td>0.0002</td></tr><tr><td>Right fusiform gyrus</td><td>30.52</td><td>39.6, -20.8, -18.4</td><td>0.0002</td></tr><tr><td>Right inferior parietal cortex</td><td>18.77</td><td>57.5, -23.5, -22.4</td><td>0.0002</td></tr><tr><td>Right fusiform gyrus</td><td>17.18</td><td>39.4, -9.1, -25.0</td><td>0.0002</td></tr><tr><td>Right superior frontal gyrus</td><td>3.44</td><td>7.8, 14.9, 58.0</td><td>0.0002</td></tr><tr><td>SD&gt;HC</td><td></td><td></td><td></td></tr><tr><td>Left inferior parietal cortex</td><td>107.3</td><td>-37.7, -67.9, 40.4</td><td>0.0002</td></tr><tr><td>Left inferior temporal gyrus</td><td>98.68</td><td>-49.9, -14.8, -30.2</td><td>0.0002</td></tr><tr><td>Left pars triangularis</td><td>61.77</td><td>-50.1, 30.9, 2.4</td><td>0.0002</td></tr><tr><td>Left medial orbital frontal cortex</td><td>53.32</td><td>-5.4, 52.4, -19.9</td><td>0.0002</td></tr><tr><td>Left superior frontal gyrus</td><td>47.26</td><td>-8.5, 61.5, 13.3</td><td>0.0002</td></tr><tr><td>Left caudal middle frontal gyrus</td><td>39.74</td><td>-34.0, 5.7, 49.9</td><td>0.0002</td></tr></table>"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

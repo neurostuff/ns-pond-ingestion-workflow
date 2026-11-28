@@ -168,43 +168,59 @@ def test_a_span_as_wide_as_the_headers_first_cell_is_left_alone():
 # -- a table carried over a page break ------------------------------------------------
 
 
-def _middle() -> dict:
-    return json.loads((DATA / "mineru_jnr25176_continued.json").read_text())
+def _middle(name: str = "mineru_jnr25176_continued.json") -> dict:
+    return json.loads((DATA / name).read_text())
 
 
-def test_a_headless_piece_on_the_next_page_gets_its_tables_header():
+def test_a_headless_piece_on_the_next_page_joins_its_table():
     """doi:10.1002/jnr.25176 Supplementary Table 1.b runs onto the next page, which MinerU
     reads as a table with no caption and no header. Read alone, its cluster size and x
     were stored as x and y (3366.77, 16.7, -60.7)."""
-    head, piece = read_middle_json(_middle()).tables
+    (table,) = read_middle_json(_middle()).tables
 
-    assert piece.caption == head.caption + " (continued)"
-    lines = CreateAnalysesService._serialise(piece.html, "t").split("\n")
+    assert table.caption.startswith("Supplementary Table 1.b.")
+    lines = CreateAnalysesService._serialise(table.html, "t").split("\n")
     assert "Cluster Number" in lines[0] and "Coordinate (MNI)" in lines[0]
-    # x, y and z head the same columns as in the head piece, where the piece's numbers sit.
+    # x, y and z head the columns where the next page's numbers sit.
     assert lines[1].split(" | ")[3:6] == ["x", "y", "z"]
-    assert lines[2:] == [
+    assert lines[-2:] == [
         " | 1 | 3366.77 | 16.7 | -60.7 | 27.4 | Parieto-occipital sulcus",
         " | 2 | 1108.36 | 27.0 | -81.8 | -9.2 | Posterior transverse collateral sulcus",
     ]
-    # The head keeps its own rows, and the piece only its own.
-    assert "2446.08" in head.html and "3366.77" not in head.html
-    assert "2446.08" not in piece.html
+    assert lines.index(" | 1 | 2446.08 | -24.5 | -83.4 | 12.6 | "
+                       "Occipito-superior and transversal sulcus") < len(lines) - 2
+
+
+def test_the_next_pages_rows_keep_the_group_above_them():
+    """doi:10.4103/NRR.NRR-D-23-01651 Additional Table 2 runs over seven pages. Its second
+    page opens with the rest of cortical thickness SD<HC; given the header alone, the
+    extractor named an analysis after each of its regions."""
+    (table,) = read_middle_json(_middle("mineru_38934390_continued.json")).tables
+
+    lines = CreateAnalysesService._serialise(table.html, "t").split("\n")
+    group = lines.index("SD<HC |  |  | ")
+    supramarginal = lines.index("Left supramarginal gyrus | 17.33 | -48.4, -49.2, 36.9 | 0.0002")
+    # The last row on page one, then the first on page two, under the same group.
+    assert lines[supramarginal + 1] == ("Left rostral anterior cingulate cortex | 10.9 | "
+                                        "-5.7, 35.3, -6.0 | 0.0002")
+    assert group < supramarginal < lines.index("SD>HC |  |  | ")
 
 
 def test_the_article_text_is_not_changed_by_the_stitch():
     text = read_middle_json(_middle()).text
 
     assert text.count("Cluster Number") == 1
+    assert "Parieto-occipital sulcus" in text
 
 
 def test_a_piece_two_pages_on_is_not_a_continuation():
     middle = _middle()
     middle["pages"][1]["page_idx"] = 13
 
-    _, piece = read_middle_json(middle).tables
+    head, piece = read_middle_json(middle).tables
     assert piece.caption == ""
     assert "Cluster Number" not in piece.html
+    assert "3366.77" not in head.html
 
 
 @pytest.mark.parametrize("html", [
@@ -217,14 +233,13 @@ def test_a_piece_two_pages_on_is_not_a_continuation():
 def test_a_piece_with_its_own_header_or_width_is_left_alone(html):
     head = read_middle_json(_middle()).tables[0]
 
-    assert continued(head, html, "") == ("", html)
+    assert continued(head, html) is None
 
 
 def test_a_head_without_a_header_gives_nothing():
     head = MineruTable(caption="", footer="", html="<table><tr><td>1</td><td>2</td></tr></table>")
-    html = "<table><tr><td>3</td><td>4</td></tr></table>"
 
-    assert continued(head, html, "") == ("", html)
+    assert continued(head, "<table><tr><td>3</td><td>4</td></tr></table>") is None
 
 
 def _mineru(name: str, caption: str = "") -> MineruTable:
@@ -238,7 +253,7 @@ def test_a_piece_whose_columns_hold_other_kinds_is_left_alone():
     head = _mineru("mineru_27002420_table-4.html", "Table 4. Cluster table")
     piece = (DATA / "mineru_27002420_table-005.html").read_text(encoding="utf-8")
 
-    assert continued(head, piece, "") == ("", piece)
+    assert continued(head, piece) is None
 
 
 def test_a_piece_with_a_title_row_and_its_own_header_is_left_alone():
@@ -246,7 +261,7 @@ def test_a_piece_with_a_title_row_and_its_own_header_is_left_alone():
     head = _mineru("mineru_28032396_table-1-2.html", "Table 1. (Continued)")
     piece = (DATA / "mineru_28032396_table-003.html").read_text(encoding="utf-8")
 
-    assert continued(head, piece, "") == ("", piece)
+    assert continued(head, piece) is None
 
 
 def test_a_header_left_alone_on_its_page_heads_the_rows_on_the_next():
@@ -255,8 +270,7 @@ def test_a_header_left_alone_on_its_page_heads_the_rows_on_the_next():
     head = _mineru("mineru_29782041_table-005.html", "Conjunction analysis")
     piece = (DATA / "mineru_29782041_table-006.html").read_text(encoding="utf-8")
 
-    caption, html = continued(head, piece, "")
-    assert caption == "Conjunction analysis (continued)"
+    html = continued(head, piece)
     lines = CreateAnalysesService._serialise(html, "t").split("\n")
     assert lines[0].split(" | ")[1:4] == ["x", "y", "z"]
     assert lines[1] == "48 | 60 | -6 | 32 | 0.008 | R | Primary somatosensory cortex"
