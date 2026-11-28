@@ -26,6 +26,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tupl
 from urllib.parse import quote, unquote, urljoin, urlparse
 
 from lxml import etree
+from nspond_corpus.text.sections import SUPPLEMENT_HEADING
 
 from ingestion_workflow.models import ExtractedContent, ExtractedTable
 
@@ -46,9 +47,6 @@ SHEETS = {"xlsx", "xls", "csv", "tsv"}
 NOT_RESULTS = re.compile(
     r"peer\s+review|reporting\s+summary|review\s+history|author\s+checklist|"
     r"\bconsort\b|\bprisma\b|\barrive\b|\bstrobe\b|checklist", re.I)
-
-#: The heading the supplementary material sits under, after the figure legends.
-HEADING = "Supplementary material"
 
 #: Rows of a sheet written into the text; the table itself keeps every row.
 SHEET_TEXT_ROWS = 400
@@ -730,7 +728,7 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     numbering = [s for s in read if any(_TABLE_NUMBER.search(t.get("caption") or "") for t in s.tables)]
     room = max_chars
     atx = re.search(r"(?m)^#{1,6} \S", base) is not None
-    text = base.rstrip() + ("\n\n" if base.strip() else "") + ("## " if atx else "") + HEADING
+    text = base.rstrip() + ("\n\n" if base.strip() else "") + ("## " if atx else "") + SUPPLEMENT_HEADING
     entries = []
     for k, item in enumerate(read, start=1):
         heading = f"Supplementary file {k} ({item.name})"
@@ -814,7 +812,7 @@ def payload_supplements(payload: Optional[Dict[str, Any]]) -> List[Supplement]:
 
 
 __all__ = [
-    "HEADING", "READ", "READ_VERSION", "ROUTES", "Supplement", "TRANSIENT", "append", "elsevier_items",
+    "READ", "READ_VERSION", "ROUTES", "Supplement", "TRANSIENT", "append", "elsevier_items",
     "is_transient", "link_name", "not_the_file", "public_host", "read_digest", "zip_too_big",
     "fetch", "file_name", "from_pdf_content", "is_supplementary", "jats_items", "passed_over",
     "payload_supplements", "pmc_items", "publisher_items", "read", "springer_items",

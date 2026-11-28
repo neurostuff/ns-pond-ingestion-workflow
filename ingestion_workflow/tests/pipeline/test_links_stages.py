@@ -21,7 +21,6 @@ from ingestion_workflow.clients import openneuro, osf
 from ingestion_workflow.config import Settings
 from ingestion_workflow.extractors.copies import copy_of
 from ingestion_workflow.extractors.elsevier_extractor import _extract_elsevier_article
-from ingestion_workflow.extractors.figure_captions import captions_digest
 from ingestion_workflow.extractors.pubget_extractor import article_text
 from ingestion_workflow.models import DownloadResult
 from ingestion_workflow.models.ids import Identifier
@@ -37,6 +36,7 @@ from ingestion_workflow.pipeline.stages.sync import SyncStage
 from ingestion_workflow.services.paper_parse import links_in_section
 from ingestion_workflow.tests.services.test_paper_links import ELSEVIER, JATS, PDF_TEXT
 from lxml import etree
+from nspond_corpus.text.captions import captions_digest
 from study_schema.jsonschema import load as load_json_schema
 from study_schema.models.paper_parse import ParsedPaper, SectionKind
 from test_prose_stages import _roles

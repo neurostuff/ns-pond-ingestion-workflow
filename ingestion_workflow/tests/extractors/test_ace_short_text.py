@@ -11,7 +11,6 @@ from pathlib import Path
 
 import pytest
 from ingestion_workflow.extractors import ace_extractor as ace
-from ingestion_workflow.extractors.figure_captions import HEADING
 from ingestion_workflow.models import (
     DownloadedFile,
     DownloadResult,
@@ -21,6 +20,7 @@ from ingestion_workflow.models import (
     Identifier,
 )
 from ingestion_workflow.patches.ace_patch import set_skip_remote_tables
+from nspond_corpus.text.captions import HEADING
 
 PAGES = Path(__file__).resolve().parents[1] / "data" / "download_pages"
 
@@ -226,8 +226,8 @@ def test_a_page_wrapped_in_a_cookie_banner_s_name_is_still_read(tmp_path):
 def test_a_text_with_under_half_the_page_s_prose_is_rebuilt(
         tmp_path, monkeypatch, article_id, pmid):
     """Readability kept 41-45% of these pages' running prose, and a rebuild gives more."""
-    from ingestion_workflow.extractors.figure_captions import take_html_figures
     from ingestion_workflow.services.download_check import page_prose, prose_words
+    from nspond_corpus.text.captions import take_html_figures
 
     out = built(article_id, pmid, tmp_path)
     page = page_prose(take_html_figures(real(article_id))[0])
@@ -340,8 +340,8 @@ def test_passages_of_a_text_that_gained_a_coordinate_are_read_again(
 
 
 def test_the_record_holds_the_page_s_prose_and_every_way_s(tmp_path):
-    from ingestion_workflow.extractors.figure_captions import take_html_figures
     from ingestion_workflow.services.download_check import page_prose
+    from nspond_corpus.text.captions import take_html_figures
 
     out = built("af3skhwhkgkm", "30699438", tmp_path)
     page = page_prose(take_html_figures(real("af3skhwhkgkm"))[0])

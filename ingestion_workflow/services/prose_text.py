@@ -1,6 +1,6 @@
 """The Methods and Results of an article's text, and the cheap test run on it first.
 
-The text is the extraction's (`pipeline.stages.passages`). `coordinate_space.sectionize`
+The text is the extraction's (`pipeline.stages.passages`). `nspond_corpus.text.sections.sectionize`
 picks its Methods and Results; without recognisable sections the whole text is used.
 `may_hold_coordinates` is run on the text first, so the detector reads only texts
 where a coordinate could be.
@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import unicodedata
 
+from nspond_corpus.text.sections import sectionize
+
 from ingestion_workflow.extractors.utils import normalize_minus
-from ingestion_workflow.services.coordinate_space import sectionize
 from ingestion_workflow.services.prose_passages import PATTERNS, find
 
 KEPT_SECTIONS = ("methods", "results")
