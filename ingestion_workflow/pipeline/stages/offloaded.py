@@ -177,12 +177,14 @@ class _Runs:
 
 #: The error of a skip for a request over the spec's `max_input_tokens` (export's OVER).
 _OVER = re.compile(r"^over (\d+) input tokens")
+#: The reason of an evidence skip whose record was skipped: it holds while the record does.
+RECORD_SKIPPED = "the record was skipped"
 
 
 @dataclass(frozen=True)
 class Reach:
-    """What a spec asking for records can send: its version, its `max_input_tokens`, and
-    whether it trims the text (`record_text` other than "full")."""
+    """What a spec can send: its version, its `max_input_tokens`, and whether it trims the
+    text (a record spec whose `record_text` is other than "full")."""
 
     version: str
     max_input_tokens: int
@@ -194,8 +196,8 @@ def _asked_again(mine: Artifact, run: Run, retry: Optional[str],
     """Whether the paper of `mine`, a skip, is asked again: by `retry`, a version that decodes
     otherwise (sampled or guided), when another version had no usable answer for it; or, when
     its request was over the limit, by a spec that sends longer requests (`reach`) or a
-    shorter text than the version that skipped it. A skipped record's skip is the same
-    whoever asks, and so is an over-long one for a spec that reaches no further."""
+    shorter text than the version that skipped it. An over-long skip is the same for a spec
+    that reaches no further."""
     error = mine.error or ""
     if (retry is not None and run.version not in (None, retry)
             and error.startswith(NO_ANSWER.format(""))):
@@ -223,6 +225,10 @@ class _OffloadedStage:
     def inputs(self, ctx: Context, ids: List[str], upstream) -> Dict[str, Dict[str, Any]]:
         raise NotImplementedError
 
+    def skip_holds(self, mine: Artifact, inputs: Dict[str, Any], source: str) -> bool:
+        """Whether a skip still stands, given what the stage reads now."""
+        return True
+
     def fresh_sources(
         self,
         ctx: Context,
@@ -243,7 +249,8 @@ class _OffloadedStage:
                 if run is None or mine.status not in (Status.OK, Status.SKIPPED):
                     continue
                 if mine.status is Status.SKIPPED:
-                    if not _asked_again(mine, run, retry, reach):
+                    if (not _asked_again(mine, run, retry, reach)
+                            and self.skip_holds(mine, inputs.get(article_id, {}), source)):
                         out.setdefault(article_id, set()).add(source)
                 elif (
                         self.expected(ctx, run, mine, inputs.get(article_id, {}), source)
@@ -316,6 +323,14 @@ class EvidenceStage(_OffloadedStage):
     def inputs(self, ctx, ids, upstream):
         return {article_id: {**held, "records": upstream.get(article_id, {})}
                 for article_id, held in _with_uploads(ctx, ids).items()}
+
+    def skip_holds(self, mine, inputs, source):
+        """A skip for a skipped record stands only while the record is still skipped: once a
+        later record run answers, its evidence is due."""
+        if (mine.error or "") != RECORD_SKIPPED:
+            return True
+        record = inputs.get("records", {}).get(source)
+        return record is None or not record.ok
 
     def expected(self, ctx, run, mine, inputs, source):
         parse, record = inputs.get("parse"), inputs.get("records", {}).get(source)
@@ -571,6 +586,7 @@ def parse_check(parse: Optional[Parse], text_sha256: Optional[str],
 
 __all__ = [
     "AWAITS_IMPORT",
+    "RECORD_SKIPPED",
     "EvidenceStage",
     "NO_PARSE",
     "NO_NORMALIZE_INPUT",

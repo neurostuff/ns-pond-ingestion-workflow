@@ -31,6 +31,7 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 from ingestion_workflow.catalog import Catalog, Run, RunKind, Status
 from ingestion_workflow.pipeline.stage import Context, recorded_path
 from ingestion_workflow.pipeline.stages.offloaded import (
+    RECORD_SKIPPED,
     EvidenceStage,
     Reach,
     RecordStage,
@@ -60,7 +61,6 @@ NO_ANALYSES = "parse has no analyses"
 TEXT_MOVED = "text no longer hashes to the parse's text_sha256"
 NO_CURRENT_RECORD = "no current record of the source"
 #: The reason evidence is skipped for a record that was.
-RECORD_SKIPPED = "the record was skipped"
 #: The reason an over-long request is imported with, as skipped.
 OVER = "over {} input tokens"
 
@@ -296,7 +296,8 @@ def _due(ctx: Context, spec: RunSpec, ids: List[str], report: ExportReport):
     and the skipped rows of the evidence whose record was skipped."""
     catalog = ctx.catalog
     stage = (RecordStage if spec.stage == "record" else EvidenceStage)(ctx.settings)
-    reach = Reach(spec.version, spec.max_input_tokens, spec.record_text != "full")
+    reach = Reach(spec.version, spec.max_input_tokens,
+                  spec.stage == "record" and spec.record_text != "full")
     fresh = stage.fresh_sources(ctx, ids, catalog.artifacts(ids, stage.name),
                                 catalog.artifacts(ids, stage.requires), retry=retry_of(spec),
                                 reach=reach)
