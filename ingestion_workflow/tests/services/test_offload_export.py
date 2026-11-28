@@ -233,11 +233,11 @@ EV1_SPEC = load_spec(Path(__file__).resolve().parents[3] / "configs" / "offload"
 EV1_SENT = json.loads((DATA / "26klegjq7mhi.ev1.body.json").read_text())
 
 
-def _recorded(ctx, status="ok"):
+def _recorded(ctx, status="ok", run_id="ns-27b-e-20261031", version=None):
     from ingestion_workflow.catalog import Run, RunKind
 
     sent = json.loads((DATA / "paper-26klegjq7mhi/parse/coordinate_parse.json").read_text())
-    import_run(ctx.catalog, Run("ns-27b-e-20261031", RunKind.MODEL, "record", "ns-27b",
+    import_run(ctx.catalog, Run(run_id, RunKind.MODEL, "record", "ns-27b", version=version,
                                 model=SPEC.model, adapter=SPEC.adapter, created_at="2026-10-31"),
                [{"article_id": ARTICLE, "status": status, "text_sha256": sent["text_sha256"],
                  "record": RECORD if status == "ok" else None, "reason": "too long"}])
@@ -279,6 +279,56 @@ def test_evidence_waits_for_a_record_and_a_skipped_record_skips_it(ctx, tmp_path
     (row,) = [json.loads(line) for line in BundleDir(report.bundle).skipped.read_text()
               .splitlines()]
     assert report.shards == [] and row["status"] == "skipped" and row["reason"] == RECORD_SKIPPED
+
+
+def test_an_evidence_skip_over_the_limit_is_asked_again_by_a_spec_that_sends_more(
+        ctx, tmp_path, fake_tokens):
+    """1,032 production papers were skipped as over ns-ev1's 52,000 input tokens. A skip is fresh
+    whatever its inputs, so only a spec that sends longer requests asks them again, as for
+    records; one that sends what ns-ev1 sent does not."""
+    from ingestion_workflow.catalog import Run, RunKind
+
+    _synced(ctx, ARTICLE, _paper(tmp_path / "pond", ARTICLE))
+    _recorded(ctx)
+    sent = json.loads((DATA / "paper-26klegjq7mhi/parse/coordinate_parse.json").read_text())
+    import_run(ctx.catalog, Run("ns-ev1-20261127", RunKind.MODEL, "evidence", "ns-27b",
+                                version=EV1_SPEC.version, model=EV1_SPEC.model,
+                                adapter=EV1_SPEC.adapter, created_at="2026-11-27"),
+               [{"article_id": ARTICLE, "status": "skipped", "text_sha256": sent["text_sha256"],
+                 "reason": OVER.format(EV1_SPEC.max_input_tokens)}])
+    configs = Path(__file__).resolve().parents[3] / "configs" / "offload"
+    retry = load_spec(configs / "ns-ev1-r1.json")
+    trimmed = EV1_SPEC.model_copy(update={"version": "ns-ev1-t9", "record_text": "trimmed-1"})
+    for minute, spec in enumerate((EV1_SPEC.model_copy(update={"version": "ns-ev1-r9"}), retry,
+                                   trimmed)):
+        assert export(ctx, spec, "vista", workers=1,
+                      now=NOW + timedelta(minutes=minute)).fresh == 1, spec.version
+    longer = load_spec(configs / "ns-ev1-long.json")
+    report = export(ctx, longer, "vista", workers=1, now=NOW + timedelta(minutes=5))
+    assert report.fresh == 0 and len(report.shards) == 1
+    assert longer.serve.max_len > longer.max_input_tokens + longer.serve.max_tokens - 1
+
+
+def test_evidence_skipped_for_a_skipped_record_is_due_once_a_later_record_run_answers(
+        ctx, tmp_path, fake_tokens):
+    """854 production papers kept an evidence skip "the record was skipped" after a later 27B
+    run (long, trimmed, retry) answered for them, so they never got evidence."""
+    from ingestion_workflow.catalog import Run, RunKind
+    from ingestion_workflow.pipeline.stages.offloaded import RECORD_SKIPPED
+
+    _synced(ctx, ARTICLE, _paper(tmp_path / "pond", ARTICLE))
+    _recorded(ctx, status="skipped")
+    sent = json.loads((DATA / "paper-26klegjq7mhi/parse/coordinate_parse.json").read_text())
+    import_run(ctx.catalog, Run("ns-ev1-20261127", RunKind.MODEL, "evidence", "ns-27b",
+                                version=EV1_SPEC.version, model=EV1_SPEC.model,
+                                adapter=EV1_SPEC.adapter, created_at="2026-11-27"),
+               [{"article_id": ARTICLE, "status": "skipped", "text_sha256": sent["text_sha256"],
+                 "reason": RECORD_SKIPPED}])
+    # while the record is skipped, so is its evidence
+    assert export(ctx, EV1_SPEC, "vista", workers=1, now=NOW).fresh == 1
+    _recorded(ctx, run_id="ns-27b-f-long-20261128", version="ns-27b-f-long")
+    report = export(ctx, EV1_SPEC, "vista", workers=1, now=NOW + timedelta(minutes=1))
+    assert report.fresh == 0 and len(report.shards) == 1
 
 
 TRIMMED = load_spec(Path(__file__).resolve().parents[3] / "configs" / "offload" / "ns-27b-f.json")
