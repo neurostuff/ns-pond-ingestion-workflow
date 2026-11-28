@@ -336,9 +336,12 @@ class EvidenceStage(_OffloadedStage):
         parse, record = inputs.get("parse"), inputs.get("records", {}).get(source)
         if parse is None or record is None or not record.ok:
             return None
-        # A carried record's evidence reads the text the record read.
-        text = (record.summary.get("text_sha256")
-                if carried_from(record, parse, inputs.get("upload")) else parse.text_sha256)
+        # Evidence asked of a carried record reads the parse's text, as the export sends it;
+        # evidence made before the revision read the record's, which the revision keeps.
+        text = parse.text_sha256
+        if (mine.summary or {}).get("text_sha256") == record.summary.get("text_sha256") \
+                and carried_from(record, parse, inputs.get("upload")):
+            text = record.summary.get("text_sha256")
         return evidence_fingerprint(run, text, record)
 
 

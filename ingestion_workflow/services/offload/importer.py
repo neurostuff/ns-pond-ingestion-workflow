@@ -18,8 +18,10 @@ before anything is checked: the schema refuses them, and normalize makes them ag
 A row is refused, and recorded `failed` with the reason, when its text hash is not the
 parse's, it names a parse key the parse does not have, the record it read is not the
 article's current record of the run's source, or its record fails study_schema's
-extraction-record schema. A refusal never replaces an OK artifact of another run. A row
-whose article the catalog does not know is counted and left out.
+extraction-record schema. Evidence of a record an uploaded revision carries (`carried_from`)
+names the keys of the parse that record read, so its keys are checked against the record's.
+A refusal never replaces an OK artifact of another run. A row whose article the catalog does
+not know is counted and left out.
 
 A record the schema refuses is first given pondie's deterministic fixes, the ones normalize
 runs on every record (`normalize_assign.repair`), without the paper's text, which import
@@ -48,6 +50,7 @@ from ingestion_workflow.pipeline.stages.offloaded import (
     NO_RECORD,
     OFFLOADED_STAGES,
     Parse,
+    carried_from,
     drop_siblings,
     evidence_fingerprint,
     normalize_fingerprint,
@@ -195,7 +198,7 @@ class _Importer:
         return self._runs[artifact.run_id]
 
     def outcome(self, article_id: str, row: Mapping[str, Any], parse: Optional[Parse],
-                record: Optional[Artifact]) -> Outcome:
+                record: Optional[Artifact], upload: Optional[Artifact] = None) -> Outcome:
         run, stage = self.run, self.run.stage
         status = row.get("status", "ok")
         text_sha256 = row.get("text_sha256")
@@ -223,6 +226,10 @@ class _Importer:
                                     "vocabulary": run.config.get("vocabulary")},
                            run_id=run.run_id)
         keys = parse_keys(payload)
+        if (stage == "evidence" and parse is not None and record is not None and record.ok
+                and carried_from(record, parse, upload)):
+            parse = Parse(parse.text_sha256, set(record.summary.get("parse_keys") or ()),
+                          parse.path, parse.parse_id)
         why = parse_check(parse, text_sha256, keys)
         if why is None and stage == "evidence":
             why = self.upstream_problem(row, record)
@@ -285,6 +292,7 @@ class _Importer:
         synced = catalog.artifacts(ids, "sync")
         records = catalog.artifacts(ids, "record") if run.stage != "record" else {}
         evidence = catalog.artifacts(ids, "evidence") if run.stage == "normalize" else {}
+        uploads = catalog.artifacts(ids, "upload") if run.stage == "evidence" else {}
         mine = catalog.artifacts(ids, run.stage)
         outcomes = []
         for article_id, row in resolved:
@@ -293,7 +301,8 @@ class _Importer:
             read = records.get(article_id, {}).get(run.source)
             if run.stage == "normalize":
                 read = normalize_input(evidence.get(article_id, {}).get(run.source), read)
-            outcome = self.outcome(article_id, row, parse, read)
+            outcome = self.outcome(article_id, row, parse, read,
+                                   uploads.get(article_id, {}).get(""))
             held = mine.get(article_id, {}).get(run.source)
             if (outcome.status is Status.FAILED and held is not None and held.ok
                     and held.run_id != run.run_id):
