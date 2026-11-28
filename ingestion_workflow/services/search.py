@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from ingestion_workflow.catalog import Catalog
+from ingestion_workflow.clients.europepmc import EuropePmcClient
 from ingestion_workflow.clients.openalex import OpenAlexClient
 from ingestion_workflow.clients.pubmed import ESEARCH_MAX_RESULTS, PubMedClient
 from ingestion_workflow.clients.sciencedirect import ScienceDirectClient
@@ -24,6 +25,7 @@ from ingestion_workflow.services.query_dialect import (
     QueryError,
     Term,
     Years,
+    to_europepmc,
     to_openalex,
     to_pubmed,
     to_sciencedirect,
@@ -128,6 +130,25 @@ class OpenAlexSearchService(ArticleSearchService):
             # OpenAlex pages past the first only for a request with a key
             raise ValueError("openalex_api_key must be configured to search OpenAlex")
         self._client = OpenAlexClient(settings.openalex_email, settings.openalex_api_key)
+
+    def search(self) -> Identifiers:
+        return self._client.search(self.rendered)
+
+
+class EuropePmcSearchService(ArticleSearchService):
+    """Records Europe PMC matches in their whole text (or title, abstract or a section).
+
+    Preprints are included. No key is needed.
+    """
+
+    def __init__(self, query: Query, settings: Settings) -> None:
+        super().__init__(query)
+        self.rendered = to_europepmc(query)
+        self._client = EuropePmcClient()
+
+    def plan(self, echo: Callable[[str], None] = lambda line: None) -> None:
+        """Count the hits, so the count is printed before any provider pages its results."""
+        echo(f"{self._client.count(self.rendered):,} found")
 
     def search(self) -> Identifiers:
         return self._client.search(self.rendered)
@@ -370,6 +391,7 @@ SEARCH_SERVICES = {
     "semantic_scholar": SemanticScholarSearchService,
     "openalex": OpenAlexSearchService,
     "sciencedirect": ScienceDirectSearchService,
+    "europepmc": EuropePmcSearchService,
 }
 
 

@@ -1,0 +1,600 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://www.ebi.ac.uk/europepmc/webservices/rest/search?cursorMark=%2A&format=json&pageSize=1000&query=%28tonotopic+AND+reorganisation+AND+%22auditory+cortex%22%29+AND+PUB_YEAR%3A%5B1990+TO+%2A%5D&resultType=lite
+  response:
+    body:
+      string: "{\"version\":\"6.9\",\"hitCount\":45,\"request\":{\"queryString\":\"(tonotopic
+        AND reorganisation AND \\\"auditory cortex\\\") AND PUB_YEAR:[1990 TO *]\",\"resultType\":\"lite\",\"cursorMark\":\"*\",\"pageSize\":1000,\"sort\":\"\",\"synonym\":false},\"resultList\":{\"result\":[{\"id\":\"813302\",\"source\":\"ETH\",\"title\":\"Towards
+        the detection of tonotopic reorganisation in the human auditory cortex\",\"authorString\":\"Gurer
+        BJ.\",\"pubYear\":\"2020\",\"pubType\":\"dissertation\",\"bookOrReportDetails\":{\"publisher\":\"University
+        of Nottingham\",\"yearOfPublication\":2020},\"isOpenAccess\":\"N\",\"inEPMC\":\"N\",\"inPMC\":\"N\",\"citedByCount\":0,\"hasReferences\":\"N\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"N\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2020-01-01\",\"firstIndexDate\":\"2024-08-02\"},{\"id\":\"39685720\",\"source\":\"MED\",\"pmid\":\"39685720\",\"pmcid\":\"PMC11641998\",\"fullTextIdList\":{\"fullTextId\":[\"PMC11641998\"]},\"doi\":\"10.3390/jcm13237261\",\"title\":\"Correlation
+        Between the Pitch and Loudness of Tinnitus, Hearing Levels, and Tinnitus Handicap
+        Inventory Scores in Patients with Chronic Subjective Tinnitus.\",\"authorString\":\"Mavrogeni
+        P, Moln\xE1r A, Moln\xE1r V, Tam\xE1s L, Maihoub S.\",\"journalTitle\":\"J
+        Clin Med\",\"issue\":\"23\",\"journalVolume\":\"13\",\"pubYear\":\"2024\",\"journalIssn\":\"2077-0383\",\"pageInfo\":\"7261\",\"pubType\":\"research-article;
+        journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":9,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2024-11-29\",\"firstIndexDate\":\"2024-12-17\"},{\"id\":\"41440502\",\"source\":\"MED\",\"pmid\":\"41440502\",\"pmcid\":\"PMC12729293\",\"fullTextIdList\":{\"fullTextId\":[\"PMC12729293\"]},\"doi\":\"10.3390/audiolres15060167\",\"title\":\"Impact
+        of Hearing Aid Amplification on Subjective Tonal Tinnitus in Patients with
+        Gently Sloping and Ski-Slope Hearing Loss: A Retrospective Cohort Study.\",\"authorString\":\"Portelli
+        D, Loteta S, Galletti C, D'Angelo M, Freni L, Salvago P, Ciodaro F, Alberti
+        G.\",\"journalTitle\":\"Audiol Res\",\"issue\":\"6\",\"journalVolume\":\"15\",\"pubYear\":\"2025\",\"journalIssn\":\"2039-4330;
+        2039-4349; \",\"pageInfo\":\"167\",\"pubType\":\"research-article; journal
+        article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":0,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2025-12-03\",\"firstIndexDate\":\"2025-12-24\"},{\"id\":\"PPR1008747\",\"source\":\"PPR\",\"fullTextIdList\":{\"fullTextId\":[\"PPR1008747\"]},\"doi\":\"10.1101/2025.04.17.649364\",\"title\":\"Feature-dependent
+        decorrelation of sound representations across the auditory pathway\",\"authorString\":\"Gosselin
+        E, Bagur S, Jamali S, Puel J, Bourien J, Bathellier B.\",\"pubYear\":\"2025\",\"pubType\":\"preprint\",\"bookOrReportDetails\":{\"publisher\":\"bioRxiv\",\"yearOfPublication\":2025},\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"N\",\"citedByCount\":1,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2025-04-21\",\"firstIndexDate\":\"2025-04-25\"},{\"id\":\"39649951\",\"source\":\"MED\",\"pmid\":\"39649951\",\"pmcid\":\"PMC11624543\",\"fullTextIdList\":{\"fullTextId\":[\"PMC11624543\"]},\"doi\":\"10.1177/25158414241302065\",\"title\":\"The
+        missing pieces: an investigation into the parallels between Charles Bonnet,
+        phantom limb and tinnitus syndromes.\",\"authorString\":\"Baffour-Awuah KA,
+        Bridge H, Engward H, MacKinnon RC, Ip IB, Jolly JK.\",\"journalTitle\":\"Ther
+        Adv Ophthalmol\",\"journalVolume\":\"16\",\"pubYear\":\"2024\",\"journalIssn\":\"2515-8414\",\"pageInfo\":\"25158414241302065\",\"pubType\":\"review-article;
+        review; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":5,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2024-01-01\",\"firstIndexDate\":\"2024-12-09\"},{\"id\":\"42651203\",\"source\":\"MED\",\"pmid\":\"42651203\",\"pmcid\":\"PMC13511342\",\"fullTextIdList\":{\"fullTextId\":[\"PMC13511342\"]},\"doi\":\"10.3390/brainsci16080894\",\"title\":\"Tinnitus
+        Phenotypes and Their Response to the Enriched Acoustic Environment (EAE) Treatment.\",\"authorString\":\"Bouzou
+        C, Fern\xE1ndez-Ledesma M, Cuesta M, Cobo P.\",\"journalTitle\":\"Brain Sci\",\"issue\":\"8\",\"journalVolume\":\"16\",\"pubYear\":\"2026\",\"journalIssn\":\"2076-3425\",\"pageInfo\":\"894\",\"pubType\":\"research-article;
+        journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":0,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2026-08-21\",\"firstIndexDate\":\"2026-08-30\"},{\"id\":\"39681798\",\"source\":\"MED\",\"pmid\":\"39681798\",\"pmcid\":\"PMC11861849\",\"fullTextIdList\":{\"fullTextId\":[\"PMC11861849\"]},\"doi\":\"10.1007/s10162-024-00970-1\",\"title\":\"What
+        Do Mismatch Negativity (MMN) Responses Tell Us About Tinnitus?\",\"authorString\":\"Yukhnovich
+        EA, Alter K, Sedley W.\",\"journalTitle\":\"J Assoc Res Otolaryngol\",\"issue\":\"1\",\"journalVolume\":\"26\",\"pubYear\":\"2025\",\"journalIssn\":\"1525-3961;
+        1438-7573; \",\"pageInfo\":\"33-47\",\"pubType\":\"review-article; review;
+        journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":3,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2024-12-16\",\"firstIndexDate\":\"2024-12-17\"},{\"id\":\"39559083\",\"source\":\"MED\",\"pmid\":\"39559083\",\"pmcid\":\"PMC11569099\",\"fullTextIdList\":{\"fullTextId\":[\"PMC11569099\"]},\"doi\":\"10.1007/s12070-024-04986-0\",\"title\":\"Frequency
+        Discrimination Training With and Without Game Format to Treat Tinnitus: A
+        Systematic and Meta-Analysis Study.\",\"authorString\":\"Shetty HN, Chandrashekar
+        S.\",\"journalTitle\":\"Indian J Otolaryngol Head Neck Surg\",\"issue\":\"6\",\"journalVolume\":\"76\",\"pubYear\":\"2024\",\"journalIssn\":\"2231-3796;
+        0973-7707; \",\"pageInfo\":\"5025-5034\",\"pubType\":\"research-article; journal
+        article\",\"isOpenAccess\":\"N\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":0,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2024-08-20\",\"firstIndexDate\":\"2024-11-20\"},{\"id\":\"37130531\",\"source\":\"MED\",\"pmid\":\"37130531\",\"pmcid\":\"PMC10184662\",\"fullTextIdList\":{\"fullTextId\":[\"PMC10184662\"]},\"doi\":\"10.1055/a-1959-3021\",\"title\":\"Tinnitus
+        and Multimodal Cortical Interaction.\",\"authorString\":\"Dobel C, Jungh\xF6fer
+        M, Mazurek B, Paraskevopoulos E, Gro\xDF J.\",\"journalTitle\":\"Laryngorhinootologie\",\"issue\":\"s
+        01\",\"journalVolume\":\"102\",\"pubYear\":\"2023\",\"journalIssn\":\"0935-8943;
+        1438-8685; \",\"pageInfo\":\"S59-S66\",\"pubType\":\"research-article; journal
+        article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":5,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2023-05-02\",\"firstIndexDate\":\"2023-05-03\"},{\"id\":\"35718809\",\"source\":\"MED\",\"pmid\":\"35718809\",\"pmcid\":\"PMC9287241\",\"fullTextIdList\":{\"fullTextId\":[\"PMC9287241\"]},\"doi\":\"10.1007/s00422-022-00936-7\",\"title\":\"Auditory
+        cortex modelled as a dynamical network of oscillators: understanding event-related
+        fields and their adaptation.\",\"authorString\":\"Hajizadeh A, Matysiak A,
+        Wolfrum M, May PJC, K\xF6nig R.\",\"journalTitle\":\"Biol Cybern\",\"issue\":\"4\",\"journalVolume\":\"116\",\"pubYear\":\"2022\",\"journalIssn\":\"0340-1200;
+        1432-0770; \",\"pageInfo\":\"475-499\",\"pubType\":\"research support, non-u.s.
+        gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":6,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2022-06-20\",\"firstIndexDate\":\"2022-06-20\"},{\"id\":\"34435241\",\"source\":\"MED\",\"pmid\":\"34435241\",\"pmcid\":\"PMC9034985\",\"fullTextIdList\":{\"fullTextId\":[\"PMC9034985\"]},\"doi\":\"10.1007/s00439-021-02339-3\",\"title\":\"Central
+        auditory deficits associated with genetic forms of peripheral deafness.\",\"authorString\":\"Michalski
+        N, Petit C.\",\"journalTitle\":\"Hum Genet\",\"issue\":\"3-4\",\"journalVolume\":\"141\",\"pubYear\":\"2022\",\"journalIssn\":\"0340-6717;
+        1432-1203; \",\"pageInfo\":\"335-345\",\"pubType\":\"review-article; review;
+        journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":21,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2021-08-25\",\"firstIndexDate\":\"2021-08-27\"},{\"id\":\"37130530\",\"source\":\"MED\",\"pmid\":\"37130530\",\"pmcid\":\"PMC10184670\",\"fullTextIdList\":{\"fullTextId\":[\"PMC10184670\"]},\"doi\":\"10.1055/a-1950-6149\",\"title\":\"Tinnitus
+        and Influencing Comorbidities.\",\"authorString\":\"Mazurek B, B\xF6cking
+        B, Dobel C, Rose M, Br\xFCggemann P.\",\"journalTitle\":\"Laryngorhinootologie\",\"issue\":\"s
+        01\",\"journalVolume\":\"102\",\"pubYear\":\"2023\",\"journalIssn\":\"0935-8943;
+        1438-8685; \",\"pageInfo\":\"S50-S58\",\"pubType\":\"research-article; review;
+        journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":36,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2023-05-02\",\"firstIndexDate\":\"2023-05-03\"},{\"id\":\"31958686\",\"source\":\"MED\",\"pmid\":\"31958686\",\"pmcid\":\"PMC6970183\",\"fullTextIdList\":{\"fullTextId\":[\"PMC6970183\"]},\"doi\":\"10.1016/j.nicl.2020.102166\",\"title\":\"A
+        7 Tesla fMRI investigation of human tinnitus percept in cortical and subcortical
+        auditory areas.\",\"authorString\":\"Berlot E, Arts R, Smit J, George E, Gulban
+        OF, Moerel M, Stokroos R, Formisano E, De Martino F.\",\"journalTitle\":\"Neuroimage
+        Clin\",\"journalVolume\":\"25\",\"pubYear\":\"2020\",\"journalIssn\":\"2213-1582\",\"pageInfo\":\"102166\",\"pubType\":\"research
+        support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":36,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2020-01-11\",\"firstIndexDate\":\"2020-01-28\"},{\"id\":\"29802383\",\"source\":\"MED\",\"pmid\":\"29802383\",\"pmcid\":\"PMC5970219\",\"fullTextIdList\":{\"fullTextId\":[\"PMC5970219\"]},\"doi\":\"10.1038/s41467-018-04548-3\",\"title\":\"ON-OFF
+        receptive fields in auditory cortex diverge during development and contribute
+        to directional sweep selectivity.\",\"authorString\":\"Sollini J, Chapuis
+        GA, Clopath C, Chadderton P.\",\"journalTitle\":\"Nat Commun\",\"issue\":\"1\",\"journalVolume\":\"9\",\"pubYear\":\"2018\",\"journalIssn\":\"2041-1723\",\"pageInfo\":\"2084\",\"pubType\":\"research
+        support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":27,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2018-05-25\",\"firstIndexDate\":\"2018-05-26\"},{\"id\":\"26901425\",\"source\":\"MED\",\"pmid\":\"26901425\",\"pmcid\":\"PMC4762663\",\"fullTextIdList\":{\"fullTextId\":[\"PMC4762663\"]},\"doi\":\"10.1371/journal.pone.0148828\",\"title\":\"Cortical
+        Reorganisation during a 30-Week Tinnitus Treatment Program.\",\"authorString\":\"McMahon
+        CM, Ibrahim RK, Mathur A.\",\"journalTitle\":\"PLoS One\",\"issue\":\"2\",\"journalVolume\":\"11\",\"pubYear\":\"2016\",\"journalIssn\":\"1932-6203\",\"pageInfo\":\"e0148828\",\"pubType\":\"research
+        support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":5,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2016-02-22\",\"firstIndexDate\":\"2016-02-23\"},{\"id\":\"PPR846755\",\"source\":\"PPR\",\"fullTextIdList\":{\"fullTextId\":[\"PPR846755\"]},\"doi\":\"10.1101/2024.04.30.591798\",\"title\":\"Connectivity
+        at fine scale: mapping structural connective fields by tractography of short
+        association fibres  <i>in vivo</i>\",\"authorString\":\"Attar FM, Kirilina
+        E, Edwards LJ, Haenelt D, Pine KJ, Trampel R, Chaimow D, Weiskopf N.\",\"pubYear\":\"2024\",\"pubType\":\"preprint\",\"bookOrReportDetails\":{\"publisher\":\"bioRxiv\",\"yearOfPublication\":2024},\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"N\",\"citedByCount\":0,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2024-05-01\",\"firstIndexDate\":\"2024-05-04\"},{\"id\":\"23633425\",\"source\":\"MED\",\"pmid\":\"23633425\",\"pmcid\":\"PMC6868999\",\"fullTextIdList\":{\"fullTextId\":[\"PMC6868999\"]},\"doi\":\"10.1002/hbm.22272\",\"title\":\"Assessment
+        of tonotopically organised subdivisions in human auditory cortex using volumetric
+        and surface-based cortical alignments.\",\"authorString\":\"Langers DR.\",\"journalTitle\":\"Hum
+        Brain Mapp\",\"issue\":\"4\",\"journalVolume\":\"35\",\"pubYear\":\"2014\",\"journalIssn\":\"1065-9471;
+        1097-0193; \",\"pageInfo\":\"1544-1561\",\"pubType\":\"comparative study;
+        research support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":20,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2013-04-30\",\"firstIndexDate\":\"2013-05-02\"},{\"id\":\"33206675\",\"source\":\"MED\",\"pmid\":\"33206675\",\"pmcid\":\"PMC7673524\",\"fullTextIdList\":{\"fullTextId\":[\"PMC7673524\"]},\"doi\":\"10.1371/journal.pone.0241695\",\"title\":\"Objective
+        measurement of tinnitus using functional near-infrared spectroscopy and machine
+        learning.\",\"authorString\":\"Shoushtarian M, Alizadehsani R, Alizadehsani
+        R, Khosravi A, Acevedo N, McKay CM, Nahavandi S, Fallon JB.\",\"journalTitle\":\"PLoS
+        One\",\"issue\":\"11\",\"journalVolume\":\"15\",\"pubYear\":\"2020\",\"journalIssn\":\"1932-6203\",\"pageInfo\":\"e0241695\",\"pubType\":\"research
+        support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":35,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2020-11-18\",\"firstIndexDate\":\"2020-11-19\"},{\"id\":\"25069046\",\"source\":\"MED\",\"pmid\":\"25069046\",\"pmcid\":\"PMC5548253\",\"fullTextIdList\":{\"fullTextId\":[\"PMC5548253\"]},\"doi\":\"10.1016/j.neuroimage.2014.07.044\",\"title\":\"Neuroimaging
+        paradigms for tonotopic mapping (I): the influence of sound stimulus type.\",\"authorString\":\"Langers
+        DR, Krumbholz K, Bowtell RW, Hall DA.\",\"journalTitle\":\"Neuroimage\",\"journalVolume\":\"100\",\"pubYear\":\"2014\",\"journalIssn\":\"1053-8119;
+        1095-9572; \",\"pageInfo\":\"650-662\",\"pubType\":\"research-article; journal
+        article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":16,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2014-07-25\",\"firstIndexDate\":\"2014-07-29\"},{\"id\":\"25067814\",\"source\":\"MED\",\"pmid\":\"25067814\",\"pmcid\":\"PMC5546393\",\"fullTextIdList\":{\"fullTextId\":[\"PMC5546393\"]},\"doi\":\"10.1016/j.neuroimage.2014.07.042\",\"title\":\"Neuroimaging
+        paradigms for tonotopic mapping (II): the influence of acquisition protocol.\",\"authorString\":\"Langers
+        DR, Sanchez-Panchuelo RM, Francis ST, Krumbholz K, Hall DA.\",\"journalTitle\":\"Neuroimage\",\"journalVolume\":\"100\",\"pubYear\":\"2014\",\"journalIssn\":\"1053-8119;
+        1095-9572; \",\"pageInfo\":\"663-675\",\"pubType\":\"research-article; journal
+        article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":12,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2014-07-25\",\"firstIndexDate\":\"2014-07-29\"},{\"id\":\"27871729\",\"source\":\"MED\",\"pmid\":\"27871729\",\"pmcid\":\"PMC5152595\",\"fullTextIdList\":{\"fullTextId\":[\"PMC5152595\"]},\"doi\":\"10.1016/j.tins.2016.10.004\",\"title\":\"An
+        Integrative Tinnitus Model Based on Sensory Precision.\",\"authorString\":\"Sedley
+        W, Friston KJ, Gander PE, Kumar S, Griffiths TD.\",\"journalTitle\":\"Trends
+        Neurosci\",\"issue\":\"12\",\"journalVolume\":\"39\",\"pubYear\":\"2016\",\"journalIssn\":\"0166-2236;
+        1878-108x; \",\"pageInfo\":\"799-812\",\"pubType\":\"research support, non-u.s.
+        gov't; review-article; review; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":181,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"N\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2016-11-18\",\"firstIndexDate\":\"2016-11-24\"},{\"id\":\"36227338\",\"source\":\"MED\",\"pmid\":\"36227338\",\"pmcid\":\"PMC9581878\",\"fullTextIdList\":{\"fullTextId\":[\"PMC9581878\"]},\"doi\":\"10.1007/s00106-022-01207-4\",\"title\":\"S3
+        Guideline: Chronic Tinnitus : German Society for Otorhinolaryngology, Head
+        and Neck Surgery\_e.\u202FV. (DGHNO-KHC).\",\"authorString\":\"Mazurek B,
+        Hesse G, Sattel H, Kratzsch V, Lahmann C, Dobel C.\",\"journalTitle\":\"HNO\",\"issue\":\"11\",\"journalVolume\":\"70\",\"pubYear\":\"2022\",\"journalIssn\":\"0017-6192;
+        1433-0458; \",\"pageInfo\":\"795-827\",\"pubType\":\"practice guideline; review-article;
+        review; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":44,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2022-10-13\",\"firstIndexDate\":\"2022-10-14\"},{\"id\":\"23639335\",\"source\":\"MED\",\"pmid\":\"23639335\",\"pmcid\":\"PMC3709092\",\"fullTextIdList\":{\"fullTextId\":[\"PMC3709092\"]},\"doi\":\"10.1016/j.heares.2013.04.006\",\"title\":\"Auditory
+        evoked magnetic fields in individuals with tinnitus.\",\"authorString\":\"Sereda
+        M, Adjamian P, Edmondson-Jones M, Palmer AR, Hall DA.\",\"journalTitle\":\"Hear
+        Res\",\"journalVolume\":\"302\",\"pubYear\":\"2013\",\"journalIssn\":\"0378-5955;
+        1878-5891; \",\"pageInfo\":\"50-59\",\"pubType\":\"research support, non-u.s.
+        gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":27,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"N\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2013-04-29\",\"firstIndexDate\":\"2013-05-04\"},{\"id\":\"34665133\",\"source\":\"MED\",\"pmid\":\"34665133\",\"pmcid\":\"PMC8575460\",\"fullTextIdList\":{\"fullTextId\":[\"PMC8575460\"]},\"doi\":\"10.7554/elife.67713\",\"title\":\"Finger
+        somatotopy is preserved after tetraplegia but deteriorates over time.\",\"authorString\":\"Kikkert
+        S, Pfyffer D, Verling M, Freund P, Wenderoth N.\",\"journalTitle\":\"Elife\",\"journalVolume\":\"10\",\"pubYear\":\"2021\",\"journalIssn\":\"2050-084x\",\"pageInfo\":\"e67713\",\"pubType\":\"research
+        support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":36,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"nct\",\"doi\"]},\"firstPublicationDate\":\"2021-10-19\",\"firstIndexDate\":\"2021-10-22\"},{\"id\":\"18587591\",\"source\":\"MED\",\"pmid\":\"18587591\",\"doi\":\"10.1007/s00405-008-0757-y\",\"title\":\"Cortical
+        reorganisation and tinnitus: principles of auditory discrimination training
+        for tinnitus management.\",\"authorString\":\"Herraiz C, Diges I, Cobo P,
+        Aparicio JM.\",\"journalTitle\":\"Eur Arch Otorhinolaryngol\",\"issue\":\"1\",\"journalVolume\":\"266\",\"pubYear\":\"2009\",\"journalIssn\":\"0937-4477;
+        1434-4726; \",\"pageInfo\":\"9-16\",\"pubType\":\"review; journal article\",\"isOpenAccess\":\"N\",\"inEPMC\":\"N\",\"inPMC\":\"N\",\"citedByCount\":21,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"N\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2008-06-28\",\"firstIndexDate\":\"2009-05-07\"},{\"id\":\"26976647\",\"source\":\"MED\",\"pmid\":\"26976647\",\"pmcid\":\"PMC6260790\",\"fullTextIdList\":{\"fullTextId\":[\"PMC6260790\"]},\"doi\":\"10.1016/s1474-4422(16)00034-x\",\"title\":\"Neurocognitive
+        factors in sensory restoration of early deafness: a connectome model.\",\"authorString\":\"Kral
+        A, Kronenberger WG, Pisoni DB, O'Donoghue GM.\",\"journalTitle\":\"Lancet
+        Neurol\",\"issue\":\"6\",\"journalVolume\":\"15\",\"pubYear\":\"2016\",\"journalIssn\":\"1474-4422;
+        1474-4465; \",\"pageInfo\":\"610-621\",\"pubType\":\"research support, non-u.s.
+        gov't; research-article; review; journal article; research support, n.i.h.,
+        extramural\",\"isOpenAccess\":\"N\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":233,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2016-03-12\",\"firstIndexDate\":\"2016-03-16\"},{\"id\":\"23590098\",\"source\":\"MED\",\"pmid\":\"23590098\",\"title\":\"[Somatic
+        tinnitus (review). A consequence of plasticity and bimodal integration in
+        the dorsal cochlear nucleus].\",\"authorString\":\"Thill MP, Lurquin P, Cotton
+        P, Debaty M, Real M, Horoi M.\",\"journalTitle\":\"Rev Laryngol Otol Rhinol
+        (Bord)\",\"issue\":\"3\",\"journalVolume\":\"133\",\"pubYear\":\"2012\",\"journalIssn\":\"0035-1334\",\"pageInfo\":\"115-118\",\"pubType\":\"review;
+        journal article; english abstract\",\"isOpenAccess\":\"N\",\"inEPMC\":\"N\",\"inPMC\":\"N\",\"citedByCount\":1,\"hasReferences\":\"N\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"N\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2012-01-01\",\"firstIndexDate\":\"2013-04-18\"},{\"id\":\"24892904\",\"source\":\"MED\",\"pmid\":\"24892904\",\"pmcid\":\"PMC4148481\",\"fullTextIdList\":{\"fullTextId\":[\"PMC4148481\"]},\"doi\":\"10.1016/j.neubiorev.2014.05.013\",\"title\":\"Neuroanatomical
+        abnormalities in chronic tinnitus in the human brain.\",\"authorString\":\"Adjamian
+        P, Hall DA, Palmer AR, Allan TW, Langers DR.\",\"journalTitle\":\"Neurosci
+        Biobehav Rev\",\"journalVolume\":\"45\",\"pubYear\":\"2014\",\"journalIssn\":\"0149-7634;
+        1873-7528; \",\"pageInfo\":\"119-133\",\"pubType\":\"review-article; review;
+        journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":96,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"N\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2014-06-02\",\"firstIndexDate\":\"2014-06-04\"},{\"id\":\"25478237\",\"source\":\"MED\",\"pmid\":\"25478237\",\"pmcid\":\"PMC4248328\",\"fullTextIdList\":{\"fullTextId\":[\"PMC4248328\"]},\"doi\":\"10.1155/2014/894203\",\"title\":\"Functional
+        near-infrared spectroscopy to probe state- and trait-like conditions in chronic
+        tinnitus: a proof-of-principle study.\",\"authorString\":\"Schecklmann M,
+        Giani A, Tupak S, Langguth B, Raab V, Polak T, V\xE1rallyay C, Harnisch W,
+        Herrmann MJ, Fallgatter AJ.\",\"journalTitle\":\"Neural Plast\",\"journalVolume\":\"2014\",\"pubYear\":\"2014\",\"journalIssn\":\"2090-5904;
+        1687-5443; \",\"pageInfo\":\"894203\",\"pubType\":\"research-article; randomized
+        controlled trial; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":24,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2014-11-16\",\"firstIndexDate\":\"2014-12-06\"},{\"id\":\"21541237\",\"source\":\"MED\",\"pmid\":\"21541237\",\"pmcid\":\"PMC3085173\",\"fullTextIdList\":{\"fullTextId\":[\"PMC3085173\"]},\"doi\":\"10.2174/1874205x01105010012\",\"title\":\"New
+        trends in tinnitus management.\",\"authorString\":\"Fioretti A, Eibenstein
+        A, Fusetti M.\",\"journalTitle\":\"Open Neurol J\",\"journalVolume\":\"5\",\"pubYear\":\"2011\",\"journalIssn\":\"1874-205x\",\"pageInfo\":\"12-17\",\"pubType\":\"research-article;
+        journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":12,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2011-03-22\",\"firstIndexDate\":\"2011-05-05\"},{\"id\":\"22476724\",\"source\":\"MED\",\"pmid\":\"22476724\",\"pmcid\":\"PMC3387303\",\"fullTextIdList\":{\"fullTextId\":[\"PMC3387303\"]},\"doi\":\"10.1007/s10162-012-0323-6\",\"title\":\"Effects
+        of frequency discrimination training on tinnitus: results from two randomised
+        controlled trials.\",\"authorString\":\"Hoare DJ, Kowalkowski VL, Hall DA.\",\"journalTitle\":\"J
+        Assoc Res Otolaryngol\",\"issue\":\"4\",\"journalVolume\":\"13\",\"pubYear\":\"2012\",\"journalIssn\":\"1525-3961;
+        1438-7573; \",\"pageInfo\":\"543-559\",\"pubType\":\"research support, non-u.s.
+        gov't; research-article; randomized controlled trial; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":32,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2012-04-04\",\"firstIndexDate\":\"2012-04-10\"},{\"id\":\"PMC6478149\",\"source\":\"PMC\",\"pmcid\":\"PMC6478149\",\"fullTextIdList\":{\"fullTextId\":[\"PMC6478149\"]},\"title\":\"Cognitive
+        behavioural therapy for tinnitus\",\"authorString\":\"Fuller T, Cima R, Langguth
+        B, Mazurek B, Waddell A, Hoare D, Vlaeyen J.\",\"journalTitle\":\"Cochrane
+        Database Syst Rev\",\"issue\":\"4\",\"journalVolume\":\"2017\",\"pubYear\":\"2017\",\"journalIssn\":\"1469-493x\",\"pubType\":\"systematic-review;
+        review\",\"isOpenAccess\":\"N\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":0,\"hasReferences\":\"N\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2017-03-24\",\"firstIndexDate\":\"2019-04-26\"},{\"id\":\"22428005\",\"source\":\"MED\",\"pmid\":\"22428005\",\"pmcid\":\"PMC3299769\",\"fullTextIdList\":{\"fullTextId\":[\"PMC3299769\"]},\"doi\":\"10.1371/journal.pone.0033272\",\"title\":\"Tracking
+        the expression of excitatory and inhibitory neurotransmission-related proteins
+        and neuroplasticity markers after noise induced hearing loss.\",\"authorString\":\"Browne
+        CJ, Morley JW, Parsons CH.\",\"journalTitle\":\"PLoS One\",\"issue\":\"3\",\"journalVolume\":\"7\",\"pubYear\":\"2012\",\"journalIssn\":\"1932-6203\",\"pageInfo\":\"e33272\",\"pubType\":\"research
+        support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":49,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2012-03-12\",\"firstIndexDate\":\"2012-03-20\"},{\"id\":\"22993646\",\"source\":\"MED\",\"pmid\":\"22993646\",\"pmcid\":\"PMC3443887\",\"fullTextIdList\":{\"fullTextId\":[\"PMC3443887\"]},\"title\":\"Long-term
+        effects of the \\\"Heidelberg Model of Music Therapy\\\" in patients with
+        chronic tinnitus.\",\"authorString\":\"Argstatter H, Grapp M, Hutter E, Plinkert
+        P, Bolay HV.\",\"journalTitle\":\"Int J Clin Exp Med\",\"issue\":\"4\",\"journalVolume\":\"5\",\"pubYear\":\"2012\",\"journalIssn\":\"1940-5901\",\"pageInfo\":\"273-288\",\"pubType\":\"research-article;
+        journal article\",\"isOpenAccess\":\"N\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":27,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2012-08-22\",\"firstIndexDate\":\"2012-09-21\"},{\"id\":\"23390539\",\"source\":\"MED\",\"pmid\":\"23390539\",\"pmcid\":\"PMC3563643\",\"fullTextIdList\":{\"fullTextId\":[\"PMC3563643\"]},\"doi\":\"10.1371/journal.pone.0055557\",\"title\":\"rTMS
+        induced tinnitus relief is related to an increase in auditory cortical alpha
+        activity.\",\"authorString\":\"M\xFCller N, Lorenz I, Langguth B, Weisz N.\",\"journalTitle\":\"PLoS
+        One\",\"issue\":\"2\",\"journalVolume\":\"8\",\"pubYear\":\"2013\",\"journalIssn\":\"1932-6203\",\"pageInfo\":\"e55557\",\"pubType\":\"research
+        support, non-u.s. gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":37,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2013-02-04\",\"firstIndexDate\":\"2013-02-08\"},{\"id\":\"34432222\",\"source\":\"MED\",\"pmid\":\"34432222\",\"pmcid\":\"PMC8476711\",\"fullTextIdList\":{\"fullTextId\":[\"PMC8476711\"]},\"doi\":\"10.1007/s10162-021-00811-5\",\"title\":\"Cochlear
+        Implant Research and Development in the Twenty-first Century: A Critical Update.\",\"authorString\":\"Carlyon
+        RP, Goehring T.\",\"journalTitle\":\"J Assoc Res Otolaryngol\",\"issue\":\"5\",\"journalVolume\":\"22\",\"pubYear\":\"2021\",\"journalIssn\":\"1525-3961;
+        1438-7573; \",\"pageInfo\":\"481-508\",\"pubType\":\"historical article; research
+        support, non-u.s. gov't; review-article; review; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":92,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"doi\"]},\"firstPublicationDate\":\"2021-08-25\",\"firstIndexDate\":\"2021-08-26\"},{\"id\":\"19829970\",\"source\":\"MED\",\"pmid\":\"19829970\",\"pmcid\":\"PMC2740131\",\"fullTextIdList\":{\"fullTextId\":[\"PMC2740131\"]},\"doi\":\"10.1186/1757-1626-2-7462\",\"title\":\"Curing
+        tinnitus with a Cochlear Implant in a patient with unilateral sudden deafness:
+        a case report.\",\"authorString\":\"Kleinjung T, Steffens T, Strutz J, Langguth
+        B.\",\"journalTitle\":\"Cases J\",\"journalVolume\":\"2\",\"pubYear\":\"2009\",\"journalIssn\":\"1757-1626\",\"pageInfo\":\"7462\",\"pubType\":\"journal
+        article; case reports; case-report\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":38,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2009-05-18\",\"firstIndexDate\":\"2009-12-25\"},{\"id\":\"22972065\",\"source\":\"MED\",\"pmid\":\"22972065\",\"pmcid\":\"PMC7156891\",\"fullTextIdList\":{\"fullTextId\":[\"PMC7156891\"]},\"doi\":\"10.1002/14651858.cd003853.pub3\",\"title\":\"Antidepressants
+        for patients with tinnitus.\",\"authorString\":\"Baldo P, Doree C, Molin P,
+        McFerran D, Cecco S.\",\"journalTitle\":\"Cochrane Database Syst Rev\",\"issue\":\"9\",\"pubYear\":\"2012\",\"journalIssn\":\"1469-493x\",\"pageInfo\":\"CD003853\",\"pubType\":\"meta-analysis;
+        systematic review; systematic-review; journal article\",\"isOpenAccess\":\"N\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":68,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2012-09-12\",\"firstIndexDate\":\"2012-09-15\"},{\"id\":\"21735419\",\"source\":\"MED\",\"pmid\":\"21735419\",\"pmcid\":\"PMC6599822\",\"fullTextIdList\":{\"fullTextId\":[\"PMC6599822\"]},\"doi\":\"10.1002/14651858.cd007960.pub2\",\"title\":\"Anticonvulsants
+        for tinnitus.\",\"authorString\":\"Hoekstra CE, Rynja SP, van Zanten GA, Rovers
+        MM.\",\"journalTitle\":\"Cochrane Database Syst Rev\",\"issue\":\"7\",\"pubYear\":\"2011\",\"journalIssn\":\"1469-493x\",\"pageInfo\":\"CD007960\",\"pubType\":\"meta-analysis;
+        systematic review; systematic-review; journal article\",\"isOpenAccess\":\"N\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":53,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2011-07-06\",\"firstIndexDate\":\"2011-07-08\"},{\"id\":\"28890416\",\"source\":\"MED\",\"pmid\":\"28890416\",\"pmcid\":\"PMC7417811\",\"fullTextIdList\":{\"fullTextId\":[\"PMC7417811\"]},\"doi\":\"10.1016/j.neuroimage.2017.09.008\",\"title\":\"Bayesian
+        population receptive field modelling.\",\"authorString\":\"Zeidman P, Silson
+        EH, Schwarzkopf DS, Baker CI, Penny W.\",\"journalTitle\":\"Neuroimage\",\"issue\":\"pt
+        a\",\"journalVolume\":\"180\",\"pubYear\":\"2018\",\"journalIssn\":\"1053-8119;
+        1095-9572; \",\"pageInfo\":\"173-187\",\"pubType\":\"research support, non-u.s.
+        gov't; research-article; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":59,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"Y\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"nct\",\"doi\"]},\"firstPublicationDate\":\"2017-09-08\",\"firstIndexDate\":\"2017-09-11\"},{\"id\":\"30373544\",\"source\":\"MED\",\"pmid\":\"30373544\",\"pmcid\":\"PMC6205781\",\"fullTextIdList\":{\"fullTextId\":[\"PMC6205781\"]},\"doi\":\"10.1186/s12868-018-0452-x\",\"title\":\"27th
+        Annual Computational Neuroscience Meeting (CNS*2018): Part One.\",\"journalTitle\":\"BMC
+        Neurosci\",\"issue\":\"suppl 2\",\"journalVolume\":\"19\",\"pubYear\":\"2018\",\"journalIssn\":\"1471-2202\",\"pageInfo\":\"64\",\"pubType\":\"calendar;
+        conference proceedings\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":1,\"hasReferences\":\"N\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2018-10-29\",\"firstIndexDate\":\"2018-10-31\"},{\"id\":\"20668974\",\"source\":\"MED\",\"pmid\":\"20668974\",\"pmcid\":\"PMC2974939\",\"fullTextIdList\":{\"fullTextId\":[\"PMC2974939\"]},\"doi\":\"10.1007/s12160-010-9213-5\",\"title\":\"The
+        efficacy of auditory perceptual training for tinnitus: a systematic review.\",\"authorString\":\"Hoare
+        DJ, Stacey PC, Hall DA.\",\"journalTitle\":\"Ann Behav Med\",\"issue\":\"3\",\"journalVolume\":\"40\",\"pubYear\":\"2010\",\"journalIssn\":\"0883-6612;
+        1532-4796; \",\"pageInfo\":\"313-324\",\"pubType\":\"research support, non-u.s.
+        gov't; research-article; systematic review; journal article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":57,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2010-12-01\",\"firstIndexDate\":\"2010-12-02\"},{\"id\":\"31912887\",\"source\":\"MED\",\"pmid\":\"31912887\",\"pmcid\":\"PMC6956618\",\"fullTextIdList\":{\"fullTextId\":[\"PMC6956618\"]},\"doi\":\"10.1002/14651858.cd012614.pub2\",\"title\":\"Cognitive
+        behavioural therapy for tinnitus.\",\"authorString\":\"Fuller T, Cima R, Langguth
+        B, Mazurek B, Vlaeyen JW, Hoare DJ.\",\"journalTitle\":\"Cochrane Database
+        Syst Rev\",\"journalVolume\":\"1\",\"pubYear\":\"2020\",\"journalIssn\":\"1469-493x\",\"pageInfo\":\"CD012614\",\"pubType\":\"meta-analysis;
+        research support, non-u.s. gov't; systematic review; systematic-review; journal
+        article\",\"isOpenAccess\":\"N\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":132,\"hasReferences\":\"Y\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"nct\"]},\"firstPublicationDate\":\"2020-01-08\",\"firstIndexDate\":\"2020-01-17\"},{\"id\":\"PMC5592441\",\"source\":\"PMC\",\"pmcid\":\"PMC5592441\",\"fullTextIdList\":{\"fullTextId\":[\"PMC5592441\"]},\"title\":\"26th
+        Annual Computational Neuroscience Meeting (CNS*2017): Part 3\",\"authorString\":\"Newton
+        A, Seidenstein A, McDougal R, P\xE9rez-Cervera A, Huguet G, M-Seara T, Haimerl
+        C, Angulo-Garcia D, Torcini A, Cossart R, Malvache A, Skiker K, Maouene M,
+        Ragognetti G, Lorusso L, Viggiano A, Marcelli A, Senatore R, Parziale A, Stramaglia
+        S, Pellicoro M, Angelini L, Amico E, Aerts H, Cort\xE9s J, Laureys S, Marinazzo
+        D, Stramaglia S, Bassez I, Faes L, Almgren H, Razi A, Van de Steen F, Krebs
+        R, Aerts H, Kanari L, Dlotko P, Scolamiero M, Levi R, Shillcock J, de Kock
+        C, Hess K, Markram H, Ly C, Marsat G, Gillespie T, Sandstr\xF6m M, Abrams
+        M, Grethe J, Martone M, De Gernier R, Solinas S, R\xF6ssert C, Haelterman
+        M, Massar S, Pasquale V, Pastore V, Martinoia S, Massobrio P, Capone C, Tort-Colet
+        N, Sanchez-Vives M, Mattia M, Almasi A, Cloherty S, Grayden D, Wong Y, Ibbotson
+        M, Meffin H, Prince L, Tsaneva-Atanasova K, Mellor J, Mazzoni A, Rosa M, Carpaneto
+        J, Romito L, Priori A, Micera S, Migliore R, Lupascu C, Franchina F, Bologna
+        L, Romani A, Saray S, Van Geit W, K\xE1li S, Thomson A, Mercer A, Lange S,
+        Falck J, Muller E, Sch\xFCrmann F, Todorov D, Capps R, Barnett W, Molkov Y,
+        Devalle F, Paz\xF3 D, Montbri\xF3 E, Mochol G, Azab H, Hayden B, Moreno-Bote
+        R, Balasubramani P, Chakravarthy S, Muddapu V, Gheorghiu M, Mimica B, Withlock
+        J, Mure\u0219an R, Zick J, Schultz K, Blackman R, Chafee M, Netoff T, Roberts
+        N, Nagaraj V, Lamperski A, Netoff T, Grado L, Johnson M, Darrow D, Lonardoni
+        D, Amin H, Di Marco S, Maccione A, Berdondini L, Nieus T, Stimberg M, Goodman
+        D, Nowotny T, Koren V, Dragoi V, Obermayer K, Castro S, Fernandez M, El-Deredy
+        W, Xu K, Maidana J, Orio P, Chen W, Hepburn I, Casalegno F, Devresse A, Ovcharenko
+        A, Pereira F, Delalondre F, De Schutter E, Bratby P, Gallimore A, Klingbeil
+        G, Zamora C, Zang Y, Crotty P, Palmerduca E, Antonietti A, Casellato C, Er\xF6
+        C, D\u2019Angelo E, Gewaltig M, Pedrocchi A, Bytschok I, Dold D, Schemmel
+        J, Meier K, Petrovici M, Shen H, Surace S, Pfister J, Lefebvre B, Marre O,
+        Yger P, Papoutsi A, Park J, Ash R, Smirnakis S, Poirazi P, Felix R, Dimitrov
+        A, Portfors C, Daun S, Toth T, J\u0119drzejewska-Szmek J, Kabbani N, Blackwel
+        K, Moezzi B, Schaworonkow N, Plogmacher L, Goldsworthy M, Hordacre B, McDonnell
+        M, Iannella N, Ridding M, Triesch J, Maex R, Safaryan K, Steuber V, Tang R,
+        Tang Y, Verveyko D, Brazhe A, Verisokin A, Postnov D, G\xFCnay C, Panuccio
+        G, Giugliano M, Prinz A, Varona P, Rabinovich M, Denham J, Ranner T, Cohen
+        N, Reva M, Rebola N, Kirizs T, Nusser Z, DiGregorio D, Mavritsaki E, Rentzelas
+        P, Ukani N, Tomkins A, Yeh C, Bruning W, Fenichel A, Zhou Y, Huang Y, Florescu
+        D, Ortiz C, Richmond P, Lo C, Coca D, Chiang A, Lazar A, Moezzi B, Creaser
+        J, Lin C, Ashwin P, Brown J, Ridler T, Levenstein D, Watson B, Buzs\xE1ki
+        G, Rinzel J, Curtu R, Nguyen A, Assadzadeh S, Robinson P, Sanz-Leon P, Forlim
+        C, de Almeida L, Pinto R, Rodr\xEDguez F, Lareo \xC1, Forlim C, Rodr\xEDguez
+        F, Montero A, Mosqueiro T, Huerta R, Rodriguez F, Changoluisa V, Rodriguez
+        F, Cordeiro V, Ceballos C, Kamiji N, Roque A, Lytton W, Knox A, Rosenthal
+        J, Daun S, Popovych S, Liu L, Wang B, T\xF3th T, Grefkes C, Fink G, Rosjat
+        N, Perez-Trujillo A, Espinal A, Sotelo-Figueroa M, Cruz-Aceves I, Rostro-Gonzalez
+        H, Zapotocky M, Hoskovcov\xE1 M, Kopeck\xE1 J, Ulmanov\xE1 O, R\u016F\u017Ei\u010Dka
+        E, G\xE4rtner M, Duvarci S, Roeper J, Schneider G, Albert S, Schmack K, Remme
+        M, Schreiber S, Migliore M, Lupascu C, Bologna L, Antonel S, Courcol J, Sch\xFCrmann
+        F, \xC7elikok S, Navarro-L\xF3pez E, \u015Eeng\xF6r N, Elibol R, Sengor N,
+        \xD6zdemir M, Li T, Arleo A, Sheynikhovich D, Nakamura A, Shimono M, Song
+        Y, Park S, Choi I, Jeong J, Shin H, Sadeh S, Gleeson P, Angus Silver R, Chatzikalymniou
+        A, Skinner F, Sanchez-Rodriguez L, Sotero R, Hert\xE4g L, Mackwood O, Sprekeler
+        H, Puhlmann S, Weber S, Higgins D, Naumann L, Weber S, Iyer R, Mihalas S,
+        Ticcinelli V, Stankovski T, McClintock P, Stefanovska A, Janji\u0107 P, Solev
+        D, Seifert G, Kocarev L, Steinh\xE4user C, Salmasi M, Glasauer S, Stemmler
+        M, Zhang D, Zhang C, Stepanyants A, Goncharenko J, Kros L, Davey N, de Zeeuw
+        C, Hoebeek F, Sinha A, Adams R, Schmuker M, Psarrou M, Schilstra M, Torben-Nielsen
+        B, Metzner C, Schweikard A, M\xE4ki-Marttunen T, Zurowski B, Marinazzo D,
+        Faes L, Stramaglia S, Jordan H, Stringer S, Gajewska-Dendek E, Suffczy\u0144ski
+        P, Tam N, Zouridakis G, Pollonini L, Tang Y, Asl M, Valizadeh A, Tass P, Nold
+        A, Fan W, Konrad S, Endle H, Vogt J, Tchumatchenko T, Herpich J, Tetzlaff
+        C, Luboeinski J, Nachstedt T, Ciba M, Bahmer A, Thielemann C, Kuebler E, Tauskela
+        J, Thivierge J, Bakker R, Garc\xEDa-Amado M, Evangelio M, Clasc\xE1 F, Tiesinga
+        P, Buckley C, Toyoizumi T, Dubreuil A, Monasson R, Treves A, Spalla D, Rosay
+        S, Kleberg F, Wong W, de Oliveira Floriano B, Matsuo T, Uchida T, Dibenedetto
+        D, Uluda\u011F K, Goodarzinick A, Schmidt M, Hilgetag C, Diesmann M, van Albada
+        S, Fauth M, van Rossum M, Reyes-S\xE1nchez M, Amaducci R, Mu\xF1iz C, Varona
+        P, Elices I, Arroyo D, Levi R, Cohen B, Chow C, Vattikuti S, Bertolotti E,
+        Burioni R, di Volo M, Vezzani A, Menzat B, Vogels T, Wagatsuma N, Saha S,
+        Kapoor R, Kerr R, Wagner J, del Molino L, Yang G, Mejias J, Wang X, Song H,
+        Goodliffe J, Luebke J, Weaver C, Thomas J, Sinha N, Shaju N, Maszczyk T, Jin
+        J, Cash S, Dauwels J, Brandon Westover M, Karimian M, Moerel M, De Weerd P,
+        Burwick T, Westra R, Abeysuriya R, Hadida J, Sotiropoulos S, Jbabdi S, Woolrich
+        M, Bensmail C, Wrobel B, Zhou X, Ji Z, Liu X, Xia Y, Wu S, Wang X, Zhang M,
+        Wu S, Ofer N, Shefi O, Yaari G, Carnevale T, Majumdar A, Sivagnanam S, Yoshimoto
+        K, Smirnova E, Amakhin D, Malkin S, Zaitsev A, Chizhov A, Zaleshina M, Zaleshin
+        A, Barranca V, Zhu G, Skilling Q, Maruyama D, Ognjanovski N, Aton S, Zochowski
+        M, Wu J, Aton S, Rich S, Booth V, Budak M, Dura-Bernal S, Neymotin S, Suter
+        B, Shepherd G, Felton M, Yu A, Boothe D, Oie K, Franaszczuk P, Shuvaev S,
+        Ba\u015Ferdem B, Zador A, Koulakov A, L\xF3pez-Madrona V, Pereda E, Mirasso
+        C, Canals S, Masoli S, Rongala U, Mazzoni A, Spanne A, Jorntell H, Oddo C,
+        Vartanov A, Neklyudova A, Kozlovskiy S, Kiselnikov A, Marakshina J, Tele\u0144czuk
+        M, Tele\u0144czuk B, Destexhe A, Kuokkanen P, Kraemer A, McColgan T, Carr
+        C, Kempter R.\",\"journalTitle\":\"BMC Neurosci\",\"issue\":\"suppl 1\",\"journalVolume\":\"18\",\"pubYear\":\"2017\",\"journalIssn\":\"1471-2202\",\"pubType\":\"abstract\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":0,\"hasReferences\":\"N\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"Y\",\"hasTMAccessionNumbers\":\"Y\",\"tmAccessionTypeList\":{\"accessionType\":[\"gen\",\"doi\"]},\"firstPublicationDate\":\"2017-01-01\",\"firstIndexDate\":\"2017-09-20\"},{\"id\":\"PMC7163932\",\"source\":\"PMC\",\"pmcid\":\"PMC7163932\",\"fullTextIdList\":{\"fullTextId\":[\"PMC7163932\"]},\"title\":\"C\",\"authorString\":\"Davis
+        J, Giles A, Rankin C, Bell J, Kimura H, Uemura T, Kidokoro Y, Lemieux M, Koninck
+        P, Carbone E, Senatore A, Spafford J, Dowie M, Grimsey* N, Glass M, Gillis
+        K, Hunter P, Budgell B, Roy A, Wilson R, Hikosaka O, Esfeld M, Harbecke J,
+        Mitsuhashi T, Takahashi T, Kageyama R, Ohsawa R, Ohtsuka T, Lalley P, Nitabach
+        M, Paton J, Waitzman D, Nattie E, Li A, Tsunoda I, Kobayashi-Warren M, Libbey
+        J, Fujinami R, Kulkarni A, Kellaway L, Kotwal G, Morgen K, Ciufolini M, Nicoletti
+        L, Davis R, Hofer M, Campbell I, Jensen T, Finnerup N, Straub V, Benarroch
+        E, Bronstein A, Nissant A, Bloedel J, Bracha V, Highstein S, Scudder C, Kachur
+        T, Pilgrim D, Andr\xE9 H, Mindell J, Maduke M, Ormond J, Woodin M, Datta S,
+        Eisenstat D, Severinsen K, Jakobsen J, Merrow M, Roenneberg T, Schall J, Vogt
+        B, Morecraft R, Tischkau S, Gerkema M, Buijs R, Lewy A, Hazlerigg D, Yamamoto
+        T, Epstein M, Tischkau S, Ripperger J, Albrecht U, Kramer A, Albrecht U, Ripperger
+        J, Ruggero M, Shannon R, Malmierca M, Smith P, Sodian B, Nieder A, Mast F,
+        Godde B, Hansen T, Gegenfurtner K, Faure P, Allan D, Asoh H, J\xE4nig W, Rybak
+        I, Smith J, Karniel A, Sanguineti V, Mansergh F, R.Wolpaw J, McFarland D,
+        Yamamoto T, Mareschal D, Althaus N, Epstein M, Lee T, Epstein M, Epstein M,
+        Cleland T, Goodwin G, Feuer A, Latash M, Mar\xEDn O, Lucassen P, Boekhoorn
+        K, Francis F, Groenewegen H, Ogawa H, Macefield V, Birznieks I, Biel M.\",\"journalTitle\":\"Encyclopedia
+        of Neuroscience\",\"pubYear\":\"2009\",\"pageInfo\":\"525-928\",\"pubType\":\"chapter-article\",\"isOpenAccess\":\"Y\",\"inEPMC\":\"Y\",\"inPMC\":\"Y\",\"citedByCount\":0,\"hasReferences\":\"N\",\"hasTextMinedTerms\":\"Y\",\"hasDbCrossReferences\":\"N\",\"hasPDF\":\"Y\",\"hasBook\":\"N\",\"hasSuppl\":\"N\",\"hasLabsLinks\":\"N\",\"hasTMAccessionNumbers\":\"N\",\"firstPublicationDate\":\"2009-01-01\",\"firstIndexDate\":\"2020-04-19\"}]}}"
+    headers:
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;charset=UTF-8
+      Date:
+      - Sat, 28 Nov 2026 15:33:38 GMT
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - origin,access-control-request-method,access-control-request-headers,accept-encoding
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+    status:
+      code: 200
+      message: ''
+- request:
+    body: ''
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - eutils.ncbi.nlm.nih.gov
+      user-agent:
+      - python-httpx/0.28.1
+    method: GET
+    uri: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&email=replay%40example.com&id=18587591%2C19829970%2C20668974%2C21541237%2C21735419%2C22428005%2C22476724%2C22972065%2C22993646%2C23390539%2C23633425%2C23639335%2C24892904%2C25067814%2C25069046%2C25478237%2C26901425%2C26976647%2C27871729%2C28890416%2C29802383%2C30373544%2C31912887%2C31958686%2C33206675%2C34432222%2C34435241%2C34665133%2C35718809%2C36227338%2C37130530%2C37130531%2C39559083%2C39649951%2C39681798%2C39685720%2C41440502%2C42651203&retmode=json&tool=ingestion-workflow
+  response:
+    body:
+      string: !!binary |
+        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
+        jf0/ODgiAQA=
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - X-RateLimit-Limit,X-RateLimit-Remaining
+      alt-svc:
+      - clear
+      cache-control:
+      - private
+      content-encoding:
+      - gzip
+      content-security-policy:
+      - upgrade-insecure-requests
+      content-type:
+      - application/json; charset=UTF-8
+      date:
+      - Sat, 28 Nov 2026 15:33:39 GMT
+      ncbi-phid:
+      - 1D325F02E3393F65000023BAA95BE6EA.1.1.m_1
+      ncbi-sid:
+      - AF4CFDD6843DB99C_89BASID
+      referrer-policy:
+      - origin-when-cross-origin
+      server:
+      - Finatra
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      transfer-encoding:
+      - chunked
+      via:
+      - 1.1 google
+      x-ratelimit-limit:
+      - '3'
+      x-ratelimit-remaining:
+      - '2'
+      x-ua-compatible:
+      - IE=Edge
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+version: 1

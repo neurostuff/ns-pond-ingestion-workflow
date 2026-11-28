@@ -18,19 +18,33 @@ class QueryError(ValueError):
 
 
 class Field(str, Enum):
+    """Where the whole query matches."""
+
     TITLE = "title"
     ABSTRACT = "abstract"
     TITLE_ABSTRACT = "title+abstract"
+    # sections of the full text, searched only at Europe PMC
+    TABLE = "table"
+    METHODS = "methods"
+
+
+class TermField(str, Enum):
+    """What one term matches instead of the query's field; searched only at PubMed."""
+
+    MESH = "mesh"
+    PUBLICATION_TYPE = "pubtype"
 
 
 @dataclass(frozen=True)
 class Term:
     text: str
+    field: Optional[TermField] = None
 
 
 @dataclass(frozen=True)
 class Phrase:
     text: str
+    field: Optional[TermField] = None
 
 
 @dataclass(frozen=True)
@@ -90,8 +104,21 @@ OPERATORS = ("AND", "OR", "NOT")
 # Operators of the provider dialects; a query using them would mean different
 # things to different providers.
 _FORBIDDEN = set("[]*?~|+:{}^\\")
-_TOKEN = re.compile(r'\s*(?:(\()|(\))|"([^"]*)("?)|([^\s()"]+))')
-_FIELD_PREFIX = re.compile(r"\s*(title|abstract)\s*:", re.IGNORECASE)
+_TERM_FIELDS = "|".join(field.value for field in TermField)
+_TOKEN = re.compile(
+    rf'\s*(?:(\()|(\))|(?:((?i:{_TERM_FIELDS})):)?(?:"([^"]*)("?)|([^\s()"]+)))'
+)
+_FIELD_PREFIX = re.compile(r"\s*(title|abstract|table|methods)\s*:", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class _Token:
+    kind: str  # "(", ")", "op", "term" or "phrase"
+    value: str
+    field: Optional[TermField] = None
+
+    def is_(self, kind: str, value: Optional[str] = None) -> bool:
+        return self.kind == kind and value in (None, self.value)
 
 
 def parse(text: str, years: Years = DEFAULT_YEARS) -> Query:
@@ -107,37 +134,43 @@ def parse(text: str, years: Years = DEFAULT_YEARS) -> Query:
     parser = _Parser(tokens)
     expr = parser.or_expr()
     if parser.peek() is not None:
-        raise QueryError(f"unexpected {parser.peek()[1]!r}; is a '(' missing?")
+        raise QueryError(f"unexpected {parser.peek().value!r}; is a '(' missing?")
     return Query(expr, field, years)
 
 
-def _tokenize(text: str) -> List[Tuple[str, str]]:
-    tokens: List[Tuple[str, str]] = []
+def _tokenize(text: str) -> List[_Token]:
+    tokens: List[_Token] = []
     position = 0
     while position < len(text):
         match = _TOKEN.match(text, position)
         if match is None:  # only trailing whitespace is left
             break
         position = match.end()
-        opening, closing, phrase, closed, word = match.groups()
+        opening, closing, prefix, phrase, closed, word = match.groups()
+        field = TermField(prefix.lower()) if prefix else None
         if opening:
-            tokens.append(("(", opening))
+            tokens.append(_Token("(", opening))
         elif closing:
-            tokens.append((")", closing))
+            tokens.append(_Token(")", closing))
         elif phrase is not None:
             if not closed:
                 raise QueryError(f'the phrase "{phrase} has no closing quote')
             if not phrase.strip():
                 raise QueryError('an empty phrase "" matches nothing')
             _check_characters(phrase)
-            tokens.append(("phrase", " ".join(phrase.split())))
-        elif word in OPERATORS:
-            tokens.append(("op", word))
+            tokens.append(_Token("phrase", " ".join(phrase.split()), field))
+        elif word in OPERATORS and field is None:
+            tokens.append(_Token("op", word))
         else:
             if word.startswith("-"):
                 raise QueryError(f"write NOT {word[1:]!r} rather than {word!r}")
+            if word.endswith(":") and word[:-1].lower() in {f.value for f in TermField}:
+                raise QueryError(
+                    f"{word} applies to the one term or phrase right after it, with no "
+                    f'space: {word}"Brain Mapping"'
+                )
             _check_characters(word)
-            tokens.append(("term", word))
+            tokens.append(_Token("term", word, field))
     return tokens
 
 
@@ -146,21 +179,26 @@ def _check_characters(text: str) -> None:
     if bad:
         raise QueryError(
             f"{''.join(bad)!r} in {text!r} is not part of the search syntax "
-            '(terms, "phrases", AND, OR, NOT, parentheses, and a leading title: or abstract:)'
+            '(terms, "phrases", AND, OR, NOT, parentheses, a leading title:, abstract:, '
+            'table: or methods:, and mesh: or pubtype: before a term)'
         )
 
 
 class _Parser:
     """or_expr := and_expr (OR and_expr)*;  and_expr := atom ((AND | NOT) atom)*."""
 
-    def __init__(self, tokens: List[Tuple[str, str]]) -> None:
+    def __init__(self, tokens: List[_Token]) -> None:
         self.tokens = tokens
         self.position = 0
 
-    def peek(self) -> Optional[Tuple[str, str]]:
+    def peek(self) -> Optional[_Token]:
         return self.tokens[self.position] if self.position < len(self.tokens) else None
 
-    def take(self) -> Tuple[str, str]:
+    def peek_is(self, kind: str, value: Optional[str] = None) -> bool:
+        token = self.peek()
+        return token is not None and token.is_(kind, value)
+
+    def take(self) -> _Token:
         token = self.peek()
         if token is None:
             raise QueryError("the query ends where a term was expected")
@@ -169,34 +207,35 @@ class _Parser:
 
     def or_expr(self) -> Node:
         operands = [self.and_expr()]
-        while self.peek() == ("op", "OR"):
+        while self.peek_is("op", "OR"):
             self.take()
             operands.append(self.and_expr())
         return operands[0] if len(operands) == 1 else Or(tuple(operands))
 
     def and_expr(self) -> Node:
         operands = [self.atom()]
-        while self.peek() in (("op", "AND"), ("op", "NOT")):
-            _, op = self.take()
+        while self.peek_is("op", "AND") or self.peek_is("op", "NOT"):
+            op = self.take().value
             atom = self.atom()
             operands.append(Not(atom) if op == "NOT" else atom)
         following = self.peek()
-        if following is not None and following[0] in ("term", "phrase", "("):
+        if following is not None and following.kind in ("term", "phrase", "("):
             raise QueryError(
-                f"put AND or OR before {following[1]!r} (operators are upper case), "
+                f"put AND or OR before {following.value!r} (operators are upper case), "
                 "or quote the words as one phrase"
             )
         return operands[0] if len(operands) == 1 else And(tuple(operands))
 
     def atom(self) -> Node:
-        kind, value = self.take()
+        token = self.take()
+        kind, value = token.kind, token.value
         if kind == "term":
-            return Term(value)
+            return Term(value, token.field)
         if kind == "phrase":
-            return Phrase(value)
+            return Phrase(value, token.field)
         if kind == "(":
             inner = self.or_expr()
-            if self.peek() != (")", ")"):
+            if not self.peek_is(")"):
                 raise QueryError("a '(' is never closed")
             self.take()
             return inner
@@ -230,22 +269,57 @@ def _compound(node: Union[And, Or], render, and_: str, or_: str, and_not: str) -
     return out
 
 
+def _terms(node: Node):
+    """Every term and phrase of `node`."""
+    if isinstance(node, (Term, Phrase)):
+        yield node
+        return
+    for child in node.operands if isinstance(node, (And, Or)) else (node.operand,):
+        yield from _terms(child)
+
+
+def _refuse_term_fields(query: Query, provider: str) -> None:
+    """Refuse a `mesh:` or `pubtype:` term: they are said only in PubMed's dialect."""
+    for node in _terms(query.expr):
+        if node.field is TermField.MESH:
+            raise QueryError(f"mesh:{_quoted(node)} is searched only at PubMed, not {provider}")
+        if node.field is TermField.PUBLICATION_TYPE:
+            raise QueryError(
+                f"pubtype:{_quoted(node)} is searched only at PubMed, not {provider}"
+            )
+
+
+def _quoted(node: Union[Term, Phrase]) -> str:
+    return f'"{node.text}"' if isinstance(node, Phrase) else node.text
+
+
+def _refuse_sections(query: Query, provider: str) -> None:
+    """Refuse `table:` and `methods:`: only Europe PMC searches sections of the full text."""
+    if query.field in (Field.TABLE, Field.METHODS):
+        raise QueryError(
+            f"{query.field.value}: is searched only at Europe PMC, not {provider}"
+        )
+
+
 # -- PubMed -------------------------------------------------------------------
 
 _PUBMED_TAGS = {Field.TITLE: "ti", Field.ABSTRACT: "ab", Field.TITLE_ABSTRACT: "tiab"}
+_PUBMED_TERM_TAGS = {TermField.MESH: "mh", TermField.PUBLICATION_TYPE: "pt"}
 
 
 def to_pubmed(query: Query) -> str:
     """An E-utilities `term`, limited to journal articles.
 
-    PubMed evaluates operators left to right, so every nested group is
-    parenthesized.
+    A `mesh:` term is a MeSH heading `[mh]`, its narrower headings included as
+    PubMed's `[Mesh]` does; a `pubtype:` term a publication type `[pt]`. PubMed
+    evaluates operators left to right, so every nested group is parenthesized.
     """
+    _refuse_sections(query, "PubMed")
     tag = _PUBMED_TAGS[query.field]
 
     def render(node: Node) -> str:
         if isinstance(node, (Term, Phrase)):
-            return f'"{node.text}"[{tag}]'
+            return f'"{node.text}"[{_PUBMED_TERM_TAGS.get(node.field, tag)}]'
         return _compound(node, render, " AND ", " OR ", " NOT ")
 
     parts = [_grouped(query.expr, render), '"journal article"[pt]']
@@ -259,6 +333,8 @@ def to_pubmed(query: Query) -> str:
 
 def to_semantic_scholar(query: Query) -> Dict[str, str]:
     """`query` (and `year`) parameters for /graph/v1/paper/search/bulk."""
+    _refuse_term_fields(query, "Semantic Scholar")
+    _refuse_sections(query, "Semantic Scholar")
     if query.field is not Field.TITLE_ABSTRACT:
         raise QueryError(
             f"Semantic Scholar's bulk search matches title and abstract together; "
@@ -301,6 +377,8 @@ def to_openalex(query: Query) -> str:
     Unfiltered, most of what OpenAlex adds over PubMed is preprints, datasets,
     dissertations and peer-review records.
     """
+    _refuse_term_fields(query, "OpenAlex")
+    _refuse_sections(query, "OpenAlex")
 
     def render(node: Node) -> str:
         if isinstance(node, (Term, Phrase)) and "," in node.text:
@@ -325,6 +403,8 @@ def to_sciencedirect(query: Query) -> Dict[str, str]:
     ScienceDirect has no abstract field: title and abstract is searched as `qs`,
     the article's full text (references excluded).
     """
+    _refuse_term_fields(query, "ScienceDirect")
+    _refuse_sections(query, "ScienceDirect")
     if query.field is Field.ABSTRACT:
         raise QueryError(
             "ScienceDirect's search has no abstract field; it searches the title "
@@ -343,3 +423,32 @@ def to_sciencedirect(query: Query) -> Dict[str, str]:
     body = {"title" if query.field is Field.TITLE else "qs": text}
     body["date"] = _years(query.years, "-", "{start}-9999")
     return body
+
+
+# -- Europe PMC -----------------------------------------------------------------
+
+_EUROPEPMC_FIELDS = {
+    Field.TITLE: "TITLE",
+    Field.ABSTRACT: "ABSTRACT",
+    Field.TABLE: "TABLE",
+    Field.METHODS: "METHODS",
+}
+
+
+def to_europepmc(query: Query) -> str:
+    """A `query` for Europe PMC's REST /search, preprints included.
+
+    Title and abstract is searched as the whole record, the full text included
+    where Europe PMC holds it. Europe PMC's parser does not bind AND tighter
+    than OR (`a OR b AND c` requires c), so the query is parenthesized before
+    the years are added, as is every nested group.
+    """
+    _refuse_term_fields(query, "Europe PMC")
+
+    def render(node: Node) -> str:
+        return _boolean_words(node, render)
+
+    section = _EUROPEPMC_FIELDS.get(query.field, "")
+    searched = f"{section + ':' if section else ''}({render(query.expr)})"
+    end = "*" if query.years.end is None else query.years.end
+    return f"{searched} AND PUB_YEAR:[{query.years.start} TO {end}]"

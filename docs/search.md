@@ -7,13 +7,15 @@ reports how the services overlap.
 ```bash
 ingest add --search 'fMRI OR "functional MRI" OR "functional magnetic resonance"' --year 2026
 ingest add --search 'title: fMRI AND memory NOT rats' --year 2025:2026 --provider pubmed --provider openalex
+ingest add --search 'table: MNI OR Talairach' --provider europepmc
+ingest add --search 'mesh:"Brain Mapping" AND mesh:Humans NOT pubtype:Review' --provider pubmed
 ```
 
 | Option | Meaning |
 |---|---|
 | `--search QUERY` | the query, in the syntax below |
 | `--year 2026`, `--year 2025:2026` | publication year, or an inclusive range (see below for what each provider dates by). **`--year` defaults to 1990 onward** (BOLD fMRI began in 1990), through the latest year with hits; give `--year 1980:1989` and so on for earlier work. The range used is printed |
-| `--provider NAME` | repeatable: `pubmed`, `semantic_scholar`, `openalex`, `sciencedirect`. Default: all four |
+| `--provider NAME` | repeatable: `pubmed`, `semantic_scholar`, `openalex`, `sciencedirect`, `europepmc`. Default: all five |
 
 ## Query syntax
 
@@ -25,10 +27,20 @@ ingest add --search 'title: fMRI AND memory NOT rats' --year 2025:2026 --provide
   operator are refused: join them with `AND` or `OR`, or quote them as a phrase.
 - **Parentheses** group: `fMRI AND (memory OR attention)`.
 - **Field**: by default the query matches title and abstract. Begin it with
-  `title:` or `abstract:` to match only there: `title: fMRI OR PET`. A field
-  applies to the whole query.
+  `title:` or `abstract:` to match only there: `title: fMRI OR PET`. Begin it
+  with `table:` or `methods:` to match only that section of the full text
+  (Europe PMC only): `table: MNI OR Talairach`. A field applies to the whole
+  query.
+- **MeSH headings and publication types** (PubMed only): `mesh:` before one
+  term or phrase matches that MeSH heading and the headings under it, as
+  PubMed's `[Mesh]` does; `pubtype:` matches a publication type. They mix with
+  title and abstract terms:
+  `(mesh:"Gray Matter" OR "cortical thickness") AND mesh:Humans NOT (pubtype:Review OR pubtype:"Case Reports")`.
+  Each marks the one term or phrase right after it, with no space; it overrides
+  the query's field for that term.
 
-The characters `[ ] * ? ~ | + : { } ^ \` are refused, as is a leading `-`:
+The characters `[ ] * ? ~ | + : { } ^ \` are refused (`:` except in the
+prefixes above), as is a leading `-`:
 they are operators in some providers' own syntax.
 
 ## What each provider is sent
@@ -41,9 +53,11 @@ The same query, `fMRI OR "functional MRI"` for 2026, becomes:
 | Semantic Scholar (`/graph/v1/paper/search/bulk`) | `query=fMRI \| "functional MRI"`, `year=2026` |
 | OpenAlex (`/works`) | `filter=title_and_abstract.search:(fMRI OR "functional MRI"),type:article,publication_year:2026` |
 | ScienceDirect (`/content/search/sciencedirect`) | `{"qs": "fMRI OR \"functional MRI\"", "date": "2026"}` |
+| Europe PMC (`/europepmc/webservices/rest/search`) | `query=(fMRI OR "functional MRI") AND PUB_YEAR:[2026 TO 2026]` |
 
 The default years, 1990 onward, are sent as `1990:3000[dp]` (PubMed's own
-"to the present"), `year=1990-`, `publication_year:>1989` and `"date": "1990-9999"`.
+"to the present"), `year=1990-`, `publication_year:>1989`, `"date": "1990-9999"`
+and `PUB_YEAR:[1990 TO *]`.
 
 What is searched:
 
@@ -53,6 +67,12 @@ What is searched:
 | Semantic Scholar | title and abstract | refused | refused | all (preprints, conference papers, ...) | its `year` |
 | OpenAlex | `title_and_abstract.search` | `title.search` | `abstract.search` | `type:article` | `publication_year` (the earliest date) |
 | ScienceDirect | full text `qs` | `title` | refused | all of ScienceDirect | its `date` (the issue year) |
+| Europe PMC | the whole record, full text included | `TITLE:` | `ABSTRACT:` | all, preprints included | `PUB_YEAR` |
+
+`table:` and `methods:` are sent to Europe PMC as `TABLE:(...)` and
+`METHODS:(...)`, and refused by the other providers. `mesh:` and `pubtype:`
+terms are sent to PubMed as `"..."[mh]` and `"..."[pt]`, and refused by the
+other providers.
 
 Because each provider dates a work its own way, an article published online
 in December and in print in January can fall in different years at different
@@ -69,6 +89,25 @@ inflated by such articles.
   query and silently ignores the rest: measured 2026-10-15, adding a ninth OR
   term, or a ninth connector's AND or NOT, left the count unchanged. A longer
   query is split into halves of its `OR` clauses (below).
+- Europe PMC searches every field of a record, its full text included where
+  Europe PMC holds one. A section field (`table:`, `methods:`) matches only
+  records with full text. Its parser does not make `AND` bind tighter than
+  `OR`: `"MNI coordinates" OR "Talairach coordinates" OR "peak coordinates" OR
+  "stereotaxic coordinates" AND PUB_YEAR:[1990 TO 3000]` found 12,869, and the
+  same with the phrases parenthesized 41,073 (2026-11-28). So the query is
+  parenthesized as a whole before the years are added, as is every group
+  inside it.
+- Europe PMC's preprints are kept. A section search finds only records whose
+  full text Europe PMC holds, and for a preprint later published in a journal
+  outside PubMed Central the preprint can be the only such record. A
+  preprint's DOI is a preprint server's, so it is registered as the article's
+  preprint DOI; the article meets its version of record when enrichment or
+  another provider finds that DOI or PMID. On 2026-11-28 preprints were 125 of
+  23,390 hits for `table: MNI OR Talairach`, 514 of 35,092 for the `methods:`
+  query of five space names, and 403 of 41,424 for the coordinates query
+  above.
+- Europe PMC records from sources without a DOI, PMID or PMCID (Agricola,
+  EThOS theses, patents) are counted, not registered.
 - OpenAlex separates filters with commas, so a comma in a term or phrase is
   refused for it.
 
@@ -91,6 +130,8 @@ refused at that point, with nothing searched or registered.
 - OpenAlex pages by cursor, 100 works a page, and follows a cursor past the
   first page only for a request with an API key, so `openalex_api_key` is
   required.
+- Europe PMC pages by cursor, 1,000 records a page, until the cursor stops
+  changing. Its count is printed before any provider pages its results.
 - ScienceDirect serves at most 6,000 results of one query and honours at most
   8 connectors. Each query is split until every part fits:
   1. a query with more than 8 connectors into two halves of its `OR` clauses;
@@ -130,6 +171,7 @@ refused at that point, with nothing searched or registered.
 | Semantic Scholar | `semantic_scholar_api_key` (required) |
 | OpenAlex | `openalex_api_key` (required), `openalex_email` |
 | ScienceDirect | `elsevier_api_key` (required) |
+| Europe PMC | none |
 
 ## The report
 
@@ -161,7 +203,7 @@ catalog.
 ```bash
 ingest searches list
 ingest searches manifest 3 --only-found-by sciencedirect
-ingest searches manifest 3 --found-by pubmed --found-by openalex --found-by semantic_scholar --out rest.jsonl
+ingest searches manifest 3 --found-by pubmed --found-by openalex --found-by semantic_scholar --found-by europepmc --out rest.jsonl
 ingest run --manifest rest.jsonl
 ```
 

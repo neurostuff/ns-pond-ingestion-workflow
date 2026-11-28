@@ -1,0 +1,42 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+    method: GET
+    uri: https://www.ebi.ac.uk/europepmc/webservices/rest/search?cursorMark=%2A&format=json&pageSize=1&query=METHODS%3A%28%22MNI+space%22+OR+%22Talairach+space%22+OR+%22MNI+template%22+OR+%22Talairach+atlas%22+OR+%22stereotaxic+space%22%29+AND+PUB_YEAR%3A%5B1990+TO+%2A%5D&resultType=lite
+  response:
+    body:
+      string: '{"version":"6.9","hitCount":35090,"nextCursorMark":"AoIIQL0dTCg1NTU5NDQ0Nw==","nextPageUrl":"https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=METHODS%3A%28%22MNI+space%22+OR+%22Talairach+space%22+OR+%22MNI+template%22+OR+%22Talairach+atlas%22+OR+%22stereotaxic+space%22%29+AND+PUB_YEAR%3A%5B1990+TO+*%5D&cursorMark=AoIIQL0dTCg1NTU5NDQ0Nw%3D%3D&resultType=lite&pageSize=1&format=json","request":{"queryString":"METHODS:(\"MNI
+        space\" OR \"Talairach space\" OR \"MNI template\" OR \"Talairach atlas\"
+        OR \"stereotaxic space\") AND PUB_YEAR:[1990 TO *]","resultType":"lite","cursorMark":"*","pageSize":1,"sort":"","synonym":false},"resultList":{"result":[{"id":"42157226","source":"MED","pmid":"42157226","pmcid":"PMC13390239","fullTextIdList":{"fullTextId":["PMC13390239"]},"doi":"10.1186/s12888-026-08154-2","title":"Meta-analysis
+        of neural correlates of working memory, reward, and emotion processing in
+        major depressive disorder using AES-SDM.","authorString":"Ding H, Lu Y, Hou
+        Y, Chen X, Peng J, Chen X, Li J, Zhang Q.","journalTitle":"BMC Psychiatry","issue":"1","journalVolume":"26","pubYear":"2026","journalIssn":"1471-244x","pageInfo":"543","pubType":"meta-analysis;
+        systematic review; review-article; journal article","isOpenAccess":"Y","inEPMC":"Y","inPMC":"Y","citedByCount":0,"hasReferences":"Y","hasTextMinedTerms":"Y","hasDbCrossReferences":"N","hasPDF":"Y","hasBook":"N","hasSuppl":"Y","hasLabsLinks":"Y","hasTMAccessionNumbers":"Y","tmAccessionTypeList":{"accessionType":["doi"]},"firstPublicationDate":"2026-05-19","firstIndexDate":"2026-05-21"}]}}'
+    headers:
+      Connection:
+      - keep-alive
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json;charset=UTF-8
+      Date:
+      - Sat, 28 Nov 2026 15:32:07 GMT
+      Transfer-Encoding:
+      - chunked
+      Vary:
+      - origin,access-control-request-method,access-control-request-headers,accept-encoding
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+    status:
+      code: 200
+      message: ''
+version: 1
