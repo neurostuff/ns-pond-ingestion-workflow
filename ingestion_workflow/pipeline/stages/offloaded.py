@@ -77,12 +77,9 @@ def _key(value: Any) -> Optional[str]:
 
 
 def parse_keys(record: Mapping[str, Any]) -> Set[str]:
-    """The parse keys a record points at: its coordinate sets' `local_id` and its analyses'
-    `source_table_analysis`."""
+    """The parse keys a record points at: its coordinate sets' `local_id`."""
     named = [_key(s.get("local_id")) for s in record.get("coordinate_sets") or []
              if isinstance(s, dict)]
-    named += [_key(a.get("source_table_analysis")) for a in record.get("analyses") or []
-              if isinstance(a, dict)]
     return {key for key in named if key}
 
 
@@ -502,6 +499,7 @@ class NormalizeStage(_OffloadedStage):
                 raise ModelUnavailable(f"{model.url} serves {served}, not {model.name}")
 
         synced = ctx.catalog.artifacts(sorted({w.article_id for w in works}), "sync")
+        uploads = ctx.catalog.artifacts(sorted({w.article_id for w in works}), "upload")
         parses: Dict[str, Optional[Path]] = {}
 
         def jobs():
@@ -513,7 +511,9 @@ class NormalizeStage(_OffloadedStage):
                 parses[work.article_id] = na.parse_of(ctx.catalog.root, sync)
                 yield work, (ctx.catalog.payload(work.upstream),
                              na.text_of(ctx.catalog.root, sync), work.article_id,
-                             parses[work.article_id], model.name, version)
+                             parses[work.article_id], model.name, version,
+                             list((work.upstream.summary or {}).get("parse_keys") or ()),
+                             na.revision_map(uploads.get(work.article_id, {}).get("")))
 
         store = self.answer_store(ctx)
 

@@ -160,6 +160,27 @@ def _repaired(record: Dict[str, Any], parse: Optional[Parse],
     return None
 
 
+def links_of(record: Dict[str, Any], parse: Parse) -> List[str]:
+    """`record`'s links moved onto `CoordinateSet.analyses`, in place, as it enters the catalog
+    (pondie's `record_links.convert`): the frozen 27B model writes the earlier form, an
+    analysis's `source_table_analysis` and a set's single `analysis`. A created set takes the
+    role `parse` gives its key. A key the parse lacks is kept on a set, so `parse_check`
+    refuses the record for it as before."""
+    from pondie.formats import record_links, values
+
+    named = {values.read(a.get(record_links.OLD_LINK)) for a in record.get("analyses") or []
+             if isinstance(a, dict)}
+    keys = set(parse.keys) | {k for k in named if isinstance(k, str) and k}
+    roles = {}
+    if parse.path is not None:
+        try:
+            held = json.loads(Path(parse.path).read_text("utf-8"))
+            roles = {a.get("key"): a.get("role") for a in held.get("analyses") or []}
+        except (OSError, ValueError):
+            roles = {}
+    return record_links.convert(record, [{"key": k, "role": roles.get(k)} for k in keys])
+
+
 def stamp(record: Dict[str, Any], run: Run, text_sha256: Optional[str]) -> Dict[str, Any]:
     """`record` with the run as its `extraction_metadata`, in place of what the run wrote."""
     held = dict(record.get("extraction_metadata") or {})
@@ -225,11 +246,12 @@ class _Importer:
                            summary={"record_digest": row["record_digest"],
                                     "vocabulary": run.config.get("vocabulary")},
                            run_id=run.run_id)
-        keys = parse_keys(payload)
         if (stage == "evidence" and parse is not None and record is not None and record.ok
                 and carried_from(record, parse, upload)):
             parse = Parse(parse.text_sha256, set(record.summary.get("parse_keys") or ()),
                           parse.path, parse.parse_id)
+        linked = links_of(payload, parse) if parse is not None else []
+        keys = parse_keys(payload)
         why = parse_check(parse, text_sha256, keys)
         if why is None and stage == "evidence":
             why = self.upstream_problem(row, record)
@@ -248,6 +270,8 @@ class _Importer:
                    "coordinate_sets": len(payload.get("coordinate_sets") or [])}
         if fired:
             summary["repaired"] = fired
+        if linked:
+            summary["links"] = linked
         fp = (record_fingerprint(run, text_sha256, keys) if stage == "record"
               else evidence_fingerprint(run, text_sha256, record))
         return Outcome(article_id, stage, run.source, Status.OK, fingerprint=fp,
