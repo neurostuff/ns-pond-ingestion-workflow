@@ -9,7 +9,7 @@ every other normalizer's alone. Where the entries go:
     tasks[].conditions[].name          condition_kind, condition_atom, condition_expansion
     groups[].medical_condition         mondo, onvoc (pondie's entry shape), medical_role
     analyses[].name                    contrast_identity, contrast_kind, contrast_measure, contrast_baseline_type,
-                                       condition_axis (an axis the two sides differ on)
+                                       contrast_direction, condition_axis (an axis the two sides differ on)
     tasks[].name (conditions_check)    conditions_missing: a task whose analyses name conditions
                                        the record does not define
 
@@ -150,7 +150,8 @@ def write_contrasts(record, identities, version):
                    _sidecar.entry("contrast_kind", MAPPED, mapping_tool, value=k["kind"], **common),
                    _sidecar.entry("contrast_measure", MAPPED, mapping_tool, value=k["measure"], **common),
                    _sidecar.entry("contrast_baseline_type", MAPPED, mapping_tool, value=k["baseline_type"],
-                                  **common)]
+                                  **common),
+                   _sidecar.entry("contrast_direction", MAPPED, mapping_tool, value=k["direction"], **common)]
         entries += [_sidecar.entry("condition_axis", MAPPED, mapping_tool, value=a, **common)
                     for a in k["manipulated"]]
         _sidecar.replace(analysis["name"], mapping_tool, entries)

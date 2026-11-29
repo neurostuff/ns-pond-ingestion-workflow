@@ -2,21 +2,22 @@
 (`design.read`). Nothing here is written by a model: the model gives atoms and the task, and the identity, its
 key and its canonical text follow from them.
 
-    identity(structure, task, design) -> {kind, measure, task, family, baseline_type, manipulated, shared,
-                                          target, baseline, complete, key, canonical}
+    identity(structure, task, design) -> {kind, measure, task, family, baseline_type, direction, manipulated,
+                                          shared, target, baseline, complete, key, canonical}
 
 `manipulated` holds the axes whose values differ between the two sides; `shared` the task's context and the axes
 both sides hold at the same values. A side's atoms are the union over its conditions. `complete` is False when the
 design has no atoms for some condition on a side.
 
-Contrast key v2 is (kind, measure, task or family, baseline type) (`key_of`). The manipulated axes are part of the
-identity and of the sidecar, but not of the key: v4's agree with Claude's on 35% of condition pairs.
+Contrast key v3 is (kind, measure, task or family, baseline type, direction) (`key_of`); the direction is
+`structure.DIRECTIONS`'s, against the kind's reference. The manipulated axes are part of the identity and of the
+sidecar, but not of the key: v4's agree with Claude's on 35% of condition pairs.
 """
 from __future__ import annotations
 
 from typing import Dict, List, Optional
 
-KEY_VERSION = "v2"
+KEY_VERSION = "v3"
 #: Kinds whose two sides are conditions, so that the sides' atoms can differ.
 TWO_SIDED = ("condition_vs_condition", "condition_vs_baseline", "group_by_condition", "condition_interaction")
 
@@ -50,7 +51,8 @@ def label_of(task: Optional[str], family: Optional[str]) -> str:
 
 def key_of(identity: dict) -> str:
     return "|".join([KEY_VERSION, identity["kind"], identity["measure"],
-                     label_of(identity["task"], identity["family"]), identity["baseline_type"]])
+                     label_of(identity["task"], identity["family"]), identity["baseline_type"],
+                     identity["direction"]])
 
 
 def _text(side: Dict[str, List[str]], axes) -> str:
@@ -62,8 +64,9 @@ def canonical_of(identity: dict, structure: dict) -> str:
     label, kind = label_of(identity["task"], identity["family"]), identity["kind"]
     target, baseline = identity["target"], identity["baseline"]
     axes = identity["manipulated"] or sorted(target)
-    t = _text(target, axes) or "task"
-    b = _text(baseline, axes) or identity["baseline_type"]
+    reversed_ = identity["direction"] == "baseline>task"
+    t = _text(target, axes) or (identity["baseline_type"] if reversed_ else "task")
+    b = _text(baseline, axes) or ("task" if reversed_ else identity["baseline_type"])
     gt, gb = (" + ".join(structure["groups"][k]) or "?" for k in ("target", "baseline"))
     if kind in ("condition_vs_condition", "condition_vs_baseline", "condition_interaction"):
         said = f"{t} > {b}"
@@ -97,7 +100,8 @@ def identity(structure: dict, task: Optional[str], design: Optional[dict]) -> di
     out = {"kind": kind, "measure": measure_of(structure),
            "task": (design or {}).get("task"), "family": (design or {}).get("family"),
            "task_confidence": (design or {}).get("task_confidence"),
-           "baseline_type": structure["baseline_type"], "manipulated": manipulated,
+           "baseline_type": structure["baseline_type"], "direction": structure["direction"],
+           "manipulated": manipulated,
            "shared": [{"axis": a, "value": v} for a, v in sorted(context | same)],
            "target": {a: sorted(vs) for a, vs in sorted(target.items())},
            "baseline": {a: sorted(vs) for a, vs in sorted(baseline.items())},

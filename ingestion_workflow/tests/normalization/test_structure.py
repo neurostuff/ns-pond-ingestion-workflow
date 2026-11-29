@@ -39,7 +39,49 @@ def test_condition_vs_condition_keeps_the_record_sides():
 def test_fixation_baseline():
     s = one("condition_vs_fixation")
     assert (s["kind"], s["baseline_type"]) == ("condition_vs_baseline", "fixation")
+    assert s["direction"] == "task>baseline"
     assert s["baseline"]["conditions"] == ["cond_fixation"]
+
+
+@pytest.mark.parametrize("case, baseline_type, target", [
+    # oz3r7o66iygj "Deactivations": rest scans minus stimulation scans
+    ("baseline_over_task", "rest", ["cond_rest"]),
+    # pumpjc6ch6sf "Total errors < baseline (fixation cross)"
+    ("task_below_fixation", "fixation", ["cond_fixation"]),
+])
+def test_a_baseline_above_a_task_is_a_baseline_contrast_the_other_way(case, baseline_type, target):
+    s = one(case)
+    assert (s["kind"], s["direction"]) == ("condition_vs_baseline", "baseline>task")
+    assert s["baseline_type"] == baseline_type
+    assert s["target"]["conditions"] == target     # the sides stay as the record states them
+
+
+def test_the_two_halves_of_a_sign_split_against_an_implicit_baseline_have_opposite_directions():
+    # wr6jaaths3gf "Pain-Activated (positive)" and "(negative)": the pain stimuli on one side,
+    # nothing on the other
+    f = CASES["sign_split_against_implicit"]
+    up, down = S.assemble(f["record"], f["parse"])
+    assert (up["kind"], down["kind"]) == ("condition_vs_baseline", "condition_vs_baseline")
+    assert (up["direction"], down["direction"]) == ("task>baseline", "baseline>task")
+    assert S.DIRECTIONS[up["direction"]] == down["direction"]
+    assert up["baseline_type"] == down["baseline_type"] == "implicit"
+
+
+@pytest.mark.parametrize("case, direction", [
+    ("group_by_condition", "patients>controls"),          # patients > elderly controls
+    ("controls_over_patients", "controls>patients"),       # 23rkcnirizs2 "HC > BDD"
+    ("group_difference_one_condition", "none"),            # young > older: no patients
+    ("rest_over_rest", "none"),                            # nvb6yutuceon "EO>EC": no task side
+    ("correlation_negative", "negative"),
+    ("connectivity_correlation", "positive"),
+    ("condition_vs_condition", "none"),                    # two active conditions
+])
+def test_the_direction_is_against_the_kinds_reference(case, direction):
+    assert one(case)["direction"] == direction
+
+
+def test_each_direction_has_one_inverse():
+    assert all(S.DIRECTIONS[S.DIRECTIONS[d]] == d for d in S.DIRECTIONS)
 
 
 def test_a_record_records_read_would_swap_keeps_its_direction():
@@ -159,3 +201,4 @@ def test_every_kind_is_declared():
         for s in S.assemble(f["record"], f["parse"]):
             assert s["kind"] in S.KINDS
             assert s["measure"] in S.MEASURES
+            assert s["direction"] in S.DIRECTIONS
