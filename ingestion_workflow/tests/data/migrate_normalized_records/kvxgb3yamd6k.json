@@ -1,0 +1,1920 @@
+{
+ "article_id": "kvxgb3yamd6k",
+ "labels": {
+  "cond_diagnostic": [
+   "none",
+   "classifier"
+  ],
+  "cond_impression": [
+   "none",
+   "classifier"
+  ],
+  "cond_nondiagnostic": [
+   "none",
+   "classifier"
+  ],
+  "cond_sequencing": [
+   "encoding",
+   "classifier"
+  ]
+ },
+ "normalize_summary": {
+  "asked": 1,
+  "contrasts:keys": 6,
+  "model": "task-design-v4",
+  "read": "record",
+  "record_digest": "70738905dd28d9bb320416938149d8df76a71ae98261c0fced8843377e9a6855",
+  "tasks": 1,
+  "tasks:conditions": 5,
+  "tasks:tasks": 1,
+  "version": "design-193d4225b763",
+  "vocabulary": {
+   "abbreviation_miner": "builtin",
+   "condition_vocabulary": "3.1.0",
+   "mondo": "http://purl.obolibrary.org/obo/mondo/releases/2026-09-01/mondo.owl",
+   "negation_parser": true
+  }
+ },
+ "parse": {
+  "analyses": [
+   {
+    "key": "analysis#bd561c9c8b3dacab",
+    "role": "result"
+   },
+   {
+    "key": "analysis#bb097a04f2666cf4",
+    "role": "result"
+   },
+   {
+    "key": "analysis#1b8853bd8504d63c",
+    "role": "result"
+   },
+   {
+    "key": "analysis#b906ddd8c45510ff",
+    "role": "result"
+   },
+   {
+    "key": "analysis#e092a49151f5db88",
+    "role": "result"
+   },
+   {
+    "key": "analysis#502a7532252e908d",
+    "role": "result"
+   }
+  ]
+ },
+ "read_summary": {
+  "parse_keys": [
+   "analysis#0d02a769a41cc4d1",
+   "analysis#1b8853bd8504d63c",
+   "analysis#41d91e4dce723555",
+   "analysis#b906ddd8c45510ff",
+   "analysis#bb097a04f2666cf4",
+   "analysis#bd561c9c8b3dacab"
+  ]
+ },
+ "record": {
+  "analyses": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Montreal Neurological Institute stereotaxic space",
+     "value_source": "generated"
+    },
+    "defines_regions": [
+     "reg_mpfc"
+    ],
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "Whole-brain, random-effects analysis contrasting impression formation>sequencing, regardless of statement diagnosticity.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "impression formation",
+        "value_source": "generated"
+       },
+       "term": "trm_orienting"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "sequencing",
+        "value_source": "generated"
+       },
+       "term": "trm_orienting"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_whole_brain",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "Impression formation trials were associated with reliably greater activation in dorsal mPFC."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_bd561c9c8b3dacab",
+    "measure": "mea_bold",
+    "model_estimation": "mod_glm",
+    "model_representation_notes": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_theory_of_mind: operation=impression_formation > operation=sequencing",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_theory_of_mind|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "operation",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "Impression formation>sequencing",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "not_reported"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#bd561c9c8b3dacab",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl1"
+    ],
+    "tasks": [
+     "tsk_impression"
+    ]
+   },
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Montreal Neurological Institute stereotaxic space",
+     "value_source": "generated"
+    },
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "The opposite contrast, sequencing>impression formation.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "sequencing",
+        "value_source": "generated"
+       },
+       "term": "trm_orienting"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "impression formation",
+        "value_source": "generated"
+       },
+       "term": "trm_orienting"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_whole_brain",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "The opposite contrast produced differences in post-central gyrus and superior frontal gyrus."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_bb097a04f2666cf4",
+    "measure": "mea_bold",
+    "model_estimation": "mod_glm",
+    "model_representation_notes": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_theory_of_mind: operation=sequencing > operation=impression_formation",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_theory_of_mind|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "operation",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "Sequencing>impression formation",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "not_reported"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#bb097a04f2666cf4",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl1"
+    ],
+    "tasks": [
+     "tsk_impression"
+    ]
+   },
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Montreal Neurological Institute stereotaxic space",
+     "value_source": "generated"
+    },
+    "defines_regions": [
+     "reg_mpfc_diagnostic"
+    ],
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "Diagnostic>nondiagnostic statements, dorsal mPFC result.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "diagnostic",
+        "value_source": "generated"
+       },
+       "term": "trm_diagnosticity"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "nondiagnostic",
+        "value_source": "generated"
+       },
+       "term": "trm_diagnosticity"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_whole_brain",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "Overall activity in dorsal mPFC and right STS/temporal pole was greater for statements that conveyed trait-diagnostic information than statements that were inherently trait-nondiagnostic."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_1b8853bd8504d63c",
+    "measure": "mea_bold",
+    "model_estimation": "mod_glm",
+    "model_representation_notes": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_theory_of_mind: content=diagnostic > content=nondiagnostic",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_theory_of_mind|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "content",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "Dorsal mPFC",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "not_reported"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#1b8853bd8504d63c",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl2"
+    ],
+    "tasks": [
+     "tsk_impression"
+    ]
+   },
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Montreal Neurological Institute stereotaxic space",
+     "value_source": "generated"
+    },
+    "defines_regions": [
+     "reg_sts"
+    ],
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "Diagnostic>nondiagnostic statements, right STS/temporal pole result.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "diagnostic",
+        "value_source": "generated"
+       },
+       "term": "trm_diagnosticity"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "nondiagnostic",
+        "value_source": "generated"
+       },
+       "term": "trm_diagnosticity"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_whole_brain",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "Overall activity in dorsal mPFC and right STS/temporal pole was greater for statements that conveyed trait-diagnostic information than statements that were inherently trait-nondiagnostic."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_b906ddd8c45510ff",
+    "measure": "mea_bold",
+    "model_estimation": "mod_glm",
+    "model_representation_notes": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_theory_of_mind: content=diagnostic > content=nondiagnostic",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_theory_of_mind|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "content",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "Right STS",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "not_reported"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#b906ddd8c45510ff",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl2"
+    ],
+    "tasks": [
+     "tsk_impression"
+    ]
+   },
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Montreal Neurological Institute stereotaxic space",
+     "value_source": "generated"
+    },
+    "defines_regions": [
+     "reg_sts_left"
+    ],
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "Diagnostic>nondiagnostic statements, left STS result.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "diagnostic",
+        "value_source": "generated"
+       },
+       "term": "trm_diagnosticity"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "nondiagnostic",
+        "value_source": "generated"
+       },
+       "term": "trm_diagnosticity"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_whole_brain",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "The differences between diagnostic and nondiagnostic statements in left STS and occipital cortex were due to the greater length of diagnostic statements."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_table2_3",
+    "measure": "mea_bold",
+    "model_estimation": "mod_glm",
+    "model_representation_notes": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_theory_of_mind: content=diagnostic > content=nondiagnostic",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_theory_of_mind|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "content",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "Left STS\u2020",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "not_reported"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl2"
+    ],
+    "tasks": [
+     "tsk_impression"
+    ]
+   },
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Montreal Neurological Institute stereotaxic space",
+     "value_source": "generated"
+    },
+    "defines_regions": [
+     "reg_occipital"
+    ],
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "Diagnostic>nondiagnostic statements, occipital cortex result.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "diagnostic",
+        "value_source": "generated"
+       },
+       "term": "trm_diagnosticity"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "nondiagnostic",
+        "value_source": "generated"
+       },
+       "term": "trm_diagnosticity"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_whole_brain",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "The differences between diagnostic and nondiagnostic statements in left STS and occipital cortex were due to the greater length of diagnostic statements."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_table2_4",
+    "measure": "mea_bold",
+    "model_estimation": "mod_glm",
+    "model_representation_notes": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_theory_of_mind: content=diagnostic > content=nondiagnostic",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_theory_of_mind|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-193d4225b763",
+       "status": "mapped",
+       "value": "content",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "Occipital cortex\u2020",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "not_reported"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl2"
+    ],
+    "tasks": [
+     "tsk_impression"
+    ]
+   }
+  ],
+  "coordinate_sets": [
+   {
+    "analysis": "a_analysis_bd561c9c8b3dacab",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Dorsal mPFC peaks for impression formation>sequencing.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#bd561c9c8b3dacab",
+    "result_kind": {
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_analysis_bb097a04f2666cf4",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Post-central and superior frontal peaks for sequencing>impression formation.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#bb097a04f2666cf4",
+    "result_kind": {
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_analysis_1b8853bd8504d63c",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Dorsal mPFC peaks for diagnostic>nondiagnostic.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#1b8853bd8504d63c",
+    "result_kind": {
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_analysis_b906ddd8c45510ff",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Right STS peaks for diagnostic>nondiagnostic.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#b906ddd8c45510ff",
+    "result_kind": {
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_table2_3",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Left STS peaks for diagnostic>nondiagnostic.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#0d02a769a41cc4d1",
+    "result_kind": {
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_table2_4",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Occipital cortex peaks for diagnostic>nondiagnostic.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#41d91e4dce723555",
+    "result_kind": {
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "groups": [
+   {
+    "acquired_count": {
+     "extraction_status": "extracted",
+     "value": 15,
+     "value_source": "generated"
+    },
+    "age_maximum": {
+     "extraction_status": "extracted",
+     "value": 22.9,
+     "value_source": "generated"
+    },
+    "age_mean": {
+     "extraction_status": "extracted",
+     "value": 19.6,
+     "value_source": "generated"
+    },
+    "age_median": {
+     "extraction_status": "not_reported"
+    },
+    "age_minimum": {
+     "extraction_status": "extracted",
+     "value": 18.4,
+     "value_source": "generated"
+    },
+    "age_standard_deviation": {
+     "extraction_status": "not_reported"
+    },
+    "age_unit": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.age_unit unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "years",
+       "vocabulary": "AgeUnit"
+      }
+     ],
+     "value": "years",
+     "value_source": "generated"
+    },
+    "approached_count": {
+     "extraction_status": "not_reported"
+    },
+    "clinical_characteristics": {
+     "extraction_status": "not_reported"
+    },
+    "consented_count": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Right-handed, native English speakers with no history of neurological problems.",
+     "value_source": "generated"
+    },
+    "diagnostic_system": {
+     "extraction_status": "not_reported"
+    },
+    "education_summary": {
+     "extraction_status": "not_reported"
+    },
+    "enrolled_count": {
+     "extraction_status": "not_reported"
+    },
+    "excluded_count": {
+     "extraction_status": "not_reported"
+    },
+    "exclusion_criteria": {
+     "extraction_status": "not_reported"
+    },
+    "handedness_distribution": [
+     {
+      "category": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.handedness_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "RIGHT",
+         "vocabulary": "HandednessCategory"
+        }
+       ],
+       "value": "right-handed",
+       "value_source": "generated"
+      },
+      "count": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "extraction_status": "extracted",
+       "value": 100,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "inclusion_criteria": {
+     "extraction_status": "extracted",
+     "value": [
+      "Right-handed",
+      "Native English speakers",
+      "No history of neurological problems"
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "grp_participants",
+    "medical_condition": {
+     "extraction_status": "not_reported"
+    },
+    "medication_status": {
+     "extraction_status": "not_reported"
+    },
+    "medications": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Participants",
+     "value_source": "generated"
+    },
+    "population_characteristics": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_dates": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_method": {
+     "extraction_status": "not_reported"
+    },
+    "sample_overlap_count": {
+     "extraction_status": "not_reported"
+    },
+    "sample_source": {
+     "extraction_status": "extracted",
+     "value": "recruited",
+     "value_source": "generated"
+    },
+    "sample_source_reference": {
+     "extraction_status": "not_reported"
+    },
+    "sex_distribution": [
+     {
+      "category": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "FEMALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "female",
+       "value_source": "generated"
+      },
+      "count": {
+       "extraction_status": "extracted",
+       "value": 11,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "extraction_status": "not_reported"
+      },
+      "reporting_framework": {
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "socioeconomic_status_summary": {
+     "extraction_status": "not_reported"
+    },
+    "species": {
+     "extraction_status": "extracted",
+     "value": "human",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "tasks": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "conditions": [
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Use the statement to generate an opinion about the person or object; participants were told their opinion would later be measured.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_impression",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "impression formation from face statements",
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "impression_formation",
+         "vocabulary": "condition atom: operation"
+        }
+       ],
+       "value": "impression formation",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Encode the order in which statements were paired with each target; participants were told their memory for sequences would later be tested.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_sequencing",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "statement sequence encoding",
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "sequencing",
+         "vocabulary": "condition atom: operation"
+        }
+       ],
+       "value": "sequencing",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Statements describing actions normed to imply one of 24 personality traits; positive and negative statements were collapsed in the reported analyses.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_diagnostic",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "diagnostic trait statements",
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "diagnostic",
+         "vocabulary": "condition atom: content"
+        }
+       ],
+       "value": "diagnostic",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "extracted",
+       "value": [
+        "Trait-diagnostic actions"
+       ],
+       "value_source": "generated"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Statements conveying no information usable to form an impression of a person.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_nondiagnostic",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "nondiagnostic trait statements",
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "nondiagnostic",
+         "vocabulary": "condition atom: content"
+        }
+       ],
+       "value": "nondiagnostic",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "extracted",
+       "value": [
+        "Trait-nondiagnostic actions"
+       ],
+       "value_source": "generated"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "fixation",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Passive viewing of a fixation crosshair during interstimulus intervals.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_fixation",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "fixation",
+         "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "fixation",
+         "vocabulary": "ns-pond condition kind"
+        }
+       ],
+       "value": "fixation",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Face-statement pairs were presented for 5500 ms with a variable 500\u20139500 ms fixation interval. Two runs each contained 60 impression formation and 60 sequencing trials. Each face was consistently associated with one orienting task and presented with five positive diagnostic, five negative diagnostic and five nondiagnostic statements. Practice preceded each run.",
+     "value_source": "generated"
+    },
+    "design_type": {
+     "extraction_status": "extracted",
+     "value": "event_related",
+     "value_source": "generated"
+    },
+    "instructions": {
+     "extraction_status": "extracted",
+     "value": "Form an impression on impression formation trials and encode statement order on sequencing trials. The promised later opinion and sequence tests were not administered.",
+     "value_source": "generated"
+    },
+    "local_id": "tsk_impression",
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "label": "Theory of Mind Task",
+       "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "tct_theory_of_mind",
+       "vocabulary": "astra canonical task"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "social_cognition_and_games",
+       "vocabulary": "astra task family"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "medium",
+       "vocabulary": "ns-pond task confidence"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+       "method": "task-design-v4, condition vocabulary 3.1.0; from model term 'orienting task'",
+       "status": "mapped",
+       "value": "operation",
+       "vocabulary": "ns-pond task factor"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+       "method": "task-design-v4, condition vocabulary 3.1.0; from model term 'statement diagnosticity'",
+       "status": "mapped",
+       "value": "content",
+       "vocabulary": "ns-pond task factor"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "faces",
+       "vocabulary": "condition context: stimulus"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "words",
+       "vocabulary": "condition context: stimulus"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-193d4225b763",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "visual",
+       "vocabulary": "condition context: modality"
+      }
+     ],
+     "value": "Impression formation and sequencing",
+     "value_source": "generated"
+    },
+    "performance_measures": {
+     "extraction_status": "extracted",
+     "value": [
+      "No opinion or sequence memory tests were administered."
+     ],
+     "value_source": "generated"
+    },
+    "presentation_software": {
+     "extraction_status": "extracted",
+     "value": "PsyScope",
+     "value_source": "generated"
+    },
+    "references": {
+     "extraction_status": "extracted",
+     "value": [
+      "Hastie and Kumar, 1979",
+      "Hamilton et al., 1980, 1989",
+      "Srull and Wyer, 1989",
+      "Wyer et al., 1984",
+      "Mitchell et al., 2004, 2005"
+     ],
+     "value_source": "generated"
+    },
+    "response_modality": {
+     "extraction_status": "extracted",
+     "value": [
+      "covert_response"
+     ],
+     "value_source": "generated"
+    },
+    "stimuli": {
+     "extraction_status": "extracted",
+     "value": [
+      "360 trait-diagnostic statements, 15 per each of 24 personality traits",
+      "60 trait-nondiagnostic statements",
+      "16 faces of Caucasian males photographed against a blue background",
+      "Form Impression and Remember Order cues",
+      "Fixation crosshair"
+     ],
+     "value_source": "generated"
+    },
+    "stimulus_content": {
+     "extraction_status": "not_reported"
+    },
+    "stimulus_modality": {
+     "extraction_status": "extracted",
+     "value": [
+      "visual"
+     ],
+     "value_source": "generated"
+    }
+   }
+  ]
+ },
+ "revisions": [
+  {
+   "added": [],
+   "carries_all": true,
+   "map": {
+    "analysis#0d02a769a41cc4d1": [
+     "analysis#e092a49151f5db88"
+    ],
+    "analysis#1b8853bd8504d63c": [
+     "analysis#1b8853bd8504d63c"
+    ],
+    "analysis#41d91e4dce723555": [
+     "analysis#502a7532252e908d"
+    ],
+    "analysis#b906ddd8c45510ff": [
+     "analysis#b906ddd8c45510ff"
+    ],
+    "analysis#bb097a04f2666cf4": [
+     "analysis#bb097a04f2666cf4"
+    ],
+    "analysis#bd561c9c8b3dacab": [
+     "analysis#bd561c9c8b3dacab"
+    ]
+   },
+   "parse_id": "4128776d5c063a2c992dbbf22166b973c3efa30fcab538d958836ea28c04e9a9",
+   "revised_text_sha256": "c57f286dad641c1b3c1420cc91939ee908bacbc4877bad729e7525baecae7689",
+   "revision_of": "9577d498ab7b252c8bec8d4359dcfdd5661d7433db40fc16fe3321af42285640",
+   "text": "same",
+   "verdicts": {
+    "accept": 4,
+    "edit": 2
+   }
+  }
+ ],
+ "upload_status": "ok"
+}
