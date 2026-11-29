@@ -1,0 +1,4671 @@
+{
+ "article_id": "aohy22lmmwf4",
+ "labels": {
+  "cond_other": [
+   "none",
+   "claude routed"
+  ],
+  "cond_self": [
+   "decision",
+   "claude routed"
+  ]
+ },
+ "normalize_summary": {
+  "asked": 0,
+  "contrasts:keys": 2,
+  "model": "task-design-v4",
+  "read": "evidence",
+  "record_digest": "9ebce688a5b8fffd755618a4fe983bd22ce52449c558ced695228907261b6d75",
+  "tasks": 1,
+  "tasks:conditions": 3,
+  "tasks:tasks": 1,
+  "version": "design-f9ce6b6cab4a",
+  "vocabulary": {
+   "abbreviation_miner": "builtin",
+   "condition_vocabulary": "3.1.0",
+   "mondo": "http://purl.obolibrary.org/obo/mondo/releases/2026-09-01/mondo.owl",
+   "negation_parser": true
+  }
+ },
+ "parse": {
+  "analyses": [
+   {
+    "anchor_kind": null,
+    "cells": [
+     {
+      "column_group": 0,
+      "row": 2
+     },
+     {
+      "column_group": 0,
+      "row": 3
+     },
+     {
+      "column_group": 0,
+      "row": 4
+     },
+     {
+      "column_group": 0,
+      "row": 6
+     },
+     {
+      "column_group": 0,
+      "row": 7
+     },
+     {
+      "column_group": 0,
+      "row": 8
+     },
+     {
+      "column_group": 0,
+      "row": 9
+     },
+     {
+      "column_group": 0,
+      "row": 10
+     },
+     {
+      "column_group": 0,
+      "row": 11
+     },
+     {
+      "column_group": 0,
+      "row": 12
+     },
+     {
+      "column_group": 0,
+      "row": 14
+     },
+     {
+      "column_group": 0,
+      "row": 15
+     },
+     {
+      "column_group": 0,
+      "row": 17
+     },
+     {
+      "column_group": 0,
+      "row": 18
+     },
+     {
+      "column_group": 0,
+      "row": 19
+     },
+     {
+      "column_group": 0,
+      "row": 20
+     },
+     {
+      "column_group": 0,
+      "row": 21
+     },
+     {
+      "column_group": 0,
+      "row": 23
+     },
+     {
+      "column_group": 0,
+      "row": 24
+     },
+     {
+      "column_group": 0,
+      "row": 25
+     }
+    ],
+    "coordinate_space": "TAL",
+    "derived_from": null,
+    "description": null,
+    "from_prior_study": false,
+    "key": "analysis#98bb7e0caa0dd2b5",
+    "name": "Self Owned > Other Owned",
+    "name_is_printed": null,
+    "origin": "table",
+    "points": [
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       4.0,
+       -3.0,
+       50.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 2,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 13.39
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -2.0,
+       8.0,
+       38.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 3,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 9.39
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -42.0,
+       -3.0,
+       9.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 4,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 9.26
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       36.0,
+       -9.0,
+       59.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 6,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 10.83
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       42.0,
+       -13.0,
+       56.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 7,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.42
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       51.0,
+       -26.0,
+       53.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 8,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 10.24
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -46.0,
+       -35.0,
+       46.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 9,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 9.84
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -50.0,
+       -27.0,
+       46.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 10,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.8
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -65.0,
+       -20.0,
+       19.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 11,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 7.95
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       60.0,
+       -20.0,
+       18.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 12,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.26
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       48.0,
+       6.0,
+       0.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 14,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.15
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       55.0,
+       10.0,
+       -4.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 15,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.84
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       0.0,
+       -69.0,
+       -22.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 17,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.85
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       4.0,
+       -68.0,
+       -10.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 18,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.14
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -28.0,
+       -67.0,
+       -22.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 19,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 11.47
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       24.0,
+       -63.0,
+       -22.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 20,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.54
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       42.0,
+       -52.0,
+       -21.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 21,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.22
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -28.0,
+       2.0,
+       0.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 23,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.11
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -10.0,
+       0.0,
+       4.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 24,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.94
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       2.0,
+       -19.0,
+       10.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 25,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.36
+       }
+      ]
+     }
+    ],
+    "prior_study_evidence": null,
+    "role": "result",
+    "role_confidence": 0.9997685551643372,
+    "role_source": "role-decision@v1+eb7ad21cbdab",
+    "space_as_printed": null,
+    "space_basis": null,
+    "split": null,
+    "statistic": "t",
+    "statistic_df": null,
+    "table_id": "1",
+    "text_spans": null,
+    "thresholds": null
+   },
+   {
+    "anchor_kind": null,
+    "cells": [
+     {
+      "column_group": 0,
+      "row": 29
+     },
+     {
+      "column_group": 0,
+      "row": 30
+     },
+     {
+      "column_group": 0,
+      "row": 31
+     },
+     {
+      "column_group": 0,
+      "row": 32
+     },
+     {
+      "column_group": 0,
+      "row": 33
+     },
+     {
+      "column_group": 0,
+      "row": 34
+     },
+     {
+      "column_group": 0,
+      "row": 35
+     },
+     {
+      "column_group": 0,
+      "row": 36
+     },
+     {
+      "column_group": 0,
+      "row": 37
+     },
+     {
+      "column_group": 0,
+      "row": 38
+     },
+     {
+      "column_group": 0,
+      "row": 39
+     },
+     {
+      "column_group": 0,
+      "row": 41
+     },
+     {
+      "column_group": 0,
+      "row": 42
+     },
+     {
+      "column_group": 0,
+      "row": 43
+     },
+     {
+      "column_group": 0,
+      "row": 44
+     },
+     {
+      "column_group": 0,
+      "row": 45
+     },
+     {
+      "column_group": 0,
+      "row": 47
+     },
+     {
+      "column_group": 0,
+      "row": 48
+     },
+     {
+      "column_group": 0,
+      "row": 50
+     },
+     {
+      "column_group": 0,
+      "row": 51
+     },
+     {
+      "column_group": 0,
+      "row": 52
+     },
+     {
+      "column_group": 0,
+      "row": 53
+     },
+     {
+      "column_group": 0,
+      "row": 54
+     },
+     {
+      "column_group": 0,
+      "row": 55
+     },
+     {
+      "column_group": 0,
+      "row": 56
+     },
+     {
+      "column_group": 0,
+      "row": 57
+     },
+     {
+      "column_group": 0,
+      "row": 58
+     },
+     {
+      "column_group": 0,
+      "row": 59
+     },
+     {
+      "column_group": 0,
+      "row": 60
+     },
+     {
+      "column_group": 0,
+      "row": 62
+     }
+    ],
+    "coordinate_space": "TAL",
+    "derived_from": null,
+    "description": null,
+    "from_prior_study": false,
+    "key": "analysis#f1cc5d9f37a651a2",
+    "name": "Other Owned > Self Owned",
+    "name_is_printed": null,
+    "origin": "table",
+    "points": [
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -44.0,
+       8.0,
+       49.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 29,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.17
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -24.0,
+       29.0,
+       41.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 30,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 9.1
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       28.0,
+       29.0,
+       32.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 31,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.22
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       24.0,
+       33.0,
+       44.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 32,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.01
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       36.0,
+       25.0,
+       39.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 33,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.73
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       6.0,
+       31.0,
+       6.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 34,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 4.94
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       10.0,
+       46.0,
+       -7.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 35,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.7
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       18.0,
+       49.0,
+       10.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 36,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.06
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       10.0,
+       54.0,
+       27.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 37,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 7.26
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -6.0,
+       54.0,
+       -6.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 38,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.25
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -4.0,
+       57.0,
+       5.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 39,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.68
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       50.0,
+       -70.0,
+       29.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 41,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.63
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -12.0,
+       -55.0,
+       21.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 42,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.43
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -4.0,
+       -44.0,
+       43.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 43,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 9.04
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -2.0,
+       -63.0,
+       14.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 44,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.08
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       42.0,
+       -11.0,
+       23.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 45,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.77
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       53.0,
+       -69.0,
+       11.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 47,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.46
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -44.0,
+       -51.0,
+       25.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 48,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.01
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -42.0,
+       -65.0,
+       25.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 50,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 7.65
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -57.0,
+       -59.0,
+       23.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 51,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.81
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       55.0,
+       -59.0,
+       23.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 52,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 7.43
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -53.0,
+       -49.0,
+       1.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 53,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.96
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       30.0,
+       -49.0,
+       1.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 54,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.25
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -61.0,
+       -46.0,
+       4.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 55,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 7.35
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -22.0,
+       -45.0,
+       -4.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 56,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.77
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -61.0,
+       -27.0,
+       -2.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 57,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.99
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       51.0,
+       -14.0,
+       -11.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 58,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.39
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       57.0,
+       -6.0,
+       10.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 59,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.54
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -40.0,
+       5.0,
+       -14.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 60,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.39
+       }
+      ]
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "column_group": 0,
+      "coordinates": [
+       -34.0,
+       -9.0,
+       -16.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 62,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.3
+       }
+      ]
+     }
+    ],
+    "prior_study_evidence": null,
+    "role": "result",
+    "role_confidence": 0.999842643737793,
+    "role_source": "role-decision@v1+eb7ad21cbdab",
+    "space_as_printed": null,
+    "space_basis": null,
+    "split": null,
+    "statistic": "t",
+    "statistic_df": null,
+    "table_id": "1",
+    "text_spans": null,
+    "thresholds": null
+   }
+  ]
+ },
+ "read_summary": {
+  "analyses": 2,
+  "coordinate_sets": 2,
+  "parse_keys": [
+   "analysis#98bb7e0caa0dd2b5",
+   "analysis#f1cc5d9f37a651a2"
+  ],
+  "record_digest": "9ebce688a5b8fffd755618a4fe983bd22ce52449c558ced695228907261b6d75",
+  "text_sha256": "ff081ff1f6cb1d1ba09e2a948918175df446307dc35db815f8e4cbbe31025a72"
+ },
+ "record": {
+  "analyses": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 29285,
+          "start_char": 29224,
+          "text": "Coordinates are from the Talairach and Tournoux (1988) atlas."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "TAL",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Talairach and Tournoux (1988) atlas",
+     "value_source": "generated"
+    },
+    "defines_regions": [
+     "reg_sfg_cacc",
+     "reg_smg_l",
+     "reg_smg_r",
+     "reg_li"
+    ],
+    "definition": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 21187,
+          "start_char": 21087,
+          "text": "First, we explored brain regions, in which BOLD signal was greater for owned than not-owned objects."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Brain regions in which BOLD signal was greater for owned than not-owned objects.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "evidence": {
+         "sets": [
+          {
+           "source": "retriever",
+           "spans": [
+            {
+             "end_char": 21187,
+             "start_char": 21087,
+             "text": "First, we explored brain regions, in which BOLD signal was greater for owned than not-owned objects."
+            }
+           ]
+          }
+         ],
+         "status": "present"
+        },
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "evidence": {
+         "status": "not_applicable"
+        },
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "evidence": {
+         "sets": [
+          {
+           "source": "retriever",
+           "spans": [
+            {
+             "end_char": 22773,
+             "start_char": 22624,
+             "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+            }
+           ]
+          }
+         ],
+         "status": "present"
+        },
+        "extraction_status": "extracted",
+        "value": "Self Owned",
+        "value_source": "generated"
+       },
+       "term": "trm_ownership"
+      },
+      {
+       "direction": {
+        "evidence": {
+         "sets": [
+          {
+           "source": "retriever",
+           "spans": [
+            {
+             "end_char": 21187,
+             "start_char": 21087,
+             "text": "First, we explored brain regions, in which BOLD signal was greater for owned than not-owned objects."
+            }
+           ]
+          }
+         ],
+         "status": "present"
+        },
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "evidence": {
+         "status": "not_applicable"
+        },
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "evidence": {
+         "sets": [
+          {
+           "source": "retriever",
+           "spans": [
+            {
+             "end_char": 22773,
+             "start_char": 22624,
+             "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+            }
+           ]
+          }
+         ],
+         "status": "present"
+        },
+        "extraction_status": "extracted",
+        "value": "Other Owned",
+        "value_source": "generated"
+       },
+       "term": "trm_ownership"
+      }
+     ],
+     "kind": {
+      "evidence": {
+       "sets": [
+        {
+         "source": "retriever",
+         "spans": [
+          {
+           "end_char": 21187,
+           "start_char": 21087,
+           "text": "First, we explored brain regions, in which BOLD signal was greater for owned than not-owned objects."
+          }
+         ]
+        }
+       ],
+       "status": "present"
+      },
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 22587,
+            "start_char": 22522,
+            "text": "Brain Region .\tCoordinates .\tCoordinates .\tCoordinates .\tt .\tBA ."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 19,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_montecarlo",
+    "interpretations": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 36041,
+          "start_char": 35955,
+          "text": "This suggests that activation in this network is specific to self-object associations."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "This suggests that activation in this network is specific to self-object associations."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_98bb7e0caa0dd2b5",
+    "measure": "mea_bold",
+    "model_estimation": "mod_group",
+    "model_representation_notes": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 16757,
+          "start_char": 16619,
+          "text": "Functional data were then transformed into a standard anatomical space (2-mm isotropic voxels) based on the ICBM 152 brain template (MNI)."
+         },
+         {
+          "end_char": 17332,
+          "start_char": 17144,
+          "text": "This analysis was performed individually for each participant, and resulting contrast images were subsequently entered in a second-level analysis, treating participants as a random effect."
+         },
+         {
+          "end_char": 18254,
+          "start_char": 18059,
+          "text": "Functional data were then transformed into a standard anatomical space (3 mm isotropic voxels) based on the ICBM 152 brain template (MNI), which approximates Talairach and Tournoux's atlas space."
+         },
+         {
+          "end_char": 18714,
+          "start_char": 18594,
+          "text": "These individual contrast images were then submitted to a second-level, random-effects analysis to obtain mean t images."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "The paper reports two preprocessing descriptions with different normalization voxel sizes (2 mm and 3 mm). The second-level random-effects model is described, but its covariance specification is not given.",
+     "value_source": "generated"
+    },
+    "name": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 22773,
+          "start_char": 22624,
+          "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_self_referential: referent=self > referent=other",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_self_referential|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "referent",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "Self Owned > Other Owned",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 21396,
+          "start_char": 21188,
+          "text": "This contrast revealed a network of areas including a large cluster of voxels on the medial surface of the superior frontal gyrus (SFG; BA 6) extending dorsally to a caudal region of the ACC (cACC; BA 24/32)."
+         },
+         {
+          "end_char": 21619,
+          "start_char": 21397,
+          "text": "In addition, activation was also observed in left insula (including frontal operculum), bilateral regions of the anterior inferior parietal lobe (BA 2, 40), and right superior temporal cortex (BA 22) (see Figure 1A and B)."
+         },
+         {
+          "end_char": 21795,
+          "start_char": 21620,
+          "text": "Significant BOLD increases were also observed in the cerebellum and in subcortical structures (e.g., bilateral thalamus, left putamen, left globus pallidus; see Table 1, top)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 21086,
+          "start_char": 20973,
+          "text": "To explore differences in brain activation to owned and not-owned objects, two specific contrasts were conducted."
+         },
+         {
+          "end_char": 21187,
+          "start_char": 21087,
+          "text": "First, we explored brain regions, in which BOLD signal was greater for owned than not-owned objects."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.prespecification unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "exploratory",
+       "vocabulary": "Prespecification"
+      }
+     ],
+     "value": "exploratory",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 22773,
+          "start_char": 22624,
+          "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "analysis#98bb7e0caa0dd2b5",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 18593,
+          "start_char": 18337,
+          "text": "For each participant, a general linear model specifying task effects (modeled with a function for the hemodynamic response) and runs (modeled as constants) was used to compute parameter estimates (\u03b2) and t contrast images for each comparison at each voxel."
+         },
+         {
+          "end_char": 21187,
+          "start_char": 21087,
+          "text": "First, we explored brain regions, in which BOLD signal was greater for owned than not-owned objects."
+         },
+         {
+          "end_char": 21795,
+          "start_char": 21620,
+          "text": "Significant BOLD increases were also observed in the cerebellum and in subcortical structures (e.g., bilateral thalamus, left putamen, left globus pallidus; see Table 1, top)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl1"
+    ],
+    "tasks": [
+     "tsk_ownership"
+    ]
+   },
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 29285,
+          "start_char": 29224,
+          "text": "Coordinates are from the Talairach and Tournoux (1988) atlas."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "TAL",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Talairach and Tournoux (1988) atlas",
+     "value_source": "generated"
+    },
+    "definition": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 29643,
+          "start_char": 29527,
+          "text": "The second contrast examined brain regions showing greater BOLD signal for other-owned relative to self-owned items."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Brain regions showing greater BOLD signal for other-owned relative to self-owned items.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "evidence": {
+         "sets": [
+          {
+           "source": "retriever",
+           "spans": [
+            {
+             "end_char": 29643,
+             "start_char": 29527,
+             "text": "The second contrast examined brain regions showing greater BOLD signal for other-owned relative to self-owned items."
+            }
+           ]
+          }
+         ],
+         "status": "present"
+        },
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "evidence": {
+         "status": "not_applicable"
+        },
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "evidence": {
+         "sets": [
+          {
+           "source": "retriever",
+           "spans": [
+            {
+             "end_char": 24100,
+             "start_char": 23951,
+             "text": "Other Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned"
+            }
+           ]
+          }
+         ],
+         "status": "present"
+        },
+        "extraction_status": "extracted",
+        "value": "Other Owned",
+        "value_source": "generated"
+       },
+       "term": "trm_ownership"
+      },
+      {
+       "direction": {
+        "evidence": {
+         "sets": [
+          {
+           "source": "retriever",
+           "spans": [
+            {
+             "end_char": 29643,
+             "start_char": 29527,
+             "text": "The second contrast examined brain regions showing greater BOLD signal for other-owned relative to self-owned items."
+            }
+           ]
+          }
+         ],
+         "status": "present"
+        },
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "evidence": {
+         "status": "not_applicable"
+        },
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "evidence": {
+         "sets": [
+          {
+           "source": "retriever",
+           "spans": [
+            {
+             "end_char": 24100,
+             "start_char": 23951,
+             "text": "Other Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned"
+            }
+           ]
+          }
+         ],
+         "status": "present"
+        },
+        "extraction_status": "extracted",
+        "value": "Self Owned",
+        "value_source": "generated"
+       },
+       "term": "trm_ownership"
+      }
+     ],
+     "kind": {
+      "evidence": {
+       "sets": [
+        {
+         "source": "retriever",
+         "spans": [
+          {
+           "end_char": 29643,
+           "start_char": 29527,
+           "text": "The second contrast examined brain regions showing greater BOLD signal for other-owned relative to self-owned items."
+          }
+         ]
+        }
+       ],
+       "status": "present"
+      },
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 22587,
+            "start_char": 22522,
+            "text": "Brain Region .\tCoordinates .\tCoordinates .\tCoordinates .\tt .\tBA ."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 19,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_montecarlo",
+    "interpretations": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 30716,
+          "start_char": 30546,
+          "text": "What makes the current pattern of cortical midline activity particularly interesting is that in the deactivation observed was significantly greater for self-owned events."
+         },
+         {
+          "end_char": 30921,
+          "start_char": 30717,
+          "text": "This finding is therefore in direct opposition to the pattern of CMS activation observed in previous studies investigating the neural correlates of self-referential processing (e.g., Kelley et al., 2002)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "The deactivation observed was significantly greater for self-owned events.",
+      "This finding is therefore in direct opposition to the pattern of CMS activation observed in previous studies investigating the neural correlates of self-referential processing."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_f1cc5d9f37a651a2",
+    "measure": "mea_bold",
+    "model_estimation": "mod_group",
+    "model_representation_notes": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 16757,
+          "start_char": 16619,
+          "text": "Functional data were then transformed into a standard anatomical space (2-mm isotropic voxels) based on the ICBM 152 brain template (MNI)."
+         },
+         {
+          "end_char": 18254,
+          "start_char": 18059,
+          "text": "Functional data were then transformed into a standard anatomical space (3 mm isotropic voxels) based on the ICBM 152 brain template (MNI), which approximates Talairach and Tournoux's atlas space."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "The paper reports two preprocessing descriptions with different normalization voxel sizes (2 mm and 3 mm).",
+     "value_source": "generated"
+    },
+    "name": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 24100,
+          "start_char": 23951,
+          "text": "Other Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned"
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_self_referential: referent=other > referent=self",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_self_referential|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "referent",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "Other Owned > Self Owned",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 29773,
+          "start_char": 29644,
+          "text": "This analysis revealed a number of brain regions more active during the encoding of other-object relations (see Table 1, bottom)."
+         },
+         {
+          "end_char": 30307,
+          "start_char": 30114,
+          "text": "The contrast BOLD difference in these regions was characterized by significantly greater deactivation on trials in which other-referential processing occurred relative to self-related activity."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 21086,
+          "start_char": 20973,
+          "text": "To explore differences in brain activation to owned and not-owned objects, two specific contrasts were conducted."
+         },
+         {
+          "end_char": 29643,
+          "start_char": 29527,
+          "text": "The second contrast examined brain regions showing greater BOLD signal for other-owned relative to self-owned items."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.prespecification unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "exploratory",
+       "vocabulary": "Prespecification"
+      }
+     ],
+     "value": "exploratory",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 24100,
+          "start_char": 23951,
+          "text": "Other Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned"
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "analysis#f1cc5d9f37a651a2",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 18593,
+          "start_char": 18337,
+          "text": "For each participant, a general linear model specifying task effects (modeled with a function for the hemodynamic response) and runs (modeled as constants) was used to compute parameter estimates (\u03b2) and t contrast images for each comparison at each voxel."
+         },
+         {
+          "end_char": 29643,
+          "start_char": 29527,
+          "text": "The second contrast examined brain regions showing greater BOLD signal for other-owned relative to self-owned items."
+         },
+         {
+          "end_char": 29773,
+          "start_char": 29644,
+          "text": "This analysis revealed a number of brain regions more active during the encoding of other-object relations (see Table 1, bottom)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl1"
+    ],
+    "tasks": [
+     "tsk_ownership"
+    ]
+   }
+  ],
+  "coordinate_sets": [
+   {
+    "analysis": "a_analysis_98bb7e0caa0dd2b5",
+    "anchor_kind": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 22520,
+          "start_char": 22477,
+          "text": "Group Activations Associated with Ownership"
+         },
+         {
+          "end_char": 22773,
+          "start_char": 22624,
+          "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Group activations for Self Owned > Other Owned.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#98bb7e0caa0dd2b5",
+    "result_kind": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 22773,
+          "start_char": 22624,
+          "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 22773,
+          "start_char": 22624,
+          "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+         },
+         {
+          "end_char": 29189,
+          "start_char": 29090,
+          "text": "Activations determined to be significant are listed along with the best estimate of their location."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_analysis_f1cc5d9f37a651a2",
+    "anchor_kind": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 22520,
+          "start_char": 22477,
+          "text": "Group Activations Associated with Ownership"
+         },
+         {
+          "end_char": 24100,
+          "start_char": 23951,
+          "text": "Other Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned"
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Group activations for Other Owned > Self Owned.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#f1cc5d9f37a651a2",
+    "result_kind": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 24100,
+          "start_char": 23951,
+          "text": "Other Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned"
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 24100,
+          "start_char": 23951,
+          "text": "Other Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned\tOther Owned > Self Owned"
+         },
+         {
+          "end_char": 29189,
+          "start_char": 29090,
+          "text": "Activations determined to be significant are listed along with the best estimate of their location."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "groups": [
+   {
+    "acquired_count": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         },
+         {
+          "end_char": 13122,
+          "start_char": 13001,
+          "text": "Both were carried out while participants were lying in the magnet bore, but only brain activity at encoding was recorded."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": 19,
+     "value_source": "generated"
+    },
+    "age_maximum": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "age_mean": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "age_median": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "age_minimum": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "age_standard_deviation": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "age_unit": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "approached_count": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "clinical_characteristics": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "consented_count": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         },
+         {
+          "end_char": 12880,
+          "start_char": 12777,
+          "text": "All gave informed consent according to the procedures approved by the Grampian Region Ethics Committee."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": 19,
+     "value_source": "generated"
+    },
+    "description": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Nineteen University of Aberdeen undergraduates participated in the ownership experiment.",
+     "value_source": "generated"
+    },
+    "diagnostic_system": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "education_summary": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "University of Aberdeen undergraduates",
+     "value_source": "generated"
+    },
+    "enrolled_count": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": 19,
+     "value_source": "generated"
+    },
+    "excluded_count": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "exclusion_criteria": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12776,
+          "start_char": 12675,
+          "text": "All participants were right-handed, native English speakers with no history of neurological problems."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "History of neurological problems"
+     ],
+     "value_source": "generated"
+    },
+    "handedness_distribution": [
+     {
+      "category": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12776,
+            "start_char": 12675,
+            "text": "All participants were right-handed, native English speakers with no history of neurological problems."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.handedness_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "RIGHT",
+         "vocabulary": "HandednessCategory"
+        }
+       ],
+       "value": "right-handed",
+       "value_source": "generated"
+      },
+      "count": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           },
+           {
+            "end_char": 12776,
+            "start_char": 12675,
+            "text": "All participants were right-handed, native English speakers with no history of neurological problems."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 19,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           },
+           {
+            "end_char": 12776,
+            "start_char": 12675,
+            "text": "All participants were right-handed, native English speakers with no history of neurological problems."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 19,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12776,
+            "start_char": 12675,
+            "text": "All participants were right-handed, native English speakers with no history of neurological problems."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 100,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "inclusion_criteria": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12776,
+          "start_char": 12675,
+          "text": "All participants were right-handed, native English speakers with no history of neurological problems."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "Right-handed",
+      "Native English speakers",
+      "No history of neurological problems"
+     ],
+     "value_source": "generated"
+    },
+    "is_healthy": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": true,
+     "value_source": "generated"
+    },
+    "local_id": "grp_participants",
+    "medical_condition": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12776,
+          "start_char": 12675,
+          "text": "All participants were right-handed, native English speakers with no history of neurological problems."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "item": 0,
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "method": "absent by string",
+       "status": "absent",
+       "vocabulary": "MONDO"
+      },
+      {
+       "item": 0,
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "none",
+       "vocabulary": "astra medical role"
+      }
+     ],
+     "value": [
+      "No history of neurological problems"
+     ],
+     "value_source": "generated"
+    },
+    "medication_status": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "medications": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "participants",
+     "value_source": "generated"
+    },
+    "population_characteristics": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         },
+         {
+          "end_char": 12776,
+          "start_char": 12675,
+          "text": "All participants were right-handed, native English speakers with no history of neurological problems."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "University of Aberdeen undergraduates"
+     ],
+     "value_source": "generated"
+    },
+    "recruitment_dates": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "recruitment_method": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Recruited from the University of Aberdeen undergraduate community",
+     "value_source": "generated"
+    },
+    "sample_overlap_count": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "sample_source": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "recruited",
+     "value_source": "generated"
+    },
+    "sample_source_reference": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "sex_distribution": [
+     {
+      "category": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "FEMALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "women",
+       "value_source": "generated"
+      },
+      "count": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 12,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 19,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "reporting_framework": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "category": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "MALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "men",
+       "value_source": "generated"
+      },
+      "count": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 7,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 12674,
+            "start_char": 12552,
+            "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": 19,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "reporting_framework": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "socioeconomic_status_summary": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "species": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12674,
+          "start_char": 12552,
+          "text": "Nineteen participants (12 women) recruited from the University of Aberdeen undergraduate community took part in the study."
+         },
+         {
+          "end_char": 12880,
+          "start_char": 12777,
+          "text": "All gave informed consent according to the procedures approved by the Grampian Region Ethics Committee."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "human",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "model_estimations": [
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 17020,
+          "start_char": 16908,
+          "text": "An event-related design was modeled using a canonical hemodynamic response function and its temporal derivative."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "canonical hemodynamic response function and its temporal derivative",
+     "value_source": "generated"
+    },
+    "local_id": "mod_subject",
+    "model_family": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 16907,
+          "start_char": 16840,
+          "text": "Statistical analyses were performed using the general linear model."
+         },
+         {
+          "end_char": 18593,
+          "start_char": 18337,
+          "text": "For each participant, a general linear model specifying task effects (modeled with a function for the hemodynamic response) and runs (modeled as constants) was used to compute parameter estimates (\u03b2) and t contrast images for each comparison at each voxel."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "glm",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 17020,
+          "start_char": 16908,
+          "text": "An event-related design was modeled using a canonical hemodynamic response function and its temporal derivative."
+         },
+         {
+          "end_char": 17143,
+          "start_char": 17021,
+          "text": "The model also included regressors for additional covariates of no interest (e.g., linear trends for each functional run)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Event-related design; additional covariates of no interest, including linear trends for each functional run.",
+     "value_source": "generated"
+    },
+    "model_type": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 16907,
+          "start_char": 16840,
+          "text": "Statistical analyses were performed using the general linear model."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "general linear model",
+     "value_source": "generated"
+    },
+    "preprocessing": [
+     "prp_spm2"
+    ],
+    "software": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 16402,
+          "start_char": 16272,
+          "text": "Preprocessing and analysis of the imaging data were performed using SPM2 (Wellcome Department of Cognitive Neurology, London, UK)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "SPM2",
+     "value_source": "generated"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 18593,
+          "start_char": 18337,
+          "text": "For each participant, a general linear model specifying task effects (modeled with a function for the hemodynamic response) and runs (modeled as constants) was used to compute parameter estimates (\u03b2) and t contrast images for each comparison at each voxel."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 17332,
+          "start_char": 17144,
+          "text": "This analysis was performed individually for each participant, and resulting contrast images were subsequently entered in a second-level analysis, treating participants as a random effect."
+         },
+         {
+          "end_char": 18593,
+          "start_char": 18337,
+          "text": "For each participant, a general linear model specifying task effects (modeled with a function for the hemodynamic response) and runs (modeled as constants) was used to compute parameter estimates (\u03b2) and t contrast images for each comparison at each voxel."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "participant",
+     "value_source": "generated"
+    },
+    "terms": [
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_self"
+        ],
+        "level": {
+         "evidence": {
+          "sets": [
+           {
+            "source": "retriever",
+            "spans": [
+             {
+              "end_char": 22773,
+              "start_char": 22624,
+              "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+             }
+            ]
+           }
+          ],
+          "status": "present"
+         },
+         "extraction_status": "extracted",
+         "value": "Self Owned",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_other"
+        ],
+        "level": {
+         "evidence": {
+          "sets": [
+           {
+            "source": "retriever",
+            "spans": [
+             {
+              "end_char": 22773,
+              "start_char": 22624,
+              "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+             }
+            ]
+           }
+          ],
+          "status": "present"
+         },
+         "extraction_status": "extracted",
+         "value": "Other Owned",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_ownership",
+      "name": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 20717,
+            "start_char": 20599,
+            "text": "Participants' corrected scores were submitted to a single factor (ownership: self-owned or other-owned) paired t test."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "ownership",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 13736,
+            "start_char": 13608,
+            "text": "Participants were informed that one basket belonged to them, whereas the other belonged to the experimenter in the control room."
+           },
+           {
+            "end_char": 18926,
+            "start_char": 18715,
+            "text": "A direct contrast between the two conditions of interest (thresholded at p < .0001, uncorrected; K > 27; see Slotnick et al., 2003) revealed a network of brain areas more active for owned than not-owned objects."
+           },
+           {
+            "end_char": 21187,
+            "start_char": 21087,
+            "text": "First, we explored brain regions, in which BOLD signal was greater for owned than not-owned objects."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "Self-owned versus other-owned objects during encoding.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 18926,
+            "start_char": 18715,
+            "text": "A direct contrast between the two conditions of interest (thresholded at p < .0001, uncorrected; K > 27; see Slotnick et al., 2003) revealed a network of brain areas more active for owned than not-owned objects."
+           },
+           {
+            "end_char": 21187,
+            "start_char": 21087,
+            "text": "First, we explored brain regions, in which BOLD signal was greater for owned than not-owned objects."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 13378,
+            "start_char": 13306,
+            "text": "During the encoding phase, images were presented in two functional runs."
+           },
+           {
+            "end_char": 13736,
+            "start_char": 13608,
+            "text": "Participants were informed that one basket belonged to them, whereas the other belonged to the experimenter in the control room."
+           },
+           {
+            "end_char": 13838,
+            "start_char": 13737,
+            "text": "The color of the basket associated with self or experimenter was counterbalanced across participants."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 17143,
+            "start_char": 17021,
+            "text": "The model also included regressors for additional covariates of no interest (e.g., linear trends for each functional run)."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "linear",
+       "value_source": "generated"
+      },
+      "local_id": "trm_trends",
+      "name": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 17143,
+            "start_char": 17021,
+            "text": "The model also included regressors for additional covariates of no interest (e.g., linear trends for each functional run)."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "linear trends for each functional run",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 17143,
+            "start_char": 17021,
+            "text": "The model also included regressors for additional covariates of no interest (e.g., linear trends for each functional run)."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "Linear trends for each functional run, included as covariates of no interest.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 17143,
+            "start_char": 17021,
+            "text": "The model also included regressors for additional covariates of no interest (e.g., linear trends for each functional run)."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "continuous",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 17143,
+            "start_char": 17021,
+            "text": "The model also included regressors for additional covariates of no interest (e.g., linear trends for each functional run)."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     }
+    ]
+   },
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "inputs_from": [
+     "mod_subject"
+    ],
+    "local_id": "mod_group",
+    "model_family": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 17332,
+          "start_char": 17144,
+          "text": "This analysis was performed individually for each participant, and resulting contrast images were subsequently entered in a second-level analysis, treating participants as a random effect."
+         },
+         {
+          "end_char": 18714,
+          "start_char": 18594,
+          "text": "These individual contrast images were then submitted to a second-level, random-effects analysis to obtain mean t images."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "mixed_effects",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 17332,
+          "start_char": 17144,
+          "text": "This analysis was performed individually for each participant, and resulting contrast images were subsequently entered in a second-level analysis, treating participants as a random effect."
+         },
+         {
+          "end_char": 18714,
+          "start_char": 18594,
+          "text": "These individual contrast images were then submitted to a second-level, random-effects analysis to obtain mean t images."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Individual contrast images entered into a second-level analysis treating participants as a random effect.",
+     "value_source": "generated"
+    },
+    "model_type": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 18714,
+          "start_char": 18594,
+          "text": "These individual contrast images were then submitted to a second-level, random-effects analysis to obtain mean t images."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "second-level, random-effects analysis",
+     "value_source": "generated"
+    },
+    "preprocessing": [
+     "prp_spm2"
+    ],
+    "software": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 16402,
+          "start_char": 16272,
+          "text": "Preprocessing and analysis of the imaging data were performed using SPM2 (Wellcome Department of Cognitive Neurology, London, UK)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "SPM2",
+     "value_source": "generated"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 18593,
+          "start_char": 18337,
+          "text": "For each participant, a general linear model specifying task effects (modeled with a function for the hemodynamic response) and runs (modeled as constants) was used to compute parameter estimates (\u03b2) and t contrast images for each comparison at each voxel."
+         },
+         {
+          "end_char": 18714,
+          "start_char": 18594,
+          "text": "These individual contrast images were then submitted to a second-level, random-effects analysis to obtain mean t images."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 17332,
+          "start_char": 17144,
+          "text": "This analysis was performed individually for each participant, and resulting contrast images were subsequently entered in a second-level analysis, treating participants as a random effect."
+         },
+         {
+          "end_char": 18714,
+          "start_char": 18594,
+          "text": "These individual contrast images were then submitted to a second-level, random-effects analysis to obtain mean t images."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "second-level",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "tasks": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "conditions": [
+     {
+      "condition_kind": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 13980,
+            "start_char": 13839,
+            "text": "The task was to place items into the correct basket by matching a color patch presented directly above the item with the color of the basket."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 13736,
+            "start_char": 13608,
+            "text": "Participants were informed that one basket belonged to them, whereas the other belonged to the experimenter in the control room."
+           },
+           {
+            "end_char": 13980,
+            "start_char": 13839,
+            "text": "The task was to place items into the correct basket by matching a color patch presented directly above the item with the color of the basket."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "Sorting items into the basket belonging to the participant.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_self",
+      "name": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 22773,
+            "start_char": 22624,
+            "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "self owned object sorting",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "self",
+         "vocabulary": "condition atom: referent"
+        }
+       ],
+       "value": "Self Owned",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 14192,
+            "start_char": 13982,
+            "text": "The stimulus set comprised 216 full color photographic images of items available for purchase in a large supermarket (e.g., food, clothing, electrical items) sized to 400 \u00d7 400 pixels at a resolution of 72 dpi."
+           },
+           {
+            "end_char": 14520,
+            "start_char": 14326,
+            "text": "One of the sets was paired with a red color patch, one was paired with a blue color patch, and the third was used as foils in a surprise recognition memory test that followed the encoding phase."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Supermarket items"
+       ],
+       "value_source": "generated"
+      }
+     },
+     {
+      "condition_kind": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 13980,
+            "start_char": 13839,
+            "text": "The task was to place items into the correct basket by matching a color patch presented directly above the item with the color of the basket."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 13736,
+            "start_char": 13608,
+            "text": "Participants were informed that one basket belonged to them, whereas the other belonged to the experimenter in the control room."
+           },
+           {
+            "end_char": 13980,
+            "start_char": 13839,
+            "text": "The task was to place items into the correct basket by matching a color patch presented directly above the item with the color of the basket."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "Sorting items into the basket belonging to the experimenter.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_other",
+      "name": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 22773,
+            "start_char": 22624,
+            "text": "Self Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned\tSelf Owned > Other Owned"
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "other owned object sorting",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "other",
+         "vocabulary": "condition atom: referent"
+        }
+       ],
+       "value": "Other Owned",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 14192,
+            "start_char": 13982,
+            "text": "The stimulus set comprised 216 full color photographic images of items available for purchase in a large supermarket (e.g., food, clothing, electrical items) sized to 400 \u00d7 400 pixels at a resolution of 72 dpi."
+           },
+           {
+            "end_char": 14520,
+            "start_char": 14326,
+            "text": "One of the sets was paired with a red color patch, one was paired with a blue color patch, and the third was used as foils in a surprise recognition memory test that followed the encoding phase."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Supermarket items"
+       ],
+       "value_source": "generated"
+      }
+     },
+     {
+      "condition_kind": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 15244,
+            "start_char": 15117,
+            "text": "In addition to the 144 encoding trials, data from a further 76 randomly interleaved \u201cjittered\u201d rest trials were also collected."
+           },
+           {
+            "end_char": 15343,
+            "start_char": 15245,
+            "text": "On these rest trials, only the basket image remained on the screen for the full 2.5-sec TR period."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "rest",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 15343,
+            "start_char": 15245,
+            "text": "On these rest trials, only the basket image remained on the screen for the full 2.5-sec TR period."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": "Only the basket image remained on the screen for the full 2.5-second TR period.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_rest",
+      "name": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 15244,
+            "start_char": 15117,
+            "text": "In addition to the 144 encoding trials, data from a further 76 randomly interleaved \u201cjittered\u201d rest trials were also collected."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "rest",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "rest",
+         "vocabulary": "ns-pond condition kind"
+        }
+       ],
+       "value": "rest",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "sets": [
+         {
+          "source": "retriever",
+          "spans": [
+           {
+            "end_char": 15343,
+            "start_char": 15245,
+            "text": "On these rest trials, only the basket image remained on the screen for the full 2.5-sec TR period."
+           }
+          ]
+         }
+        ],
+        "status": "present"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Colored baskets"
+       ],
+       "value_source": "generated"
+      }
+     }
+    ],
+    "description": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12261,
+          "start_char": 12136,
+          "text": "Following this sorting phase, participants undertook a surprise recognition test to assess the impact of ownership on memory."
+         },
+         {
+          "end_char": 13122,
+          "start_char": 13001,
+          "text": "Both were carried out while participants were lying in the magnet bore, but only brain activity at encoding was recorded."
+         },
+         {
+          "end_char": 13378,
+          "start_char": 13306,
+          "text": "During the encoding phase, images were presented in two functional runs."
+         },
+         {
+          "end_char": 13439,
+          "start_char": 13379,
+          "text": "Each run contained 72 trials of interest and 38 rest trials."
+         },
+         {
+          "end_char": 13607,
+          "start_char": 13440,
+          "text": "During the encoding phase images of two colored shopping baskets were presented in the top left (blue basket) and top right quadrants (red basket) of the visual field."
+         },
+         {
+          "end_char": 13736,
+          "start_char": 13608,
+          "text": "Participants were informed that one basket belonged to them, whereas the other belonged to the experimenter in the control room."
+         },
+         {
+          "end_char": 13980,
+          "start_char": 13839,
+          "text": "The task was to place items into the correct basket by matching a color patch presented directly above the item with the color of the basket."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Participants sorted supermarket objects into a self-owned or experimenter-owned basket using a color cue. Two functional runs each contained 72 encoding trials and 38 rest trials. A surprise recognition test followed encoding; only encoding activity was recorded.",
+     "value_source": "generated"
+    },
+    "design_type": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 17020,
+          "start_char": 16908,
+          "text": "An event-related design was modeled using a canonical hemodynamic response function and its temporal derivative."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "event_related",
+     "value_source": "generated"
+    },
+    "instructions": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 13736,
+          "start_char": 13608,
+          "text": "Participants were informed that one basket belonged to them, whereas the other belonged to the experimenter in the control room."
+         },
+         {
+          "end_char": 13980,
+          "start_char": 13839,
+          "text": "The task was to place items into the correct basket by matching a color patch presented directly above the item with the color of the basket."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": "Place items into the correct basket by matching a color patch presented directly above the item with the color of the basket; one basket belonged to the participant and the other to the experimenter.",
+     "value_source": "generated"
+    },
+    "local_id": "tsk_ownership",
+    "name": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 13000,
+          "start_char": 12913,
+          "text": "The experiment included an encoding (i.e., sorting) phase and a recognition test phase."
+         },
+         {
+          "end_char": 20717,
+          "start_char": 20599,
+          "text": "Participants' corrected scores were submitted to a single factor (ownership: self-owned or other-owned) paired t test."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "label": "Self-Referential Judgment Task",
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "tct_self_referential",
+       "vocabulary": "astra canonical task"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "memory_control",
+       "vocabulary": "astra task family"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "medium",
+       "vocabulary": "ns-pond task confidence"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0; from model term 'ownership'",
+       "status": "mapped",
+       "value": "referent",
+       "vocabulary": "ns-pond task factor"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "objects",
+       "vocabulary": "condition context: stimulus"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "visual",
+       "vocabulary": "condition context: modality"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "encoding",
+       "vocabulary": "condition context: phase"
+      }
+     ],
+     "value": "ownership",
+     "value_source": "generated"
+    },
+    "performance_measures": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 20393,
+          "start_char": 20273,
+          "text": "Overall recognition rates were reasonable for this type of task (Hits Self = .55, Hits Other = .42, False Alarms = .21)."
+         },
+         {
+          "end_char": 20598,
+          "start_char": 20394,
+          "text": "Each participant's recognition score was corrected for baseline false alarm rate by subtracting the proportion of old responses to foils from the proportion of old responses to previously presented items."
+         },
+         {
+          "end_char": 20717,
+          "start_char": 20599,
+          "text": "Participants' corrected scores were submitted to a single factor (ownership: self-owned or other-owned) paired t test."
+         },
+         {
+          "end_char": 32306,
+          "start_char": 32016,
+          "text": "To investigate the relationship between memory performance and the brain activity that accompanied self-owned trials, we examined the correlation between the BOLD response in the ownership network and self-memory bias (i.e., the difference in memory for self-owned vs. other-owned objects)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "Recognition hits",
+      "False alarms",
+      "False-alarm-corrected recognition scores",
+      "Self-memory bias"
+     ],
+     "value_source": "generated"
+    },
+    "presentation_software": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "references": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 11998,
+          "start_char": 11792,
+          "text": "To determine the neural correlates of psychological ownership, we used fMRI to measure brain activity while participants performed a simple sorting task similar to that employed by Cunningham et al. (2008)."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "Cunningham et al. (2008)"
+     ],
+     "value_source": "generated"
+    },
+    "response_modality": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 12135,
+          "start_char": 11999,
+          "text": "Participants were required to allocate shopping items to one of two baskets (one of which was owned by self) by means of a button press."
+         },
+         {
+          "end_char": 15008,
+          "start_char": 14860,
+          "text": "Participants were then required to make a response with either the left or right index finger to place the item into the appropriate colored basket."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "button_press"
+     ],
+     "value_source": "generated"
+    },
+    "stimuli": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 13607,
+          "start_char": 13440,
+          "text": "During the encoding phase images of two colored shopping baskets were presented in the top left (blue basket) and top right quadrants (red basket) of the visual field."
+         },
+         {
+          "end_char": 14192,
+          "start_char": 13982,
+          "text": "The stimulus set comprised 216 full color photographic images of items available for purchase in a large supermarket (e.g., food, clothing, electrical items) sized to 400 \u00d7 400 pixels at a resolution of 72 dpi."
+         },
+         {
+          "end_char": 14700,
+          "start_char": 14635,
+          "text": "During the encoding phase, a single item was presented for 2 sec."
+         },
+         {
+          "end_char": 14859,
+          "start_char": 14701,
+          "text": "Following a 500-msec delay interval, a circular color patch (50 pixels in diameter) was presented to denote the location into which the item should be placed."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "216 full color photographic images of items available for purchase in a large supermarket",
+      "Red and blue circular color patches",
+      "Images of two colored shopping baskets"
+     ],
+     "value_source": "generated"
+    },
+    "stimulus_content": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "stimulus_modality": {
+     "evidence": {
+      "sets": [
+       {
+        "source": "retriever",
+        "spans": [
+         {
+          "end_char": 13607,
+          "start_char": 13440,
+          "text": "During the encoding phase images of two colored shopping baskets were presented in the top left (blue basket) and top right quadrants (red basket) of the visual field."
+         },
+         {
+          "end_char": 14192,
+          "start_char": 13982,
+          "text": "The stimulus set comprised 216 full color photographic images of items available for purchase in a large supermarket (e.g., food, clothing, electrical items) sized to 400 \u00d7 400 pixels at a resolution of 72 dpi."
+         }
+        ]
+       }
+      ],
+      "status": "present"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "visual"
+     ],
+     "value_source": "generated"
+    }
+   }
+  ]
+ },
+ "revisions": [
+  {
+   "added": [],
+   "carries_all": true,
+   "map": {
+    "analysis#98bb7e0caa0dd2b5": [
+     "analysis#98bb7e0caa0dd2b5"
+    ],
+    "analysis#f1cc5d9f37a651a2": [
+     "analysis#f1cc5d9f37a651a2"
+    ]
+   },
+   "parse_id": "bb05a8a661f0ddbbc0b3aa3e032c1e1147008690e97bf6323aa6fdb01cdc0a82",
+   "revised_text_sha256": "ff081ff1f6cb1d1ba09e2a948918175df446307dc35db815f8e4cbbe31025a72",
+   "revision_of": "1d718b68533f5095f870c634f725f4469f90ee084863cfb5dd615ae9e60803cd",
+   "text": "same",
+   "verdicts": {
+    "accept": 2
+   }
+  }
+ ],
+ "upload_status": "ok"
+}
