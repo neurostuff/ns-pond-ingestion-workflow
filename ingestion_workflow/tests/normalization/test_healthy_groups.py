@@ -83,8 +83,8 @@ def test_a_healthy_group_whose_heads_nothing_resembles_stays_healthy(article):
     for group in record["groups"]:
         written = [(e["vocabulary"], e["status"], e.get("method") or e.get("value"))
                    for e in group["medical_condition"]["normalized"]]
-        assert written == [("MONDO", "absent", "absent by flag"),
-                           ("astra medical role", "mapped", "none")]
+        assert written == [("mondo", "absent", "absent by flag"),
+                           ("medical_role", "mapped", "none")]
 
 
 @pytest.mark.parametrize("article", sorted(CONTROLS))
