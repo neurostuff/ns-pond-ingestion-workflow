@@ -1,0 +1,554 @@
+{
+ "article_id": "x34do2nztvnw",
+ "labels": {},
+ "normalize_summary": {
+  "fit": "fit-eec1437aa10b",
+  "read": "evidence",
+  "record_digest": "7a2a74fe73f85aceda25cbaa33a596d004fcc25f43f181886218f37db7c51de1",
+  "vocabulary": {
+   "abbreviation_miner": "builtin",
+   "mondo": "http://purl.obolibrary.org/obo/mondo/releases/2026-09-01/mondo.owl",
+   "negation_parser": true
+  }
+ },
+ "parse": {
+  "analyses": []
+ },
+ "read_summary": {
+  "parse_keys": [
+   "analysis#3f1983ba9bcd82e4",
+   "analysis#6083843a5857393e",
+   "analysis#7c3e91afeea05c68"
+  ]
+ },
+ "record": {
+  "analyses": [
+   {
+    "acquisitions": [
+     "acq_smri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "MNI152",
+     "value_source": "generated"
+    },
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "By comparing the percentile tables obtained for brain size achieving minimal z-size and brain size under AC\u2013PC orientation, we assessed whether rotating the FOV to achieve minimal z-size effectively resulted in significant coverage gains.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "OtherAnalysisDetails",
+     "method_label": {
+      "extraction_status": "extracted",
+      "value": "Comparison of percentile tables",
+      "value_source": "generated"
+     },
+     "reason_first_class_type_not_used": {
+      "extraction_status": "extracted",
+      "value": "The paper compares descriptive population percentiles of brain dimensions, not voxelwise imaging effects or a reported inferential test.",
+      "value_source": "generated"
+     },
+     "structured_details": {
+      "extraction_status": "extracted",
+      "value": "{\"quantity\":\"FOV size in millimetres\",\"comparison\":\"Optimal FOV orientation versus AC\u2013PC orientation\",\"direction\":\"Negative changes indicate coverage gained by rotation\"}",
+      "value_source": "generated"
+     }
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "extracted",
+        "value": "Optimal FOV orientation",
+        "value_source": "generated"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "Optimal FOV orientation",
+        "value_source": "generated"
+       },
+       "term": "trm_orientation"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "extracted",
+        "value": "AC\u2013PC orientation",
+        "value_source": "generated"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "AC\u2013PC orientation",
+        "value_source": "generated"
+       },
+       "term": "trm_orientation"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "contrast",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "extraction_status": "not_reported"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_all",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 14781,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_fov",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "Rotating the FOV resulted in up to 8 mm gained coverage compared to aligning the FOV to the AC\u2013PC line."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_7c3e91afeea05c68",
+    "measure": "mea_fov",
+    "model_estimation": "mod_fov",
+    "model_representation_notes": {
+     "extraction_status": "extracted",
+     "value": "The table reports differences in population percentiles, not coordinates. The supplied parse's coordinate triples are not anatomical locations. The text describes a comparison of percentile tables but does not specify a significance test or threshold.",
+     "value_source": "generated"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "value": "FOV change after rotation",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "not_reported"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#7c3e91afeea05c68",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl1"
+    ]
+   }
+  ],
+  "coordinate_sets": [
+   {
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Population percentiles of FOV size in millimetres under AC\u2013PC orientation; not anatomical coordinates.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#3f1983ba9bcd82e4",
+    "result_kind": {
+     "extraction_status": "not_reported"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "other",
+     "value_source": "generated"
+    }
+   },
+   {
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Population percentiles of FOV size in millimetres under optimal FOV orientation; not anatomical coordinates.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#6083843a5857393e",
+    "result_kind": {
+     "extraction_status": "not_reported"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "other",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_analysis_7c3e91afeea05c68",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "FOV changes in millimetres after rotation, with negative values indicating coverage gained; not anatomical coordinates.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#7c3e91afeea05c68",
+    "result_kind": {
+     "extraction_status": "not_reported"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "groups": [
+   {
+    "acquired_count": {
+     "extraction_status": "extracted",
+     "value": 16351,
+     "value_source": "generated"
+    },
+    "age_maximum": {
+     "extraction_status": "extracted",
+     "value": 95,
+     "value_source": "generated"
+    },
+    "age_mean": {
+     "extraction_status": "not_reported"
+    },
+    "age_median": {
+     "extraction_status": "not_reported"
+    },
+    "age_minimum": {
+     "extraction_status": "extracted",
+     "value": 2,
+     "value_source": "generated"
+    },
+    "age_standard_deviation": {
+     "extraction_status": "not_reported"
+    },
+    "age_unit": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.age_unit unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "years",
+       "vocabulary": "AgeUnit"
+      }
+     ],
+     "value": "years",
+     "value_source": "generated"
+    },
+    "approached_count": {
+     "extraction_status": "not_reported"
+    },
+    "clinical_characteristics": {
+     "extraction_status": "extracted",
+     "value": "At least 7% of the included sample had a confirmed psychiatric diagnosis of ADHD or ASD.",
+     "value_source": "generated"
+    },
+    "consented_count": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Aggregated open-access and local anatomical MRI datasets; 16,351 individuals considered and 14,781 included in the final analysis.",
+     "value_source": "generated"
+    },
+    "diagnostic_system": {
+     "extraction_status": "not_reported"
+    },
+    "education_summary": {
+     "extraction_status": "not_reported"
+    },
+    "enrolled_count": {
+     "extraction_status": "not_reported"
+    },
+    "ethnicity_distribution": [
+     {
+      "category": {
+       "extraction_status": "extracted",
+       "value": "likely of Caucasian descent",
+       "value_source": "generated"
+      },
+      "count": {
+       "extraction_status": "not_reported"
+      },
+      "denominator": {
+       "extraction_status": "not_reported"
+      },
+      "percentage": {
+       "extraction_status": "extracted",
+       "value": 97,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "extraction_status": "extracted",
+       "value": "Assumptions about participant ethnicity based on imaging site location",
+       "value_source": "generated"
+      }
+     }
+    ],
+    "excluded_count": {
+     "extraction_status": "extracted",
+     "value": 1570,
+     "value_source": "generated"
+    },
+    "exclusion_criteria": {
+     "extraction_status": "extracted",
+     "value": [
+      "NYU datasets also available in INDI",
+      "Missing demographic information",
+      "Misalignment after visual verification, related to inferior image quality or failed skull removal"
+     ],
+     "value_source": "generated"
+    },
+    "inclusion_criteria": {
+     "extraction_status": "extracted",
+     "value": [
+      "High-resolution T1-weighted anatomical scans",
+      "Known age and sex"
+     ],
+     "value_source": "generated"
+    },
+    "is_healthy": {
+     "extraction_status": "extracted",
+     "value": false,
+     "value_source": "generated"
+    },
+    "local_id": "grp_all",
+    "medical_condition": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "confidence": 0.9746,
+       "item": 0,
+       "label": "attention deficit-hyperactivity disorder",
+       "mapping_tool": "ingestion_workflow.normalization.medical fit-eec1437aa10b",
+       "method": "retrieval",
+       "status": "mapped",
+       "value": "MONDO:0007743",
+       "vocabulary": "MONDO"
+      },
+      {
+       "item": 0,
+       "label": "Attention-Deficit Hyperactivity Disorder",
+       "mapping_tool": "ingestion_workflow.normalization.medical fit-eec1437aa10b",
+       "method": "MONDO MONDO:0007743 by crosswalk",
+       "status": "mapped",
+       "value": "ONVOC:0000210",
+       "vocabulary": "ONVOC"
+      },
+      {
+       "item": 0,
+       "mapping_tool": "ingestion_workflow.normalization.medical fit-eec1437aa10b",
+       "status": "mapped",
+       "value": "primary",
+       "vocabulary": "astra medical role"
+      },
+      {
+       "confidence": 0.9781,
+       "item": 1,
+       "label": "autism spectrum disorder",
+       "mapping_tool": "ingestion_workflow.normalization.medical fit-eec1437aa10b",
+       "method": "retrieval",
+       "status": "mapped",
+       "value": "MONDO:0005258",
+       "vocabulary": "MONDO"
+      },
+      {
+       "item": 1,
+       "label": "Autism Spectrum Disorder",
+       "mapping_tool": "ingestion_workflow.normalization.medical fit-eec1437aa10b",
+       "method": "MONDO MONDO:0005258 by crosswalk",
+       "status": "mapped",
+       "value": "ONVOC:0000215",
+       "vocabulary": "ONVOC"
+      },
+      {
+       "item": 1,
+       "mapping_tool": "ingestion_workflow.normalization.medical fit-eec1437aa10b",
+       "status": "mapped",
+       "value": "primary",
+       "vocabulary": "astra medical role"
+      }
+     ],
+     "value": [
+      "Attention Deficit Hyperactivity Disorder (ADHD)",
+      "Autism Spectrum Disorders (ASD)"
+     ],
+     "value_source": "generated"
+    },
+    "medication_status": {
+     "extraction_status": "not_reported"
+    },
+    "medications": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "value": "complete sample",
+     "value_source": "generated"
+    },
+    "population_characteristics": {
+     "extraction_status": "extracted",
+     "value": [
+      "The age range 18\u201325 years was overrepresented."
+     ],
+     "value_source": "generated"
+    },
+    "recruitment_dates": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_method": {
+     "extraction_status": "extracted",
+     "value": "Aggregation of open-access datasets and local datasets from over 50 imaging sites.",
+     "value_source": "generated"
+    },
+    "sample_overlap_count": {
+     "extraction_status": "not_reported"
+    },
+    "sample_source": {
+     "extraction_status": "extracted",
+     "value": "previously_reported",
+     "value_source": "generated"
+    },
+    "sample_source_reference": {
+     "extraction_status": "extracted",
+     "value": "Biswal et al., 2010; Fair et al., 2012; Di Martino et al., 2013; Nooner et al., 2012",
+     "value_source": "generated"
+    },
+    "sex_distribution": [
+     {
+      "category": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "MALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "males",
+       "value_source": "generated"
+      },
+      "count": {
+       "extraction_status": "extracted",
+       "value": 7716,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "extraction_status": "extracted",
+       "value": 14781,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "extraction_status": "extracted",
+       "value": 52,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "category": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "FEMALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "females",
+       "value_source": "generated"
+      },
+      "count": {
+       "extraction_status": "extracted",
+       "value": 7065,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "extraction_status": "extracted",
+       "value": 14781,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "extraction_status": "not_reported"
+      },
+      "reporting_framework": {
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "socioeconomic_status_summary": {
+     "extraction_status": "not_reported"
+    },
+    "species": {
+     "extraction_status": "extracted",
+     "value": "human",
+     "value_source": "generated"
+    }
+   }
+  ]
+ },
+ "revisions": [
+  {
+   "added": [],
+   "carries_all": false,
+   "map": {
+    "analysis#3f1983ba9bcd82e4": [],
+    "analysis#6083843a5857393e": [],
+    "analysis#7c3e91afeea05c68": []
+   },
+   "parse_id": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "revised_text_sha256": "3766bd0cfccab644118454fab81c3f118c77e1767e4cd626ebfcca4edeb3ff64",
+   "revision_of": "ae1da1d6b644329ae570a71c99303b0b87326c9ecf0b96349e27f658717fd777",
+   "text": "extended",
+   "verdicts": {
+    "omit": 3
+   }
+  }
+ ],
+ "upload_status": "ok"
+}
