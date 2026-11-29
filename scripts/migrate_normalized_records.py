@@ -23,7 +23,13 @@ For each paper whose current normalize record is a task-design-v4 one:
 4. **Task atoms.** The normalize wrote the atoms "true of every condition" on the task's name.
    An axis with one value on the task goes onto every condition of the task that has no atom
    of that axis; then the task's atoms are removed. An axis with several values cannot be true
-   of every condition: it is removed and reported.
+   of every condition: it is removed and reported. A condition labelled `none` gets no phase
+   from its task.
+5. **Contrasts.** Each analysis's contrast identity is written again by the normalizer's own
+   code (`structure.assemble`, `identity.identities`, `sidecars.write_contrasts`) from the
+   record and the task designs its sidecars hold: the key is v3 and the entries include
+   `contrast_direction`. A record's analyses are typed by the current rules, so a baseline
+   above a task is no longer `condition_vs_condition`.
 
 Nothing is dropped silently. `index.jsonl` has one row per article of the catalog's current
 normalize records: the blob, a count per change, and the notes of links and task atoms that
@@ -49,6 +55,7 @@ if str(REPO) not in sys.path:
 
 from ingestion_workflow.catalog import Artifact, Status  # noqa: E402
 from ingestion_workflow.catalog.blobs import BlobStore  # noqa: E402
+from ingestion_workflow.normalization import identity, sidecars, structure  # noqa: E402
 from ingestion_workflow.services import normalize_assign as na  # noqa: E402
 from pondie.normalization import _sidecar  # noqa: E402
 from pondie.normalization._records import value_of  # noqa: E402
@@ -143,9 +150,11 @@ def set_phases(record: Dict[str, Any], labels: Dict[str, Tuple[str, str]]) -> Co
     return seen
 
 
-def move_task_atoms(record: Dict[str, Any], notes: List[str]) -> Counter:
+def move_task_atoms(record: Dict[str, Any], notes: List[str],
+                    labels: Dict[str, Tuple[str, str]]) -> Counter:
     """The atoms on each task's name moved onto its conditions, in place (module docstring, 4);
-    each one removed without a condition to go on is a line in `notes`."""
+    each one removed without a condition to go on is a line in `notes`. `labels` as in
+    `set_phases`: a condition labelled `none` takes no phase."""
     seen: Counter = Counter()
     for task in record.get("tasks") or []:
         name = task.get("name")
@@ -172,6 +181,9 @@ def move_task_atoms(record: Dict[str, Any], notes: List[str]) -> Counter:
             for condition in conditions:
                 if axis in {_axis(e) for e in condition["name"].get("normalized") or []}:
                     continue
+                if axis == PHASE and labels.get(str(value_of(condition.get("local_id"))), ("",))[0] == "none":
+                    seen["task phase atoms not copied, condition labelled none"] += 1
+                    continue
                 moved = copy.deepcopy(atom)
                 moved["method"] = f"{atom.get('method', MODEL)}; true of every condition of its task"
                 condition["name"].setdefault("normalized", []).append(moved)
@@ -184,13 +196,71 @@ def move_task_atoms(record: Dict[str, Any], notes: List[str]) -> Counter:
     return seen
 
 
+def _mapped(wrapper: Dict[str, Any], vocabulary: str) -> List[str]:
+    return [e["value"] for e in wrapper.get("normalized") or []
+            if e["vocabulary"] == vocabulary and e.get("status") == "mapped"]
+
+
+def _atoms(wrapper: Dict[str, Any]) -> List[Dict[str, str]]:
+    return [dict(zip(("axis", "value"), v.split(":", 1))) for v in _mapped(wrapper, ATOM)]
+
+
+def _designs(record: Dict[str, Any]) -> Dict[str, dict]:
+    """Task id -> the design its sidecars hold, in the shape `design.read` gives, for each task the
+    normalize read a design for (`write_tasks` wrote it a `task_family` entry): its task, family,
+    confidence, context atoms, and each condition's kind and atoms."""
+    out = {}
+    for task in record.get("tasks") or []:
+        name = task.get("name")
+        if not isinstance(name, dict) or not any(
+                e["vocabulary"] == "task_family" for e in name.get("normalized") or []):
+            continue
+        task_, family, confidence = (next(iter(_mapped(name, v)), None)
+                                     for v in ("canonical_task", "task_family", "task_confidence"))
+        out[str(value_of(task.get("local_id")))] = {
+            "task": task_, "family": family, "task_confidence": confidence, "context": _atoms(name),
+            "conditions": [{"id": c.get("local_id"), "kind": next(iter(_mapped(c["name"], "condition_kind")), None),
+                            "atoms": _atoms(c["name"])}
+                           for c in _conditions(task) if isinstance(c.get("name"), dict)
+                           and any(e["vocabulary"] == "condition_kind" for e in c["name"].get("normalized") or [])]}
+    return out
+
+
+def _contrast_entries(record: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
+    """Analysis id -> its `contrast_*` entries' values, by vocabulary."""
+    return {str(value_of(a.get("local_id"))): {e["vocabulary"]: e["value"] for e in a["name"].get("normalized") or []
+                                               if e["vocabulary"].startswith("contrast_")}
+            for a in record.get("analyses") or [] if isinstance(a.get("name"), dict)}
+
+
+def write_contrasts(record: Dict[str, Any], parse: Optional[dict]) -> Counter:
+    """Each analysis's contrast identity written again from the record and its task designs, in
+    place (module docstring, 5): a count of each direction by kind, and of the analyses whose key,
+    apart from its version and direction, or whose kind, changed."""
+    designs = _designs(record)
+    kinds = {c["id"]: c["kind"] for d in designs.values() for c in d["conditions"] if c["kind"]}
+    found = identity.identities(record, structure.assemble(record, parse, kinds=kinds), designs)
+    before = _contrast_entries(record)
+    sidecars.write_contrasts(record, found, MODULE)
+    seen: Counter = Counter()
+    for aid, k in found.items():
+        seen[f"direction {k['kind']} {k['direction']}"] += 1
+        old = before.get(aid, {}).get("contrast_identity")
+        seen["contrast keys v3"] += 1
+        seen["contrast kinds changed"] += before.get(aid, {}).get("contrast_kind") != k["kind"]
+        seen["contrast keys changed apart from version and direction"] += (
+            old is None or old.split("|")[1:] != k["key"].split("|")[1:-1])
+    return seen
+
+
 def migrate(record: Dict[str, Any], labels: Dict[str, Tuple[str, str]], parse: Optional[dict],
             read_keys: List[str], key_map: Dict[str, List[str]]) -> Tuple[Counter, List[str]]:
     """`record` in the new format, in place; a count per change and the notes of what was left."""
     notes = na.relink(record, parse, read_keys, key_map)
     changes = Counter(f"renamed {former}" for former in rename(record).elements())
+    changes.update(write_contrasts(record, parse))
     changes.update(set_phases(record, labels))
-    changes.update(move_task_atoms(record, notes))
+    changes.update(move_task_atoms(record, notes, labels))
     return changes, notes
 
 

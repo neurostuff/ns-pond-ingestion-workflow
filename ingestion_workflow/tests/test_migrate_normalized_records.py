@@ -1,10 +1,12 @@
-"""The one-off copy of the catalog's normalize records into the format the atlas reads, on four
+"""The one-off copy of the catalog's normalize records into the format the atlas reads, on six
 real records (data/migrate_normalized_records/<article>.json). Each is a task-design-v4 normalize
 record of the production catalog, less its evidence and every slot but `tasks`, `analyses`,
-`coordinate_sets` and `groups`, with what the migration reads of its catalog rows: the record it
+`coordinate_sets`, `groups` and `model_estimations` (the contrasts' sides), with what the migration reads of its catalog rows: the record it
 was normalized from (`read_summary`), the parse's keys and roles, the upload's `revisions`, and
 the phase labels of `phases.jsonl`. x34do2nztvnw is an astra-norm v1 record.
 
+    afdnu4vlstaj  a video-game task: two analyses are an implicit baseline above the task
+    aohy22lmmwf4  self-referential judgments: a task-level phase and a condition labelled none
     oeroqxciz36w  task switching: the cue's v4 phase atom is replaced by a label, the target's kept
                   (labelled none), a task atom reaches conditions that lack it; one set made for an
                   analysis that named its key only through `source_table_analysis`
@@ -137,6 +139,64 @@ def test_a_condition_with_the_axis_does_not_take_the_tasks_atom():
         "cond_neutral": ["content:neutral", "stimulus:words", "modality:visual", "language_process:reading"],
         "cond_cross": ["stimulus:shapes", "modality:visual", "language_process:reading"],
         "cond_dot": ["stimulus:shapes", "modality:visual", "language_process:reading"]}
+
+
+def test_a_condition_labelled_none_takes_no_phase_from_its_task():
+    """tct_self_referential's task holds `phase:encoding`; `cond_other` is labelled none, `cond_self`
+    has the label `decision`, and `cond_rest` has no label."""
+    record, changes, _ = migrated("aohy22lmmwf4")
+    cond = conditions(record)
+    assert not [v for v, _ in atoms(cond["cond_other"]) if v.startswith("phase:")]
+    assert [v for v, _ in atoms(cond["cond_self"]) if v.startswith("phase:")] == ["phase:decision"]
+    assert [v for v, _ in atoms(cond["cond_rest"]) if v.startswith("phase:")] == ["phase:encoding"]
+    assert changes["task phase atoms not copied, condition labelled none"] == 1
+
+
+def contrasts(record):
+    """Analysis id -> its contrast entries, as {vocabulary: value}."""
+    return {a["local_id"]: {e["vocabulary"]: e["value"] for e in a["name"]["normalized"]
+                            if e["vocabulary"].startswith("contrast_")} for a in record["analyses"]}
+
+
+def test_a_baseline_above_a_task_is_retyped_and_every_key_is_v3_with_its_direction():
+    """In the record as normalized, two analyses of this paper were `condition_vs_condition` against an
+    `active_condition`: each is an implicit baseline above the task."""
+    record, changes, _ = migrated("afdnu4vlstaj")
+    assert contrasts(record) == {
+        "a_analysis_cec9e36fbcda6cab": {
+            "contrast_identity": "v3|condition_vs_baseline|activation|tct_bm_video_game|implicit|task>baseline",
+            "contrast_kind": "condition_vs_baseline", "contrast_measure": "activation",
+            "contrast_baseline_type": "implicit", "contrast_direction": "task>baseline"},
+        "a_analysis_f0e313579a0d569f": {
+            "contrast_identity": "v3|condition_vs_baseline|activation|tct_bm_video_game|implicit|baseline>task",
+            "contrast_kind": "condition_vs_baseline", "contrast_measure": "activation",
+            "contrast_baseline_type": "implicit", "contrast_direction": "baseline>task"},
+        "a_analysis_509a62d88727c9ba": {
+            "contrast_identity": "v3|condition_vs_baseline|activation|tct_bm_video_game|implicit|baseline>task",
+            "contrast_kind": "condition_vs_baseline", "contrast_measure": "activation",
+            "contrast_baseline_type": "implicit", "contrast_direction": "baseline>task"}}
+    assert (changes["direction condition_vs_baseline task>baseline"],
+            changes["direction condition_vs_baseline baseline>task"],
+            changes["contrast kinds changed"], changes["contrast keys changed apart from version and direction"]
+            ) == (1, 2, 2, 2)
+    labels = {a["local_id"]: next(e["label"] for e in a["name"]["normalized"] if e["vocabulary"] == "contrast_identity")
+              for a in record["analyses"]}
+    assert labels["a_analysis_f0e313579a0d569f"] == "tct_bm_video_game: implicit > task"
+    assert {e["mapping_tool"] for a in record["analyses"] for e in a["name"]["normalized"]
+            if e["vocabulary"].startswith("contrast_")} == {
+        f"ingestion_workflow.normalization.contrasts {PHASE_TOOL}"}
+
+
+def test_a_group_contrast_takes_the_direction_of_its_groups():
+    record, changes, _ = migrated("cb4dj3tqelzi")
+    assert contrasts(record)["a_analysis_4e3a952864f3371c"]["contrast_identity"] == (
+        "v3|group_by_condition|activation|hedtsk_stroop_color_word|low_level_control|controls>patients")
+    assert changes["direction group_by_condition controls>patients"] == 1
+    record, changes, _ = migrated("oeroqxciz36w")
+    assert list(contrasts(record).values()) == [{
+        "contrast_identity": "v3|condition_vs_condition|activation|hedtsk_task_switching|active_condition|none",
+        "contrast_kind": "condition_vs_condition", "contrast_measure": "activation",
+        "contrast_baseline_type": "active_condition", "contrast_direction": "none"}]
 
 
 def sets_of(record):

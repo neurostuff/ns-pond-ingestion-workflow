@@ -758,6 +758,519 @@
     }
    }
   ],
+  "model_estimations": [
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Boxcar functions convolved with the canonical haemodynamic response function",
+     "value_source": "generated"
+    },
+    "local_id": "mod_first",
+    "model_family": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "glm",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "High-pass filtering to eliminate low-frequency drifts; two contrast images per participant: negative emotional words versus neutral words and sleep-related words versus neutral words.",
+     "value_source": "generated"
+    },
+    "model_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "First-level general linear model",
+     "value_source": "generated"
+    },
+    "preprocessing": [
+     "prp_spm12"
+    ],
+    "software": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "First-level",
+     "value_source": "generated"
+    },
+    "terms": [
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_negative"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "negative emotional words",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_sleep"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "sleep-related words",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_neutral"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "neutral words",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_words",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "word condition",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Three regressors corresponding to the presentation of negative emotional words, sleep-related words, and neutral words.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_cross"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "fixation cross",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_dot"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "fixation dot",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_fixation",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "fixation",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Additional regressors for the fixation cross and fixation dot, of no interest.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "local_id": "trm_motion",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Six head-motion parameters",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Six head-motion parameters incorporated to account for motion effects.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "continuous",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "local_id": "trm_outliers",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "outlier volumes",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Outlier volumes identified by composite motion >2 mm or global mean intensity difference >3 SD, included as nuisance regressors.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "continuous",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     }
+    ]
+   },
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "inputs_from": [
+     "mod_first"
+    ],
+    "local_id": "mod_group_negative",
+    "model_family": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "glm",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Group comparison of negative emotional words > neutral words contrast images.",
+     "value_source": "generated"
+    },
+    "model_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "two-sample t-tests",
+     "value_source": "generated"
+    },
+    "preprocessing": [
+     "prp_spm12"
+    ],
+    "software": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Second-level group analysis",
+     "value_source": "generated"
+    },
+    "terms": [
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "groups": [
+         "grp_cid"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "patients with CID",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "groups": [
+         "grp_controls"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "controls",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_group_negative",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "group",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Patients with CID versus healthy controls.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "between_subject",
+       "value_source": "generated"
+      }
+     }
+    ]
+   }
+  ],
   "tasks": [
    {
     "acquisitions": [

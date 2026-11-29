@@ -1538,6 +1538,348 @@
     }
    }
   ],
+  "model_estimations": [
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Canonical haemodynamic response function and its temporal derivative",
+     "value_source": "generated"
+    },
+    "local_id": "mod_glm",
+    "model_family": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "glm",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Event-related design; session mean and linear trend as covariates of no interest. Linear contrasts used a random-effects model. Positive and negative statement valence and practice-trait congruence were collapsed.",
+     "value_source": "generated"
+    },
+    "model_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "general linear model",
+     "value_source": "generated"
+    },
+    "preprocessing": [
+     "prp_spm99"
+    ],
+    "software": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "SPM99",
+     "value_source": "generated"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "subject",
+     "value_source": "generated"
+    },
+    "terms": [
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_impression"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "impression formation",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_sequencing"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "sequencing",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_orienting",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "orienting task",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Trial-level orienting task: impression formation or sequencing.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_diagnostic"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "diagnostic",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_nondiagnostic"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "nondiagnostic",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_diagnosticity",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "statement diagnosticity",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Trait-diagnostic statements normed to imply personality traits versus trait-nondiagnostic statements conveying no impression information.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "local_id": "trm_session",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "session mean",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Session mean included as a covariate of no interest.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "continuous",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "linear",
+       "value_source": "generated"
+      },
+      "local_id": "trm_trend",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "linear trend",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Linear trend included as a covariate of no interest.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "continuous",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     }
+    ]
+   }
+  ],
   "tasks": [
    {
     "acquisitions": [
