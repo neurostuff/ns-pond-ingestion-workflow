@@ -33,7 +33,7 @@ def _sent_by_ingester(existing: Optional[Artifact]) -> bool:
 KEPT = ("base_study_id", "parse_id", "analyses", "text_sha256", "text_length", "revisions")
 
 
-def _last_upload(existing: Optional[Artifact]) -> Optional[Dict[str, Any]]:
+def last_upload(existing: Optional[Artifact]) -> Optional[Dict[str, Any]]:
     """What the last successful upload of the article sent, carried through later failures:
     with the blob of the parse it sent (`parse_blob`) and the ingester it went to."""
     if existing is None:
@@ -172,8 +172,9 @@ class UploadStage:
     ) -> Dict[str, Dict[str, Any]]:
         """{article_id: why its upload is held back} for the articles `upstream.decide` does
         not let through, with how many analyses the parse holds against the last upload. An
-        article that passes only because a person excused a reading gets `{"excused": ...}`
-        and no reason."""
+        article that passes only because a person excused a reading gets `{"excused": ...}`,
+        one that passes without supplement tables the extractor could not answer
+        (`upstream.left_out`) `{"left_out": {table id: why}}`, and neither a reason."""
         if not refs:
             return {}
         assessed = self.assessor.assess(ctx, refs)
@@ -182,11 +183,14 @@ class UploadStage:
         for ref in refs:
             found = assessed[ref.id]
             if found.verdict is Verdict.PROCEED:
-                if found.excused:  # passes; the summary says what a person left out
-                    out[ref.id] = {"excused": found.excused}
+                # Passes; the summary says what a person, or `upstream.left_out`, left out.
+                passed = {**({"excused": found.excused} if found.excused else {}),
+                          **({"left_out": found.left_out} if found.left_out else {})}
+                if passed:
+                    out[ref.id] = passed
                 continue
             holds = (synced[ref.id].summary or {}).get("analyses") or 0
-            last = _last_upload(uploaded.get(ref.id, {}).get(""))
+            last = last_upload(uploaded.get(ref.id, {}).get(""))
             before = (last or {}).get("analyses")
             roles = roled.get(ref.id, {}).get("")
             reason = f"{GATED}: {found.reason}; the parse holds {holds} analyses"
@@ -213,7 +217,7 @@ class UploadStage:
         back = [w for w in works if is_take_back(w)]
         works = [w for w in works if not is_take_back(w)]
         for work in back:
-            last = _last_upload(previous.get(work.article_id, {}).get(""))
+            last = last_upload(previous.get(work.article_id, {}).get(""))
             if last is not None:
                 logger.warning(
                     "upload: %s was taken back (%s) after it was uploaded to base study %s; "
@@ -236,7 +240,7 @@ class UploadStage:
     def _upload(self, ctx, works, previous, held, learned) -> Iterator[Outcome]:
         sending: List[Tuple[Work, Dict[str, Any]]] = []
         for work in works:
-            last = _last_upload(previous.get(work.article_id, {}).get(""))
+            last = last_upload(previous.get(work.article_id, {}).get(""))
             summary = self._summary(work.upstream, last)
             gate = held.get(work.article_id)
             if gate and gate.get("reason"):

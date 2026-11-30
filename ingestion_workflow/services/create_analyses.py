@@ -71,6 +71,10 @@ _SCHEMA_TEMPLATE = """{
 }"""
 
 
+#: What `unread` starts with for a table the extractor answered with no readable JSON, under
+#: the grammar too: greedy decoding gives that answer again on every retry.
+UNREADABLE_ANSWER = "unreadable answer"
+
 #: Tag boundaries that carry table structure. Everything else is decoration.
 _CELL_END = re.compile(r"(?i)</t[dh]>")
 _ROW_END = re.compile(r"(?i)</tr>|</row>")
@@ -430,7 +434,7 @@ class CreateAnalysesService:
                     parsed_output, model_space = self.client.parse_analyses_native(document)
                 except UnreadableAnswer as exc:
                     # One table's answer does not lose the article's others.
-                    unread[table_key] = f"unreadable answer: {exc}"
+                    unread[table_key] = f"{UNREADABLE_ANSWER}: {exc}"
                     unreadable = unreadable or exc
                     continue
                 # Before the misplaced check, which finds each point's row by its x, y and z.
