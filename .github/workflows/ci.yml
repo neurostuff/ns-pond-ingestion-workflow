@@ -38,8 +38,9 @@ jobs:
           node-version: "22"
       # Editable, so coverage measures the checkout rather than a copy in site-packages. The
       # roles extra runs the decision model's tests on a tiny model; CPU torch is enough.
-      # nspond-corpus is a workspace member the root depends on by name: install it first.
-      - run: pip install -e packages/nspond-corpus -e ".[test,roles]" --extra-index-url https://download.pytorch.org/whl/cpu
+      # nspond-corpus and nspond-offload are workspace members the root depends on by name:
+      # install them first.
+      - run: pip install -e packages/nspond-corpus -e packages/nspond-offload -e ".[test,roles]" --extra-index-url https://download.pytorch.org/whl/cpu
 
       # pondie, a core dependency since the `modality` stage reads its Modality normalizer, reads
       # the extraction schema from a study_schema checkout (`PONDIE_SCHEMA_DIR`), which a git
@@ -72,7 +73,7 @@ jobs:
         env:
           HF_HUB_OFFLINE: "1"
         run: >
-          pytest ingestion_workflow packages/nspond-corpus/tests -n auto
+          pytest ingestion_workflow packages/nspond-corpus/tests packages/nspond-offload/tests -n auto
           --record-mode=none --block-network --allowed-hosts=127.0.0.1,localhost
           -rs --durations=25
           --cov --cov-report=xml --cov-report=html --cov-report=term

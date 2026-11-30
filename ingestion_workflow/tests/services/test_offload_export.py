@@ -16,7 +16,6 @@ from ingestion_workflow.catalog import Catalog, Outcome, Status
 from ingestion_workflow.config import Settings
 from ingestion_workflow.pipeline import Context
 from ingestion_workflow.pipeline.stages.offloaded import RecordStage
-from ingestion_workflow.services.offload.contract import BundleDir, load_spec
 from ingestion_workflow.services.offload.export import (
     NO_ANALYSES,
     NOT_A_RECORD,
@@ -26,6 +25,7 @@ from ingestion_workflow.services.offload.export import (
     shard,
 )
 from ingestion_workflow.services.offload.importer import import_run
+from nspond_offload.contract import BundleDir, load_spec
 from pondie_astra import prompt
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "offload"
