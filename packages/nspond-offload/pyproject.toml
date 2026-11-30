@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Offloaded runs for ns-pond: a bundle's format, the cluster it is pushed to and watched on, and the job its shards run"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
 dependencies = [
   "pydantic>=2.5",
   # `fetch_adapter`: an adapter's files at its commit, read from the Hub.
@@ -23,7 +23,7 @@ infer-ls6 = ["vllm==0.28.0", "torch==2.13.0", "transformers==5.16.1"]
 merge-ls6 = ["torch==2.11.0", "transformers==5.17.0", "peft==0.21.0", "accelerate==1.15.0"]
 
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
