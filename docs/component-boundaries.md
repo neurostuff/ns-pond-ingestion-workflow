@@ -14,7 +14,7 @@ The construct atlas builds its own literature corpus of about 290k papers with n
 3. **One repo:** a uv workspace, with each package under `packages/<name>` and installable on its own from git. A package moves to its own repo only once an outside user needs its own release schedule.
 4. **Names:** `nspond-base`, `nspond-corpus`, `nspond-coordinates` (the extraction package), `nspond-normalize` and `nspond-offload`. `ingestion_workflow` stays the ns-pond application.
 5. **Normalization rules move to pondie** in a later step. `nspond-normalize` keeps the stages.
-6. **First extraction:** the text-structure layer of `nspond-corpus`, in a separate PR that changes no behaviour. The next PR moves the construct atlas's two local patches into main.
+6. **First extraction:** the text-structure layer of `nspond-corpus`, in a separate PR that changes no behaviour. The next PR moves the construct atlas's `pdftotext` engine into main (#278). Its `pmc_efetch` switch is dropped (2026-11-28): main already reads PMC's Cloud Service before NCBI efetch, and the switch only turned off that fallback for one first pass.
 7. **Support:** internal only. Git pins, a version per package and a CHANGELOG for each public interface. No PyPI.
 8. **Misfits:** the fixes under "Stages that do not fit" are accepted, as ordered PRs.
 
@@ -287,7 +287,7 @@ Each step is its own PR, and each move step changes no behaviour, proven against
    - Moves `sectionize`, `sections`, `section_at` and the section labels; `offsets`; and the caption functions (`extractors.figure_captions`).
    - Every caller is repointed, with no re-exports left behind.
    - This is what `claim_chain.py` imports.
-2. **The construct atlas's two patches into main:** the `pdftotext` engine and the `pmc_efetch` switch, with their tests. The construct atlas can then run main.
+2. **The construct atlas's `pdftotext` engine into main** (#278), with its tests. The `pmc_efetch` switch is dropped. The construct atlas can then run main. Docling on CPU was measured as the alternative and is about 250 times slower per PDF (22.6 s against 0.09 s) for no gain in recovered text.
 3. **nspond-offload.** It depends only on `Machine`. Raise `cluster/job.py`'s 60% coverage first.
 4. **The moves above, inside `ingestion_workflow`.** Each is small, and none changes a fingerprint. Add the public `open_catalog`.
 5. **nspond-base.** It has the largest fan-in, so it comes after the moves that cut its outgoing edges (the Evidence and registry ports).
