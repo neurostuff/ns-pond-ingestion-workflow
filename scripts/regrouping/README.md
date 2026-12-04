@@ -16,6 +16,7 @@ Every script reads the production catalog `mode=ro`, and the beast runs went thr
 | `valpackets.py` | blind A/B packets for validating the trusted rows |
 | `score_validation.py` | unblinds and tallies the validation verdicts |
 | `finalize.py` | the candidate set: trusted rows that are not v23 training rows or benchmark papers |
+| `vs_train.py` | pair F1 of nu-v23 and of the correction against v23's own curated labels, for candidates that are v23 training rows (run in the work dir) |
 | `add_ntokens.py` | `n_tokens` as v23 counts it (document + target + measured template offset) |
 
 On beast, `build_candidates.py` needs ns-pond and its dependencies on the path. It ran with the weekly
