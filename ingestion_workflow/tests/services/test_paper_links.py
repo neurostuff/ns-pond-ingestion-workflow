@@ -28,10 +28,10 @@ from ingestion_workflow.extractors.elsevier_extractor import article_text_and_ca
 from ingestion_workflow.extractors.pubget_extractor import article_text
 from ingestion_workflow.services import paper_links as L
 from ingestion_workflow.services.citations import read_elsevier, read_jats
-from ingestion_workflow.services.coordinate_space import sectionize
 from ingestion_workflow.services.reference_lists import from_crossref
 from ingestion_workflow.tests import cassette_secrets
 from lxml import etree
+from nspond_corpus.text.sections import sectionize
 
 DATA = Path(__file__).parents[1] / "data"
 JATS = DATA / "links" / "europepmc_PMC13214571" / "article.xml"

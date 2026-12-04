@@ -33,7 +33,7 @@ run only when `prose_model` is set; `resolve` merges what the two tracks found.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e '.[test]'
+pip install -e packages/nspond-corpus -e '.[test]'
 
 # Credentials, via .env or a YAML config file
 cp .env.example .env
@@ -52,13 +52,17 @@ must match the CUDA the driver runs, so name the build, torchcodec's too (left
 unnamed it is a CUDA 13 build, and MinerU reads no PDF): for CUDA 12.9,
 
 ```bash
-pip install -e '.[mineru]' 'vllm==0.28.0+cu129' 'torch==2.13.0+cu129' 'torchcodec==0.16.0+cu129' \
+pip install -e packages/nspond-corpus -e '.[mineru]' 'vllm==0.28.0+cu129' 'torch==2.13.0+cu129' 'torchcodec==0.16.0+cu129' \
   --extra-index-url https://wheels.vllm.ai/0.28.0/cu129 \
   --extra-index-url https://download.pytorch.org/whl/cu129
 export MINERU_HOME=/path/to/models MINERU_MODEL_SOURCE=local MINERU_MODEL_VLM_ENGINE=vllm
 ```
 
 Setting `pdf_engines: [docling]` reads every PDF with Docling instead.
+`pdf_engines: [pdftotext]` reads only each PDF's text layer, without tables, with
+poppler's `pdftotext` (`apt install poppler-utils`), for uses that need a paper's
+sentences and not its coordinates: on CPU it took 0.09 s per PDF where Docling
+took 22.6 s.
 
 When the text readability keeps holds under half of the running prose of a page
 with two or more body section headings, ACE extraction builds it again two ways,

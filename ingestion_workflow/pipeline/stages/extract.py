@@ -16,7 +16,7 @@ from typing import Dict, Iterator, List, Optional, Sequence
 from ingestion_workflow.catalog import ArticleRef, Artifact, Outcome, Status, fingerprint
 from ingestion_workflow.models import DownloadResult, DownloadSource, ExtractedContent
 from ingestion_workflow.models.extract import text_from
-from ingestion_workflow.extractors.figure_captions import captions_digest
+from nspond_corpus.text.captions import captions_digest
 
 from ..plan import StagePlan, Work
 from ..stage import Context, alone

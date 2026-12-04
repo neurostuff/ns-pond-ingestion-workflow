@@ -17,10 +17,10 @@ from ace.config import update_config
 from ace.scrape import Scraper
 from ace.sources import SourceManager, table_text
 from bs4 import BeautifulSoup
+from nspond_corpus.text.captions import append_legends, take_html_figures
 
 from ingestion_workflow.config import Settings, load_settings
 from ingestion_workflow.extractors.base import BaseExtractor
-from ingestion_workflow.extractors.figure_captions import append_legends, take_html_figures
 from ingestion_workflow.extractors.utils import (
     build_downloaded_file,
     build_failure_extraction,

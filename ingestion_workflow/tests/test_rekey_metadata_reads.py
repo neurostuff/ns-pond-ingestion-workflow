@@ -17,7 +17,7 @@ import pytest
 from ingestion_workflow.catalog import Catalog, Outcome, Status
 from ingestion_workflow.config import Settings
 from ingestion_workflow.extractors.copies import copy_of
-from ingestion_workflow.extractors.figure_captions import captions_digest
+from nspond_corpus.text.captions import captions_digest
 from ingestion_workflow.models import DownloadedFile, DownloadResult, DownloadSource, FileType
 from ingestion_workflow.models.ids import Identifier
 from ingestion_workflow.pipeline import Context

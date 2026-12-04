@@ -9,6 +9,10 @@ authors = [
   { name = "Ingestion Workflow Team" }
 ]
 dependencies = [
+  # The corpus layer, a workspace member (packages/nspond-corpus): an article's sections, offset
+  # maps and figure captions. Install both from the root:
+  # pip install -e packages/nspond-corpus -e '.[test]'. Its study_schema pin must equal the one below.
+  "nspond-corpus",
   "typer>=0.12.0",
   "pydantic>=2.5",
   "requests>=2.31",
@@ -66,13 +70,13 @@ dependencies = [
   "study-schema @ git+https://github.com/neurostuff/study_schema.git@abf53f5192dc088e29c4e4cc0b82400cf9b6f8f7",
   # The astra-distill models' paper prompt, compact record format and frozen schema, which
   # `ingest offload export` builds requests with and `pull` restores records with. Pinned to
-  # the merge of neurostuff/pondie#36, the same commit as the normalize extra's pondie; to move
-  # to the merge of neurostuff/pondie#41 (mondo and onvoc), which the normalization tests expect.
-  "pondie-astra @ git+https://github.com/neurostuff/pondie.git@02ddb93a742dc9406a9537b43e02e542c27c0899#subdirectory=packages/pondie-astra",
+  # the head of neurostuff/pondie#41 (mondo and onvoc, which the normalization tests expect), the
+  # same commit as the normalize extra's pondie.
+  "pondie-astra @ git+https://github.com/neurostuff/pondie.git@c3c713e2ea7a45be222e7d060e39e02923afc48d#subdirectory=packages/pondie-astra",
   # pondie's `Modality` reading (pondie#35), which the `modality` stage and `ingest modality export`
   # take each record's modalities from (`normalization.modality.paper_modalities`). Its base install
   # only: the `normalize` extra adds the encoders at the same commit, which must stay equal to this one.
-  "pondie @ git+https://github.com/neurostuff/pondie.git@02ddb93a742dc9406a9537b43e02e542c27c0899",
+  "pondie @ git+https://github.com/neurostuff/pondie.git@c3c713e2ea7a45be222e7d060e39e02923afc48d",
   # Fetches the private adapters `ingest offload push` copies to a machine.
   "huggingface_hub>=0.24",
 ]
@@ -107,16 +111,22 @@ merge-ls6 = ["torch==2.11.0", "transformers==5.17.0", "peft==0.21.0", "accelerat
 # sidecar shape, and the record's deterministic fixes (`normalize_assign.repair`), which
 # normalize gives every record and `ingest offload import` a record the schema refuses. pondie
 # reads the schema from its study_schema checkout (`PONDIE_SCHEMA_DIR`), and writes the `Modality`
-# entry on every acquisition (pondie#35). Pinned to the merge of neurostuff/pondie#36, which
-# pins the same study_schema commit as above; to move to the merge of neurostuff/pondie#41. The task-design
+# entry on every acquisition (pondie#35). Pinned to the head of neurostuff/pondie#41, which
+# pins the same study_schema commit as above. The task-design
 # model is served by vLLM, not loaded here. spaCy's en_core_web_sm, pondie's negation parser, is a separate download:
 # python -m spacy download en_core_web_sm
 normalize = [
-  "pondie[encoders] @ git+https://github.com/neurostuff/pondie.git@02ddb93a742dc9406a9537b43e02e542c27c0899",
+  "pondie[encoders] @ git+https://github.com/neurostuff/pondie.git@c3c713e2ea7a45be222e7d060e39e02923afc48d",
 ]
 
 [project.scripts]
 ingest = "ingestion_workflow.cli:app"
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+nspond-corpus = { workspace = true }
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]
@@ -149,5 +159,5 @@ select = ["E", "F", "I"]
 branch = true
 # ACE extraction runs in a process pool; pytest-cov 7 no longer follows children by itself.
 patch = ["subprocess"]
-source = ["ingestion_workflow"]
+source = ["ingestion_workflow", "nspond_corpus"]
 omit = ["ingestion_workflow/tests/*"]

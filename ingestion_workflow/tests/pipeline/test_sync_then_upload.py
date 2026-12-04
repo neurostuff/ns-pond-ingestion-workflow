@@ -23,6 +23,7 @@ import pytest
 from ingestion_workflow.catalog import Artifact, Catalog, Outcome, Status
 from ingestion_workflow.config import RoleModel, Settings
 from ingestion_workflow.models import DownloadCopy
+from ingestion_workflow.models.extract import ExtractedTable
 from ingestion_workflow.models.ids import Identifier
 from ingestion_workflow.pipeline import Context
 from ingestion_workflow.pipeline.plan import StagePlan, Work
@@ -1429,6 +1430,81 @@ def test_tables_are_empty_only_when_read_whole(tmp_path, analyses, records, expe
         assert (reading.why or "").startswith("tables not read") == (expected is Kind.UNKNOWN)
     finally:
         ctx.catalog.close()
+
+
+UNANSWERED = ("unreadable answer: no JSON object in 2138 characters of output; "
+              "constrained: no JSON object in 2006 characters of output")
+#: A main-text table and a supplement's sheet, as `supplements.append` writes them.
+WITH_SUPPLEMENT = [
+    dict(stage="triage", source="", fingerprint="t",
+         summary={"source": "pmc", "tables": 2, "passed": 2,
+                  "passed_tables": ["t1", "s2-sheet-04"]}),
+    dict(stage="extract", source="pmc", fingerprint="e", summary={"tables": 2},
+         payload={"tables": [
+             ExtractedTable("t1", Path("t1.html")).to_dict(),
+             ExtractedTable("s2-sheet-04", Path("s2/sheet-04.csv"), metadata={
+                 "supplement": 2, "table_label": "Supplementary file 2, table #4"}).to_dict()]}),
+]
+
+
+def _uploaded(*table_ids, kept=True):
+    """The last upload, its parse holding one analysis from each of `table_ids`."""
+    parse = {"parse_id": "p1", "analyses": [{"key": f"analysis#{t}", "table_id": t}
+                                            for t in table_ids]}
+    return dict(stage="upload", source="", fingerprint="u",
+                summary={"backend": "ingester", "parse_id": "p1", "analyses": len(table_ids)},
+                **({"payload": parse} if kept else {}))
+
+
+@pytest.mark.parametrize("tables, unread, records, expected, left_out", [
+    # aazibewjdqbs (2026-11-30): a supplement's sheet the extractor answered unreadably,
+    # every greedy retry alike, held back the paper's other readings.
+    (1, {"s2-sheet-04": UNANSWERED}, WITH_SUPPLEMENT, Kind.HOLDS, ("s2-sheet-04",)),
+    (0, {"s2-sheet-04": UNANSWERED}, WITH_SUPPLEMENT, Kind.EMPTY, ("s2-sheet-04",)),
+    # An earlier upload that sent analyses read from the sheet: leaving it out would take
+    # them back from Neurostore.
+    (1, {"s2-sheet-04": UNANSWERED}, [*WITH_SUPPLEMENT, _uploaded("t1", "s2-sheet-04")],
+     Kind.UNKNOWN, ()),
+    (1, {"s2-sheet-04": UNANSWERED}, [*WITH_SUPPLEMENT, _uploaded("t1")], Kind.HOLDS,
+     ("s2-sheet-04",)),
+    # An earlier upload whose parse is not kept here: what it sent is not known.
+    (1, {"s2-sheet-04": UNANSWERED}, [*WITH_SUPPLEMENT, _uploaded("t1", kept=False)],
+     Kind.UNKNOWN, ()),
+    # A main-text table, or a supplement's table that was not read for another reason.
+    (1, {"t1": UNANSWERED}, WITH_SUPPLEMENT, Kind.UNKNOWN, ()),
+    (1, {"s2-sheet-04": "raw content missing"}, WITH_SUPPLEMENT, Kind.UNKNOWN, ()),
+    (1, {"s2-sheet-04": UNANSWERED, "t1": "raw content missing"}, WITH_SUPPLEMENT, Kind.UNKNOWN,
+     ()),
+])
+def test_a_supplement_table_the_extractor_cannot_answer_is_left_out(tmp_path, tables, unread,
+                                                                    records, expected, left_out,
+                                                                    evidence):
+    ctx, ref = _tables_ctx(tmp_path, *records, evidence=evidence)
+    try:
+        triaged = ctx.catalog.artifact(ref.id, "triage", "")
+        artifact = Artifact(ref.id, "analyses", status=Status.OK,  # read from today's triage
+                            fingerprint=AnalysesStage(ctx.settings).current(ctx, ref.id, triaged),
+                            summary={"tables": tables, "unread": unread})
+        reading = tables_reading(ctx, ref.id, artifact)
+        assert (reading.kind, reading.left_out) == (expected, left_out)
+        assert (reading.why or "").startswith("tables not read") == (
+            expected is Kind.UNKNOWN or bool(left_out))
+    finally:
+        ctx.catalog.close()
+
+
+LEFT_OUT = Reading(Kind.EMPTY, "tables not read: s2-sheet-04: " + UNANSWERED, ("s2-sheet-04",))
+
+
+@pytest.mark.parametrize("tables, prose, expected", [
+    # Nothing read from the rest is not the paper holding nothing: never a take-back.
+    (LEFT_OUT, EMPTY, (Verdict.HOLD, LEFT_OUT.why)),
+    (LEFT_OUT, None, (Verdict.HOLD, LEFT_OUT.why)),
+    (LEFT_OUT, HOLDS, (Verdict.PROCEED, None)),
+    (Reading(Kind.HOLDS, LEFT_OUT.why, LEFT_OUT.left_out), EMPTY, (Verdict.PROCEED, None)),
+])
+def test_tables_read_but_for_a_left_out_supplement(tables, prose, expected):
+    assert decide(tables, prose) == expected
 
 
 @pytest.mark.parametrize("prose, expected", [

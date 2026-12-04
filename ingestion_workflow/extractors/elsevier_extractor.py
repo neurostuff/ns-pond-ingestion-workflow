@@ -31,7 +31,7 @@ from elsevier_coordinate_extraction.table_extraction import (
 
 from ingestion_workflow.config import Settings, load_settings
 from ingestion_workflow.extractors.base import BaseExtractor
-from ingestion_workflow.extractors.figure_captions import append_legends, take_xml_figures
+from nspond_corpus.text.captions import append_legends, take_xml_figures
 from ingestion_workflow.extractors.utils import (
     build_downloaded_file,
     build_failure_extraction,
