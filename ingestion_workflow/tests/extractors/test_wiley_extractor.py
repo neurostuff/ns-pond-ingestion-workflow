@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -296,6 +297,26 @@ def test_a_wiley_pdf_is_read_into_the_articles_pdf_text(tmp_path, slept, evidenc
     assert artifact.summary["text_sha256"]
     assert artifact.summary["tables"] == 2
     _assert_token_kept_out(ctx, refs)
+
+
+@pytest.mark.skipif(shutil.which("pdftotext") is None, reason="needs poppler-utils")
+def test_a_wiley_pdf_is_read_by_pdftotext_into_text_without_tables(tmp_path, slept, evidence):
+    """The same recorded PDF through the stages with `pdf_engines: [pdftotext]`."""
+    settings = _settings(tmp_path, pdf_extract_workers=1, pdf_engines=["pdftotext"])
+    ctx, refs = _catalog(settings, SERVED_DOI, evidence=evidence)
+    with _replay(SERVED):
+        run_stages(ctx, [DownloadStage(settings)], refs)
+    run_stages(ctx, [ExtractStage(settings)], refs)
+
+    artifact = ctx.catalog.artifacts([refs[0].id], "extract")[refs[0].id]["pdf"]
+    assert artifact.status is Status.OK, artifact.error
+    content = ExtractedContent.from_dict(ctx.catalog.payload(artifact))
+    assert content.text_source == {"method": "pdftotext", "reason": "first of pdf_engines"}
+    assert content.tables == []
+    # pdftotext breaks this sentence over three lines of the abstract
+    assert ("Method: Positron emission tomography was used to map regional cerebral blood flow "
+            "(CBF) in 21 detoxified patients with alcohol dependence during exposure to alcoholic "
+            "and non-alcoholic beverages.") in content.full_text_path.read_text()
 
 
 def test_a_wiley_pdf_that_cannot_be_read_fails_as_the_pdf_text_and_names_its_download(

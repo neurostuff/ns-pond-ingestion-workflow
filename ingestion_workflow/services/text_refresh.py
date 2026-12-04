@@ -34,13 +34,14 @@ import hashlib
 import logging
 import multiprocessing
 import os
-from concurrent.futures import ProcessPoolExecutor
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
 
-from ingestion_workflow.extractors.figure_captions import captions_digest
+from nspond_corpus.text.captions import captions_digest
+
 from ingestion_workflow.models.extract import text_from
 from ingestion_workflow.services.citations import JATS_SOURCES
 
@@ -133,7 +134,7 @@ def rebuild(job: Job, write: bool) -> Result:
     if not new.strip():
         result.status = "failed: rebuilt text is empty"
         return result
-    from ingestion_workflow.services.offsets import diff
+    from nspond_corpus.text.offsets import diff
 
     result.edits = [list(e) for e in diff(old, new).edits]
     result.inserted_coordinates = _inserts_coordinates(new, result.edits)
@@ -342,9 +343,10 @@ def carried(catalog, result: Result, found: Optional[Dict[str, object]] = None) 
     `remapped`, `stale` (a span the map could not carry), or `none` (no passages of it).
 
     `found` is the result's entry of `_found`, when the caller read a batch at once."""
+    from nspond_corpus.text.offsets import OffsetMap
+
     from ingestion_workflow.catalog import Outcome, Status
     from ingestion_workflow.pipeline.stages.passages import PassagesStage
-    from ingestion_workflow.services.offsets import OffsetMap
 
     if found is None:
         found = _found(catalog, [result])[(result.article_id, result.source)]

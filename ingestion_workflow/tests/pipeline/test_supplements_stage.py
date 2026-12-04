@@ -19,7 +19,7 @@ from ingestion_workflow.pipeline.stages.extract import current_extractions, extr
 from ingestion_workflow.pipeline.stages.passages import find_passages
 from ingestion_workflow.pipeline.stages.supplements import NO_ROUTE
 from ingestion_workflow.services import supplements as sp
-from ingestion_workflow.services.paper_parse import sections
+from nspond_corpus.text.sections import sections
 
 
 @pytest.fixture()

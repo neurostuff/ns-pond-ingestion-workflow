@@ -15,7 +15,8 @@ from dataclasses import dataclass, field
 from functools import partial
 from typing import List, Optional, Tuple
 
-from ingestion_workflow.services import offsets
+from nspond_corpus.text import offsets
+
 from ingestion_workflow.services.coordinate_text import AXIS_LABEL, AXIS_UNIT
 
 MINUS = "−–—‐‑‒﹣－"
