@@ -1,0 +1,18 @@
+[project]
+name = "nspond-corpus"
+version = "0.1.0"
+description = "Literature corpus building for ns-pond: an article's text structure (sections, offset maps, figure captions)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  # study_schema's Section, which `sections` returns. The same commit ingestion-workflow pins.
+  "study-schema @ git+https://github.com/neurostuff/study_schema.git@abf53f5192dc088e29c4e4cc0b82400cf9b6f8f7",
+]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1154,8 +1154,9 @@ def _extract_mineru_article(
     extraction_root: Path | str,
 ) -> ExtractedContent:
     """Read MinerU's middle JSON for one downloaded PDF into text plus per-table files."""
+    from nspond_corpus.text.captions import append_legends, dedupe
+
     from ingestion_workflow.extractors.docling_convert import normalize_text_tokens
-    from ingestion_workflow.extractors.figure_captions import append_legends, dedupe
     from ingestion_workflow.extractors.mineru_convert import (
         read_middle_json,
         table_frame,
@@ -1314,7 +1315,7 @@ def pdf_text_and_captions(document: Any, normalize: Callable[[str], str]):
     exported from a copy without the pictures and their captions. A document that
     cannot be copied that way is exported whole, its captions where docling put them.
     """
-    from ingestion_workflow.extractors.figure_captions import append_legends, dedupe
+    from nspond_corpus.text.captions import append_legends, dedupe
 
     pictures = list(getattr(document, "pictures", []) or [])
     if not pictures:

@@ -102,7 +102,7 @@ class ExtractedContent:
     has_coordinates: bool = False
     extracted_at: datetime = field(default_factory=datetime.utcnow)
     error_message: Optional[str] = None
-    #: Each figure caption's `{"ids", "span"}` in the text (`extractors.figure_captions`).
+    #: Each figure caption's `{"ids", "span"}` in the text (`nspond_corpus.text.captions`).
     figure_captions: List[Dict[str, object]] = field(default_factory=list)
     #: How the text was made, when the extractor built it more than one way
     #: (`ace_extractor.article_text`).

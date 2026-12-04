@@ -10,21 +10,19 @@ from ingestion_workflow.catalog import Catalog, Outcome, Status
 from ingestion_workflow.clients.model_server import ModelUnavailable
 from ingestion_workflow.config import Settings
 from ingestion_workflow.extractors.copies import copy_of
-from ingestion_workflow.extractors.figure_captions import captions_digest
 from ingestion_workflow.models import DownloadResult
 from ingestion_workflow.models.ids import Identifier
 from ingestion_workflow.pipeline import Context
 from ingestion_workflow.pipeline.scheduler import run_stages
-from ingestion_workflow.pipeline.stage import NO_ANALYSES, NO_TEXT
+from ingestion_workflow.pipeline.stage import NO_ANALYSES, NO_TEXT, metadata_digests
 from ingestion_workflow.pipeline.stages import PROSE_STAGES, STAGE_ORDER, build
 from ingestion_workflow.pipeline.stages.passages import PassagesStage
 from ingestion_workflow.pipeline.stages.prose import ProseStage
-from ingestion_workflow.prompts.prose_coordinates import PROSE_PROMPT_VERSION
 from ingestion_workflow.pipeline.stages.resolve import ResolveStage, resolve
 from ingestion_workflow.pipeline.stages.roles import RolesStage
 from ingestion_workflow.pipeline.stages.space import SpaceStage
-from ingestion_workflow.pipeline.stage import metadata_digests
-
+from ingestion_workflow.prompts.prose_coordinates import PROSE_PROMPT_VERSION
+from nspond_corpus.text.captions import captions_digest
 
 # The prose client under test is played by an in-process transport as prose.test.
 pytestmark = pytest.mark.vcr(ignore_hosts=["localhost", "127.0.0.1", "prose.test"])
@@ -656,11 +654,10 @@ def test_an_article_whose_extraction_has_no_table_is_synced_from_its_prose(
 def test_a_prose_restatement_of_a_table_is_among_the_written_parse_s_omissions(
         env, monkeypatch, tmp_path, evidence):
     """Its points are the table's, so it is not uploaded; the parse says which table analysis it restates."""
-    from pyarty import read_bundle
-    from study_schema.layouts import PaperParse
-
     from ingestion_workflow.pipeline.stages.sync import SyncStage
     from ingestion_workflow.services.nspond_schema import read_record
+    from pyarty import read_bundle
+    from study_schema.layouts import PaperParse
 
     settings, catalog, path = env
     settings = settings.model_copy(update={"ns_pond_root": tmp_path / "pond"})
@@ -955,7 +952,7 @@ def test_a_legend_outside_the_results_is_read_and_marked(env, tmp_path, evidence
     ctx = Context(settings, catalog)
 
     # The legend where the extractor wrote it, after the Discussion.
-    from ingestion_workflow.extractors.figure_captions import append_legends
+    from nspond_corpus.text.captions import append_legends
 
     caption = "Figure 2. Greater insula activation in patients than controls (x = -34, y = 16, z = -6; p < 0.05 corrected)."
     ref = catalog.register(Identifier(pmid="31"), evidence)
@@ -976,7 +973,7 @@ def test_a_caption_is_read_where_the_extractor_wrote_it_not_where_the_text_first
         env, tmp_path, evidence):
     """A caption the Results also print, and a second figure captioned alike: the caption is
     read once, at its span under "Figure legends", never searched for."""
-    from ingestion_workflow.extractors.figure_captions import append_legends, dedupe
+    from nspond_corpus.text.captions import append_legends, dedupe
 
     settings, catalog, path = env
     caption = "Figure 2. Greater insula activation in patients than controls (x = -34, y = 16, z = -6)."
@@ -1492,8 +1489,8 @@ def test_a_passage_with_a_hit_outside_the_legends_is_not_from_a_legend(env, tmp_
     gives one passage hits on both sides; this one is made to."""
     from types import SimpleNamespace
 
-    from ingestion_workflow.extractors.figure_captions import append_legends
     from ingestion_workflow.pipeline.stages import passages
+    from nspond_corpus.text.captions import append_legends
 
     text, spans = append_legends(TEXT, [(["F2"], "Figure 2. Insula (x = -34, y = 16, z = -6).")])
     path = tmp_path / "mixed.txt"
@@ -1513,8 +1510,8 @@ def test_an_fsl_cluster_report_in_a_legend_is_a_passage_for_the_prose_model(tmp_
     """Elkins et al. 2017 (PMC5625029) reports its one result only in Figure 3's legend, in FSL's
     cluster-report form. The text was filtered as holding no coordinate; it is read now, and
     the passage goes to the prose model, then the role model, marked as from a legend."""
-    from ingestion_workflow.extractors.figure_captions import append_legends
     from ingestion_workflow.pipeline.stages import passages
+    from nspond_corpus.text.captions import append_legends
 
     legend = ("Figure 3. Statistical fMRI image of the pre- to post-treatment reduction in alcohol craving "
               "related brain activity. Cluster Index = 1, Voxels = 439, p = 0.043, -log10(P) = 1.36, "
@@ -1888,7 +1885,7 @@ def test_each_passage_read_is_counted_with_its_reason(env, evidence):
         PROSE_PROMPT_VERSION, settings.prose_model, "prose")
     assert read.summary["text_normalization"] == "nfkc-minus-space.1"
     # what each answer was read from: the passage's own text first
-    from ingestion_workflow.services.offsets import sha256
+    from nspond_corpus.text.offsets import sha256
 
     assert [p["inputs"][0] for p in read.payload["passages"]] == [
         {"artifact_kind": "passage_text", "fingerprint": sha256(p["text"]),

@@ -69,7 +69,8 @@ def earlier_answers(payload: Optional[dict]) -> Dict[str, dict]:
     A payload that stored no answer, nu-prose's, keeps what was cleaned of it,
     which is given as the answer.
     """
-    from ingestion_workflow.services.offsets import sha256
+    from nspond_corpus.text.offsets import sha256
+
     from ingestion_workflow.services.prose_text import normalized
 
     out: Dict[str, dict] = {}
@@ -101,7 +102,8 @@ def _metadata_input(inputs: Optional[list]) -> Optional[str]:
 def reuse(earlier: Dict[str, dict], text: str, prompt_version: str, model: Optional[str],
           inputs: list) -> Tuple[Optional[dict], Optional[str]]:
     """The earlier reading a passage of `text` read with `inputs` takes, or None and why not."""
-    from ingestion_workflow.services.offsets import sha256
+    from nspond_corpus.text.offsets import sha256
+
     from ingestion_workflow.services.prose_text import normalized
 
     if not earlier:
@@ -318,9 +320,8 @@ class ProseStage:
     def _inputs(self, passage_text: str, metadata: Optional[str]) -> list:
         """What a passage's answer is read from, as study_schema InputRefs: its text first,
         then the fingerprint of what was read of the metadata, if any was."""
+        from nspond_corpus.text.offsets import sha256
         from study_schema.models.paper_parse import InputRef
-
-        from ingestion_workflow.services.offsets import sha256
 
         refs = [InputRef(artifact_kind="passage_text", fingerprint=sha256(passage_text))]
         if metadata is not None:

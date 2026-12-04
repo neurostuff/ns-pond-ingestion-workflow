@@ -1,9 +1,9 @@
 """A paper's acquisition modalities read off its methods section, for papers whose record
 states none.
 
-The methods section is the one `coordinate_space.sectionize` finds, cut at a reference list;
-the whole text when no heading names one. A modality is read when it is mentioned in at least
-`MIN_MENTIONS` times in sentences that are not about something else: a cited study, the 10–20
+The methods section is the one `nspond_corpus.text.sections.sectionize` finds, cut at a
+reference list; the whole text when no heading names one. A modality is read when it is
+mentioned in at least `MIN_MENTIONS` times in sentences that are not about something else: a cited study, the 10–20
 electrode system, a clinical EEG workup, a receptor atlas, or TMS neuronavigation. A generic
 MRI counts only when no functional, structural or diffusion MRI is read. Values are
 study_schema's `Modality`, as pondie writes them for a record.
@@ -16,7 +16,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Dict, List
 
-from .coordinate_space import sectionize
+from nspond_corpus.text.sections import sectionize
 
 #: Matched case-sensitively: an acronym in capitals is the modality; phrases carry `(?i:)`.
 RULES = {name: re.compile(pattern) for name, pattern in {
