@@ -15,6 +15,7 @@ One-off tools that are not part of the `ingest` command.
 | `add_metadata_venue.py` | add the venue (METADATA_VERSION 7) to each metadata record stored under version 6, every other field left as it is, so only sync and upload run again; run once, before the metadata stage re-runs; a dry run unless `--apply --backup <path>` |
 | `rewrite_license_ids.py` | respell the licence ids the metadata stored before study_schema 0.11.0 (`cc-by` → `cc_by`), in each metadata payload and summary; run once, before the pipeline runs with 0.11.0; a dry run unless `--apply --backup <path>` |
 | `repair_doi_collisions.py` | settle the DOIs two catalog articles hold in different case, by `doi_collisions.tsv`; run once, before the schema version 3 migration |
+| `migrate_normalized_records.py` | write a copy of the catalog's current task-design-v4 normalize records in the format the construct atlas reads (manifest vocabulary names, links on `CoordinateSet.analyses`, phase atoms from a `phases.jsonl`, the tasks' atoms moved onto their conditions, each contrast's identity and direction written again by the normalizer), in the blob layout of a new `--out` directory with an `index.jsonl`; the catalog is opened read-only and never written; run once |
 | `data_sources/discover.py` | candidate data sources named in `ns-pond` text but missing from the curated dictionary |
 
 The other `data_sources/` scripts help curate `ingestion_workflow/data_sources/curated.tsv`:
