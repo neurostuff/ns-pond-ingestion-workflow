@@ -18,6 +18,7 @@ from ingestion_workflow.catalog import Outcome, Status
 from ingestion_workflow.pipeline.stages.offloaded import (
     AWAITS_IMPORT,
     EvidenceStage,
+    NormalizeStage,
     RecordStage,
     carried_from,
     Parse,
@@ -192,6 +193,56 @@ def test_a_supplement_appended_to_the_text_keeps_the_record_and_its_evidence(ctx
     assert _uploaded(ctx).summary["revisions"][-1]["text"] == "extended"
     assert _plan(ctx, RecordStage(ctx.settings)).fresh == 1
     assert _plan(ctx, EvidenceStage(ctx.settings)).fresh == 1
+
+
+def _resynced_text(ctx, text: str, parse=PARSE) -> dict:
+    """`parse` synced again over `text`, as sync writes a new text and its parse; the parse."""
+    study = _study(ctx)
+    paper_path = study / "parse" / "parsed_paper.json"
+    paper = json.loads(paper_path.read_text())
+    (study / paper["text_path"]).write_bytes(text.encode("utf-8"))
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    paper.update(text_sha256=digest, text_length=len(text))
+    paper_path.write_text(json.dumps(paper))
+    parse = copy.deepcopy(parse)
+    parse.update(text_sha256=digest, parse_id=hashlib.sha256(text.encode("utf-8")).hexdigest())
+    _synced(ctx, parse)
+    return parse
+
+
+def _text(ctx) -> str:
+    paper = json.loads((_study(ctx) / "parse" / "parsed_paper.json").read_text())
+    return (_study(ctx) / paper["text_path"]).read_bytes().decode("utf-8")
+
+
+def test_a_supplement_appended_before_any_upload_keeps_the_whole_chain(ctx, neurostore):
+    """No revision carries the record, but every key it names is still in the parse and its
+    text only goes on, so nothing the record, its evidence or its normalization points at
+    has moved."""
+    _chain(ctx)
+    _resynced_text(ctx, _text(ctx) + "\n\nSupplementary material\n\nTable S1 ...\n")
+    assert _plan(ctx, RecordStage(ctx.settings)).fresh == 1
+    assert _plan(ctx, EvidenceStage(ctx.settings)).fresh == 1
+    assert _plan(ctx, NormalizeStage(ctx.settings)).fresh == 1
+
+
+def test_a_text_changed_otherwise_or_a_lost_key_sends_the_record_back(ctx, neurostore):
+    """An edit inside the text moves the offsets after it; a renamed analysis is no longer
+    the one the record names until a revision carries it; a text the parse was not read
+    from (sync wrote it, then failed on the parse) says nothing of the parse's."""
+    _chain(ctx)
+    text = _text(ctx)
+    supplement = "\n\nSupplementary material\n\nTable S1 ...\n"
+    _resynced_text(ctx, text.replace(" ", "  ", 1) + supplement)
+    assert _plan(ctx, RecordStage(ctx.settings)).reasons == {AWAITS_IMPORT: 1}
+    _resynced_text(ctx, text + supplement, parse=_renamed())
+    assert _plan(ctx, RecordStage(ctx.settings)).reasons == {AWAITS_IMPORT: 1}
+    _resynced_text(ctx, text.replace(" ", "  ", 1) + supplement)
+    paper = json.loads((_study(ctx) / "parse" / "parsed_paper.json").read_text())
+    (_study(ctx) / paper["text_path"]).write_text(text + supplement)
+    assert _plan(ctx, RecordStage(ctx.settings)).reasons == {AWAITS_IMPORT: 1}
+    _resynced_text(ctx, text + supplement)
+    assert _plan(ctx, RecordStage(ctx.settings)).fresh == 1
 
 
 def test_a_paper_whose_stored_parse_is_not_kept_is_held_back(ctx, neurostore, tmp_path):
