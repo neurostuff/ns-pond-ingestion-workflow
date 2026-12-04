@@ -1,10 +1,9 @@
 from pathlib import Path
 
-from lxml import etree
-
 from ingestion_workflow.extractors.pubget_extractor import article_text
 from ingestion_workflow.services import text_refresh as R
 from ingestion_workflow.tests.services.test_citations import JATS
+from lxml import etree
 
 
 def _article(tmp_path: Path) -> Path:
@@ -86,7 +85,7 @@ def test_a_rewrite_carries_the_passages_onto_the_new_text(tmp_path, evidence):
     from ingestion_workflow.catalog import Catalog, Outcome
     from ingestion_workflow.models.ids import Identifier
     from ingestion_workflow.pipeline.stages.passages import PassagesStage
-    from ingestion_workflow.services.offsets import diff
+    from nspond_corpus.text.offsets import diff
 
     old = "## Results\nThe peak (x = -22, y = -4, z = -18) was here.\n"
     new = "## Results\nA superscript² first.\nThe peak (x = -22, y = -4, z = -18) was here.\n"
@@ -158,8 +157,8 @@ def _rewritten_with_passages(tmp_path, old, new, n=1, *, evidence):
     """A catalog holding `n` articles whose text went from `old` to `new`, with passages on `old`."""
     from ingestion_workflow.catalog import Catalog, Outcome
     from ingestion_workflow.models.ids import Identifier
-    from ingestion_workflow.services.offsets import diff
     from ingestion_workflow.services.prose_passages import passages
+    from nspond_corpus.text.offsets import diff
 
     found = passages(old)
     payload = lambda path: {"text_from": "extract", "full_text_path": path, "text_sha256": R.sha256(old),
@@ -228,10 +227,10 @@ def test_captions_added_to_a_text_carry_its_passages_and_citations_and_read_it_a
     the extraction records the captions' spans, and the passages are marked to be read again,
     since only a read finds the caption's coordinate."""
     from ingestion_workflow.catalog import Catalog, Outcome
-    from ingestion_workflow.extractors.figure_captions import HEADING, captions_digest
     from ingestion_workflow.extractors.pubget_extractor import article_text_and_captions
     from ingestion_workflow.models.ids import Identifier
     from ingestion_workflow.services.prose_passages import passages
+    from nspond_corpus.text.captions import HEADING, captions_digest
 
     xml = tmp_path / "pmcid_9" / "article.xml"
     xml.parent.mkdir()
@@ -296,9 +295,9 @@ def test_a_run_stopped_after_writing_a_text_leaves_its_references_and_sync_to_be
     """The texts are written before the catalog rows: a rerun finds them unchanged, and the
     references and sync it still holds were made from the text they replaced."""
     from ingestion_workflow.catalog import Catalog, Outcome
-    from ingestion_workflow.extractors.figure_captions import HEADING
     from ingestion_workflow.extractors.pubget_extractor import article_text_and_captions
     from ingestion_workflow.models.ids import Identifier
+    from nspond_corpus.text.captions import HEADING
 
     xml = tmp_path / "pmcid_9" / "article.xml"
     xml.parent.mkdir()
@@ -360,11 +359,11 @@ def test_carried_passages_are_fresh_for_the_extraction_that_now_records_the_capt
     """Captions with no coordinate leave the passages carried, not read again; the fingerprint
     they are carried under is the one the plan computes from the extraction as rewritten."""
     from ingestion_workflow.catalog import Catalog, Outcome
-    from ingestion_workflow.extractors.figure_captions import HEADING
     from ingestion_workflow.extractors.pubget_extractor import article_text_and_captions
     from ingestion_workflow.models.ids import Identifier
     from ingestion_workflow.pipeline.stages.passages import PassagesStage
     from ingestion_workflow.services.prose_passages import passages
+    from nspond_corpus.text.captions import HEADING
 
     xml = tmp_path / "pmcid_9" / "article.xml"
     xml.parent.mkdir()
@@ -420,7 +419,7 @@ def test_a_body_figure_taken_out_moves_the_citations_after_it(tmp_path, evidence
     xml.parent.mkdir()
     xml.write_text(INLINE_FIG)
     new, _ = article_text_and_captions(etree.parse(str(xml)), xml.parent)
-    from ingestion_workflow.extractors.figure_captions import HEADING
+    from nspond_corpus.text.captions import HEADING
 
     old = new[: new.index(HEADING)].rstrip().removesuffix("##").rstrip().replace("Controls", "Figure 1 Insula map.\n\nControls")
     text = tmp_path / "article.txt"
@@ -502,8 +501,8 @@ def test_a_pdf_text_is_normalised_again_and_its_captions_move_with_it(tmp_path, 
     (6upywhvq3wnq: "t(42) = \\x00.06", a table's "| \\x00 9 |") read as the extractor now
     reads them, and the caption after them stays on its words."""
     from ingestion_workflow.catalog import Catalog, Outcome
-    from ingestion_workflow.extractors.figure_captions import HEADING, captions_digest
     from ingestion_workflow.models.ids import Identifier
+    from nspond_corpus.text.captions import HEADING, captions_digest
 
     body = ("Neither group differed [t(42) = \x00.06, p = .55].\n\n"
             "| Region | x |\n|---|---|\n| R premotor | \x00 9 |\n\n")

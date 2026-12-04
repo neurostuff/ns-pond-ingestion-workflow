@@ -7,10 +7,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from lxml import etree
-
-from ingestion_workflow.extractors.figure_captions import HEADING, append_legends, dedupe
 from ingestion_workflow.services.prose_passages import find
+from lxml import etree
+from nspond_corpus.text.captions import HEADING
 
 CAPTION = "Greater insula activation in patients (x = -34, y = 16, z = -6; p < 0.05)."
 
@@ -29,19 +28,6 @@ def _check(text, spans, n=1):
     return text[:start]
 
 
-def test_append_legends_leaves_the_text_before_them_unchanged():
-    text, spans = append_legends("## Results\nBody.", [(["F1"], "Figure 1. A."), ([], "Figure 2. B.")])
-    assert text.startswith("## Results\nBody.\n\n## Figure legends\n\n")
-    assert [text[slice(*c["span"])] for c in spans] == ["Figure 1. A.", "Figure 2. B."]
-    assert append_legends("Bare text.", [([], "Figure 1. A.")])[0] == "Bare text.\n\nFigure legends\n\nFigure 1. A."
-    assert append_legends("Body.", []) == ("Body.", [])
-
-
-def test_dedupe_keeps_one_entry_per_caption_with_every_figure_id():
-    got = dedupe([("F1", "Same  caption."), ("F2", "Same caption."), ("F3", ""), (None, "Other.")])
-    assert got == [(["F1", "F2"], "Same caption."), ([], "Other.")]
-
-
 JATS = f"""<article><front><article-meta><title-group><article-title>T</article-title></title-group>
 </article-meta></front><body>
 <sec><title>Results</title><p>Patients showed more activity (Fig. 1).</p>
@@ -52,7 +38,10 @@ JATS = f"""<article><front><article-meta><title-group><article-title>T</article-
 
 
 def test_pubget_writes_body_and_floats_group_figures_after_the_text(tmp_path):
-    from ingestion_workflow.extractors.pubget_extractor import article_text, article_text_and_captions
+    from ingestion_workflow.extractors.pubget_extractor import (
+        article_text,
+        article_text_and_captions,
+    )
 
     xml = tmp_path / "article.xml"
     xml.write_text(JATS)
@@ -99,8 +88,8 @@ def test_ace_writes_its_figcaptions_after_the_text(tmp_path, monkeypatch):
     import re
 
     from ingestion_workflow.extractors.ace_extractor import article_text_and_captions
-    from ingestion_workflow.extractors.figure_captions import take_html_figures
     from ingestion_workflow.patches.ace_patch import SKIP_REMOTE_ENV
+    from nspond_corpus.text.captions import take_html_figures
 
     monkeypatch.setenv(SKIP_REMOTE_ENV, "1")
     html = re.sub(r"(?s)(<figcaption\b[^>]*>).*?(</figcaption>)",
@@ -165,7 +154,7 @@ MARKED_UP = """<article><body><sec><title>Results</title><p>Text.</p>
 
 def test_a_caption_keeps_its_inline_markup_s_text_unspaced():
     """As the stylesheet writes "p<sub>FWE</sub>" in the body: no space where the source has none."""
-    from ingestion_workflow.extractors.figure_captions import take_html_figures, take_xml_figures
+    from nspond_corpus.text.captions import take_html_figures, take_xml_figures
 
     root = etree.fromstring(MARKED_UP)
     ((ids, caption),) = take_xml_figures(root, "fig")
@@ -191,8 +180,7 @@ def test_a_table_set_in_a_figure_keeps_its_caption_for_ace():
     """Springer's <figure id="TabN">: ACE reads the table's label from its figcaption
     (ace/sources.py OldSpringerSource), and cutting it lost every table on the page."""
     from ace.sources import SourceManager
-
-    from ingestion_workflow.extractors.figure_captions import take_html_figures
+    from nspond_corpus.text.captions import take_html_figures
 
     page, captions = take_html_figures(SPRINGER)
     assert captions == [(["Fig1"], "Fig. 1 Insula activation (x = -34, y = 16, z = -6).")]

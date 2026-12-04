@@ -4,8 +4,8 @@ import random
 import re
 
 import pytest
-from ingestion_workflow.services import offsets
-from ingestion_workflow.services.offsets import Chain, OffsetMap
+from nspond_corpus.text import offsets
+from nspond_corpus.text.offsets import Chain, OffsetMap
 
 ALPHABET = "ab \n-1\t"
 

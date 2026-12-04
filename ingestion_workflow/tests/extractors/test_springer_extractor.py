@@ -20,7 +20,6 @@ from ingestion_workflow.config import Settings
 from ingestion_workflow.extractors import springer_extractor
 from ingestion_workflow.extractors.base import SourceExhausted, SourceMisconfigured
 from ingestion_workflow.extractors.copies import copy_of
-from ingestion_workflow.extractors.figure_captions import captions_digest
 from ingestion_workflow.extractors.pdf_extractor import _HostGate
 from ingestion_workflow.extractors.springer_extractor import (
     NO_BODY,
@@ -46,6 +45,7 @@ from ingestion_workflow.pipeline.stages.triage import TIE_ORDER
 from ingestion_workflow.services.citations import JATS_SOURCES
 from ingestion_workflow.services.metadata import MetadataService
 from lxml import etree
+from nspond_corpus.text.captions import captions_digest
 from study_schema.models.paper_parse import CopyAccess, CopyRoute, CopyVersion
 
 #: BMC Geriatrics, CC BY: a case report with two tables and three figures.
