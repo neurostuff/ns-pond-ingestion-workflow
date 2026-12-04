@@ -22,6 +22,12 @@ def one(case, parse="fixture"):
     return S.assemble(f["record"], f["parse"] if parse == "fixture" else parse)[0]
 
 
+def key(case):
+    """The parse key of the fixture's one parse analysis."""
+    [parsed] = CASES[case]["parse"]["analyses"]
+    return parsed["key"]
+
+
 def test_condition_vs_condition_keeps_the_record_sides():
     s = one("condition_vs_condition")  # "invalid suffixes > valid suffixes", two accents each
     assert s["kind"] == "condition_vs_condition"
@@ -52,14 +58,25 @@ def test_negative_statistics_never_turn_the_record_round():
         for x in pt["values"]:
             x["value"] = -abs(x["value"])
     s = S.assemble(f["record"], parse)[0]
-    assert s["statistics"] == "negative"
+    assert s["statistics"] == {key("condition_vs_condition"): "negative"}
     assert s["target"]["conditions"] == ["cond_a1_invalid", "cond_a2_invalid"]
 
 
 def test_statistics_sign_is_reported():
     s = one("negative_statistics")  # "Negative activations", every t below zero
-    assert s["statistics"] == "negative"
+    assert s["statistics"] == {key("negative_statistics"): "negative"}
     assert s["target"]["conditions"] == ["cond_storage"]
+
+
+PER_SET = json.loads((FIXTURES.parent / "statistics_per_key.json").read_text())
+
+
+def test_each_set_that_lists_an_analysis_has_its_own_sign():
+    # 2ksx5a7zmlt4 "NSSI < Controls": its two result sets are the main table's peak (z -3.587)
+    # and the supplement's "Controls vs. NSSI" (z 3.587)
+    s = S.assemble(PER_SET["record"], PER_SET["parse"])[0]
+    assert s["statistics"] == {"analysis#4eac8c6c3d0c3f6f": "negative",
+                               "analysis#9208d7ed1b36a782": "positive"}
 
 
 def test_group_by_condition_names_healthy_controls():
@@ -92,7 +109,8 @@ def test_a_group_difference_on_one_condition_holds_the_condition():
 def test_correlation_sign_is_the_covariate_cells():
     # a negative association with perceived social threat, reported with positive t values
     s = one("correlation_negative")
-    assert (s["kind"], s["sign"], s["statistics"]) == ("correlation", "negative", "positive")
+    assert (s["kind"], s["sign"]) == ("correlation", "negative")
+    assert s["statistics"] == {key("correlation_negative"): "positive"}
     assert s["covariates"]
 
 

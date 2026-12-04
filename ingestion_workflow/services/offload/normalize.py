@@ -33,10 +33,10 @@ def _prompts_one(job):
     from ingestion_workflow.normalization import api
     from ingestion_workflow.services import normalize_assign as na
 
-    record, text, article_id, parse, model, _version = job
+    record, text, article_id, parse, model, _version, read_keys, key_map = job
     try:
         held = na.load_parse(parse)
-        record = na.renormalize(record, parse, text)
+        record = na.renormalize(record, parse, text, read_keys, key_map)
         prompts = api.prompts(record, text, model)
         return (article_id, (held or {}).get("text_sha256") or "", prompts), None
     except Exception as exc:  # noqa: BLE001 - this article's failure
@@ -70,6 +70,7 @@ def export(ctx: Context, spec: RunSpec, machine: str, *, articles: Optional[Iter
     report.fresh = plan.fresh
     report.articles = len(works)
     synced = catalog.artifacts(sorted({w.article_id for w in works}), "sync")
+    uploads = catalog.artifacts(sorted({w.article_id for w in works}), "upload")
     jobs = []
     for work in works:
         sync = synced.get(work.article_id, {}).get("")
@@ -78,7 +79,9 @@ def export(ctx: Context, spec: RunSpec, machine: str, *, articles: Optional[Iter
             continue
         jobs.append((work.article_id, (catalog.payload(work.upstream),
                                        na.text_of(catalog.root, sync), work.article_id,
-                                       na.parse_of(catalog.root, sync), model.name, None)))
+                                       na.parse_of(catalog.root, sync), model.name, None,
+                                       list((work.upstream.summary or {}).get("parse_keys") or ()),
+                                       na.revision_map(uploads.get(work.article_id, {}).get("")))))
     store = stage.answer_store(ctx)
     rows, seen = [], set()
     try:

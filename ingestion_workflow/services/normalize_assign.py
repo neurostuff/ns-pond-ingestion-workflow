@@ -7,7 +7,10 @@ commit, so a new model or new code is a new run and every normalization made und
 one is stale. Answers are stored by served name, template and prompt (`design.key_of`), so a
 rerun under new assembly code asks the model nothing it was asked before.
 
-Before the model is asked, what code decides is decided again (`renormalize`): the siblings
+Before the model is asked, what code decides is decided again (`renormalize`): the record's
+links move onto `CoordinateSet.analyses` (pondie's `record_links.convert`, a no-op on a record
+already there) and its sets are carried through the parse revisions uploaded since it was made
+(`record_links.revise`), so every set holds a key of the current parse; the siblings
 study_schema#56 removed (`age_unit_normalized`, `category_normalized`) are dropped; pondie's
 deterministic fixes (`repair`) make the record's references and shapes agree with its schema
 and its parse; pondie's `apply_derived` fills the derived slots, replacing what the model
@@ -35,7 +38,7 @@ from ingestion_workflow.pipeline.stages.offloaded import drop_siblings
 #: The pipeline a normalize run made in-process is filed under.
 PIPELINE = "ns-pond normalize"
 #: Bumped when `renormalize` changes what it does; part of the run's version.
-RENORMALIZE_VERSION = 5
+RENORMALIZE_VERSION = 6
 #: How an answer that is not the model's last word is kept: the finish reason.
 CUT, OVER = "length", "over_context"
 
@@ -80,7 +83,7 @@ def text_of(catalog_root: Path, sync: Artifact) -> str:
 
 
 def parse_of(catalog_root: Path, sync: Artifact) -> Optional[Path]:
-    """The paper's coordinate parse, which the record's `source_table_analysis` keys name."""
+    """The paper's coordinate parse, whose keys the record's coordinate sets hold."""
     parse = recorded_path(catalog_root, sync.summary["path"]) / "parse" / "coordinate_parse.json"
     return parse if parse.is_file() else None
 
@@ -146,11 +149,45 @@ def apply_normalized(record: Dict[str, Any]) -> None:
     apply(record)
 
 
-def renormalize(record: Dict[str, Any], parse: Optional[Path] = None,
-                text: str = "") -> Dict[str, Any]:
-    """`record` repaired, with its derived slots and per-field normalizations made again, in
-    place. In this order: the fixes read the record the model wrote, and the fit's medical
-    step reads the derived `is_healthy`."""
+def revision_map(upload: Optional[Artifact]) -> Dict[str, List[str]]:
+    """Old parse key -> the current keys that replace it, through every revision the upload
+    carries (`revisions[].map`, oldest first); {} when the parse was never revised."""
+    summary = (upload.summary or {}) if upload is not None and upload.ok else {}
+    composed: Dict[str, List[str]] = {}
+    for step in summary.get("revisions") or []:
+        mapped = step.get("map") or {}
+        composed = {old: [n for k in news for n in mapped.get(k, [k])]
+                    for old, news in composed.items()}
+        for old, news in mapped.items():
+            composed.setdefault(old, list(news))
+    return composed
+
+
+def relink(record: Dict[str, Any], parse: Optional[dict], read_keys: List[str],
+           key_map: Dict[str, List[str]]) -> List[str]:
+    """`record`'s links on `CoordinateSet.analyses`, every set on a key of `parse`, in place;
+    pondie's notes. `read_keys` are the keys of the parse the record was made against, which
+    `record_links.convert` checks the old field against; a created set takes the role the
+    current parse gives its key, through `key_map`."""
+    from pondie.formats import record_links
+
+    entries = {a.get("key"): a for a in (parse or {}).get("analyses") or []}
+
+    def role(key: str) -> Optional[str]:
+        current = [entries[k] for k in [key, *key_map.get(key, [])] if k in entries]
+        return current[0].get("role") if current else None
+
+    notes = record_links.convert(record, [{"key": k, "role": role(k)} for k in read_keys])
+    return notes + record_links.revise(record, key_map, set(entries))
+
+
+def renormalize(record: Dict[str, Any], parse: Optional[Path], text: str,
+                read_keys: List[str], key_map: Dict[str, List[str]]) -> Dict[str, Any]:
+    """`record` relinked and repaired, with its derived slots and per-field normalizations made
+    again, in place. In this order: the links first, since the fixes key analyses by their sets;
+    the fixes read the record the model wrote; and the fit's medical step reads the derived
+    `is_healthy`."""
+    relink(record, load_parse(parse), read_keys, key_map)
     drop_siblings(record)
     repair(record, parse, text)
     apply_derived(record)
@@ -163,9 +200,9 @@ def _prepare_one(job) -> Tuple[Optional[Tuple[Dict[str, Any], Dict[str, str]]], 
     failed)."""
     from ingestion_workflow.normalization import api
 
-    record, text, article_id, parse, model, version = job
+    record, text, article_id, parse, model, version, read_keys, key_map = job
     try:
-        record = renormalize(record, Path(parse) if parse else None, text)
+        record = renormalize(record, Path(parse) if parse else None, text, read_keys, key_map)
         api.link(record, text, article_id, version)
         return (record, api.prompts(record, text, model)), None
     except Exception as exc:  # noqa: BLE001 - this article's failure
@@ -301,5 +338,6 @@ def load_parse(parse: Optional[Path]) -> Optional[dict]:
 
 __all__ = ["AnswerStore", "CUT", "Client", "OVER", "PIPELINE", "RequestFailed", "SKIPPED_REPAIRS",
            "answer_of", "apply_derived", "apply_normalized", "describe", "drop_siblings",
-           "load_parse", "no_answer", "parse_of", "prepare_all", "renormalize", "repair",
+           "load_parse", "no_answer", "parse_of", "prepare_all", "relink", "renormalize", "repair",
+           "revision_map",
            "run_for", "text_of"]

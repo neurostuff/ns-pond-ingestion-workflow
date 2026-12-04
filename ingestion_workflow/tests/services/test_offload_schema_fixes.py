@@ -2,7 +2,8 @@
 
 Each record is a real one the production import refused on 2026-11-06 (run
 ns-27b-e-d7d2347b1330), the smallest of those each fix saved; f2j36xnh2r7e is the smallest
-no fix saves. Legacy siblings are dropped first, as import does.
+no fix saves. Legacy siblings are dropped and the links moved onto `CoordinateSet.analyses`
+first, as import does.
 """
 
 from __future__ import annotations
@@ -21,9 +22,20 @@ RECORDS = json.loads((DATA / "schema-refused-records.json").read_text())
 VALID = json.loads((DATA / "26klegjq7mhi.extraction.json").read_text())
 
 
-def refused(article_id):
-    record = copy.deepcopy(RECORDS[article_id])
+def as_imported(record):
+    """`record` as import reads it before the schema: without the legacy siblings, its links on
+    `CoordinateSet.analyses` (pondie's `record_links.convert` over the keys it names)."""
+    from pondie.formats import record_links, values
+
     drop_siblings(record)
+    named = {values.read(a.get(record_links.OLD_LINK)) for a in record.get("analyses") or []}
+    named |= {c.get("local_id") for c in record.get("coordinate_sets") or []}
+    record_links.convert(record, [{"key": k} for k in named if isinstance(k, str) and k])
+    return record
+
+
+def refused(article_id):
+    record = as_imported(copy.deepcopy(RECORDS[article_id]))
     assert _schema_problem(record)
     return record
 
@@ -79,8 +91,7 @@ def test_a_value_the_schema_does_not_allow_is_cleared_where_it_may_be_null():
 
 def _with_lists(**values):
     """26klegjq7mhi's record (valid as kept) with its MRI's list values set to `values`."""
-    record = copy.deepcopy(VALID)
-    drop_siblings(record)
+    record = as_imported(copy.deepcopy(VALID))
     assert _schema_problem(record) is None
     for name, value in values.items():
         record["acquisitions"][0][name] = {"extraction_status": "extracted", "value": value,
