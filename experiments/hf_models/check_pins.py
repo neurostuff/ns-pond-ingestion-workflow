@@ -18,9 +18,8 @@ from pathlib import Path
 
 from huggingface_hub import HfApi
 from huggingface_hub.utils import HfHubHTTPError
-
-from ingestion_workflow.services.offload.contract import load_spec
-from ingestion_workflow.services.offload.remote import split_ref
+from nspond_offload.contract import load_spec
+from nspond_offload.remote import split_ref
 
 ROOT = Path(__file__).resolve().parents[2]
 ADAPTER = "adapter_model.safetensors"

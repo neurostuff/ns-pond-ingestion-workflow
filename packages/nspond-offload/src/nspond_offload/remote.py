@@ -23,9 +23,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence
 
-from ingestion_workflow.config import Machine
-
 from .contract import Bundle, BundleDir
+from .machine import Machine
 
 CLUSTER = Path(__file__).resolve().parent / "cluster"
 #: Slurm states after which a job has nothing more to write.
@@ -315,13 +314,13 @@ def elapsed_s(elapsed: str) -> int:
 
 
 def group_pins(group: str) -> Dict[str, str]:
-    """{package: version} an optional-dependency group of this checkout's pyproject.toml
+    """{package: version} an optional-dependency group of nspond-offload's pyproject.toml
     pins. Read from the file, since an editable install's metadata keeps the groups it was
     installed with."""
     import tomllib
     from packaging.requirements import Requirement
 
-    pyproject = Path(__file__).resolve().parents[3] / "pyproject.toml"
+    pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
     groups = tomllib.loads(pyproject.read_text("utf-8"))["project"]["optional-dependencies"]
     if group not in groups:
         raise ValueError(f"no optional-dependency group {group!r} in {pyproject}")

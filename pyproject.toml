@@ -13,6 +13,9 @@ dependencies = [
   # maps and figure captions. Install both from the root:
   # pip install -e packages/nspond-corpus -e '.[test]'. Its study_schema pin must equal the one below.
   "nspond-corpus",
+  # Offloaded runs, a workspace member (packages/nspond-offload): the bundle format, the
+  # cluster commands and the job a shard runs. Install it the same way, first.
+  "nspond-offload",
   "typer>=0.12.0",
   "pydantic>=2.5",
   "requests>=2.31",
@@ -98,13 +101,6 @@ mineru = [
 ]
 # The roles stage's decision model (`services.set_roles.decision`), run in the stage's process.
 roles = ["torch>=2.5", "transformers>=4.48", "safetensors>=0.4"]
-# The environments an offloaded job runs in on each machine, which `ingest offload setup`
-# checks: vLLM to serve (infer-*), and torch, peft and transformers to merge an adapter
-# (merge-*). They are built on the machine, not here; these pin what was built.
-infer-vista = ["vllm==0.28.0", "torch==2.13.0", "transformers==5.16.1"]
-merge-vista = ["torch==2.13.0", "transformers==5.17.0", "peft==0.21.0", "accelerate==1.15.0"]
-infer-ls6 = ["vllm==0.28.0", "torch==2.13.0", "transformers==5.16.1"]
-merge-ls6 = ["torch==2.11.0", "transformers==5.17.0", "peft==0.21.0", "accelerate==1.15.0"]
 # `ingestion_workflow.normalization`: task, condition, contrast, medical-condition and modality
 # normalization of extraction records. pondie supplies the MONDO/ONVOC linker and the
 # sidecar shape, and the record's deterministic fixes (`normalize_assign.repair`), which
@@ -126,6 +122,7 @@ members = ["packages/*"]
 
 [tool.uv.sources]
 nspond-corpus = { workspace = true }
+nspond-offload = { workspace = true }
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]
@@ -158,5 +155,5 @@ select = ["E", "F", "I"]
 branch = true
 # ACE extraction runs in a process pool; pytest-cov 7 no longer follows children by itself.
 patch = ["subprocess"]
-source = ["ingestion_workflow", "nspond_corpus"]
+source = ["ingestion_workflow", "nspond_corpus", "nspond_offload"]
 omit = ["ingestion_workflow/tests/*"]

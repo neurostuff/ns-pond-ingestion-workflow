@@ -1390,9 +1390,10 @@ def offload_import(
     parse's, it names a parse key the parse lacks, the record it read is not the
     article's current one, or its record fails study_schema's schema. Writes the coverage
     JSON after."""
+    from nspond_offload.contract import read_rows
+
     from ingestion_workflow.services import coverage
     from ingestion_workflow.services.offload import importer as offload
-    from ingestion_workflow.services.offload.contract import read_rows
 
     root = _report_settings(catalog, config)[0]
     run = offload.load_run(run_file)
@@ -1408,7 +1409,7 @@ BundleArgument = typer.Argument(..., help="The bundle's directory, as export pri
 
 
 def _remote(settings: Settings, name: str):
-    from ingestion_workflow.services.offload.remote import Remote
+    from nspond_offload.remote import Remote
 
     if name not in settings.machines:
         raise typer.BadParameter(f"no machine {name!r} in the settings' machines: "
@@ -1417,7 +1418,7 @@ def _remote(settings: Settings, name: str):
 
 
 def _bundle_remote(settings: Settings, bundle: Path):
-    from ingestion_workflow.services.offload.contract import BundleDir
+    from nspond_offload.contract import BundleDir
 
     return _remote(settings, BundleDir(bundle).bundle().machine)
 
@@ -1429,7 +1430,7 @@ def _say(lines) -> None:
 
 def _offload(step):
     """Run one offload step; a closed connection or a refusal ends the command, not a trace."""
-    from ingestion_workflow.services.offload.remote import RemoteError
+    from nspond_offload.remote import RemoteError
 
     try:
         return step()
@@ -1449,8 +1450,9 @@ def offload_export(
 ) -> None:
     """Write a bundle of the articles whose artifact of the spec's stage and source is not fresh:
     for normalize, the task prompts of those articles the answer store has no answer for."""
+    from nspond_offload.contract import load_spec
+
     from ingestion_workflow.services.offload import normalize
-    from ingestion_workflow.services.offload.contract import load_spec
     from ingestion_workflow.services.offload.export import export
 
     settings = _settings(config)
@@ -1476,8 +1478,8 @@ def offload_setup(
 ) -> None:
     """Check that the machine has what a job needs: the environments, the base model, the
     directories and the partition."""
-    from ingestion_workflow.services.offload.contract import load_spec
-    from ingestion_workflow.services.offload.remote import check
+    from nspond_offload.contract import load_spec
+    from nspond_offload.remote import check
 
     spec = load_spec(spec_file)
     lines = _offload(lambda: check(_remote(_settings(config), machine), spec.model,
@@ -1490,7 +1492,7 @@ def offload_setup(
 @offload_app.command("push")
 def offload_push(bundle: Path = BundleArgument, config: Optional[Path] = ConfigOption) -> None:
     """Copy the bundle, its job scripts and its adapter (once per commit) to its machine."""
-    from ingestion_workflow.services.offload.remote import push
+    from nspond_offload.remote import push
 
     settings = _settings(config)
     _say(_offload(lambda: push(_bundle_remote(settings, bundle), bundle,
@@ -1511,7 +1513,7 @@ def offload_submit(
 ) -> None:
     """Submit the bundle's shards not yet submitted, as many as the machine's queue has room
     for. Prints the estimate first, and refuses one over the SU cap without --yes."""
-    from ingestion_workflow.services.offload.remote import submit
+    from nspond_offload.remote import submit
 
     settings = _settings(config)
     _say(_offload(lambda: submit(_bundle_remote(settings, bundle), bundle, yes=yes, again=again,
@@ -1521,8 +1523,8 @@ def offload_submit(
 @offload_app.command("status")
 def offload_status(bundle: Path = BundleArgument, config: Optional[Path] = ConfigOption) -> None:
     """Each shard's job, from sacct, and whether it is imported."""
-    from ingestion_workflow.services.offload.contract import BundleDir
-    from ingestion_workflow.services.offload.remote import job_states
+    from nspond_offload.contract import BundleDir
+    from nspond_offload.remote import job_states
 
     held = BundleDir(bundle)
     state = held.state()
@@ -1539,9 +1541,10 @@ def offload_status(bundle: Path = BundleArgument, config: Optional[Path] = Confi
 def offload_pull(bundle: Path = BundleArgument, config: Optional[Path] = ConfigOption) -> None:
     """Fetch and import each shard whose job completed (a normalize bundle's answers go to the
     answer store); writes the coverage JSON after."""
+    from nspond_offload.contract import BundleDir
+
     from ingestion_workflow.pipeline.stages.offloaded import NormalizeStage
     from ingestion_workflow.services import coverage
-    from ingestion_workflow.services.offload.contract import BundleDir
     from ingestion_workflow.services.offload.pull import pull
 
     settings = _settings(config)

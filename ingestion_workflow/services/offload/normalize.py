@@ -16,11 +16,12 @@ from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from typing import Iterable, List, Optional
 
+from nspond_offload.contract import Bundle, BundleDir, InputRow, ResultRow, RunSpec, write_rows
+
 from ingestion_workflow.catalog import Run, RunKind
 from ingestion_workflow.pipeline.stage import Context
 from ingestion_workflow.pipeline.stages.offloaded import NO_PARSE, NormalizeStage
 
-from .contract import Bundle, BundleDir, InputRow, ResultRow, RunSpec, write_rows
 from .export import ExportReport, candidates, ns_pond_commit, shard
 
 #: A prompt's tokens, estimated from its characters for sharding (prompts run about 3.9
@@ -108,7 +109,7 @@ def export(ctx: Context, spec: RunSpec, machine: str, *, articles: Optional[Iter
     (out.root / "inputs").mkdir(parents=True)
     (out.root / "results").mkdir()
     shards = []
-    from .contract import Shard
+    from nspond_offload.contract import Shard
 
     for k, part in enumerate(shard(rows, spec.shard_size)):
         name = f"s{k:03d}"
