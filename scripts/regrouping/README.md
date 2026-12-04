@@ -14,6 +14,9 @@ Every script reads the production catalog `mode=ro`, and the beast runs went thr
 | `build_candidates.py` | rebuilds the table model's input and answer for each table and applies the record's fixes: one candidate row per table, in the nu-tables training format |
 | `select_trusted.py` | keeps the rows whose every fix passes the trust rules |
 | `valpackets.py` | blind A/B packets for validating the trusted rows |
+| `score_validation.py` | unblinds and tallies the validation verdicts |
+| `finalize.py` | the candidate set: trusted rows that are not v23 training rows or benchmark papers |
+| `add_ntokens.py` | `n_tokens` as v23 counts it (document + target + measured template offset) |
 
 On beast, `build_candidates.py` needs ns-pond and its dependencies on the path. It ran with the weekly
 production checkout (`/data2/james/ns-pond-weekly/iw`, eb690735) through the work dir's `src/py.sh`.

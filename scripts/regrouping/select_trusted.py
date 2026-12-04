@@ -67,6 +67,8 @@ def merge_ok(fix):
     differing = set().union(*(words(n) for n in names)) - common
     if not differing or not all(SECTION.match(w) or REGION.search(w) for w in differing):
         return "merge: names differ by more than a section header"
+    if "seed" in common or ({w for w in differing if w.isdigit()} and not common & {"cluster", "peak"}):
+        return "merge: numbered seeds or blocks, not clusters"
     return None
 
 
