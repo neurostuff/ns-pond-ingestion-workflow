@@ -4,14 +4,16 @@ Each entry names this package's module and the run version in `mapping_tool`
 (`ingestion_workflow.normalization.<module> <version>`), so a rerun replaces this module's entries and leaves
 every other normalizer's alone. Where the entries go:
 
-    tasks[].name                       astra canonical task, astra task family, ns-pond task confidence,
-                                       ns-pond task factor, condition context: <axis>
-    tasks[].conditions[].name          ns-pond condition kind, condition atom: <axis>, ns-pond condition expansion
-    groups[].medical_condition         MONDO, ONVOC (pondie's entry shape), astra medical role
-    analyses[].name                    ns-pond contrast key v2, ns-pond contrast kind, ns-pond contrast measure,
-                                       ns-pond contrast baseline type, ns-pond contrast manipulated
-    tasks[].name (conditions_check)    ns-pond conditions missing: a task whose analyses name conditions
+    tasks[].name                       canonical_task, task_family, task_confidence, condition_axis (a factor),
+                                       condition_atom (an atom the task holds across its conditions)
+    tasks[].conditions[].name          condition_kind, condition_atom, condition_expansion
+    groups[].medical_condition         mondo, onvoc (pondie's entry shape), medical_role
+    analyses[].name                    contrast_identity, contrast_kind, contrast_measure, contrast_baseline_type,
+                                       condition_axis (an axis the two sides differ on)
+    tasks[].name (conditions_check)    conditions_missing: a task whose analyses name conditions
                                        the record does not define
+
+Each is a name in study_schema's vocabulary manifest. A `condition_atom` value is `<axis>:<value>`.
 
 `acquisitions[].modality` carries pondie's `Modality` entry, which pondie's `apply_normalized` writes.
 
@@ -38,6 +40,11 @@ def _by_id(items):
     return {str(value_of(x.get("local_id")) or ""): x for x in items or [] if isinstance(x, dict)}
 
 
+def atom(a):
+    """A `condition_atom` value: `<axis>:<value>`, as `congruency:incongruent`."""
+    return f"{a['axis']}:{a['value']}"
+
+
 def write_tasks(record, designs, model, vocabulary_version, version):
     """Each task's design onto its name and its conditions' names. `designs`: task id -> the design
     (`design.read`), or a str saying why the task has none."""
@@ -55,27 +62,27 @@ def write_tasks(record, designs, model, vocabulary_version, version):
         if isinstance(d, str):
             tally["no_design"] += 1
             _sidecar.replace(task["name"], mapping_tool, [
-                _sidecar.entry("astra canonical task", UNMAPPED, mapping_tool, method=d)])
+                _sidecar.entry("canonical_task", UNMAPPED, mapping_tool, method=d)])
             for cond in conditions.values():
                 if isinstance(cond.get("name"), dict):
                     _sidecar.replace(cond["name"], mapping_tool, [])
             continue
         common = {"method": model, "also_read": TASK_ALSO_READ}
         entries = [
-            _sidecar.entry("astra canonical task", MAPPED, mapping_tool, value=d["task"],
+            _sidecar.entry("canonical_task", MAPPED, mapping_tool, value=d["task"],
                            label=names[d["task"]]["name"], **common) if d["task"] else
-            _sidecar.entry("astra canonical task", UNMAPPED, mapping_tool, method=(
+            _sidecar.entry("canonical_task", UNMAPPED, mapping_tool, method=(
                 f"{model}: {d['task_off_inventory']!r} is not an inventory task" if d.get("task_off_inventory")
                 else f"{model}: no inventory task fits"), also_read=TASK_ALSO_READ),
-            _sidecar.entry("astra task family", MAPPED, mapping_tool, value=d["family"], **common) if d["family"]
-            else _sidecar.entry("astra task family", UNMAPPED, mapping_tool, **common)]
+            _sidecar.entry("task_family", MAPPED, mapping_tool, value=d["family"], **common) if d["family"]
+            else _sidecar.entry("task_family", UNMAPPED, mapping_tool, **common)]
         if d["task_confidence"]:
-            entries.append(_sidecar.entry("ns-pond task confidence", MAPPED, mapping_tool,
+            entries.append(_sidecar.entry("task_confidence", MAPPED, mapping_tool,
                                           value=d["task_confidence"], **common))
         method = f"{model}, condition vocabulary {vocabulary_version}"
-        entries += [_sidecar.entry("ns-pond task factor", MAPPED, mapping_tool, value=f["axis"], method=method + (
+        entries += [_sidecar.entry("condition_axis", MAPPED, mapping_tool, value=f["axis"], method=method + (
             f"; from model term {f['from_term']!r}" if f.get("from_term") else "")) for f in d["factors"]]
-        entries += [_sidecar.entry(f"condition context: {x['axis']}", MAPPED, mapping_tool, value=x["value"],
+        entries += [_sidecar.entry("condition_atom", MAPPED, mapping_tool, value=atom(x),
                                    method=method) for x in d["context"]]
         _sidecar.replace(task["name"], mapping_tool, entries)
         answered = {c["id"]: c for c in d["conditions"]}
@@ -85,14 +92,14 @@ def write_tasks(record, designs, model, vocabulary_version, version):
             c = answered.get(cid)
             if c is None:
                 _sidecar.replace(cond["name"], mapping_tool, [_sidecar.entry(
-                    "ns-pond condition kind", UNMAPPED, mapping_tool, method=f"{model}: not in the answer")])
+                    "condition_kind", UNMAPPED, mapping_tool, method=f"{model}: not in the answer")])
                 continue
-            got = [_sidecar.entry("ns-pond condition kind", MAPPED if c["kind"] else UNMAPPED, mapping_tool,
+            got = [_sidecar.entry("condition_kind", MAPPED if c["kind"] else UNMAPPED, mapping_tool,
                                   value=c["kind"], label=c.get("gloss"), method=model)]
-            got += [_sidecar.entry(f"condition atom: {a['axis']}", MAPPED, mapping_tool, value=a["value"],
+            got += [_sidecar.entry("condition_atom", MAPPED, mapping_tool, value=atom(a),
                                    method=method) for a in c["atoms"]]
             if c.get("expansion"):
-                got.append(_sidecar.entry("ns-pond condition expansion", MAPPED, mapping_tool,
+                got.append(_sidecar.entry("condition_expansion", MAPPED, mapping_tool,
                                           value=c["expansion"], method=model))
             _sidecar.replace(cond["name"], mapping_tool, got)
             tally["conditions"] += 1
@@ -116,7 +123,7 @@ def write_medical(record, links, version):
             written += mc.entries(row, mapping_tool)
             if row.item not in seen:                 # the role is the item's, whichever head it names
                 seen.add(row.item)
-                written.append(_sidecar.entry("astra medical role", MAPPED, mapping_tool, value=role(row),
+                written.append(_sidecar.entry("medical_role", MAPPED, mapping_tool, value=role(row),
                                               item=row.item))
         _sidecar.replace(group["medical_condition"], mapping_tool, written)
         tally["set"] += len(written)
@@ -138,13 +145,13 @@ def write_contrasts(record, identities, version):
         how = "assembled from the record and its task's design" + ("" if k["complete"] else
                                                                      "; some conditions have no atoms")
         common = {"also_read": CONTRAST_ALSO_READ}
-        entries = [_sidecar.entry("ns-pond contrast key v2", MAPPED, mapping_tool, value=k["key"],
+        entries = [_sidecar.entry("contrast_identity", MAPPED, mapping_tool, value=k["key"],
                                   label=k["canonical"], method=how, **common),
-                   _sidecar.entry("ns-pond contrast kind", MAPPED, mapping_tool, value=k["kind"], **common),
-                   _sidecar.entry("ns-pond contrast measure", MAPPED, mapping_tool, value=k["measure"], **common),
-                   _sidecar.entry("ns-pond contrast baseline type", MAPPED, mapping_tool, value=k["baseline_type"],
+                   _sidecar.entry("contrast_kind", MAPPED, mapping_tool, value=k["kind"], **common),
+                   _sidecar.entry("contrast_measure", MAPPED, mapping_tool, value=k["measure"], **common),
+                   _sidecar.entry("contrast_baseline_type", MAPPED, mapping_tool, value=k["baseline_type"],
                                   **common)]
-        entries += [_sidecar.entry("ns-pond contrast manipulated", MAPPED, mapping_tool, value=a, **common)
+        entries += [_sidecar.entry("condition_axis", MAPPED, mapping_tool, value=a, **common)
                     for a in k["manipulated"]]
         _sidecar.replace(analysis["name"], mapping_tool, entries)
         tally["keys"] += 1
@@ -183,7 +190,7 @@ def write_missing_conditions(record, structures, version):
         entries = []
         if missing.get(tid):
             entries = [_sidecar.entry(
-                "ns-pond conditions missing", MAPPED, mapping_tool, value="likely",
+                "conditions_missing", MAPPED, mapping_tool, value="likely",
                 method="its analyses name conditions the record does not define: "
                        + ", ".join(sorted(missing[tid])),
                 also_read=["conditions", "analyses"])]

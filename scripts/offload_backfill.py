@@ -1,6 +1,6 @@
 """Turn the sets collected before `ingest offload` existed into runs and results to import.
 
-Three sets on beast, each made outside ns-pond:
+Two sets on beast, each made outside ns-pond:
 
 * `record`: the 27B's records (`ns-collect/set-20261101`, pondie `vista/collect_ns.py`),
   one run: its waves of Vista jobs ran one model on one prompt, and are listed in its
@@ -9,18 +9,15 @@ Three sets on beast, each made outside ns-pond:
   run instead.
 * `evidence`: those records with ev1-full's evidence (`ns-collect/set-20261101-ev1`,
   pondie `vista/ns_ev1_merge.py`).
-* `normalize`: the normalization build `astra_norm/out_all2/current`, per study the rows
-  of its derived tables. Only the studies it built from a 27B record are written; the
-  rest were Astra's, and the catalog holds no Astra record.
 
 Each run is kept under its `minted_id`. The runs are rebuilt from pondie's job configs
 and `VISTA-JOURNAL.md` (RUNS below). The text a record was made from is the `Text:` of the prompt its shard sent: when it is the
 parse's text file, decoded as the prompt builder read it, the row carries the file's
 sha256, which is the parse's `text_sha256`; otherwise the prompt text's own, and import
-refuses it. Evidence and normalization rows carry `record_digest` of the record they
-read: the collected record, and the build's own copy (`records_all2`).
+refuses it. Evidence rows carry `record_digest` of the record they read, the collected
+record.
 
-    python scripts/offload_backfill.py --catalog COPY --out DIR [--only record evidence normalize]
+    python scripts/offload_backfill.py --catalog COPY --out DIR [--only record evidence]
 
 writes DIR/<run_id>.run.json and DIR/<run_id>.jsonl.gz for each run, then
 
@@ -49,7 +46,6 @@ AGENTS = Path("/data/james/agents/astra-distill")
 SET = AGENTS / "ns-collect/set-20261101"
 SET_EV1 = AGENTS / "ns-collect/set-20261101-ev1"
 NS = AGENTS / "vista-out/ns"
-NORM = Path("/home/james/astra_norm")
 
 #: vLLM settings of every ns-27b-e shard (tacc/configs/bench-27b-e.json, setup e).
 VLLM_E = {"guided": False, "workers": 48, "gpu_mem": 0.92,
@@ -231,59 +227,11 @@ def evidence_run(out: Path, hashes: Dict[str, Tuple[str, str]]) -> None:
     _write(out, EVIDENCE_RUN, rows())
 
 
-def normalize_run(out: Path) -> None:
-    import pyarrow.parquet as pq
-
-    build = NORM / "out_all2/current"
-    manifest = json.loads((build / "manifest.json").read_text())
-    tables = {name: pq.read_table(build / "derived" / f"{name}.parquet").to_pylist()
-              for name in ("analyses", "tasks", "conditions", "groups_medical")}
-    per_study: Dict[str, Dict[str, list]] = {}
-    for name, rows in tables.items():
-        for row in rows:
-            per_study.setdefault(row["study"], {}).setdefault(name, []).append(row)
-    sid_to_article = {row["sid"]: row["article_id"] for row in _manifest(SET / "manifest.tsv")}
-    vocabulary = manifest["vocab"] | {k: manifest["inputs"][k] for k in
-                                      ("task_labels", "contrast_sets", "medical_decisions")}
-    run = dict(
-        kind="model", stage="normalize", source="ns-27b",
-        pipeline="taskCategories astra_build_combined.sh", version="astra-norm",
-        model="SapBERT + MiniLM + MONDO + taskcat",
-        # The build fitted its classifier, citation index and contrast sets, then assigned
-        # with them. The fit is what it fitted (the sha256 of its task labels and contrast
-        # sets) and what with; not when, so the same fit reused keeps its fingerprint.
-        fit=fingerprint("fit", manifest["code_sha256"], manifest["parameters"],
-                        manifest["vocab"], manifest["pondie_commit"],
-                        manifest["inputs"]["task_labels"], manifest["inputs"]["contrast_sets"]),
-        code_commit=f"pondie@{manifest['pondie_commit']}",
-        machine="beast (CPU)", created_at=manifest["built"],
-        config={"vocabulary": vocabulary, "parameters": manifest["parameters"],
-                "code_sha256": manifest["code_sha256"], "built": manifest["built"],
-                "build": str(build), "records": manifest["inputs"]["record_dir"]})
-    skipped = Counter()
-
-    def rows():
-        for line in (build / "record_hashes.tsv").read_text().splitlines()[1:]:
-            sid = line.split("\t")[0]
-            record = json.loads((Path(manifest["inputs"]["record_dir"])
-                                 / f"{sid}.extraction.json").read_text())
-            if (record.get("extraction_metadata") or {}).get("extractor_version") != "ns-27b-e":
-                skipped["astra record"] += 1
-                continue
-            if sid not in sid_to_article:
-                skipped["not in set-20261101"] += 1
-                continue
-            yield {"article_id": sid_to_article[sid], "base_study_id": sid, "status": "ok",
-                   "record_digest": record_digest(record), "record": per_study.get(sid, {})}
-    _write(out, run, rows())
-    print("left out:", dict(skipped))
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--catalog", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--only", nargs="+", default=["record", "evidence", "normalize"])
+    ap.add_argument("--only", nargs="+", default=["record", "evidence"])
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     hashes = record_runs(a.out, Papers(a.catalog)) if "record" in a.only else {}
@@ -291,8 +239,6 @@ def main() -> None:
         if not hashes:
             hashes = text_hashes(Papers(a.catalog), _manifest(SET / "manifest.tsv"))
         evidence_run(a.out, hashes)
-    if "normalize" in a.only:
-        normalize_run(a.out)
 
 
 if __name__ == "__main__":
