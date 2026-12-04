@@ -4,11 +4,13 @@ A parse is built from two readings of the article, its tables (`analyses`) and i
 (`passages`, `prose`), through the stages after them. `decide` says whether what was made
 from them goes on, waits, or is taken back:
 
-    PROCEED     every reading is fresh and was read whole
+    PROCEED     every reading is fresh and was read whole, but for supplement tables the
+                extractor could not answer when no earlier upload holds analyses from them
     HOLD        a reading, or a stage after it, is stale, failed, cut short or not known;
                 waiting costs nothing, and a failure says nothing about the article
     TAKE_BACK   the tables and the prose were both read whole and hold nothing, so what
-                an earlier reading made is no longer the article's
+                an earlier reading made is no longer the article's; never when a table was
+                left out
 
 `resolve` asks it before taking back a resolve, and `upload` before it sends a parse
 (`Assessor`, which adds what each later stage's own plan says of its output). The reasons
@@ -68,6 +70,8 @@ class Kind(str, Enum):
 class Reading:
     kind: Kind
     why: Optional[str] = None
+    #: Supplement tables left out of a reading otherwise whole (`left_out`), `why` naming them.
+    left_out: Tuple[str, ...] = ()
 
 
 def short_reason(text: Optional[str], limit: int = 200) -> str:
@@ -87,6 +91,10 @@ def tables_reading(ctx: Context, article_id: str, analyses: Optional[Artifact]) 
         summary = analyses.summary or {}
         unread = {k: v for k, v in (summary.get("unread") or {}).items()
                   if v not in _UNREAD_AS_NOTHING}
+        left = left_out(ctx, article_id, unread)
+        noted = (f"{TABLES_NOT_READ}: " + "; ".join(
+            f"{k}: {short_reason(unread[k])}" for k in left)) if left else None
+        unread = {k: v for k, v in unread.items() if k not in left}
         empty = (analyses.status is Status.SKIPPED and not summary.get("tables")) or (
             analyses.status is Status.OK and not unread and not summary.get("tables"))
         if empty and _passes_unseen(ctx, article_id, analyses):
@@ -97,7 +105,7 @@ def tables_reading(ctx: Context, article_id: str, analyses: Optional[Artifact]) 
         if analyses.status is Status.SKIPPED and not summary.get("tables"):
             return Reading(Kind.EMPTY)
         if analyses.status is Status.OK and not unread:
-            return Reading(Kind.HOLDS if summary.get("tables") else Kind.EMPTY)
+            return Reading(Kind.HOLDS if summary.get("tables") else Kind.EMPTY, noted, left)
         why = analyses.error if analyses.status is Status.FAILED else (
             next(iter(unread.values()), None) or analyses.status.value)
         return Reading(Kind.UNKNOWN, f"{TABLES_NOT_READ}: {short_reason(why)}")
@@ -112,6 +120,45 @@ def tables_reading(ctx: Context, article_id: str, analyses: Optional[Artifact]) 
                          for e in extracted.values()):
         return Reading(Kind.EMPTY)
     return Reading(Kind.UNKNOWN, f"{TABLES_NOT_READ}: triage has not run")
+
+
+def left_out(ctx: Context, article_id: str, unread: Mapping[str, str]) -> Tuple[str, ...]:
+    """The unread tables an upload can go without: supplement tables the extractor answered
+    with no readable JSON, from which the last parse sent to Neurostore holds no analysis.
+
+    Greedy decoding repeats that answer on every retry, so waiting for them holds the paper
+    back for good (2026-11-30: 243 papers, 30 of 33 unread tables in one run supplements').
+    A parse without them supersedes nothing an earlier upload holds from them; when the parse
+    the last upload sent is not kept here, what it holds is not known and nothing is left out.
+    """
+    from ingestion_workflow.models.extract import ExtractedTable
+    from ingestion_workflow.services.create_analyses import UNREADABLE_ANSWER
+    from ingestion_workflow.services.supplements import is_supplementary
+
+    from .stages.analyses import AnalysesStage
+    from .stages.upload import last_upload
+
+    unanswered = [k for k, v in unread.items() if v.startswith(UNREADABLE_ANSWER)]
+    if not unanswered:
+        return ()
+    triaged = ctx.catalog.artifacts([article_id], "triage").get(article_id, {}).get("")
+    extraction = AnalysesStage._extraction_for(
+        ctx.catalog.artifacts([article_id], "extract").get(article_id, {}),
+        triaged) if triaged is not None else None
+    tables = (ctx.payload(extraction) or {}).get("tables") or []
+    supplementary = {t.table_id for t in map(ExtractedTable.from_dict, tables)
+                     if is_supplementary(t)}
+    unanswered = [k for k in unanswered if k in supplementary]
+    if not unanswered:
+        return ()
+    last = last_upload(ctx.catalog.artifacts([article_id], "upload").get(article_id, {}).get(""))
+    if last is not None:
+        held = ctx.catalog.blobs.get(last["parse_blob"]) if last.get("parse_blob") else None
+        if held is None or held.get("parse_id") != last.get("parse_id"):
+            return ()
+        sent = {a.get("table_id") for a in held.get("analyses") or []}
+        unanswered = [k for k in unanswered if k not in sent]
+    return tuple(sorted(unanswered))
 
 
 def _passes_unseen(ctx: Context, article_id: str, analyses: Artifact) -> bool:
@@ -154,7 +201,8 @@ def decide(tables: Reading, prose: Optional[Reading],
     if unknown:
         return Verdict.HOLD, "; ".join(unknown)
     if tables.kind is Kind.EMPTY and (prose is None or prose.kind is Kind.EMPTY):
-        return Verdict.TAKE_BACK, NO_ANALYSES
+        # What was left out may hold what the rest does not.
+        return (Verdict.HOLD, tables.why) if tables.left_out else (Verdict.TAKE_BACK, NO_ANALYSES)
     return Verdict.PROCEED, None
 
 
@@ -204,6 +252,8 @@ class Assessment:
     behind: Dict[str, str] = field(default_factory=dict)
     #: {stage: the reason a person gave} for what is not fresh and was excused.
     excused: Dict[str, str] = field(default_factory=dict)
+    #: {table id: why it was not read} for the supplement tables left out (`left_out`).
+    left_out: Dict[str, str] = field(default_factory=dict)
 
 
 class Assessor:
@@ -268,7 +318,9 @@ class Assessor:
             for name, reading in (("analyses", tables), ("prose", prose)):
                 if reading is not None and reading.kind is Kind.UNKNOWN:
                     left.setdefault(name, reading.why)
-            out[ref.id] = Assessment(verdict, reason, left, given)
+            unread = ((analyses.summary or {}).get("unread") or {}) if analyses else {}
+            out[ref.id] = Assessment(verdict, reason, left, given,
+                                     {k: unread[k] for k in tables.left_out})
         return out
 
 
@@ -287,6 +339,7 @@ __all__ = [
     "decide",
     "short_reason",
     "excused",
+    "left_out",
     "prose_reading",
     "tables_reading",
     "upstream_state",

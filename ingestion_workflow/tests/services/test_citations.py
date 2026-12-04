@@ -188,7 +188,7 @@ def test_an_elsevier_marker_between_spaces_the_stored_text_has_fewer_of_is_kept(
     character by character, runs like this lost 26 markers in 13 of 80 Elsevier articles;
     matched word by word, any run of space matching any other, each space is its own edit
     and every marker keeps its place."""
-    from ingestion_workflow.services.offsets import diff
+    from nspond_corpus.text.offsets import diff
 
     sentences = [f"Finding {k} was replicated in the cortex of patients with the disease." for k in range(8)]
     rebuilt = "".join(f"{t}  {k + 1}  " for k, t in enumerate(sentences))

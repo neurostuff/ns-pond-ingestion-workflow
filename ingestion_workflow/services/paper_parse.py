@@ -29,6 +29,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
+from nspond_corpus.text.sections import section_at, sections
 from study_schema import keys, layouts
 from study_schema.models import paper_parse as pp
 
@@ -41,7 +42,6 @@ from ingestion_workflow.models import (
 )
 from ingestion_workflow.services import coordinate_text
 from ingestion_workflow.services.coordinate_flags import PLACEHOLDER_NAME, SPLIT_RULE
-from ingestion_workflow.services.coordinate_space import sectionize
 from ingestion_workflow.services.create_analyses import table_reading
 from ingestion_workflow.services.logging import get_logger
 from ingestion_workflow.services.naming import sanitize_table_id
@@ -64,15 +64,6 @@ PRODUCER = "ns-pond-ingestion-workflow"
 PARSE_DIR = "parse"
 
 
-_SECTIONS = {
-    "methods": "methods",
-    "results": "results",
-    "discussion": "discussion",
-    "abstract": "abstract",
-    "intro": "introduction",
-    "back": "references",
-    "data_availability": "data_availability",
-}
 _MEASURES = {"voxels": "voxels", "voxel": "voxels", "mm3": "mm3", "cm3": "cm3"}
 #: How far a model's copy of a number may sit from the cell it copied.
 _SAME_NUMBER = 0.051
@@ -596,34 +587,6 @@ def _meta_basis(title: str, types: Sequence[str], abstract: Optional[str] = "") 
     if by_type and by_title:
         return "publication_type_and_title"
     return "publication_type" if by_type else ("title" if by_title else None)
-
-
-def sections(text: str, supplements: Sequence[Mapping] = ()):
-    """The text's sections as study_schema Sections; None when no heading names one.
-
-    The supplementary material appended to the text (`services.supplements.append`) is one
-    `supplement` section, from its heading to the end, whatever headings it holds."""
-    from ingestion_workflow.services.supplements import HEADING
-
-    cut = len(text)
-    if supplements:
-        first = min(s["span"][0] for s in supplements)
-        at = text.rfind(HEADING, 0, first)
-        cut = text.rfind("\n", 0, at) + 1 if at >= 0 else first
-    out = []
-    for start, end, label in sectionize(text[:cut]):
-        if label == "unknown":
-            continue
-        out.append(pp.Section(kind=_SECTIONS.get(label, "other"), start_char=start, end_char=end))
-    if cut < len(text):
-        out.append(pp.Section(kind="supplement", start_char=cut, end_char=len(text)))
-    return out or None
-
-
-def section_at(spans: Optional[Sequence[pp.Section]], start_char: int) -> Optional[pp.Section]:
-    """The span of `spans` (`ParsedPaper.sections`) holding `start_char`: the section a span
-    of the text, such as a link's occurrence, is in."""
-    return next((s for s in spans or () if s.start_char <= start_char < s.end_char), None)
 
 
 def links_in_section(paper: pp.ParsedPaper, kind: pp.SectionKind) -> List[pp.PaperLink]:
@@ -1776,6 +1739,5 @@ __all__ = [
     "coordinate_parse",
     "links_in_section",
     "parsed_paper",
-    "section_at",
     "write",
 ]

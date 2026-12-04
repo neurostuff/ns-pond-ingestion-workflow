@@ -14,7 +14,6 @@ from pathlib import Path
 import pytest
 from ingestion_workflow.catalog import Catalog, Outcome, Status
 from ingestion_workflow.config import Settings
-from ingestion_workflow.extractors.figure_captions import captions_digest
 from ingestion_workflow.models import DownloadedFile, DownloadResult, DownloadSource, FileType
 from ingestion_workflow.models.ids import Identifier
 from ingestion_workflow.pipeline import Context
@@ -26,6 +25,7 @@ from ingestion_workflow.pipeline.stages import (
     TriageStage,
 )
 from ingestion_workflow.pipeline.stages.extract import extraction_fingerprint, file_sha256
+from nspond_corpus.text.captions import captions_digest
 
 RECORD = json.loads((Path(__file__).resolve().parents[1] / "data" / "metadata"
                      / "rotational_invariance.json").read_text(encoding="utf-8"))
@@ -258,9 +258,8 @@ def test_the_stages_read_nothing_of_the_metadata_but_what_they_fingerprint(
     """Two articles alike but for every metadata field triage and prose do not read: each
     stage makes the same of both, and gives each model, the table reader and the
     meta-analysis test the same."""
-    from nspond_tables import read as reader
-
     from ingestion_workflow.pipeline.stages import triage
+    from nspond_tables import read as reader
 
     settings, catalog, tmp_path = env
     given = []
