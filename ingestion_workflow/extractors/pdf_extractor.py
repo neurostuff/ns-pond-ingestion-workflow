@@ -6,7 +6,9 @@ location OpenAlex lists and from Semantic Scholar's ``openAccessPdf``; each is
 tried in turn until one is a PDF. A location with only a landing page is
 followed through the PDF the page names in ``citation_pdf_url``. Every
 downloaded PDF, whichever source fetched it, is read by the first of
-`pdf_engines` (MinerU, then Docling) that can read it.
+`pdf_engines` (MinerU, then Docling) that can read it. The `pdftotext` engine,
+for uses that need a paper's sentences and not its tables, reads the text layer
+alone.
 `fetch_pdf` and `store_pdf` are the fetching and storing the sources whose
 download is a PDF share.
 """
@@ -16,6 +18,8 @@ from __future__ import annotations
 import logging
 import os
 import re
+import shutil
+import subprocess
 import threading
 import time
 from collections import Counter
@@ -847,6 +851,8 @@ class PdfExtractor(BaseExtractor):
             batch = [download_results[i] for i in remaining]
             if engine == "mineru":
                 answers = self._extract_with_mineru(batch, extraction_root)
+            elif engine == "pdftotext":
+                answers = self._extract_with_pdftotext(batch, extraction_root)
             else:
                 answers = self._extract_with_docling(batch, extraction_root)
             still = []
@@ -937,6 +943,34 @@ class PdfExtractor(BaseExtractor):
             worker_initargs=(gpus,) if gpus else (),
             source_name="PDF",
             failure_message="PDF extraction did not produce a result.",
+            failure_builder=_build_failure_content,
+        )
+        return [content.error_message if _read_nothing(content) else content
+                for content in contents]
+
+    def _extract_with_pdftotext(
+        self, download_results: List[DownloadResult], extraction_root: Path
+    ) -> List[Any]:
+        """Each PDF's text layer as poppler's pdftotext reads it, without tables, or why it
+        read none.
+
+        For uses that need a paper's sentences and not its tables: one short CPU process per
+        PDF, where Docling on CPU takes minutes. Raises `ModelUnavailable` when pdftotext is
+        not installed."""
+        if shutil.which("pdftotext") is None:
+            raise ModelUnavailable("pdftotext is not installed (poppler-utils)")
+        worker_count = self.settings.pdf_extract_workers or max(1, (os.cpu_count() or 2) // 4)
+        logger.info("PDF extraction: %d pdftotext worker(s)", worker_count)
+        contents = self._run_extraction_pipeline(
+            download_results,
+            extraction_root=extraction_root,
+            worker=_extract_pdftotext_pdf,
+            worker_count=worker_count,
+            limits=Limits(memory_mb=1024, timeout_s=self.settings.pdf_extract_timeout_s),
+            worker_initializer=None,
+            worker_initargs=(),
+            source_name="pdftotext",
+            failure_message="pdftotext did not produce a result.",
             failure_builder=_build_failure_content,
         )
         return [content.error_message if _read_nothing(content) else content
@@ -1050,6 +1084,73 @@ def _extract_mineru_pdf(download_result: DownloadResult, extraction_root: Path |
     pdf = _pdf_file(download_result)
     middle = parse_pdf(Path(pdf.file_path))
     return _extract_mineru_article(download_result, middle, extraction_root)
+
+
+def reflow_pdftotext(raw: str) -> str:
+    """pdftotext's output as one paragraph per line.
+
+    pdftotext breaks text where the PDF breaks lines; a paragraph ends at a blank line or a
+    page break. Lines of a paragraph are joined with a space, and a word hyphenated across a
+    line break ("inhib-" + "ition") is rejoined when the next line starts in lower case. A
+    paragraph that stops without terminal punctuation is continued by the next one when that
+    starts in lower case: a sentence cut by a column or page break. Margin line numbers of a
+    manuscript are removed: numbers leading more than a third of the lines, and lines holding
+    only a number when they are more than a tenth of the lines (page numbers and table cells go
+    with them; no sentence is lost)."""
+    raw = raw.replace("\f", "\n\n")
+    nonblank = [line for line in raw.split("\n") if line.strip()]
+    numbered = sum(bool(re.match(r"\s*\d{1,4}\s+\S", line)) for line in nonblank)
+    if nonblank and numbered > len(nonblank) / 3:
+        raw = re.sub(r"(?m)^\s*\d{1,4}\s+(?=\S)", "", raw)
+    bare_number = re.compile(r"\s*\d{1,4}\s*")
+    bare = sum(bool(bare_number.fullmatch(line)) for line in nonblank)
+    if nonblank and bare > len(nonblank) / 10:
+        raw = "\n".join(line for line in raw.split("\n") if not bare_number.fullmatch(line))
+    paragraphs = []
+    for block in re.split(r"\n[ \t]*\n", raw):
+        lines = [line.strip() for line in block.split("\n") if line.strip()]
+        if not lines:
+            continue
+        text = lines[0]
+        for line in lines[1:]:
+            if text.endswith("-") and not text.endswith(" -") and line[:1].islower():
+                text = text[:-1] + line
+            else:
+                text = f"{text} {line}"
+        if (paragraphs and text[:1].islower()
+                and not re.search(r"[.!?:;)\]]\s*$", paragraphs[-1])):
+            if paragraphs[-1].endswith("-") and not paragraphs[-1].endswith(" -"):
+                paragraphs[-1] = paragraphs[-1][:-1] + text
+            else:
+                paragraphs[-1] = f"{paragraphs[-1]} {text}"
+            continue
+        paragraphs.append(text)
+    return "\n".join(paragraphs) + "\n"
+
+
+def _extract_pdftotext_pdf(download_result: DownloadResult, extraction_root: Path | str) -> Any:
+    """One PDF's text layer read by poppler's pdftotext, reflowed into paragraphs; no tables."""
+    pdf_file = _pdf_file(download_result)
+    if pdf_file is None:
+        return _build_failure_content(download_result, "No PDF file in download result.")
+    try:
+        raw = subprocess.run(
+            ["pdftotext", "-enc", "UTF-8", str(pdf_file.file_path), "-"],
+            capture_output=True, timeout=300, check=True,
+        ).stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.SubprocessError) as exc:
+        return _build_failure_content(download_result, f"pdftotext failed: {exc}")
+    full_text = reflow_pdftotext(raw)
+    if not full_text.strip():
+        return _build_failure_content(download_result, "pdftotext found no text layer.")
+    misread = symbols_as_digits(full_text)
+    if misread:
+        return _set_aside(download_result, misread, 0)
+    output_dir = Path(extraction_root) / safe_hash_stem(download_result.identifier.slug)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    full_text_path = output_dir / "article.txt"
+    full_text_path.write_text(full_text, encoding="utf-8")
+    return _pdf_content(download_result, full_text_path, [], [])
 
 
 def _pin_worker_to_gpu(slot: int, gpus: List[int]) -> None:
