@@ -57,7 +57,7 @@ class MineruTable:
 @dataclass
 class MineruDocument:
     text: str
-    #: Each figure's id and legend, in order, as `figure_captions.dedupe` takes them.
+    #: Each figure's id and legend, in order, as `nspond_corpus.text.captions.dedupe` takes them.
     captions: List[Tuple[str, str]] = field(default_factory=list)
     tables: List[MineruTable] = field(default_factory=list)
 

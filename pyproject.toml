@@ -9,6 +9,10 @@ authors = [
   { name = "Ingestion Workflow Team" }
 ]
 dependencies = [
+  # The corpus layer, a workspace member (packages/nspond-corpus): an article's sections, offset
+  # maps and figure captions. Install both from the root:
+  # pip install -e packages/nspond-corpus -e '.[test]'. Its study_schema pin must equal the one below.
+  "nspond-corpus",
   "typer>=0.12.0",
   "pydantic>=2.5",
   "requests>=2.31",
@@ -118,6 +122,12 @@ normalize = [
 [project.scripts]
 ingest = "ingestion_workflow.cli:app"
 
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+nspond-corpus = { workspace = true }
+
 [build-system]
 requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
@@ -149,5 +159,5 @@ select = ["E", "F", "I"]
 branch = true
 # ACE extraction runs in a process pool; pytest-cov 7 no longer follows children by itself.
 patch = ["subprocess"]
-source = ["ingestion_workflow"]
+source = ["ingestion_workflow", "nspond_corpus"]
 omit = ["ingestion_workflow/tests/*"]

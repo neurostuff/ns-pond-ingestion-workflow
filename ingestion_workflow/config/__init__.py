@@ -734,7 +734,7 @@ class Settings(BaseSettings):
         gt=0,
         description="Most characters of supplement text appended to an article; tables are kept whole",
     )
-    pdf_engines: List[Literal["mineru", "docling"]] = Field(
+    pdf_engines: List[Literal["mineru", "docling", "pdftotext"]] = Field(
         # MinerU reads each page from its image, so a text layer that maps the minus to
         # 2 does not reach its tables; Docling reads that layer. On PDFs set aside for
         # such a layer MinerU recovered 98% of ACE's coordinates and Docling 15%, and on
@@ -743,7 +743,8 @@ class Settings(BaseSettings):
         min_length=1,
         description=(
             "Ordered PDF readers: each PDF is read by the first that can read it. An "
-            "engine that cannot run at all stops the extract stage instead"
+            "engine that cannot run at all stops the extract stage instead. pdftotext "
+            "(poppler) reads the text layer alone, without tables"
         ),
     )
     mineru_extract_memory_mb: int = Field(
@@ -772,8 +773,8 @@ class Settings(BaseSettings):
     pdf_extract_workers: Optional[int] = Field(
         default=None,
         description=(
-            "Docling worker processes for PDF extraction; None means one per "
-            "CUDA device, or 1 on CPU"
+            "Docling or pdftotext worker processes for PDF extraction; None means, for "
+            "Docling, one per CUDA device, or 1 on CPU, and for pdftotext a quarter of the cores"
         ),
     )
     pdf_extract_memory_mb: int = Field(

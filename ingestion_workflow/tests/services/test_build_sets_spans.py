@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROLE_CLASSIFIER))
 
 import build_sets  # noqa: E402
 from ingestion_workflow.catalog.blobs import BlobStore  # noqa: E402
-from ingestion_workflow.services.offsets import sha256  # noqa: E402
+from nspond_corpus.text.offsets import sha256  # noqa: E402
 
 BEFORE = "Earlier sentence. "
 PASSAGE = "Activation at (x = -3, y = -54, z = 66) was found."

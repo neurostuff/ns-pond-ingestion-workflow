@@ -146,7 +146,7 @@ class Corpus:
 
     def _text(self, path, recorded_sha):
         """The extraction text, checked against the hash its extraction recorded."""
-        from ingestion_workflow.services.offsets import sha256  # noqa: PLC0415
+        from nspond_corpus.text.offsets import sha256  # noqa: PLC0415
 
         file = _Recorded(CATALOG).recorded_path(path)
         try:

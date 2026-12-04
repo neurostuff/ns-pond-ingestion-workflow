@@ -408,7 +408,7 @@ def read_links(text: str, markup: Optional[List[Occurrence]],
     `ParsedPaper.references`: an occurrence names one of its entries or none, so markup
     in an entry the list does not hold, or with no list, names none.
     """
-    from ingestion_workflow.services.paper_parse import section_at, sections
+    from nspond_corpus.text.sections import section_at, sections
 
     spans = sections(text)
     ids = {entry["id"] for entry in listed or []}

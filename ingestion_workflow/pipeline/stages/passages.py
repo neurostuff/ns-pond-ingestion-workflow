@@ -50,7 +50,7 @@ def find_passages(job: dict) -> Tuple[str, list, Optional[str], str]:
 
     Figure legends are read: about half the coordinates in them are the study's
     results (2026-10-10 sample). They are where the extractor wrote them, the
-    `figure_captions` spans (`extractors.figure_captions`), never searched for.
+    `figure_captions` spans (`nspond_corpus.text.captions`), never searched for.
     A passage whose hits all lie in a legend is marked `from_legend`.
 
     A module function so a process pool can run it: the detector is
@@ -96,7 +96,7 @@ def _legends_start(text: str, legends: list) -> int:
     """Where the "Figure legends" section begins: its heading's line, before the first caption."""
     if not legends:
         return len(text)
-    from ingestion_workflow.extractors.figure_captions import HEADING
+    from nspond_corpus.text.captions import HEADING
 
     at = text.rfind(HEADING, 0, legends[0][0])
     if at < 0:
@@ -176,7 +176,7 @@ def passage_from(payload: dict, text: str):
 
 def read_text(ctx: Context, payload: dict) -> str:
     """The text a passages payload indexes; raises when it is gone or has changed since."""
-    from ingestion_workflow.services.offsets import sha256
+    from nspond_corpus.text.offsets import sha256
 
     path = ctx.recorded_path(payload.get("full_text_path"))
     text = path.read_bytes().decode("utf-8") if path is not None and path.is_file() else None
@@ -302,7 +302,7 @@ class PassagesStage:
             yield alone(self.name, work, partial(self._outcome, work, job, *answer))
 
     def _outcome(self, work: Work, job: dict, how: str, ps, article_space, text) -> Outcome:
-        from ingestion_workflow.services.offsets import sha256
+        from nspond_corpus.text.offsets import sha256
 
         if how in ("timeout",) or how.startswith("unreadable"):
             return Outcome.failure(work.article_id, self.name, "", how,

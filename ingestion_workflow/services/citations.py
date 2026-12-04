@@ -180,7 +180,7 @@ def _place(rebuilt: str, spans: Dict[int, Tuple[int, int]], stored: str, notes: 
     Elsevier rebuild spaces each marker its own way ("cortex  54  ;" against "cortex 54 ;"),
     and a character diff there can replace the marker with the space beside it.
     """
-    from ingestion_workflow.services.offsets import diff
+    from nspond_corpus.text.offsets import diff
 
     if rebuilt == stored:
         return spans
