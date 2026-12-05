@@ -54,8 +54,10 @@ The ingester trades the client id and secret in the environment variables
 NEUROSTORE_CLIENT_ID and NEUROSTORE_CLIENT_SECRET with the deployment's Auth0 tenant for a
 token (the client-credentials grant) before its first upload, and asks for another before
 it expires or when neurostore refuses it with a 401. Neurostore takes the client as the
-user `<client id>@clients`, which must hold its admin role. Neither the token nor the
-secret is ever logged or written: request headers and bodies are never recorded, and both,
+user `<client id>@clients`, which must hold its admin role. When NEUROSTORE_API_KEY is set,
+the ingester sends that neurostore API key as its token instead and never asks Auth0; its
+owner (normally the same `<client id>@clients` user) must hold the admin role. Neither the
+token, the key nor the secret is ever logged or written: request headers and bodies are never recorded, and both,
 and any Authorization or Bearer value, are scrubbed from every recorded string and from
 the HTTP libraries' log lines.
 """
@@ -97,6 +99,9 @@ PAYLOAD_NAME = "neurostore_payload.json"
 #: The environment variables the client credentials are read from; they are never settings.
 CLIENT_ID_ENV = "NEUROSTORE_CLIENT_ID"
 CLIENT_SECRET_ENV = "NEUROSTORE_CLIENT_SECRET"
+#: A neurostore API key (nsk_...) owned by the client's user: sent as the token as it is,
+#: so Auth0 is never asked (and its machine-to-machine quota never spent).
+API_KEY_ENV = "NEUROSTORE_API_KEY"
 #: Each deployment's Auth0 tenant and the audience its API checks tokens for, as neurostore's
 #: ProductionConfig and StagingConfig set them. The audience names the Auth0 API, not a URL
 #: requests go to: staging's frontend asks the same tenant for the same one.
@@ -222,6 +227,11 @@ def read_client() -> Optional[Tuple[str, str]]:
     pair = tuple((os.environ.get(name) or "").strip()
                  for name in (CLIENT_ID_ENV, CLIENT_SECRET_ENV))
     return pair if all(pair) else None
+
+
+def read_api_key() -> Optional[str]:
+    """The API key from API_KEY_ENV, stripped; None when it is unset or blank."""
+    return (os.environ.get(API_KEY_ENV) or "").strip() or None
 
 
 def auth0(settings) -> Optional[Tuple[str, str]]:
@@ -440,12 +450,19 @@ class NeurostoreIngester:
         self._grant: Optional[Tuple[str, str, str, str]] = None
         self._token: Optional[str] = None
         self._expires = float("-inf")
-        if not dry_run:
+        api_key = None if dry_run else read_api_key()
+        if api_key is not None:
+            # Sent as it is until neurostore refuses it: a key has no expiry to refresh.
+            self._token = api_key
+            self._expires = float("inf")
+            _SCRUB.tokens.append(api_key)
+        elif not dry_run:
             client = read_client()
             if client is None:
                 raise NeurostoreAuthError(
-                    f"no neurostore client: set {CLIENT_ID_ENV} and {CLIENT_SECRET_ENV} to an "
-                    f"Auth0 client of {base_url}'s tenant whose user holds neurostore's admin role"
+                    f"no neurostore client: set {API_KEY_ENV}, or {CLIENT_ID_ENV} and "
+                    f"{CLIENT_SECRET_ENV} to an Auth0 client of {base_url}'s tenant, whose "
+                    "user holds neurostore's admin role"
                 )
             if auth0 is None:
                 raise NeurostoreConfigError(
@@ -653,6 +670,8 @@ class NeurostoreIngester:
         """The token to send: asked of Auth0 when it is about to expire or `refused` (the one
         a 401 answered) is still the current one, by one upload at a time."""
         with self._token_lock:
+            if self._grant is None:
+                return self._token  # an API key: nothing to ask for
             if self._clock() >= self._expires - REFRESH_MARGIN or (
                     refused is not None and refused == self._token):
                 self._ask_token()
@@ -702,6 +721,12 @@ class NeurostoreIngester:
 
     def _stop(self, response: httpx.Response, status: int) -> Optional[StopRun]:
         """The error that stops the upload when this status means every paper would fail."""
+        if status in (401, 403) and self._grant is None:
+            return NeurostoreAuthError(
+                f"neurostore refused the API key in {API_KEY_ENV} with {status} at "
+                f"{self.url}; it must be an unrevoked key with write scope whose owner holds "
+                "neurostore's admin role"
+            )
         if status in (401, 403):
             return NeurostoreAuthError(
                 f"neurostore refused the token Auth0 gave the client in {CLIENT_ID_ENV} with "
@@ -876,6 +901,7 @@ def _write_atomic(path: Path, data: bytes) -> None:
 
 __all__ = [
     "ARTIFACT_NAME",
+    "API_KEY_ENV",
     "AUTH0",
     "CLIENT_ID_ENV",
     "CLIENT_SECRET_ENV",
@@ -892,6 +918,7 @@ __all__ = [
     "api_url",
     "auth0",
     "build_payload",
+    "read_api_key",
     "read_client",
     "redact",
     "scrub",

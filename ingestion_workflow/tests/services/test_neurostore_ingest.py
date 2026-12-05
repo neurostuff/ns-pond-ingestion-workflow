@@ -697,6 +697,54 @@ def test_a_client_with_trailing_newlines_is_stripped(study, neurostore, monkeypa
         assert ingester.upload(study)["status"] == "uploaded"
 
 
+API_KEY = "nsk_mock-key-3d1a"
+
+
+def _with_api_key(monkeypatch, neurostore):
+    """`API_KEY` in the environment (with a pasted newline), and the only token
+    `neurostore` takes."""
+    monkeypatch.setenv(ni.API_KEY_ENV, f"{API_KEY}\n")
+    neurostore.token = API_KEY
+
+
+def test_an_api_key_is_sent_as_the_token_and_auth0_is_never_asked(
+        study, neurostore, monkeypatch):
+    _with_api_key(monkeypatch, neurostore)  # the client is set too: the key wins
+    with _ingester(neurostore) as ingester:
+        assert ingester.upload(study)["status"] == "uploaded"
+        assert ingester.upload(study)["status"] == "uploaded"
+    assert neurostore.granted == 0
+
+
+def test_an_api_key_needs_no_client_or_tenant(study, neurostore, monkeypatch):
+    _no_client(monkeypatch)
+    _with_api_key(monkeypatch, neurostore)
+    with _ingester(neurostore, auth0=None) as ingester:
+        assert ingester.upload(study)["status"] == "uploaded"
+    assert neurostore.granted == 0
+
+
+def test_a_refused_api_key_stops_the_upload_without_naming_it(study, neurostore, monkeypatch):
+    _with_api_key(monkeypatch, neurostore)
+    neurostore.script(*[neurostore.error(401, "Invalid or revoked API key.")] * 2)
+    with _ingester(neurostore) as ingester, \
+            pytest.raises(ni.NeurostoreAuthError, match=ni.API_KEY_ENV) as stopped:
+        ingester.upload(study)
+    assert API_KEY not in str(stopped.value)
+    assert neurostore.granted == 0
+
+
+def test_an_api_key_is_scrubbed_from_logs_until_closed(neurostore, monkeypatch):
+    _with_api_key(monkeypatch, neurostore)
+    ingester = _ingester(neurostore)
+    record = logging.LogRecord("httpx", logging.INFO, __file__, 1, f"key {API_KEY}", (), None)
+    ni._SCRUB.filter(record)
+    assert record.getMessage() == f"key {ni.REDACTED}"
+    held = ni._SCRUB.tokens.count(API_KEY)
+    ingester.close()
+    assert ni._SCRUB.tokens.count(API_KEY) == held - 1
+
+
 def test_a_request_that_cannot_be_sent_stops_without_the_httpx_error(study, neurostore):
     sleeps = []
     with _ingester(url=mock.URL.removeprefix("http://"), sleeps=sleeps,
