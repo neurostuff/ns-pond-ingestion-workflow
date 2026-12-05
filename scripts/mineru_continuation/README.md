@@ -13,3 +13,4 @@ captionless tables whose text follows another table's rows (`supp_context.jsonl`
 | `coord_pieces.py` | counts pieces per group that hold a coordinate-like triple |
 | `parity.py` | hashes each joined table; run under main and the branch and diff |
 | `refresh_list.py` | the PDFs to read again, with page counts, and their articles for `--refresh` |
+| `check_reread.py` | after the re-read: per PDF, tables before (backup catalog) and after, against the replay's joins |
