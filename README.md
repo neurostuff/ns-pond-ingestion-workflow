@@ -394,7 +394,10 @@ nohup ingest run -c my_config.yaml -m staging/manifests/tbss-2006.jsonl \
 the environment variables `NEUROSTORE_CLIENT_ID` and `NEUROSTORE_CLIENT_SECRET` (only
 from there: they are not settings and are not read from `.env`) for a token from the
 deployment's tenant, and asks again before it expires. Neurostore takes the client as
-the user `<client id>@clients`, which needs its admin role. The tenant and audience
+the user `<client id>@clients`, which needs its admin role. With `NEUROSTORE_API_KEY`
+set (also only from the environment), upload sends that neurostore API key as its token
+and never asks Auth0, so it spends none of the tenant's machine-to-machine quota; the
+key's owner needs the admin role. The tenant and audience
 follow `neurostore_api_url` for staging and neurostore.org;
 `neurostore_auth0_url` and `neurostore_auth0_audience` set them for any other:
 

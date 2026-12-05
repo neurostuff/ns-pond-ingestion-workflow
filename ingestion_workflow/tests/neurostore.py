@@ -47,6 +47,7 @@ import httpx
 import jsonschema
 import yaml
 from ingestion_workflow.services.neurostore_ingest import (
+    API_KEY_ENV,
     CLIENT_ID_ENV,
     CLIENT_SECRET_ENV,
     NeurostoreIngester,
@@ -479,6 +480,8 @@ def serve(monkeypatch, **kwargs: Any) -> Iterator[Neurostore]:
     even one the code under test caught."""
     monkeypatch.setenv(CLIENT_ID_ENV, CLIENT_ID)
     monkeypatch.setenv(CLIENT_SECRET_ENV, CLIENT_SECRET)
+    # An API key in the shell running the tests would replace the client's tokens.
+    monkeypatch.delenv(API_KEY_ENV, raising=False)
     server = Neurostore(**kwargs)
     server.install(monkeypatch)
     yield server
