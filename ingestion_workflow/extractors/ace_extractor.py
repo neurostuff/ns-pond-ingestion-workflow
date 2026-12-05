@@ -21,6 +21,7 @@ from nspond_corpus.text.captions import append_legends, take_html_figures
 
 from ingestion_workflow.config import Settings, load_settings
 from ingestion_workflow.extractors.base import BaseExtractor
+from ingestion_workflow.extractors.table_captions import LABEL_ONLY
 from ingestion_workflow.extractors.utils import (
     build_downloaded_file,
     build_failure_extraction,
@@ -252,15 +253,60 @@ def _plain(raw: str) -> str:
 
 
 _CAPTION_TAG = re.compile(r"<caption\b[^>]*>(.*?)</caption>", re.S | re.I)
-# A caption usually sits immediately before the table in a block whose class or
-# id says so, or begins "Table 3." A footnote sits immediately after.
-_CAPTION_BLOCK = re.compile(
-    r"<(?:div|p|span|h\d)\b[^>]*(?:class|id)=\"[^\"]*(?:caption|tblCaption|table-title"
-    r"|label)[^\"]*\"[^>]*>(.*?)</(?:div|p|span|h\d)>", re.S | re.I)
+_ELEMENT_OPEN = re.compile(r"<(div|p|span|h\d|header|footer|figcaption)\b([^>]*)>", re.I)
+# A caption usually sits immediately before the table, in a <figcaption> or a block
+# whose class or id says so, or begins "Table 3." A footnote sits immediately after.
+_CAPTION_ATTRS = re.compile(r"(?:class|id)=\"[^\"]*(?:caption|tblCaption|table-title|label)", re.I)
 _TABLE_LABEL = re.compile(r"(?:^|>)\s*(Table\s+[IVXLC\d]+[.:]?\s[^<]{0,300})", re.I)
-_FOOTER_BLOCK = re.compile(
-    r"<(?:div|p|span)\b[^>]*(?:class|id)=\"[^\"]*(?:foot|note|legend|tblFn)[^\"]*\""
-    r"[^>]*>(.*?)</(?:div|p|span)>", re.S | re.I)
+_FOOTER_ATTRS = re.compile(r"(?:class|id)=\"[^\"]*(?:foot|note|legend|tblFn)", re.I)
+#: A figure's legend, which a table never takes for its caption.
+_FIGURE_LEGEND = re.compile(r"(?:Supplementa(?:ry|l)\s+)?(?:Fig\b|Figure\b)", re.I)
+
+
+def _elements(html: str, attrs: re.Pattern, tags: Sequence[str] = ()) -> List[tuple[int, int, str]]:
+    """Each outermost element of `html` that is one of `tags` or whose attributes match
+    `attrs`, as (start, end, its text), whole: a caption nests its label and title ("<div
+    class=Caption><span class=CaptionNumber>Table 2</span><p>title</p></div>"), and
+    stopping at the first closing tag kept only the label. One still open where `html`
+    ends runs to its end."""
+    out: List[tuple[int, int, str]] = []
+    pos = 0
+    for match in _ELEMENT_OPEN.finditer(html):
+        name = match.group(1).lower()
+        if match.start() < pos or not (name in tags or attrs.search(match.group(2))):
+            continue
+        depth, inner, pos = 1, len(html), len(html)
+        for tag in re.finditer(rf"<(/?){name}\b[^>]*>", html[match.end():], re.I):
+            depth += -1 if tag.group(1) else 1
+            if depth == 0:
+                inner, pos = match.end() + tag.start(), match.end() + tag.end()
+                break
+        text = _plain(html[match.end():inner])
+        if text:
+            out.append((match.start(), pos, text))
+    return out
+
+
+def _caption_before(before: str) -> str:
+    """The caption in the markup `before` a table: its last caption element, joined to
+    the label element just before it ("<div class=label>Table 1.</div><figure>
+    <figcaption>title"), or, when it is a label alone, to the text after it ("<h2
+    class=label>Table 2</h2><p>title</p>"). A figure's legend is passed over."""
+    hits = [hit for hit in _elements(before, _CAPTION_ATTRS, ("figcaption",))
+            if not _FIGURE_LEGEND.match(hit[2])]
+    if not hits:
+        return ""
+    start, end, caption = hits[-1]
+    if LABEL_ONLY.fullmatch(caption):
+        rest = _plain(before[end:])
+        if rest and len(rest) <= 1200:
+            caption = f"{caption} {rest}"
+    elif len(hits) > 1:
+        _, last_end, label = hits[-2]
+        if LABEL_ONLY.fullmatch(label) and not _plain(before[last_end:start]):
+            caption = f"{label} {caption}"
+    # "<span>Table 4</span>. Title" reads "Table 4 . Title" once its tags are spaces.
+    return re.sub(r"^(\S+ \S+) ([.:])", r"\1\2", caption)
 
 
 def _caption_and_footer(html_text: str, start: int, end: int, block: str) -> tuple[str, str]:
@@ -286,9 +332,7 @@ def _caption_and_footer(html_text: str, start: int, end: int, block: str) -> tup
     if cut != -1:
         before = before[cut + len("</table>"):]
     if not caption:
-        hits = _CAPTION_BLOCK.findall(before)
-        if hits:
-            caption = _plain(hits[-1])
+        caption = _caption_before(before)
     if not caption:
         labels = _TABLE_LABEL.findall(_HTML_TAG.sub(" ", before))
         if labels:
@@ -298,9 +342,35 @@ def _caption_and_footer(html_text: str, start: int, end: int, block: str) -> tup
     stop = after.lower().find("<table")
     if stop != -1:
         after = after[:stop]
-    notes = _FOOTER_BLOCK.findall(after)
-    footer = _plain(notes[0]) if notes else ""
+    notes = _elements(after, _FOOTER_ATTRS, ("footer",))
+    footer = notes[0][2] if notes else ""
     return caption[:1200], footer[:1200]
+
+
+def _fill_from_markup(html_text: str, tables: Sequence[ExtractedTable]) -> None:
+    """Give each of ACE's tables that has no caption or no footnote the one the page's
+    markup holds around it (`_caption_and_footer`), found by its figures.
+
+    ACE reads only the caption layouts it knows. PMC's appendix tables, a `<div
+    class="caption">` under an "APPENDIX B." heading, came out with none, and nu-v23
+    then named one analysis per row after its region (PMC1679797)."""
+    wanted = [t for t in tables if not (t.caption and t.footer)]
+    if not wanted:
+        return
+    found: dict[str, re.Match] = {}
+    for match in _HTML_TABLE.finditer(html_text or ""):
+        found.setdefault(_table_fingerprint(match.group(0)), match)
+    for table in wanted:
+        try:
+            raw = Path(table.raw_content_path).read_text(encoding="utf-8")
+        except OSError:
+            continue
+        match = found.get(_table_fingerprint(raw))
+        if match is None:
+            continue
+        caption, footer = _caption_and_footer(html_text, match.start(), match.end(), match.group(0))
+        table.caption = table.caption or caption
+        table.footer = table.footer or footer
 
 
 def _unparsed_html_tables(
@@ -697,6 +767,7 @@ def _extract_ace_article(
         _translate_ace_table(table, article, tables_dir, index)
         for index, table in enumerate(getattr(article, "tables", []))
     ]
+    _fill_from_markup(html_text, extracted_tables)
     # ACE returns only the tables it recognised as activation tables. Keep the
     # rest of the document's tables too: one ACE missed used to be absent from
     # the artifact, so no later detector could find it and the article's
