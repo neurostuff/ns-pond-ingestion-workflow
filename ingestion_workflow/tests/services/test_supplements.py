@@ -582,3 +582,36 @@ def test_a_delimited_file_is_one_table(tmp_path, name, body):
     [table] = item.tables
     assert item.read_by == "sheet"
     assert Path(table["raw_content_path"]).read_text().splitlines() == ["Region,x,y,z", "L insula,-34,16,-6"]
+
+
+def test_a_supplementary_table_read_without_its_caption_takes_the_one_printed_before_its_rows(tmp_path):
+    """MinerU left the caption of hoidbabgvac6's supplementary tables 4 and 5 (42003_2022_3147_MOESM2_ESM.pdf)
+    as text above their rows: nu-v23 got only "Supplementary file 1 (….pdf)" and split them by region."""
+    out = tmp_path / "read"
+    (out / "tables").mkdir(parents=True)
+    rows = {"table-1": [["Brain region", "Side", "x", "y", "z", "T"], ["Precuneus", "R", "3", "-61", "28", "6.09"]],
+            "table-2": [["Brain region", "Side", "x", "y", "z", "T"], ["Fusiform Gyrus", "L", "-39", "-46", "-20", "5.47"]]}
+    tables = []
+    for n, (tid, cells) in enumerate(rows.items(), start=1):
+        path = out / "tables" / f"{tid}.html"
+        path.write_text("<table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cells)
+                        + "</table>")
+        tables.append(ExtractedTable(table_id=tid, raw_content_path=path, table_number=n,
+                                     caption="Supplementary Table 4: Perspective effect in LEFT hippocampus "
+                                     "connectivity" if n == 1 else "").to_dict())
+    (out / "text.txt").write_text(
+        "Supplementary Table 4: Perspective effect in LEFT hippocampus connectivity\n\n"
+        "Brain region | Side | x | y | z | T\nPrecuneus | R | 3 | -61 | 28 | 6.09\n\n"
+        "Supplementary Table 5: Perspective effect in RIGHT hippocampus connectivity\n\n"
+        "Brain region | Side | x | y | z | T\nFusiform Gyrus | L | -39 | -46 | -20 | 5.47\n")
+    item = sp.Supplement("pmc", "https://x/MOESM2_ESM.pdf", "MOESM2_ESM.pdf", path=str(tmp_path / "s.pdf"),
+                         text_path=str(out / "text.txt"), tables=tables, read_by="mineru")
+
+    joined = sp.append(_content(tmp_path), [item], tmp_path / "joined")
+
+    first, second = joined.tables[-2:]
+    assert first.caption == ("Supplementary file 1 (MOESM2_ESM.pdf): Supplementary Table 4: Perspective effect "
+                             "in LEFT hippocampus connectivity")
+    assert second.caption == ("Supplementary file 1 (MOESM2_ESM.pdf): Supplementary Table 5: Perspective effect "
+                              "in RIGHT hippocampus connectivity")
+    assert second.metadata["table_label"] == "Table S5"
