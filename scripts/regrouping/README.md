@@ -19,6 +19,8 @@ Every script reads the production catalog `mode=ro`, and the beast runs went thr
 | `vs_train.py` | pair F1 of nu-v23 and of the correction against v23's own curated labels, for candidates that are v23 training rows (run in the work dir) |
 | `vs_v24.py` | overlap and grouping agreement with the v24 build's rows and its to-fix list (run in the work dir; `dump` writes the conflicts) |
 | `one_peak_tables.py` | tables read as one analysis per row (every set one point), their captions, and whether the record merged them |
+| `caption_packets.py`, `score_captions.py` | judged sample of PR #287's recovered captions, and its tally |
+| `caption_vs_jats.py`, `fetch_pmc_tables.py` | the attempted outside answer key for recovered ACE captions (pubget copy, PMC efetch); too few papers covered |
 | `add_ntokens.py` | `n_tokens` as v23 counts it (document + target + measured template offset) |
 
 On beast, `build_candidates.py` needs ns-pond and its dependencies on the path. It ran with the weekly
