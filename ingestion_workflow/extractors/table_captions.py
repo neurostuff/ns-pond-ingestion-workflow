@@ -12,7 +12,7 @@ CAPTION_START = re.compile(
 #: A caption that is only its label.
 LABEL_ONLY = re.compile(CAPTION_START.pattern + r"\s*[.:]?\s*", re.I)
 _CELL_SPLIT = re.compile(r"\s*[|\t]\s*")
-_RULE = re.compile(r"^[\s|:+-]*$")
+_ROW_LINE = re.compile(r"[|\t]")
 #: How far a caption may run: the length `ace_extractor` keeps.
 MAX_CAPTION = 1200
 
@@ -51,7 +51,7 @@ class PrintedText:
         The table is found by its first data rows of two or more cells, each matched to a line
         from `start` on. Above it, past its own header lines, the paragraph before is the caption
         when it opens with a table label ("Table S3 ..."); anything else, the end of another
-        table or prose, gives "". Returns ("", None) when the table is not found."""
+        table (a piece cut at a page break) or prose, gives "". Returns ("", None) when the table is not found."""
         every = [r for r in table_rows(html) if r]
         rows = [r for r in every if len(r) >= 2]
         if not rows:
@@ -64,8 +64,12 @@ class PrintedText:
         if first is None:
             return "", None
         lines = self.lines
+        # Up past the table: the block of row lines it is printed in (a Markdown header
+        # need not split as its HTML rows do), then blank lines and its own lone-cell rows.
         i = first - 1
-        while i >= 0 and (not lines[i].strip() or _RULE.match(lines[i]) or self.cells[i] in own):
+        while i >= 0 and lines[i].strip() and (_ROW_LINE.search(lines[i]) or self.cells[i] in own):
+            i -= 1
+        while i >= 0 and (not lines[i].strip() or self.cells[i] in own):
             i -= 1
         end = i + 1
         while i >= 0 and lines[i].strip():
