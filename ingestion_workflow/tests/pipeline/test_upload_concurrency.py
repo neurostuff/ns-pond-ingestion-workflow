@@ -94,6 +94,7 @@ def test_uploads_under_way_together_ask_auth0_for_one_token(monkeypatch):
     ingester = object.__new__(ni.NeurostoreIngester)
     ingester._token_lock = threading.Lock()
     ingester._token, ingester._expires = "old", 0.0
+    ingester._grant = ("https://auth0.test/oauth/token", "audience", "client", "secret")  # client credentials, not a key
     ingester._clock = lambda: 1000.0
     asked = []
 
