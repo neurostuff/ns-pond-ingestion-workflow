@@ -14,6 +14,7 @@ One-off tools that are not part of the `ingest` command.
 | `rekey_analyses_reads.py` | give analyses, and what is made from them, the fingerprints of what analyses now reads (triage's verdict, the extraction, the title and abstract), read from a copy of the catalog from before triage ran again; run once, before analyses re-runs; a dry run unless `--apply --backup <path>` |
 | `add_metadata_venue.py` | add the venue (METADATA_VERSION 7) to each metadata record stored under version 6, every other field left as it is, so only sync and upload run again; run once, before the metadata stage re-runs; a dry run unless `--apply --backup <path>` |
 | `rewrite_license_ids.py` | respell the licence ids the metadata stored before study_schema 0.11.0 (`cc-by` → `cc_by`), in each metadata payload and summary; run once, before the pipeline runs with 0.11.0; a dry run unless `--apply --backup <path>` |
+| `remap_record_keys.py` | point the listed papers' 27B records, and the evidence made on them, at the current parse's keys where each set they name is the same set under a new key (renamed, or its statistics read again); refuses and lists any paper with a missing or ambiguous match; run once, after a catalog backup |
 | `repair_doi_collisions.py` | settle the DOIs two catalog articles hold in different case, by `doi_collisions.tsv`; run once, before the schema version 3 migration |
 | `data_sources/discover.py` | candidate data sources named in `ns-pond` text but missing from the curated dictionary |
 
