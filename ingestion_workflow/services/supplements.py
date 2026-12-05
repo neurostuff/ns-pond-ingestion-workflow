@@ -21,6 +21,7 @@ import re
 import shutil
 import subprocess
 from dataclasses import asdict, dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 from urllib.parse import quote, unquote, urljoin, urlparse
@@ -28,6 +29,7 @@ from urllib.parse import quote, unquote, urljoin, urlparse
 from lxml import etree
 from nspond_corpus.text.sections import SUPPLEMENT_HEADING
 
+from ingestion_workflow.extractors.table_captions import captions_from_text
 from ingestion_workflow.models import ExtractedContent, ExtractedTable
 
 logger = logging.getLogger(__name__)
@@ -734,15 +736,18 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
         heading = f"Supplementary file {k} ({item.name})"
         described = " ".join(filter(None, (item.label, item.caption)))
         text += "\n\n" + ("### " if atx else "") + heading + (f": {described}" if described else "")
-        body = shortened_tables(Path(item.text_path).read_text(encoding="utf-8")).strip()
+        own_text = Path(item.text_path).read_text(encoding="utf-8")
+        body = shortened_tables(own_text).strip()
         cut = len(body) > room
         body = body[:max(room, 0)] + ("\n[... the rest of this file's text is left out]" if cut else "")
         room -= len(body)
         start = len(text) + 2
         text += "\n\n" + body
         table_ids = []
-        for n, payload in enumerate(item.tables, start=1):
-            table = ExtractedTable.from_dict(payload)
+        tables = [ExtractedTable.from_dict(payload) for payload in item.tables]
+        captions = captions_from_text(own_text, [(t.caption, partial(_table_html, t)) for t in tables])
+        for n, (table, caption) in enumerate(zip(tables, captions), start=1):
+            table.caption = caption
             table.table_id = f"s{k}-{table.table_id}"
             table.table_number = None
             table.metadata = {**table.metadata, "supplement": k,
@@ -762,6 +767,15 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     content.full_text_path = joined
     content.supplements = entries
     return content
+
+
+def _table_html(table: ExtractedTable) -> str:
+    """A read table's HTML, or "" when it has none on disk (a sheet's table is a CSV)."""
+    path = Path(table.raw_content_path)
+    try:
+        return path.read_text(encoding="utf-8") if path.suffix == ".html" else ""
+    except OSError:
+        return ""
 
 
 def _table_row(line: str) -> bool:
