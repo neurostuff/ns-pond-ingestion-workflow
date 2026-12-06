@@ -1,0 +1,60 @@
+"""Are the sentences cited for a contrast's construct really claims of that construct for that contrast?
+
+    python -I judge_quotes.py CONSTRUCTS.jsonl OUT.jsonl --model M --url U
+
+One Qwen3.8 call per (pooled contrast, construct): each cited sentence is classed `claims_this_direction` (says
+this comparison, in this direction, reflects/isolates/engages the construct), `claims_comparison_only` (about the
+comparison but not its direction, or the reverse), `claims_other_comparison` (another baseline,
+group effect, condition or phase), `topic_only` (about the task or construct in general), or
+`unrelated`; the construct is `supported` when some sentence is claims_this_direction.
+"""
+import argparse, json, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pool_agent as P  # noqa: E402
+
+SYSTEM = """You check evidence for a claim. A pooled neuroimaging contrast (target > comparison) was linked to a
+cognitive construct, citing sentences from papers. For each sentence decide:
+- claims_this_direction: it says this comparison, in this direction, reflects, indexes, isolates or engages the
+  construct (or an obvious synonym);
+- claims_comparison_only: it is about this comparison but not this direction, or about the reverse;
+- claims_other_comparison: it is about a different comparison: another baseline (failed > correct is not
+  failed > baseline), a group difference or group x condition effect when the contrast is within-subject (or
+  the reverse), another condition, phase or task;
+- topic_only: it is about the task, the conditions or the construct in general, not what this comparison shows;
+- unrelated.
+Then overall: "supported" if any sentence is claims_this_direction, else "unsupported". Submit
+{"sentences": [{"ref": "...", "class": "...", "why": "..."}], "overall": "supported|unsupported"}"""
+
+
+def item(x, c, args):
+    user = (f"Contrast: {x['canonical']} (task {x['task']})\nConstruct: {c['construct']} ({P.NODES.get(c['construct'], '')})\n"
+            "Sentences:\n" + "\n".join(f"[{r}] {q}" for r, q in (c.get("quotes") or {}).items()))
+    tools = [P.tool("submit", "Submit the classes.", {"answer": {"type": "object"}}, ["answer"])]
+
+    def check(ans):
+        return [] if isinstance(ans, dict) and ans.get("overall") in ("supported", "unsupported") else ["submit sentences and overall"]
+    ans, finish, trace = P.run(SYSTEM, user, tools, {}, check, args, 0)
+    return {"task": x["task"], "type": x["type"], "canonical": x["canonical"], "construct": c["construct"],
+            "quotes": c.get("quotes"), "direction_specific": c.get("direction_specific"), "finish": finish, "answer": ans}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("constructs"); ap.add_argument("out")
+    ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
+    ap.add_argument("--max-tokens", type=int, default=6000); ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--workers", type=int, default=4); ap.add_argument("--max-calls", type=int, default=0)
+    args = ap.parse_args()
+    jobs = [(x, c) for x in map(json.loads, open(args.constructs)) if isinstance(x.get("answer"), dict)
+            for c in x["answer"].get("constructs") or [] if c.get("quotes")]
+    print(len(jobs), "construct assignments to judge", flush=True)
+    with open(args.out, "w") as f, ThreadPoolExecutor(args.workers) as pool:
+        for r in pool.map(lambda j: item(*j, args), jobs):
+            f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
+            print(r["task"], r["type"], r["construct"], (r["answer"] or {}).get("overall"), flush=True)
+
+
+if __name__ == "__main__":
+    main()

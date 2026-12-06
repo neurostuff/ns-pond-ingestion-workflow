@@ -1,0 +1,520 @@
+# Contrast agent notebook
+
+Lab notebook for the Qwen3.8 contrast-normalization work (James, 2026-12-05 onward). Qwen3.8-27B (RedHatAI INT4,
+vLLM, beast GPUs 0-3) does the reading and labelling; Claude designs tools, spot-checks and records. Each entry:
+hypothesis, method, result, what it changes. Newest last. Work dir: beast `/data2/james/contrast-agent-20261205`.
+
+## Standing facts
+
+- Gold: normalize-v2 gate, 100 Claude-labelled tasks (guide c4). Claude agrees with itself on 61% of manipulated axes.
+- Indexes: `index/records.sqlite` (74,447 record papers, 27M sentences), `all.sqlite` (945,318 articles, the
+  "900K"), `tasks.sqlite` (292,185 task-targeted downloads, the "300K", with `article_tasks`), `contrasts.sqlite`
+  (428,554 catalog analyses with v4 identities).
+- Construct choices: all 1,015 Cognitive Atlas concepts (`ca:`) plus 61 atlas-only nodes (`c:`).
+- GPU etiquette: start only when `nvidia-smi` is empty; log start/stop in `~/GPU_NOTES.md`; a `YIELD-GPUS` file in the
+  work dir stops my runs; the weekly ns-pond job needs the GPUs Saturday 2026-12-12 from 19:30.
+
+## 2026-12-05
+
+**H1. Reading the paper beats the excerpt for task design.** Gate, 100 tasks.
+Result: confirmed. Qwen + tools: task 87% (v4 71%, no tools 82.8%); manipulated axes 54.8% of pairs (v4 33.6%,
+no tools 51.0%); key v2 91.3% of analyses (v4 77.1%); canonical 60.8% (v4 50.0%). Cost: median 93 s, 4 tool calls,
+35k prompt + 2.5k completion tokens per task.
+
+**H2. Tools hurt manipulated axes per analysis (79.0% vs 85.2% without tools).**
+Result: naming, not reading. 22 of 42 regressed analyses are one paper (BMLL: `voluntariness` invented where
+`engagement=active/passive` fits). Cause in part a tool bug: `axis_values` matched only the whole query string.
+Fixed (word-overlap ranking over names, values, definitions). Not yet re-measured.
+
+**H3. A closed facet layer would reconcile renames.** Result: small. Facet-level agreement 35.9% strict / 41.9%
+heuristic vs 33.6% axes; 13 of 127 gold factors renamed within a facet, 19 across facets (mostly stimulus vs
+demand), 38 with no matching split. Value: every axis naming its facet makes stimulus-vs-demand explicit.
+
+**H4. Condition interactions render degenerate.** Result: confirmed and fixed in `identity.py` (PR #290): 3,428
+of 8,293 catalog condition interactions had no manipulated axes. Now rendered as crossings.
+
+**H5. Proportion congruent needs its own axes.** Added vocabulary 3.2.0: `proportion_congruent` (list, proactive),
+`item_proportion_congruent` (reactive), `context_proportion_congruent`.
+
+## 2026-12-06
+
+**H6. Contrast labels are fragmented within tasks.** Result: confirmed. n-back 7,987 analyses over 2,265 signatures
+(1,401 singletons; top 10 cover 35%); MID 4,793 over 1,270.
+
+**H7. Qwen can propose a standard contrast vocabulary per task from label statistics.** Pilot, 8 tasks (one call
+per task, ~6 tool calls, no papers read). Result: directions and phases right (Stroop interference vs facilitation
+vs inhibition; MID incentive vs outcome kept apart; magnitude vs probability kept apart), but almost no pooling (one
+member per type), emotional-Stroop valence contrasts kept as Stroop types (upstream task error inherited), and one
+direction flipped without evidence (MID `probability: low > high` filed under `high > low`). Coverage of comparison
+analyses: 20-43% per task.
+
+**H8. Ignoring material/response axes pools Stroop.** Result: small (+2 points, 36 analyses: `incongruent > neutral`
+where neutral uses shapes/symbols/letters). Per task and per axis, never per facet (valence would wrongly go).
+
+**H9. Group x condition contrasts can pool under the condition comparison.** Result: WRONG, reverted. They are
+interactions (where the effect differs between groups), a different meta-analytic question. Now their own unit,
+"group difference in [X]", with the group pair as an attribute; no constructs. A contrast held at one group
+(`restricted_to`) already pools with X; its population is dropped from the identity (open).
+
+**H10. Pooled Stroop interference is large enough for a meta-analysis.** Result: 373 analyses / 171 papers
+pooled; whole-brain + no patient group + fMRI/PET: 191 analyses / 102 papers, vs published colour-word Stroop ALEs of
+27-46 experiments (Laird 2005; Huang 2020; Muller 2024 colour-word inc-con 42 per a secondary source).
+
+**H11. The pooled analyses really are colour-word Stroop incongruent > congruent with their own coordinates.**
+Spot check, 30 analyses (one per paper, seed 20261206), judged by independent reviewers from packets
+(`runs/spotcheck-stroop-inc-con.jsonl`). Before judging: 5 of 30 link to a coordinate set absent from the
+paper's current parse (record read an older parse), 2 own no set.
+Result: REJECTED. Three independent reviewers (Claude subagents, packets only): **10 correct, 16 wrong, 4 unclear**.
+Failures (overlapping): 13 not colour-word Stroop (face-word, emotional face-word, auditory pitch, counting,
+arrow-word, size-word, crossmodal AV, colour flanker, affective go/no-go, lexical valence; one pools social and colour
+tasks); 7 without usable coordinates (stale or no set); 4 wrong sides (semantic-only incongruent, PPI asymmetry index,
+subsequent memory, expectancy x conflict); 4 not whole-brain though `spatial_scope` says so (ROI / small-volume); 1
+extraction error mixing two directions from another task's column. Implication: the strict pool (102 papers) holds
+perhaps a third that are usable, about 35-40 papers, comparable to, not larger than, published colour-word ALEs. The
+dominant error is upstream: `hedtsk_stroop_color_word` absorbs every Stroop-like paradigm. Verdicts:
+`runs/verdicts-stroop-inc-con-claude.json`.
+
+**Infrastructure (2026-12-06 01:00-01:30).**
+- Construct phase stalled (4 of 89 types in 34 min, GPUs idle): every paper read scanned the FTS table, since
+  `article_id` is unindexed. Fix: `build_spans.py` (each article's rowid range; sentences are contiguous), and
+  `agent.rows_of` / `sentence_of` read by range. Sentence lookups went from a 27M-row scan to instant.
+- `runner.sh`: one vLLM server, jobs from `queue/pending.txt` (append any time), yields when `YIELD-GPUS` exists.
+- `verify_contrast.py`: Qwen applies the spot-check rubric with the full paper (calibrate on the 30 above first).
+- `judge_quotes.py`: Qwen classes each cited sentence for a construct (claims this direction / comparison only /
+  topic only / unrelated).
+
+**H16. Reading the member papers, Qwen's dossier notes catch the task and label errors that label statistics miss.**
+Early result (first 12 Stroop notes, all clean submits, 8-10 tool calls each, sentence ids cited): yes. Unprompted by
+the hand verdicts, the notes flag size-word Stroop (azd2xv7zttlr) and a valence multiplication task (g4sccfffpzzr)
+under colour-word Stroop, face-word emotional Stroop papers inside congruent > incongruent, a Stroop/negative-priming
+paper whose group contrast is active-minus-neutral priming, and a heterogeneous neutral baseline (non-colour words vs
+shapes vs symbols) under incongruent > neutral. They keep interference, inhibition and facilitation apart and
+describe congruent > incongruent as a deactivation contrast. Full review when the run ends.
+
+**H17. Dossier citations are real and support their claims.** 12 claims sampled from the Stroop and MID notes
+(`show_refs.py`, seed 20261206), each with its cited sentences printed. Result: confirmed with caveats. 12/12 cite
+sentences that exist verbatim at that id; about 10/12 support the claim as stated. Misses: a MID claim about the
+consumption phase cites a sentence listing both phases under an anticipation signature; a Stroop sequential-congruency
+claim restates the cited mechanism but muddles which trial pair it names. One ref was a table row. Two MID notes are
+on error > correct and other ride-along signatures, which the notes flag as such.
+
+**H13 (baseline). Keyword rules spot Stroop variants.** Variant regexes (counting, numerical, spatial/arrow,
+face-word, emotional, auditory, crossmodal, size, flanker, picture-word; 3+ hits in the paper) against the 30 hand
+verdicts' task field. Result: **22 of 30 agree** (one hand verdict is "unclear"). 3 false alarms on real colour-word
+papers (a 4-2 mapping design that mentions flankers, an emotional-state manipulation), 4 misses (counting Stroop,
+affective go/no-go, size-word, a pooled social/colour analysis). The Qwen re-labeller (relabel-calibrate) has to beat
+22/30 to be worth its GPU time.
+
+**H14 (part 1). Stale links can be re-linked by quoted coordinates, without re-recording.** The record's evidence
+spans quote the rows it read; every three consecutive numbers are a candidate point, matched exactly against each
+current-parse set (`relink.py`). Proposal when the quotes cover at least half a set's points and no set ties.
+Result on the Stroop interference pool (375 analyses; 38 own only sets missing from the current parse, 13 own none):
+**18 of 38 re-link to one current set** (most at full coverage: 5/5, 15/15, 6/6). The other 20 quote too few of the
+rows (e.g. 1/23). The re-link also exposes record errors: of the first 12, one current set is captioned
+"incongruent ... compared with neutral trials" (the record says congruent), and one record analysis named
+"congruent > incongruent" matches the set "incongruent > congruent" at 2/2. Next: the adjudicator takes re-links as
+a fourth reading and flags name or direction conflicts between the record and the set it re-links to.
+
+**H14 (part 2). The re-link scales to the catalog.** `relink_catalog.py`, CPU, 3 minutes. 74,546 normalized records,
+332,935 analyses with linked sets; **39,458 analyses (11.9%) in 16,097 papers own only sets missing from the current
+parse**. 20,143 (51%) re-link to one current set. Tiers:
+
+| re-link | analyses |
+|---|---|
+| full coverage, names share a word, 2+ points | 9,732 |
+| full coverage, names share a word, 1 point | 6,151 |
+| full coverage, names differ | 2,862 |
+| partial coverage (>= half) | 1,398 |
+| no proposal (quotes cover too little, or a tie) | 19,315 |
+
+77 re-links pair a record name "A > B" with a set named "B > A". In a 15-row sample, 13 look right, one pairs
+"HC > nRBD pre" with "RBD post > HC", and one partial (1/2) pairs a region row with an ANCOVA set. Proposed use: the
+first two tiers (15,883) re-link automatically; the rest, and every direction conflict, go to the adjudicator;
+no-proposal analyses keep no coordinates (or are re-recorded) rather than being guessed.
+
+**H15 (setup). Qwen as the record/parse adjudicator.** `adjudicate.py`: PR #286's 88 judged cases (60 design, 28
+validation), the two groupings shown blind as A/B, FIX_BRIEF rules 1-6 in the prompt, the paper text the judges read
+behind grep/read tools; the answer is A, B or neither (with its own grouping), quotes checked verbatim. Gold, strict
+(only "yes"): table model right in 12, record right in 43, neither in 33. Baseline: PR #286's trust rules (37 cases
+pass; take the record there, else the table model). Queued after verify-calibrate.
+
+**H18. Qwen's per-task vocabularies are usable as written.** Dossier pilot (`runs/dossier-pilot`, 01:24-04:28):
+195 reading notes over 8 tasks (194 submitted clean, about 4,100 completion tokens each, 2.5 h at 4 parallel);
+synthesis hit its 30-minute limit after 4 tasks (Stroop 19 types, MID 18, n-back 25, go/no-go 17). Result:
+partly. Stroop's vocabulary is sound in structure: incongruent > congruent with its inverse, the neutral,
+low-level and rest baselines kept apart, every group comparison its own interaction type, the valence
+signatures rejected as emotional Stroop. Its S1 note still names RI-CO and SI-CO (response- and semantic-
+incongruent minus congruent) and a size-congruity example as plain interference: the variant problem of H11.
+New checks in the synthesis step (`canonical_problems`) found 0 problems in Stroop and 13 in the other three:
+go/no-go `go > go` for go-versus-baseline, five go/no-go group types written without the `group difference in
+[...]` wrapper, n-back `task > load: 2` (not a comparison), an n-back inverse that is not mutual, and a MID
+canonical with two comparisons. These three are queued to be rewritten under the checks (v1 kept in
+`runs/dossier-pilot/v1`).
+
+**H19. Cross-task links.** Candidates were pairs with the same axis string, which gave 7 pairs from 4 tasks, 6 of
+them error > correct. Qwen's verdicts were sensible where the conditions differ (go/no-go commission error vs MID
+miss: analogous, with the ERN/FRN distinction cited), but one was wrong: a go/no-go group difference in
+error > correct was called `same` as MID's within-subject error > correct. Changes: the connect check now refuses
+`same` between a group interaction and a within-subject type, and a new propose step has Qwen read both tasks'
+vocabularies (no tools, one call per task pair) and name candidate pairs whose axes are named differently
+(nogo > go vs stop > go). Queued after the synthesis rerun.
+
+**H17 (continued). Citation support varies by task.** `show_refs.py` on 6 claims each: go/no-go 5 of 6
+supported; the miss attaches a sibling contrast's result (blunted LMFG for failed > correct inhibition) to
+failed > baseline. Theory of mind about 2 clear, 2 partial, 2 wrong: the quotes are real, but the claim belongs to
+another signature (a social vs random group effect filed under nonsocial > social; a regret vs relief result in a
+theory-of-mind bucket). Failure mode: the quote is verbatim and on topic, but not about the contrast it is
+filed under. The quote judge should score claim-to-signature fit, not only quote-to-claim support.
+
+**Cost of a dossier for all 237 tasks.** At 25 notes a task, about 46 s of wall time a note at 4 parallel: about
+76 h of the 4 GPUs, plus about 6 min of synthesis a task. With 10 notes a task (the most common signatures only),
+about 30 h. Not started: James to choose.
+
+**H20 (setup). Qwen can settle the uncertain re-links.** `relink_judge.py`: 75 re-links from the catalog census,
+stratified: 15 from the tier proposed for re-linking without review (full coverage, names share a word, 2+
+points; a control), 20 with full coverage but names sharing no word, 20 partial coverage, 20 where the record's
+sides and the set's are swapped. Census counts by stratum: auto 9,723, auto with one point 6,142, names differ
+2,815, partial 1,392, direction 71. Qwen reads the paper and answers same / reversed / different / unclear, names
+another parse set if that one is the analysis, says whether the record's name is right, and quotes the paper
+(checked verbatim). The sample already shows why review is needed: an auto-tier pair whose set adds a
+postpartum group comparison the record's name lacks, and an "increase" record matched to a "decrease" set. A
+one-case smoke test (go > no-go, 13 of 13 points) came back `same` with the paper's sentence. Queued after the
+adjudicator; I spot-check 20 of its verdicts against the papers.
+
+**H21. Construct links with quotes, and a contrast and its inverse.** `pool_agent.py constructs` over the 89
+pooled types of the 8 pilot tasks (27 min): 82 types got 125 construct links, 7 none. The inverse check found 4
+pairs sharing a construct: stop-signal failure > success kept error detection on the failure side only, and
+recognition correct > error kept memory retrieval on the correct side (both right). For both n-back pairs (1 > 3
+and 3 > 1, 1 > 2 and 2 > 1) Qwen kept working memory on both directions; the 1 > 3 quote says the contrast
+"assessed areas of reduced activation to memory load". That claim is about working memory, but the inverse
+polarity: pooled with 3 > 1 it would mix activation with deactivation. My hand check of 12 random links: 8
+right, 2 partial (a methylphenidate effect cited for stop failure; a hippocampal repetition-suppression result
+cited for MID gain > neutral), 2 wrong (stop success > failure given error detection, a failure-side process).
+Change: every construct link now carries a polarity, `engages` or `decreases_with`; a contrast and its inverse
+share a construct with one polarity only for a symmetric comparison (left > right). Constructs and the inverse
+check are queued again under the new rule (`runs/pool-pilot-v2`), then the quote judge over v2.
+
+**H18/H19 (rerun). Rewritten vocabularies and Qwen-proposed links.** The rewrite of 7 vocabularies under the
+canonical checks (44 min) gave clean vocabularies for MID (17 types), emotion regulation (24), recognition (21)
+and stop-signal (15), but none for 3 tasks. Go/no-go and n-back submitted JSON that does not parse (go/no-go
+closed its `types` array early and wrote stray keys after it), and the check answered only "submit {types, ...}",
+so Qwen never learned what was wrong. Theory of mind spent its whole 8,000-token budget thinking, three turns
+running, and wrote nothing. Fixes in the shared loop (`pool_agent.run`): a bad JSON submit is answered with the
+parse error and the text around it, and a turn that runs out while thinking is told to submit now.
+
+Group interactions came out in three spellings: `group: out_group > in_group on regulation: reappraise > look`
+(emotion regulation; Qwen took the *membership* axis, in-group vs out-group faces, for clinical vs healthy),
+`[novelty: old > new x group]` (recognition), and `group x congruency: ...` (Stroop), while every member
+signature already reads `group difference in [axis: a > b]`. The check now accepts only that form, with no
+group wording inside the brackets; it flags 11 types in emotion regulation and recognition, and Stroop's 8 were
+rewritten mechanically. The 3 failed tasks plus those 2 are queued for synthesis again.
+
+Links (5 tasks, 10 task pairs): the propose step named 29 candidate pairs, and the key match found 1 more.
+Verdicts: 26 analogous, 2 unrelated, 1 same. No group difference was called `same` as a within-subject
+contrast. The one `same` is emotion regulation negative > neutral with recognition negative > neutral (valence
+main effect in both): defensible for a valence pool, though the tasks differ. MID correct > error vs recognition
+correct > error is `unrelated` (a reward-task hit vs a memory judgement): right, and a case a key match alone
+would have pooled. Most analogous links are plausible (reappraise > look ~ stop > go as control; remembered >
+forgotten ~ stop success > failure as successful outcome), but some share only a baseline (encoding > implicit ~
+go > implicit; encoding > implicit ~ Stroop task > rest), and 26 of 29 in one bin says the relation is too
+coarse. Changes: a `baseline_only` relation; `analogous` must name one process that both compare high > low
+demand on; each verdict says whether a cited paper relates the two tasks (`direct`) or the link is `inferred`;
+the propose step skips baseline-only pairs, and a link's inverse (b > a ~ d > c) is not checked again.
+
+**H12 (result). The Qwen verifier agrees with the hand verdicts.** `verify_contrast.py` on the 30 hand-checked
+Stroop incongruent > congruent packets (9.5 min): verdict 25/30 by its own rule, task 29/30, sides 26/30,
+direction 27/30, coordinates 27/30. Three of the five disagreements were a rule mismatch, not a misreading: the
+prompt said an analysis with no coordinates is `wrong`, my reference said `unclear`. The verdict mixed two
+questions, so they are now apart: the label verdict comes from task, sides and direction only, and a pool uses an
+analysis when that verdict is `correct` and its coordinates are `yes`. Scored that way (both sides derived from
+the field answers): label 25/30, usable-for-the-pool 28/30. Two of the label disagreements are fields I marked
+unclear that Qwen settled from the paper. The one false accept is a semantic-incongruent vs congruent (SI-CO)
+contrast in a paper that names RI-CO as the traditional Stroop effect; the prompt now says a sub-type contrast is
+`no` when the paper names another contrast as the standard effect. H12 passes (>= 80%). The verifier is queued
+over all 375 pool packets (it re-runs the 30, so it also tests the sub-type rule).
+
+**H22. Within-task merges need member-level checks, not only canonical-level ones.** The second synthesis rerun
+(5 tasks, 30 min) gave clean vocabularies for emotion regulation (25 types) and theory of mind (16), n-back 25
+with 7 problems, and still nothing for go/no-go and recognition. Two causes were mine. (1) After the `group x`
+form was dropped, `group x load: 2 > 0` parsed as an ordinary comparison on an axis named "group x load", and the
+check's suggested fix told Qwen to write `group difference in [group x load: 2 > 0]`, which it then did on
+every retry. (2) The large vocabularies (11-16k characters) came back as nearly-valid JSON: recognition's answer
+was complete apart from one extra closing brace. The parser now takes the first whole JSON object and ignores
+what trails it (recognition's last two submits then parse with 23 types), and refs written with the prompt's
+literal `article:` placeholder are accepted.
+
+Reading the clean vocabularies by hand found merges that every canonical-level check passed:
+- theory of mind `mentalizing: mental > physical` absorbed `mentalizing=mental > implicit` and
+  `mentalizing=physical > implicit`; the second has the *physical* condition as its test side;
+- theory of mind `valence: negative > positive` absorbed `outcome: loss > gain` (a monetary outcome, not a
+  stimulus valence);
+- emotion regulation `regulation: reappraise > look; valence: negative` absorbed
+  `regulation: reappraise > look; valence: negative > neutral`, a member that compares on two axes at once;
+- MID `incentive: gain > neutral` absorbed `incentive=gain; phase=anticipation > implicit`.
+Two new checks over each member: a member may not compare on more real axes than its type (a one-sided
+`success > -` or a held `loss > loss` is a qualifier, not a comparison), and a member against a baseline may not
+join a type that is not. Over the current vocabularies they flag exactly these four and nothing else (Stroop
+and stop-signal pass). Emotion regulation, MID and theory of mind are queued to be synthesized again under them.
+Lesson: Qwen's pooling errors are local (one member in the wrong bucket), so checks have to look at members.
+
+**H23. A targeted repair beats rewriting the whole vocabulary.** Synthesis of the 3 failed tasks then
+went through (go/no-go 17 types, recognition 20, n-back 20) and the 3 flagged tasks were rewritten (emotion
+regulation 24, MID 17, theory of mind 21), but Qwen still wrote `group x axis: a > b` for group types through
+every retry. The prompt never stated the group form: it now does, and a deterministic rewrite turns the known
+spellings (`group x A`, `[group x A]`, a `(group interaction)` suffix) into `group difference in [A]` before the
+check, since retries were being spent on spelling. Canonicals may now compare on two axes at once: go/no-go false
+alarm > hit is (nogo, error) > (go, correct), and the one-comparison rule had pushed Qwen to call `nogo` a
+qualifier shared by both sides.
+
+The full check then still found 18 real problems in 4 tasks: emotion regulation had 5 signatures filed in two
+types and 9 inverses naming no type (my earlier check script ran only the canonical checks and missed them),
+go/no-go and recognition each a two-axis member inside a one-axis type, and theory of mind a
+`physical > physical` type. New mode `dossier.py repair`: Qwen gets the problems, the types they name (with
+their inverses), every type's id and canonical, and the notes for the signatures involved, and submits only
+replacements, additions and removals, checked by the same function. All 4 passed on the first submit, in 4.5 min
+for the 4 tasks (about 4-14k completion tokens each, against 40+ min and failed JSON for full rewrites). By hand:
+go/no-go now keeps false alarm > hit as two axes; recognition gave match: mismatch > match; novelty: new > old
+its own type; theory of mind turned `physical > physical` into `complexity: structured > random`, which is what
+its notes say those papers contrast. Emotion regulation gamed the check: it answered "inverse X is not a type
+id" by creating X with no members (9 empty types). A type must now have a member (an unreported inverse is
+`inverse: null`); the 9 were dropped. All 8 vocabularies pass (154 types), and links are running on them.
+Lesson: a check Qwen can satisfy by adding structure will be satisfied that way; each check needs the cheapest
+wrong fix ruled out too.
+
+**H24 (setup). Group interactions should be defined from the record's cells, not the canonical string.**
+James asked whether the record defines group interactions. Partly: the catalog's design normalizer marks an
+analysis `group_by_condition` when an effect term's levels are groups, and writes the canonical
+`(A > B) x (condition)` from it; `pooling_signature` then re-detects the group from that string's shape, and the
+two agree on all 30,204 such analyses. But the cells say more than the canonical keeps. A rough read of every
+group_by_condition analysis's cells (`scratch/group_cells2.py`, 21 s, catalog-wide; group levels matched to the
+record's group names):
+- 17,879: a group term crossed with a two-sided condition term, and the canonical names the condition;
+- 3,341: interaction-shaped cells, but the canonical's condition is only `task > ...` (the comparison is lost,
+  though the cells have it);
+- 4,983: a group term only (a group main effect, not an interaction; noisy: term ids with a module prefix and
+  abbreviated group names defeat the name match);
+- 839: a group term with the condition held at one level (a group difference within one condition);
+- 816: no term has two participant groups;
+- 3,454 canonicals name the same group on both sides (`parkinson_disease > parkinson_disease`): drug on vs off,
+  hypnosis vs normal, sessions, but also two subtypes mapped to one condition (bipolar SA vs PC).
+So about 30% of what pools as "group difference in [X]" is something else or has lost X. `group_judge.py`: 60
+cases, 10 from each of 6 strata (one paper each), with the record's groups, the analysis's groups and its
+cells; Qwen reads the paper and says interaction / group at one condition / group main effect / within-subject
+factor / not a group comparison, gives the groups, the condition comparison and whether the group order is right,
+and quotes the paper. Queued after the links; I spot-check its answers against the papers. If it holds, the fix
+belongs in the design normalizer (read the cells' shape: crossed, held, group-only, one participant group), and
+pooling keeps these as separate units: `group difference in [a > b]`, `group difference at [a]`,
+`group difference`, and within-subject factors as ordinary axes (`drug: active > placebo`).
+
+**Method (from James, 2026-12-06): verify the record against the main text.** A judge must say what the paper
+did, using the record only to find the place. `pool_agent.evidence_context` locates each of the record's
+evidence spans in the paper's indexed sentences (by the span's character offset, checked against its words, else
+by its words), and returns the sentences around it with their ids; spans found in neither are table cells and
+are shown as table text. On the 60 group-judge cases, 45 of 51 name spans landed on the right sentence by offset;
+the misses were table cells. The group judge now gets the record (labelled as an extraction that can be wrong)
+plus these passages, and its prompt tells it to start there and then read the methods that define the
+participants and the design, and the results sentence or table for the analysis. Example: the bipolar
+`SA vs. PC` case comes with its table rows, whose last column reports `PC>SA`, the opposite of the record's
+name order.
+
+**Rule (from James, 2026-12-06): group main effects get no constructs for now.** Before, the construct job
+skipped only types whose canonical starts with `group difference`. Every pilot task's signature list holds group
+main effects (`healthy_controls > patients_schizophrenia`; 1,739 analyses of kind `group_difference` and 270 of
+`group_by_condition` across the 8 tasks), and none happened to become a member of a type that got constructs (the
+89 v1 construct rows include no group or main-effect type), but nothing enforced it. Now
+`pool_agent.no_construct_reason` excludes a type when its canonical is a group difference or when any member
+analysis's record-derived kind is `group_difference` or `group_by_condition`, and each excluded type is written to
+`no-construct.jsonl` with the reason. Checks: 0 of the 121 pool types are excluded (as found), 41 of the 154
+dossier types are excluded by canonical, and adding one group main-effect analysis to a `load: 2 > 0` type
+excludes it ("1 of 3 member analyses are group comparisons"). Interactions stay excluded too. The group judge's
+`group_main` cases (H24) need no extra handling: they are group comparisons either way.
+
+**Rule refined (from James): within-group contrasts may get constructs; only between-group comparisons are
+excluded.** The kind alone is wrong both ways. `pool_agent.between_group` decides from the record: an analysis is
+between-group when its effect cells put different participant groups on opposite sides, or name two groups as
+undirected (a group F-test), or it has a group kind and uses two or more groups. A contrast held at one group (one
+group used: drug vs placebo in patients, hypnosis vs normal, pre vs post training) or pooled over groups (every
+group on the same side) is not. Group names match a cell's level exactly, as a substring, or by initials
+(`HC` = "Healthy Control"). Known cases: Parkinson drug on/off and hypnosis are within-group; the bipolar SA vs PC
+subtypes and "2-Back > 1-Back -- VSG vs. Healthy Controls" (a group x time F-test filed as `main_effect`) are
+between-group. Over the 8 tasks' 35,850 analyses: 7,093 group-kind analyses are between-group, 44 group-kind
+analyses are within one group (now allowed), and 1,545 analyses of other kinds compare groups (now excluded;
+mostly "main effect of group", "group by task interaction" and "X vs. Y" between diagnoses filed as `main_effect`,
+`conjunction` or `no_contrast`). Two earlier versions of the rule were wrong in visible ways (needing opposite
+signs missed F-tests; needing any two named groups excluded contrasts pooled over both groups). 10 cases of each
+disagreement were added to the group judge, which reads the paper and scores the rule.
+
+**H19 (result on the clean vocabularies). Links between tasks.** `dossier.py connect` over the 8 clean
+vocabularies (154 types, 67 min): the propose step and the key match gave 97 candidate links (inverse pairs
+checked once). Verdicts: 37 unrelated, 36 analogous, 16 baseline_only, 8 same; 27 say `direct` evidence. The
+relation is no longer one bin (it was 26 of 29 analogous). No group difference is `same` as a within-subject
+contrast. The 8 `same` links are sound: negative > neutral across emotion regulation, recognition and theory of
+mind; group differences in negative > neutral across 3 tasks; go/no-go error > implicit with stop failure >
+implicit; go/no-go commission error > correct within no-go with stop failure > success; go/no-go false alarm >
+hit with failed stop > go (group versions). Borderline: go > implicit in go/no-go and stop-signal is `same`, though
+both are against a baseline. The analogous links read well where the literature pairs the tasks (nogo > go with
+stop > go: response inhibition).
+
+But `direct` is overclaimed. Reading the cited sentences for 5 direct links: n-back 2 > 0 ~ Stroop
+incongruent > congruent cites a paper that runs both, as different functions ("an N-back task (working memory), a
+Stroop task (inhibitory control)"); go/no-go ~ Stroop cites a meta-analysis that separates them ("Response
+Inhibition (Go/No-go and Stop Signal) and Interference Control (Stroop and Flanker)"), evidence against the link;
+MID gain > neutral ~ n-back gain > neutral cites studies that ran both tasks but relate no contrasts; MID gain >
+loss ~ theory of mind positive > negative cites no theory-of-mind paper; emotion regulation decrease > look ~
+stop > go is weakly supported ("the inhibition of motor responses helped to downregulate emotional
+reactivity"). 1 of 5 holds. Change: `direct` now needs a verbatim `direct_quote` from a cited sentence that relates
+the two contrasts; running both tasks is not direct; a paper that separates them goes in `against`. The 35 direct
+or same links are queued to be checked again (`dossier.py recheck`).
+
+**H24 (result). What a "group x condition" analysis really is, read from the papers.** `group_judge.py` on
+80 cases (22 min), Qwen starting from the record's evidence in the main text. Verdicts by stratum (strata from
+the rough cell classifier):
+- interaction-shaped cells, condition named: 8 interaction, 1 group at one condition, 1 group main effect;
+- interaction-shaped, canonical condition lost (`task > ...`): 7 interaction (the condition is recoverable;
+  several are group x time, pre vs post an intervention), 2 group main effect, 1 group at one condition;
+- a group term only: 4 group at one condition, 4 group main effect, 1 not a group comparison, 1 interaction (so
+  9 of 10 are not interactions, as the cells said);
+- a group term with a held condition: 8 group at one condition, 2 interaction;
+- no term with two participant groups: 10 interaction (my name match failed, not the record);
+- same group on both sides (`A > A`): 8 interaction, 2 group at one condition.
+**Correction.** I wrote above that `A > A` canonicals are mostly within-subject factors. They are not: reading
+the 10 papers, all compare two distinct groups that the record does list (suicide attempters vs patient
+controls, aerobic vs stretching, COMT genotypes, medicated vs unmedicated, modafinil vs placebo cohorts, ketamine
+vs saline cohorts). The canonical reads `A > A` because both groups map to the same medical-condition term, so
+the normalizer loses the groups' identity. 3 of the 10 also have the group order reversed against the paper
+(the bipolar table reports `PC>SA`).
+The between-group rule (H24b): of 10 analyses it newly excluded, 9 compare groups (agrees). Of 10 it newly
+allowed (group kind, one recorded group), 6 are within-subject (hypnosis vs normal, ADHD on placebo vs
+methylphenidate, after subthalamotomy) but 4 are subgroups split within one recorded group (median split into
+hard vs easy, fast vs slow stoppers, medicated vs not, JME with vs without HIMAL). The record cannot tell these
+apart, so the rule now answers "undecided" for a group kind with one recorded group, and such an analysis gets
+no construct until the group judge says it is within-subject. The 34 unjudged undecided analyses in the 8 tasks
+(44 in all) are queued for the judge. For the normalizer: a group's canonical label should come from the
+record's own group, not its condition term, and the condition of a group x time design is time.
+
+**H24c. The undecided group analyses, judged.** All 34 unjudged "group kind, one recorded group" analyses of
+the 8 tasks (9.5 min): 24 within-subject (hypnosis vs normal state, drug-on vs drug-off, methylphenidate vs
+placebo in a crossover, pre vs post training or surgery, cocaine vs saline administration), 10 between-group
+subgroups (median split into hard vs easy stoppers, medicated vs unmedicated patients, JME with vs without
+HIMAL, men vs women). Reading the quotes, the within-subject calls rest on the design sentence ("Each patient was
+studied twice", "a paired t test across the whole brain for each subject", "within-participant reductions ...
+associated with MPH") and the between calls on the subgroup definitions. The 24 may now get constructs; the 10
+stay out. Two side findings: one case is an ALE meta-analysis paper (triage should drop it), and one record named
+"Easy > Hard" where the paper reports Hard > Easy.
+
+**H19 (recheck under the direct-quote rule).** 34 links re-judged (21 min): direct evidence fell from 28 to 11,
+`same` from 8 to 6. The 11 direct quotes are all verbatim, and `against` now holds the papers that separate the
+tasks; the meta-analysis that had been cited for go/no-go ~ Stroop is now cited against it. By my reading 9 of 11
+direct quotes relate the two contrasts (go/no-go and stop-signal "engage overlapping but also different brain
+activations during successful inhibition"; right IFG "supports motor inhibitory control in the stop-signal task
+and affect inhibitory control in the reappraisal task"). Two are weak: stop failure ~ Stroop error quotes a
+stop-signal-only sentence, and go/no-go ~ Stroop stays `analogous` on "the cognitive process assessed by the two
+tasks is not the same". Before the rule, 1 of 5 checked direct links held.
+
+**H15 (result). Qwen as the record/parse table adjudicator: better than the trust rules where they do not
+trust the record, level where they do.** `adjudicate.py` on the 88 judged PR #286 cases (60 min): Qwen picks the right grouping in 52 of
+88 against 39 for the trust rules alone; on the 60 design cases 33 vs 19, but on the 28 validation cases 19 vs 20.
+Qwen answered `neither` 31 times; its own grouping matched the rules' exactly in only 7. Reading its misses: the
+gold is right and Qwen over-splits. 7 of 36 misses split one contrast's cluster list into an analysis per
+cluster (FDG-PET "Cluster 1..6"; a 91-cluster VBM table), citing rule 1's "a column whose value changes"; most of
+the rest split by hemisphere, ROI row or statistic column. The table rules never say clusters are peaks of one
+contrast. The adjudicator's prompt now adds two readings (clusters are not results; count results the way the
+paper does, so region, hemisphere and ROI rows of one result stay together unless the paper tested each ROI
+separately); a rerun over the same 88 is queued last. Not yet good enough to be the final adjudicator before
+upload: it beats the rules by 13 cases overall but loses on validation.
+What the two sets are (from `record-regrouping-20261204/REPORT.md`): the 60 design cases are the stratified
+sample whose reading produced PR #286's trust rules, and 51 of them fail those rules (so the baseline takes the
+table model's grouping, often wrong). The 28 validation cases are a fresh blind sample from other papers, all of
+which pass the trust rules (so the baseline takes the record's regrouping, which the judges found right in 20 of
+28 outright). "19 vs 20 on validation" is therefore not a failure to generalize: those are tables where the rules
+are already good, and Qwen roughly matches them; the gain is on the hard, untrusted tables (33 vs 19). Gold is
+the Claude judges' "right by the rules" (design) and blind A/B yes/partly/no (validation; only "yes" counts here).
+The two smoke-test cases of H15b are in the scored set (one of each), so the rerun is not clean on those two.
+
+**H15b (setup, from James: a less literal prompt).** The first prompt gave the table rules as the definition of
+an analysis, so Qwen fired on every layout cue ("a column whose value changes" made each cluster an analysis),
+and my first fix (a "clusters are not results" exception) only added another rule to apply literally. Rewritten
+instead: the prompt now says what an analysis is (one statistical result the authors computed and report as its
+own finding, usually one thresholded map) and why it matters (a split turns one experiment into several fake
+ones; a merge mixes effects; both errors cost the same); it asks Qwen to work out from the caption, methods and
+results which results the table reports before grouping rows, and it presents layout as evidence that can mark
+separate results (contrast, group, seed, direction columns) or only sort one result's peaks (cluster numbers,
+lobes, regions, hemispheres, peak vs subpeak, threshold tiers), with the table rules as guidance to apply with the
+question "did the authors compute these as separate tests?". The answer must list those results, each with a
+verbatim quote, and the check refuses an answer whose number of analyses differs from the number of results it
+listed. The cluster exception was removed. Smoke test: both cluster cases Qwen had split now come out right, with
+"the 91 numbered clusters are merely the spatially connected components (thresholded blobs) of that one map, not
+91 separate tests". The full 88 are queued (`adjudicate-v3`), to be compared case by case with the first run,
+watching for the opposite error (merging distinct results).
+
+**H20 (result). Qwen settles re-links of stale record analyses, and the "no review" tier needs review.**
+`relink_judge.py` on 75 stratified re-links (25 min), Qwen starting from the record's evidence in the main text:
+- auto (full coverage, names share a word, 2+ points; the tier proposed for re-linking without review), 15:
+  same 10, reversed 2, different 2, no answer 1;
+- names differ, 20: same 16, different 3, no answer 1;
+- partial coverage, 20: same 15, different 5;
+- sides swapped, 20: reversed 11, same 6, different 3.
+In 10 cases Qwen named another parse set as the record's analysis. My check of 18 verdicts against the quoted
+sentences: all 18 right. The auto tier's 4 are real: two reversed (the record says younger > older, the set holds
+the paper's older > younger peaks), two a neighbouring contrast (SilT > SemT matched to the LexT > SemT points;
+an NRS-5 analysis matched to the NRS-3/5 set, where Qwen named the right set). The 6 sides-swapped `same` verdicts
+are reworded names ("controls > MDD patients: positive > rest" vs "positive > rest: controls > patients"), and
+two catch a wrong name (the record's "HCU > controls (lower ReHo)" is HCU < controls; a set named "unimodal
+bilinguals > monolinguals" whose points the paper reports for monolinguals > bilinguals). The `different` verdicts
+name what the proposed set is (left vs right visual field, increase vs decrease, a 2-point subset of a 15-point
+table, symbolic vs nonsymbolic, a regression vs a category contrast). The one failure was Qwen's JSON carrying a
+raw tab copied from a table row; the parser now accepts control characters in strings.
+So matching on quoted points re-links the wrong analysis about 4 times in 14 even in the safest tier: re-links
+should be judged before they are applied. Cost at 20 s a case (4 parallel): the 4,278 non-auto candidates about
+24 GPU-hours, the 9,723 auto ones about 54, all 20,143 about 112. Not started: James to choose.
+
+**H25 (setup). One reconciliation per paper instead of four separate judges.** The table adjudicator, re-link
+judge, contrast verifier and group judge each settle one disagreement between the record and the coordinate
+parse, and each was right the same way: reading the main text. `reconcile.py`: per paper, Qwen gets the focus
+tables (rows numbered, from `parsed_paper.json`), the current parse's sets on them (rows, from
+`coordinate_parse.json`), the record analyses that touch them (linked to those sets, quoting their points, or the
+focus analysis) with their evidence located in the main text, and the paper's sentences. It returns the analyses
+the paper reports: name, task, positive and negative sides, design (within / interaction / group_at_condition /
+group_main / correlation / conjunction / other), rows per table, parse sets and record analyses it corresponds
+to, overrides, and verbatim quotes; every record analysis shown must be placed or listed as not found. Cases:
+the 30 Stroop gold papers (focus: the gold analysis; 19 have a focus table, 11 are prose) and the 88 adjudicator
+tables (design graded by rows, validation by coordinates). Scoring: Stroop by a derived label (colour-word Stroop,
+incongruent > congruent, within) and usable (label plus coordinates) against the hand verdicts; tables by the
+partition of the rows involved against the judged-right grouping. Packets: median 6k characters, largest 41k.
+Smoke test, 3 papers (6 min, sharing the GPUs): the design table right; the Stroop paper re-linked its stale
+prose analysis to the current set with the same IPL point (fixing the missing coordinates), but labelled "high
+conflict > low conflict" in an expectancy x congruency design as incongruent > congruent (overreach); the
+validation table (amygdala ROI x contrast) came out as one analysis per contrast with both ROIs' peaks, where the
+gold, following the table rules, wants one per ROI x contrast. That is a definition question, not a misreading.
+
+**ROI census (James asked how many analyses are ROIs; I misread it as a request to filter pools, and the pool
+filter is off by default again: `members_of(keep_roi=False)` applies it).** Census of the record's `spatial_scope` over
+the catalog (428,554 analyses): whole_brain 325,496 (76.0%), roi 90,380 (21.1%, in 20,245 papers), not
+extracted 5,032, searchlight 3,839, and 500+ free-text values (white-matter skeleton, partial volume, "whole_brain
+and ROI"...). Of the 334,882 analyses with coordinate sets, 48,603 (14.5%) are roi; in the 8 pilot tasks 6,918 of
+35,850. The field under-labels ROI: all 6 analyses of the amygdala-ROI table of H25's smoke test ("Left amygdala
+ROI (Anger vs shapes)") are recorded as whole_brain, and of the 30 hand-checked Stroop analyses 3 that I noted as
+ROI are recorded as whole_brain (ROI centres of mass; a single ACC peak footnoted "ROI analysis"; small-volume
+correction in 15 mm spheres). 5,522 whole_brain analyses with coordinates have ROI wording in their own name or
+definition. `pool_agent.roi_reason`: an analysis is ROI when the record's scope says ROI, small volume or partial
+volume, or its name or definition says ROI, region of interest, small volume, SVC, VOI or an N mm sphere;
+`members_of(keep_roi=False)` leaves them out of a pool (logged in `pool-excluded.jsonl`). The misses that only
+the methods, caption or footer reveal need the paper read: the reconciliation now reports each analysis's scope
+(whole_brain / roi / small_volume / partial_coverage / unclear) with a verbatim quote.
+**Bug fixed on the way.** `members_of` yielded (article, name, definition), and the between-group rule read the
+name as the analysis id, so in real runs it excluded nothing (my test had built members by hand). Members now
+carry the analysis id, and between-group analyses leave pools one by one, like ROI ones, instead of a type losing
+its constructs because 2 of its 368 members compare groups. Pilot pools: 6,594 analyses, of which 949 leave as ROI
+by scope, 205 as ROI by wording, 77 as between-group; 4 of 121 types (small recognition types) are left with no
+members. The Stroop incongruent > congruent pool: 375 analyses in 177 papers -> 300 in 158 (73 ROI in 28 papers,
+2 between-group).
+
+## Queue (Qwen does the bulk)
+
+Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
+quote judging, gate rerun (H2). Next to build:
+- H12: Qwen verifier agrees with the hand verdicts well enough (>= 80% on verdict) to audit whole pools.
+- H13: a Stroop-variant task re-label (colour-word vs counting/numerical/spatial/face-word/emotional/auditory/
+  crossmodal) by Qwen reading the paper removes most of H11's task errors.
+- H14: re-recording papers whose parse changed (stale links) recovers the 7/30 without coordinates.
+- H15: record/parse alignment adjudicator on the PR #286 judged regrouping cases.
