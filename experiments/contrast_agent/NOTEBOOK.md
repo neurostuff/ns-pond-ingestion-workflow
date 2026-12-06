@@ -221,6 +221,18 @@ coarse. Changes: a `baseline_only` relation; `analogous` must name one process t
 demand on; each verdict says whether a cited paper relates the two tasks (`direct`) or the link is `inferred`;
 the propose step skips baseline-only pairs, and a link's inverse (b > a ~ d > c) is not checked again.
 
+**H12 (result). The Qwen verifier agrees with the hand verdicts.** `verify_contrast.py` on the 30 hand-checked
+Stroop incongruent > congruent packets (9.5 min): verdict 25/30 by its own rule, task 29/30, sides 26/30,
+direction 27/30, coordinates 27/30. Three of the five disagreements were a rule mismatch, not a misreading: the
+prompt said an analysis with no coordinates is `wrong`, my reference said `unclear`. The verdict mixed two
+questions, so they are now apart: the label verdict comes from task, sides and direction only, and a pool uses an
+analysis when that verdict is `correct` and its coordinates are `yes`. Scored that way (both sides derived from
+the field answers): label 25/30, usable-for-the-pool 28/30. Two of the label disagreements are fields I marked
+unclear that Qwen settled from the paper. The one false accept is a semantic-incongruent vs congruent (SI-CO)
+contrast in a paper that names RI-CO as the traditional Stroop effect; the prompt now says a sub-type contrast is
+`no` when the paper names another contrast as the standard effect. H12 passes (>= 80%). The verifier is queued
+over all 375 pool packets (it re-runs the 30, so it also tests the sub-type rule).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
