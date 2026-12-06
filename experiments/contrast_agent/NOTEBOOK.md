@@ -83,6 +83,14 @@ dominant error is upstream: `hedtsk_stroop_color_word` absorbs every Stroop-like
 - `judge_quotes.py`: Qwen classes each cited sentence for a construct (claims this direction / comparison only /
   topic only / unrelated).
 
+**H16. Reading the member papers, Qwen's dossier notes catch the task and label errors that label statistics miss.**
+Early result (first 12 Stroop notes, all clean submits, 8-10 tool calls each, sentence ids cited): yes. Unprompted by
+the hand verdicts, the notes flag size-word Stroop (azd2xv7zttlr) and a valence multiplication task (g4sccfffpzzr)
+under colour-word Stroop, face-word emotional Stroop papers inside congruent > incongruent, a Stroop/negative-priming
+paper whose group contrast is active-minus-neutral priming, and a heterogeneous neutral baseline (non-colour words vs
+shapes vs symbols) under incongruent > neutral. They keep interference, inhibition and facilitation apart and
+describe congruent > incongruent as a deactivation contrast. Full review when the run ends.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
