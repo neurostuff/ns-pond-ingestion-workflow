@@ -329,6 +329,21 @@ dossier types are excluded by canonical, and adding one group main-effect analys
 excludes it ("1 of 3 member analyses are group comparisons"). Interactions stay excluded too. The group judge's
 `group_main` cases (H24) need no extra handling: they are group comparisons either way.
 
+**Rule refined (from James): within-group contrasts may get constructs; only between-group comparisons are
+excluded.** The kind alone is wrong both ways. `pool_agent.between_group` decides from the record: an analysis is
+between-group when its effect cells put different participant groups on opposite sides, or name two groups as
+undirected (a group F-test), or it has a group kind and uses two or more groups. A contrast held at one group (one
+group used: drug vs placebo in patients, hypnosis vs normal, pre vs post training) or pooled over groups (every
+group on the same side) is not. Group names match a cell's level exactly, as a substring, or by initials
+(`HC` = "Healthy Control"). Known cases: Parkinson drug on/off and hypnosis are within-group; the bipolar SA vs PC
+subtypes and "2-Back > 1-Back -- VSG vs. Healthy Controls" (a group x time F-test filed as `main_effect`) are
+between-group. Over the 8 tasks' 35,850 analyses: 7,093 group-kind analyses are between-group, 44 group-kind
+analyses are within one group (now allowed), and 1,545 analyses of other kinds compare groups (now excluded;
+mostly "main effect of group", "group by task interaction" and "X vs. Y" between diagnoses filed as `main_effect`,
+`conjunction` or `no_contrast`). Two earlier versions of the rule were wrong in visible ways (needing opposite
+signs missed F-tests; needing any two named groups excluded contrasts pooled over both groups). 10 cases of each
+disagreement were added to the group judge, which reads the paper and scores the rule.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

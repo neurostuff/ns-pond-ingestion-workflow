@@ -17,6 +17,8 @@ inverse: for every type whose inverse type shares a construct, one call sees bot
 the construct for a direction only if that direction's own evidence supports it.
 """
 import argparse
+import gzip
+import functools
 import collections
 import json
 import re
@@ -342,20 +344,61 @@ def construct_lookup(query):
 
 
 GROUP_KINDS = ("group_difference", "group_by_condition")
+CATALOG = "/data/alejandro/projects/ns-pond/catalog"
+
+
+@functools.lru_cache(maxsize=4096)
+def record_of(article):
+    """The article's normalized extraction record (read-only catalog blob), or None."""
+    cat = sqlite3.connect(f"file:{CATALOG}/catalog.sqlite?mode=ro", uri=True)
+    h = cat.execute("select blob from artifacts where article_id=? and stage='normalize' and status='ok'", (article,)).fetchone()
+    if not h:
+        return None
+    r = json.load(gzip.open(f"{CATALOG}/blobs/{h[0][:2]}/{h[0]}.json.gz"))
+    return r.get("study", r) if "tasks" not in r else r
+
+
+def between_group(article, analysis, kind):
+    """True when the analysis compares two different participant groups, by the record: its effect cells put
+    different groups on opposite sides (or name two as undirected, a group F-test), or it has a group kind and uses
+    two or more groups. A contrast held at one group (one group used, e.g. drug vs placebo in patients) or pooled
+    over groups (every group on the same side) is not between-group."""
+    val = lambda x: x.get("value") if isinstance(x, dict) else x
+    norm = lambda x: re.sub(r"[^a-z0-9]+", "", str(x or "").lower())
+    r = record_of(article)
+    a = next((a for a in (r or {}).get("analyses") or [] if a.get("local_id") == analysis), None)
+    if a is None:
+        return kind in GROUP_KINDS
+    initials = lambda x: "".join(w[0] for w in re.findall(r"[a-z0-9]+", str(x or "").lower()))
+    names = {g.get("local_id"): {norm(val(g.get("name"))), norm(g.get("local_id")).removeprefix("grp")} - {""}
+             for g in r.get("groups") or []}
+    named = collections.defaultdict(set)            # direction -> groups its cells name
+    for c in (a.get("effect") or {}).get("cells") or []:
+        raw, d = val(c.get("level")), val(c.get("direction"))
+        lv, ini = norm(raw), initials(raw)
+        for g, ns in names.items():
+            if lv and any(n == lv or n == ini or len(n) > 2 and (n in lv or lv in n) for n in ns):
+                named[d].add(g)
+    pos, neg, und = named.get("positive", set()), named.get("negative", set()), named.get("undirected", set())
+    if pos and neg and pos != neg or len(und) >= 2:     # groups on opposite sides, or a group F-test
+        return True
+    used = {g.get("group") for g in a.get("groups") or []}
+    return kind in GROUP_KINDS and len(used) >= 2
 
 
 def no_construct_reason(ty, members):
-    """Why a pooled type gets no construct for now (None if it may): group comparisons, whether a main effect of
-    group or a group x condition interaction, by the canonical or by any member analysis's record-derived kind."""
+    """Why a pooled type gets no construct for now (None if it may): a between-group comparison (a main effect of
+    group or a group x condition interaction), by the canonical or by any member analysis's record. A contrast
+    held at one group (patients only) may get constructs."""
     if (ty.get("canonical") or "").startswith("group difference"):
-        return "group x condition interaction"
+        return "between-group interaction"
     if not members:
         return None
     db = dbs()["contrasts"]
-    kinds = [k for a, aid, _ in members for (k,) in db.execute(
+    rows = [(a, aid, k) for a, aid, _ in members for (k,) in db.execute(
         "select kind from contrasts where article_id=? and analysis=?", (a, aid))]
-    g = [k for k in kinds if k in GROUP_KINDS]
-    return f"{len(g)} of {len(kinds)} member analyses are group comparisons ({', '.join(sorted(set(g)))})" if g else None
+    b = [k for a, aid, k in rows if between_group(a, aid, k)]
+    return f"{len(b)} of {len(rows)} member analyses compare groups ({', '.join(sorted(set(map(str, b))))})" if b else None
 
 
 def construct_item(task, ty, members, inverse_canonical, args):
