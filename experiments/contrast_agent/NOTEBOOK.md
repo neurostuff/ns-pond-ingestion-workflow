@@ -411,8 +411,8 @@ and affect inhibitory control in the reappraisal task"). Two are weak: stop fail
 stop-signal-only sentence, and go/no-go ~ Stroop stays `analogous` on "the cognitive process assessed by the two
 tasks is not the same". Before the rule, 1 of 5 checked direct links held.
 
-**H15 (result). Qwen as the record/parse table adjudicator: better than the trust rules on design cases, not
-on validation.** `adjudicate.py` on the 88 judged PR #286 cases (60 min): Qwen picks the right grouping in 52 of
+**H15 (result). Qwen as the record/parse table adjudicator: better than the trust rules where they do not
+trust the record, level where they do.** `adjudicate.py` on the 88 judged PR #286 cases (60 min): Qwen picks the right grouping in 52 of
 88 against 39 for the trust rules alone; on the 60 design cases 33 vs 19, but on the 28 validation cases 19 vs 20.
 Qwen answered `neither` 31 times; its own grouping matched the rules' exactly in only 7. Reading its misses: the
 gold is right and Qwen over-splits. 7 of 36 misses split one contrast's cluster list into an analysis per
@@ -422,6 +422,14 @@ contrast. The adjudicator's prompt now adds two readings (clusters are not resul
 paper does, so region, hemisphere and ROI rows of one result stay together unless the paper tested each ROI
 separately); a rerun over the same 88 is queued last. Not yet good enough to be the final adjudicator before
 upload: it beats the rules by 13 cases overall but loses on validation.
+What the two sets are (from `record-regrouping-20261204/REPORT.md`): the 60 design cases are the stratified
+sample whose reading produced PR #286's trust rules, and 51 of them fail those rules (so the baseline takes the
+table model's grouping, often wrong). The 28 validation cases are a fresh blind sample from other papers, all of
+which pass the trust rules (so the baseline takes the record's regrouping, which the judges found right in 20 of
+28 outright). "19 vs 20 on validation" is therefore not a failure to generalize: those are tables where the rules
+are already good, and Qwen roughly matches them; the gain is on the hard, untrusted tables (33 vs 19). Gold is
+the Claude judges' "right by the rules" (design) and blind A/B yes/partly/no (validation; only "yes" counts here).
+The two smoke-test cases of H15b are in the scored set (one of each), so the rerun is not clean on those two.
 
 **H15b (setup, from James: a less literal prompt).** The first prompt gave the table rules as the definition of
 an analysis, so Qwen fired on every layout cue ("a column whose value changes" made each cluster an analysis),
