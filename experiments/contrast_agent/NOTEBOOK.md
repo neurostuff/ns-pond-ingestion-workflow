@@ -689,6 +689,21 @@ The n-back and go/no-go vocabulary rerun hit the server's context limit (an 18,0
 n-back's prompt) and the error ended the job; one task's request error now fails only that task, the packet size
 is a setting, and the two run again at 14,000 tokens with a 42,000-character packet.
 
+**H21 (result under polarity and evidence kind). Construct links per contrast type.** `pool_agent.py
+constructs` over the 89 pooled types of the 8 pilot tasks (29 min), with polarity, evidence kind (design or
+result only) and evidence from any member paper: 88 types got 116 links (78 design, 38 result; 101 engages, 15
+decreases_with). n-back: every high > low load type links working memory `engages` and every low > high inverse
+links it `decreases_with` (1 > 3, 0 > 2, 0 > 1...); baseline > 2-back links self-referential processing
+`decreases_with`. Stop-signal: success > failure now links response inhibition (v1 gave it error detection, a
+failure-side process); failure > success links error detection. The quote judge runs on these next.
+**H27 (n-back, go/no-go).** At 14,000 tokens and a 42,000-character packet: n-back 30 types (the load ladder with
+inverses, against control, fixation, rest and implicit baselines, high > low; typed 618 of 1,381), go/no-go 11
+(typed 342 of 696). n-back also typed valence, emotion, incentive, congruency and cue-validity comparisons: by the
+task rule these may mark emotional or reward n-back tasks the inventory lacks (James to decide). The check
+forbade baseline atoms on a positive side, so 5 deactivation contrasts (fixation > 2-back, control > 2-back) were
+rejected in 4 tasks; a positive baseline side now makes a `deactivation` type (the inverse of its task > baseline
+type, linked with the opposite polarity), and those 4 tasks are queued again.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

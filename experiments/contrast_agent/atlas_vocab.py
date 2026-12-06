@@ -123,8 +123,10 @@ analyses with empty sides), and the papers when needed (search_task_papers), wri
    are plain words, never `key=value` strings: split such atoms into their axis and value;
 2. aliases: atoms that mean the same thing folded onto one value (`"congruency:inc": "congruency:incongruent"`);
 3. types: the simple contrasts this task's papers run, each a positive and a negative set of comparison atoms,
-   with an `id`, a `label`, its `inverse` (a type id or null), and `baseline` (true when the negative side is a
-   baseline such as neutral trials, fixation or rest);
+   with an `id`, a `label`, its `inverse` (a type id or null), `baseline` (true when the negative side is a
+   baseline such as neutral trials, fixation or rest), and `deactivation` (true when the positive side is the
+   baseline: fixation > 2-back maps task-related deactivation; it is a type, the inverse of its task > baseline
+   type, and its constructs are linked with the opposite polarity);
 4. rejected: identities reported by 3+ papers that are not this task's simple contrasts, each with why and, when
    the comparison shows the analysis belongs to another task, `task`: that task's id from `related_tasks`, or
    "new: <name>" for a task the inventory lacks. A task follows from what its analyses compare: valence
@@ -133,7 +135,7 @@ analyses with empty sides), and the papers when needed (search_task_papers), wri
 Every identity reported by 3+ papers must be a type (after aliases, held and implementation atoms aside) or be
 rejected. At most {max_calls} tool calls. Submit {{"axes": [{{"axis": "...", "role": "...", "values": ["..."]}}],
 "aliases": {{"atom": "atom"}}, "types": [{{"id": "...", "label": "...", "positive": ["axis:value"],
-"negative": ["axis:value"], "inverse": "... or null", "baseline": false}}],
+"negative": ["axis:value"], "inverse": "... or null", "baseline": false, "deactivation": false}}],
 "rejected": [{{"positive": [...], "negative": [...], "why": "...", "task": "<related task id, new: name, or null>"}}],
 "notes": "..."}}"""
 
@@ -155,8 +157,9 @@ def problems(ans, mat):
     al = ans.get("aliases") or {}
     p += [f"alias {a} -> {b}: {b} is not a vocabulary value" for a, b in al.items() if b not in vocab]
     p += [f"value {v!r} is a key=value string; split it into its axis and value" for v in vocab if "=" in v]
-    p += [f"type uses {a}: a baseline atom belongs on the negative side only" for t in ans["types"]
-          for a in t.get("positive") or [] if role.get(al.get(a, a).split(":")[0]) == "baseline"]
+    p += [f"type {t.get('id')}: a baseline atom on the positive side makes a deactivation type; mark it deactivation: true"
+          for t in ans["types"] if not t.get("deactivation")
+          and any(role.get(al.get(a, a).split(":")[0]) == "baseline" for a in t.get("positive") or [])]
     comp = lambda atoms: tuple(sorted(a for a in canon(atoms, al) if role.get(a.split(":")[0]) in ("comparison", "baseline")))
     types = {}
     for t in ans["types"]:
