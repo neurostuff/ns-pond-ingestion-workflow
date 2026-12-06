@@ -153,6 +153,49 @@ def reversed_of(canonical, sig):
                 and (m1.group(2), m1.group(3)) == (m2.group(3), m2.group(2)))
 
 
+BASELINE = re.compile(r"implicit|baseline|rest|fixation|low.?level|control|passive", re.I)
+GROUP = re.compile(r"^\s*group difference in \[(.+)\]\s*$", re.I)
+
+
+GROUP_X = re.compile(r"^\s*group\s*x\s*\(?(.+?)\)?\s*$", re.I)
+
+
+def split_canonical(c):
+    """(is_group, axis, a, b) of `axis: a > b`, `group difference in [axis: a > b]` or `group x axis: a > b`;
+    qualifiers joined by `;` (`phase: outcome; incentive: gain > none`) are allowed. None if none of these."""
+    g = GROUP.match(c or "") or GROUP_X.match(c or "")
+    parts = [q for q in (g.group(1) if g else (c or "")).split(";") if ">" in q]
+    m = re.match(r"^\s*([\w ]+?)\s*:\s*(.+?)\s*>\s*(.+?)\s*$", parts[0]) if len(parts) == 1 else None
+    return (bool(g), m.group(1), m.group(2), m.group(3)) if m else None
+
+
+def is_group_type(t):
+    """A between-group interaction type, by its canonical form or its id."""
+    x = split_canonical(t.get("canonical"))
+    return bool(x and x[0]) or bool(re.match(r"^group", t.get("id") or "", re.I))
+
+
+def canonical_problems(t, ids):
+    """A type's canonical must be `axis: a > b` (a group interaction wrapped as `group difference in [...]`),
+    compare two different values, and keep a baseline its members compare against."""
+    tid, c = t.get("id"), t.get("canonical")
+    x = split_canonical(c)
+    if not x:
+        return [f"{tid}: canonical {c!r} is not one comparison `axis: a > b` (qualifiers `; axis: value` allowed), "
+                f"or `group difference in [axis: a > b]`"]
+    grp, _, a, b = x
+    p = [f"{tid}: canonical {c!r} compares {a!r} with itself"] if a.strip().lower() == b.strip().lower() else []
+    sigs = [ids[m] for m in t.get("members") or [] if m in ids]
+    if sigs and all(GROUP.match(s_) for s_ in sigs) and not grp:
+        p.append(f"{tid}: its members are group interactions; write the canonical as `group difference in [{c}]`")
+    if grp and sigs and not any(GROUP.match(s_) for s_ in sigs):
+        p.append(f"{tid}: canonical is a group interaction but no member is")
+    mb = [split_canonical(s_) for s_ in sigs]
+    if mb and all(y and BASELINE.search(y[3]) for y in mb) and not BASELINE.search(b):
+        p.append(f"{tid}: its members compare against a baseline ({mb[0][3]!r}) but the canonical {c!r} does not")
+    return p
+
+
 def synth_item(task, out, args):
     notes = [json.loads(l) for l in open(out / f"notes-{task}.jsonl")]
     ids = json.loads((out / f"ids-{task}.json").read_text())
@@ -178,9 +221,18 @@ def synth_item(task, out, args):
             p += check_refs(t.get("refs"), t.get("id"))
             p += [f"{t.get('id')}: member {m} ({ids[m]}) points the other way from {t.get('canonical')!r}"
                   for m in t.get("members") or [] if m in ids and reversed_of(t.get("canonical"), ids[m])]
+            p += canonical_problems(t, ids)
+        by_id = {t.get("id"): t for t in ans["types"]}
+        p += [f"{t['id']}: inverse {t['inverse']} does not name {t['id']} as its inverse"
+              for t in ans["types"] if t.get("inverse") in by_id and by_id[t["inverse"]].get("inverse") != t["id"]]
         return p
     ans, finish, trace = P.run(SYN_SYSTEM, user, tools, handlers, check, args, 4)
     return {"task": task, "finish": finish, "vocabulary": ans, "trace": trace}
+
+
+def all_types(out):
+    return [{**t, "task": json.loads(f.read_text())["task"]} for f in sorted(out.glob("vocab-*.json"))
+            for t in (json.loads(f.read_text()).get("vocabulary") or {}).get("types") or []]
 
 
 def candidates(out):
@@ -204,6 +256,32 @@ def candidates(out):
     return pairs
 
 
+PROPOSE_SYSTEM = """You are given the standard contrast types of two neuroimaging tasks. List the pairs (one type
+from each task) that might make the same comparison or an analogous one, isolating a related process, even when
+their axes are named differently (Stroop `congruency: incongruent > congruent` and flanker `congruency:
+incongruent > congruent` are the same; go/no-go `nogo > go` and stop-signal `stop > go` are analogous). A
+between-group interaction pairs only with another between-group interaction of a matching comparison. Leave out
+pairs that only share words. Submit {"pairs": [{"a": "type id from task A", "b": "type id from task B",
+"guess": "same|analogous", "why": "one line"}]} (an empty list is fine)."""
+
+
+def propose_item(ta, tb, types, args):
+    """Qwen names candidate links between two tasks' vocabularies (no tools); the connect step checks each."""
+    block = lambda t: "\n".join(f"- {x['id']} | {x['canonical']} | {(x.get('definition') or '')[:200]}"
+                                 for x in types if x["task"] == t)
+    user = f"Task A: {ta}\n{block(ta)}\n\nTask B: {tb}\n{block(tb)}"
+    ida = {x["id"] for x in types if x["task"] == ta}
+    idb = {x["id"] for x in types if x["task"] == tb}
+
+    def check(ans):
+        if not isinstance(ans, dict) or not isinstance(ans.get("pairs"), list):
+            return ["submit {pairs: [...]}"]
+        return [f"{q.get('a')} / {q.get('b')}: a must be a task A type id and b a task B type id"
+                for q in ans["pairs"] if q.get("a") not in ida or q.get("b") not in idb]
+    ans, finish, trace = P.run(PROPOSE_SYSTEM, user, [submit_tool()], {}, check, args, 1)
+    return {"a": ta, "b": tb, "finish": finish, "pairs": (ans or {}).get("pairs") or [], "trace": trace}
+
+
 def connect_item(a, b, why, args):
     user = (f"Candidate ({why}):\nA: {a['task']} | {a['canonical']} | {a.get('definition')} | claims: {a.get('claims')}\n"
             f"B: {b['task']} | {b['canonical']} | {b.get('definition')} | claims: {b.get('claims')}")
@@ -219,6 +297,9 @@ def connect_item(a, b, why, args):
     def check(ans):
         if not isinstance(ans, dict) or ans.get("relation") not in ("same", "analogous", "unrelated"):
             return ["relation must be same, analogous or unrelated"]
+        if ans["relation"] == "same" and is_group_type(a) != is_group_type(b):
+            return ["one type is a between-group interaction and the other a within-subject contrast: they cannot be "
+                    "`same` (at most `analogous`)"]
         return check_refs(ans.get("refs"), "refs")
     ans, finish, trace = P.run(CONNECT_SYSTEM.format(max_calls=args.max_calls), user, tools, handlers, check, args,
                                args.max_calls)
@@ -294,6 +375,19 @@ def main():
                 print(r["task"], r["finish"], len((r["vocabulary"] or {}).get("types") or []), "types", flush=True)
     elif args.mode == "connect":
         pairs = candidates(out)
+        types = all_types(out)
+        tasks = sorted({t["task"] for t in types})
+        tpairs = [(x, y) for i, x in enumerate(tasks) for y in tasks[i + 1:]]
+        with open(out / "proposals.jsonl", "w") as f, ThreadPoolExecutor(args.workers) as pool:
+            for r in pool.map(lambda q: propose_item(*q, types, args), tpairs):
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+                print("propose", r["a"], r["b"], r["finish"], len(r["pairs"]), flush=True)
+                by = {(x["task"], x["id"]): x for x in types}
+                have = {(p[0]["task"], p[0]["id"], p[1]["task"], p[1]["id"]) for p in pairs}
+                for q in r["pairs"]:
+                    ka, kb = (r["a"], q["a"]), (r["b"], q["b"])
+                    if ka in by and kb in by and (*ka, *kb) not in have:
+                        pairs.append((by[ka], by[kb], f"proposed by Qwen as {q.get('guess')}: {q.get('why')}"))
         print(len(pairs), "candidate links", flush=True)
         with open(out / "connections.jsonl", "w") as f, ThreadPoolExecutor(args.workers) as pool:
             for r in pool.map(lambda p: connect_item(*p, args), pairs):

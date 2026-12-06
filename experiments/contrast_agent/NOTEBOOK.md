@@ -98,6 +98,13 @@ consumption phase cites a sentence listing both phases under an anticipation sig
 claim restates the cited mechanism but muddles which trial pair it names. One ref was a table row. Two MID notes are
 on error > correct and other ride-along signatures, which the notes flag as such.
 
+**H13 (baseline). Keyword rules spot Stroop variants.** Variant regexes (counting, numerical, spatial/arrow,
+face-word, emotional, auditory, crossmodal, size, flanker, picture-word; 3+ hits in the paper) against the 30 hand
+verdicts' task field. Result: **22 of 30 agree** (one hand verdict is "unclear"). 3 false alarms on real colour-word
+papers (a 4-2 mapping design that mentions flankers, an emotional-state manipulation), 4 misses (counting Stroop,
+affective go/no-go, size-word, a pooled social/colour analysis). The Qwen re-labeller (relabel-calibrate) has to beat
+22/30 to be worth its GPU time.
+
 **H14 (part 1). Stale links can be re-linked by quoted coordinates, without re-recording.** The record's evidence
 spans quote the rows it read; every three consecutive numbers are a candidate point, matched exactly against each
 current-parse set (`relink.py`). Proposal when the quotes cover at least half a set's points and no set ties.
@@ -108,11 +115,60 @@ rows (e.g. 1/23). The re-link also exposes record errors: of the first 12, one c
 "congruent > incongruent" matches the set "incongruent > congruent" at 2/2. Next: the adjudicator takes re-links as
 a fourth reading and flags name or direction conflicts between the record and the set it re-links to.
 
+**H14 (part 2). The re-link scales to the catalog.** `relink_catalog.py`, CPU, 3 minutes. 74,546 normalized records,
+332,935 analyses with linked sets; **39,458 analyses (11.9%) in 16,097 papers own only sets missing from the current
+parse**. 20,143 (51%) re-link to one current set. Tiers:
+
+| re-link | analyses |
+|---|---|
+| full coverage, names share a word, 2+ points | 9,732 |
+| full coverage, names share a word, 1 point | 6,151 |
+| full coverage, names differ | 2,862 |
+| partial coverage (>= half) | 1,398 |
+| no proposal (quotes cover too little, or a tie) | 19,315 |
+
+77 re-links pair a record name "A > B" with a set named "B > A". In a 15-row sample, 13 look right, one pairs
+"HC > nRBD pre" with "RBD post > HC", and one partial (1/2) pairs a region row with an ANCOVA set. Proposed use: the
+first two tiers (15,883) re-link automatically; the rest, and every direction conflict, go to the adjudicator;
+no-proposal analyses keep no coordinates (or are re-recorded) rather than being guessed.
+
 **H15 (setup). Qwen as the record/parse adjudicator.** `adjudicate.py`: PR #286's 88 judged cases (60 design, 28
 validation), the two groupings shown blind as A/B, FIX_BRIEF rules 1-6 in the prompt, the paper text the judges read
 behind grep/read tools; the answer is A, B or neither (with its own grouping), quotes checked verbatim. Gold, strict
 (only "yes"): table model right in 12, record right in 43, neither in 33. Baseline: PR #286's trust rules (37 cases
 pass; take the record there, else the table model). Queued after verify-calibrate.
+
+**H18. Qwen's per-task vocabularies are usable as written.** Dossier pilot (`runs/dossier-pilot`, 01:24-04:28):
+195 reading notes over 8 tasks (194 submitted clean, about 4,100 completion tokens each, 2.5 h at 4 parallel);
+synthesis hit its 30-minute limit after 4 tasks (Stroop 19 types, MID 18, n-back 25, go/no-go 17). Result:
+partly. Stroop's vocabulary is sound in structure: incongruent > congruent with its inverse, the neutral,
+low-level and rest baselines kept apart, every group comparison its own interaction type, the valence
+signatures rejected as emotional Stroop. Its S1 note still names RI-CO and SI-CO (response- and semantic-
+incongruent minus congruent) and a size-congruity example as plain interference: the variant problem of H11.
+New checks in the synthesis step (`canonical_problems`) found 0 problems in Stroop and 13 in the other three:
+go/no-go `go > go` for go-versus-baseline, five go/no-go group types written without the `group difference in
+[...]` wrapper, n-back `task > load: 2` (not a comparison), an n-back inverse that is not mutual, and a MID
+canonical with two comparisons. These three are queued to be rewritten under the checks (v1 kept in
+`runs/dossier-pilot/v1`).
+
+**H19. Cross-task links.** Candidates were pairs with the same axis string, which gave 7 pairs from 4 tasks, 6 of
+them error > correct. Qwen's verdicts were sensible where the conditions differ (go/no-go commission error vs MID
+miss: analogous, with the ERN/FRN distinction cited), but one was wrong: a go/no-go group difference in
+error > correct was called `same` as MID's within-subject error > correct. Changes: the connect check now refuses
+`same` between a group interaction and a within-subject type, and a new propose step has Qwen read both tasks'
+vocabularies (no tools, one call per task pair) and name candidate pairs whose axes are named differently
+(nogo > go vs stop > go). Queued after the synthesis rerun.
+
+**H17 (continued). Citation support varies by task.** `show_refs.py` on 6 claims each: go/no-go 5 of 6
+supported; the miss attaches a sibling contrast's result (blunted LMFG for failed > correct inhibition) to
+failed > baseline. Theory of mind about 2 clear, 2 partial, 2 wrong: the quotes are real, but the claim belongs to
+another signature (a social vs random group effect filed under nonsocial > social; a regret vs relief result in a
+theory-of-mind bucket). Failure mode: the quote is verbatim and on topic, but not about the contrast it is
+filed under. The quote judge should score claim-to-signature fit, not only quote-to-claim support.
+
+**Cost of a dossier for all 237 tasks.** At 25 notes a task, about 46 s of wall time a note at 4 parallel: about
+76 h of the 4 GPUs, plus about 6 min of synthesis a task. With 10 notes a task (the most common signatures only),
+about 30 h. Not started: James to choose.
 
 ## Queue (Qwen does the bulk)
 

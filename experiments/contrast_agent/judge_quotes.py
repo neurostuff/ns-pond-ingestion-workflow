@@ -4,7 +4,8 @@
 
 One Qwen3.8 call per (pooled contrast, construct): each cited sentence is classed `claims_this_direction` (says
 this comparison, in this direction, reflects/isolates/engages the construct), `claims_comparison_only` (about the
-comparison but not its direction, or the reverse), `topic_only` (about the task or construct in general), or
+comparison but not its direction, or the reverse), `claims_other_comparison` (another baseline,
+group effect, condition or phase), `topic_only` (about the task or construct in general), or
 `unrelated`; the construct is `supported` when some sentence is claims_this_direction.
 """
 import argparse, json, sys
@@ -18,6 +19,9 @@ cognitive construct, citing sentences from papers. For each sentence decide:
 - claims_this_direction: it says this comparison, in this direction, reflects, indexes, isolates or engages the
   construct (or an obvious synonym);
 - claims_comparison_only: it is about this comparison but not this direction, or about the reverse;
+- claims_other_comparison: it is about a different comparison: another baseline (failed > correct is not
+  failed > baseline), a group difference or group x condition effect when the contrast is within-subject (or
+  the reverse), another condition, phase or task;
 - topic_only: it is about the task, the conditions or the construct in general, not what this comparison shows;
 - unrelated.
 Then overall: "supported" if any sentence is claims_this_direction, else "unsupported". Submit
