@@ -260,7 +260,10 @@ Find claims: sentences saying what this comparison reflects, indexes or isolates
 papers that report it, read_paper around a hit, search_task_papers and search_literature for how the field
 describes it). Then choose constructs (construct_lookup): every Cognitive Atlas concept (`ca:`), plus atlas-only nodes (`c:`). Rules:
 - Every construct needs at least one cited sentence, as "article:sid" ids from the tools, that claims it for
-  this comparison or its direction; the task's general topic is not evidence.
+  this comparison or its direction; the task's general topic is not evidence. Say what kind of statement your
+  best sentence is (`evidence_kind`): `design` (the comparison was built to isolate or measure the construct) or
+  `result` (authors interpret this contrast's result as reflecting it). A sentence about the task as a whole, a
+  general statement from the literature, or a claim about another comparison does not qualify.
 - Prefer the most specific node the evidence supports; at most 4 constructs.
 - If no sentence claims a construct, submit no constructs and say why.
 - `direction_specific`: true when the evidence is about this direction (A > B) and would not hold for B > A.
@@ -270,8 +273,8 @@ describes it). Then choose constructs (construct_lookup): every Cognitive Atlas 
   related deactivation). A low-demand > high-demand contrast is `decreases_with`, never `engages`, for the
   construct the high-demand condition loads.
 At most {max_calls} tool calls. Then submit:
-{{"constructs": [{{"construct": "ca:...", "evidence": ["article:sid"], "direction_specific": true,
-   "polarity": "engages|decreases_with", "why": "..."}}],
+{{"constructs": [{{"construct": "ca:...", "evidence": ["article:sid"], "evidence_kind": "design|result",
+   "direction_specific": true, "polarity": "engages|decreases_with", "why": "..."}}],
   "no_construct_reason": null}}"""
 
 
@@ -495,6 +498,9 @@ def construct_item(task, ty, members, inverse_canonical, args):
                 p.append(f"{c.get('construct')!r} is not a construct id (construct_lookup gives them: 'ca:<Cognitive Atlas concept>' or 'c:<atlas node>')")
             if c.get("polarity") not in ("engages", "decreases_with"):
                 p.append(f"{c.get('construct')}: polarity must be engages or decreases_with")
+            if c.get("evidence_kind") not in ("design", "result"):
+                p.append(f"{c.get('construct')}: evidence_kind must be design or result (a task-level or background "
+                         "sentence does not support a construct for this comparison)")
             ev = c.get("evidence") or []
             if not ev:
                 p.append(f"{c.get('construct')}: cite at least one sentence id")

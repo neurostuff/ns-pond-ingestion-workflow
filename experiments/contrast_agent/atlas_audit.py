@@ -52,13 +52,21 @@ Judge, with verbatim quotes from the paper:
    contrast shows activity that decreases with the construct's demand, e.g. low load > high load, or it is a
    deactivation, while the link implies engagement). Give the quote that decides it (null only for
    unsupported).
-5. missing: up to 3 constructs the paper explicitly says this contrast measures that the atlas lacks, with quotes.
+   For every quote say what kind of statement it is (`evidence`): `design` (the comparison was built to isolate
+   or measure the construct), `result` (the authors interpret this contrast's result as reflecting it), `task`
+   (the task as a whole is said to measure it), or `background` (a general statement from the literature, or
+   about another comparison). Only `design` and `result` make a link `supported`; `task` and `background` make it
+   `weak` at most.
+5. missing: up to 3 constructs the paper says this contrast measures that the atlas lacks, each with a `design`
+   or `result` quote. A construct is a cognitive process or function (priming, response inhibition, problem
+   solving), not a finding (a repetition decrement), a brain region, a gene or neurotransmitter system, or a
+   group difference.
 At most {max_calls} tool calls. Submit
 {{"contrast": {{"verdict": "...", "paper_contrast": "<what the analysis compares, in the paper's words>",
 "quote": "..."}}, "implementation": {{"stimuli": "...", "response": "...", "modality": "..."}},
 "scope": {{"scope": "...", "quote": "..."}}, "design": "...",
-"constructs": [{{"construct": "<atlas construct id>", "verdict": "...", "quote": "... or null", "ref": "<sid>"}}],
-"missing": [{{"construct": "...", "quote": "..."}}], "why": "<two sentences>"}}"""
+"constructs": [{{"construct": "<atlas construct id>", "verdict": "...", "quote": "... or null", "evidence": "design|result|task|background|null",
+"ref": "<sid>"}}], "missing": [{{"construct": "...", "quote": "...", "evidence": "design|result"}}], "why": "<two sentences>"}}"""
 
 
 def catalog():
@@ -169,8 +177,14 @@ def item(c, args):
                 p.append(f"{kname}: verdict must be one of {', '.join(LINKS)}")
             elif x["verdict"] != "unsupported" and not verbatim(x.get("quote")):
                 p.append(f"{kname}: quote must be verbatim from the paper")
+            elif x["verdict"] != "unsupported" and x.get("evidence") not in ("design", "result", "task", "background"):
+                p.append(f"{kname}: say what kind of statement the quote is (evidence: design, result, task, background)")
+            elif x["verdict"] == "supported" and x.get("evidence") not in ("design", "result"):
+                p.append(f"{kname}: a {x.get('evidence')} quote makes a link weak at most, not supported")
         p += [f"missing {m.get('construct')}: quote must be verbatim" for m in ans.get("missing") or []
               if isinstance(m, dict) and not verbatim(m.get("quote"))]
+        p += [f"missing {m.get('construct')}: needs a design or result quote about this contrast" for m in ans.get("missing") or []
+              if isinstance(m, dict) and m.get("evidence") not in ("design", "result")]
         return p
     ans, finish, trace = P.run(SYSTEM.format(max_calls=args.max_calls), user, tools, handlers, check, args, args.max_calls)
     return {"stratum": c["stratum"], "neurostore_analysis": c["neurostore_analysis"], "article": c["article"],

@@ -626,6 +626,19 @@ vocabulary rejected toward another task, or `new: <name>`, points there; it is p
 it reports, or marked `mixed` when it also reports the task's own types (a paper may run both tasks); a move or
 split is proposed when 3+ papers support it, with the papers and contrasts listed for review.
 
+**H26 (interim finding). Missing-construct suggestions mix claims with mentions.** James asked whether a
+suggested construct is one Qwen reasons the contrast measures, or merely mentioned. Reading 14 of the audit's
+suggestions with their quotes: about 8 are claims about this contrast or its design (novel > repeated shapes ->
+priming, "Activity associated with priming was isolated by comparing novel versus repeated shapes"; RAPM > easy
+control -> problem solving; O2 > N -> temporal resetting, the study's aim), about 3 are background literature
+("A growing literature now demonstrates that recollection involves contextual reinstatement"), and about 3 are
+not constructs (a repetition decrement, a dopamine-gene effect, a group difference). The check verified only that
+quotes are verbatim, not what they say. Now every quote in the atlas audit and in the construct-linking step
+carries its kind: `design` (the comparison was built to isolate it) or `result` (the authors interpret this
+contrast's result as reflecting it) can support a link; `task` and `background` make it weak at most; a
+suggestion must be a cognitive process or function, not a finding, region, gene or group difference. The running
+audit started under the old prompt, so its link and suggestion verdicts are re-judged under the new one.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
