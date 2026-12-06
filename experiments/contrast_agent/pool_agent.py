@@ -294,9 +294,10 @@ def roi_reason(article, analysis, name=None, definition=None):
     return f"name or definition says {m.group(0)!r}" if m else None
 
 
-def members_of(task, vocab, keep_roi=False, keep_between=False):
-    """type id -> its member analyses (article, analysis, name, definition). ROI analyses and between-group
-    comparisons are left out one by one (logged with the reason): a within-subject type keeps its other members."""
+def members_of(task, vocab, keep_roi=True, keep_between=False):
+    """type id -> its member analyses (article, analysis, name, definition). Between-group comparisons are left
+    out one by one (logged with the reason): a within-subject type keeps its other members. ROI analyses stay
+    unless keep_roi=False (roi_reason)."""
     ids = vocab["signature_ids"]
     want = {ids[m]: t["id"] for t in vocab["answer"]["types"] for m in t.get("members") or [] if m in ids}
     db = dbs()["contrasts"]

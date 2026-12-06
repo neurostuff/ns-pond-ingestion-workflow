@@ -487,7 +487,8 @@ conflict > low conflict" in an expectancy x congruency design as incongruent > c
 validation table (amygdala ROI x contrast) came out as one analysis per contrast with both ROIs' peaks, where the
 gold, following the table rules, wants one per ROI x contrast. That is a definition question, not a misreading.
 
-**Rule (from James, 2026-12-06): ROI analyses are filtered out.** Census of the record's `spatial_scope` over
+**ROI census (James asked how many analyses are ROIs; I misread it as a request to filter pools, and the pool
+filter is off by default again: `members_of(keep_roi=False)` applies it).** Census of the record's `spatial_scope` over
 the catalog (428,554 analyses): whole_brain 325,496 (76.0%), roi 90,380 (21.1%, in 20,245 papers), not
 extracted 5,032, searchlight 3,839, and 500+ free-text values (white-matter skeleton, partial volume, "whole_brain
 and ROI"...). Of the 334,882 analyses with coordinate sets, 48,603 (14.5%) are roi; in the 8 pilot tasks 6,918 of
@@ -497,7 +498,7 @@ ROI are recorded as whole_brain (ROI centres of mass; a single ACC peak footnote
 correction in 15 mm spheres). 5,522 whole_brain analyses with coordinates have ROI wording in their own name or
 definition. `pool_agent.roi_reason`: an analysis is ROI when the record's scope says ROI, small volume or partial
 volume, or its name or definition says ROI, region of interest, small volume, SVC, VOI or an N mm sphere;
-`members_of` now leaves ROI analyses out of every pool (logged in `pool-excluded.jsonl`). The misses that only
+`members_of(keep_roi=False)` leaves them out of a pool (logged in `pool-excluded.jsonl`). The misses that only
 the methods, caption or footer reveal need the paper read: the reconciliation now reports each analysis's scope
 (whole_brain / roi / small_volume / partial_coverage / unclear) with a verbatim quote.
 **Bug fixed on the way.** `members_of` yielded (article, name, definition), and the between-group rule read the
