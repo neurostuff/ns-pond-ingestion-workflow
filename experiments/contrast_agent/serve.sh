@@ -21,7 +21,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3 setsid "$HOME/venvs/vllm/bin/vllm" serve RedHatAI/Q
 echo $! > logs/serve.pid
 for i in $(seq 1 120); do
   curl -sf http://localhost:8460/v1/models >/dev/null && { echo "ready $(date +%T)"; exit 0; }
-  kill -0 "$(cat logs/serve.pid)" 2>/dev/null || { echo "server died"; tail -30 logs/serve.log; exit 1; }
+  kill -0 "$(cat logs/serve.pid)" 2>/dev/null || { echo "server died"; tail -30 logs/serve.log; ./stop.sh; exit 1; }
   sleep 10
 done
-echo "not ready after 20 min"; exit 1
+echo "not ready after 20 min"; ./stop.sh; exit 1

@@ -136,3 +136,31 @@ agent's answers into a small model (as construct-reader did for constructs).
 - `docs/design` is new; the brief asked for this path.
 - Code: `experiments/contrast_agent/` (agent, index builders, scorers, serve and gate scripts). Indexes, logs and
   runs stay on beast.
+
+## Facet test (2026-12-05)
+
+Question: would a closed layer of nine facets above the axes (stimulus, presentation, demand, trial role, phase,
+response, behaviour sort, outcome, agent/social; HED-aligned), with axis names and values left open, reconcile v4's
+disagreements with the gold? `experiments/contrast_agent/facet_test.py` assigns all 97 vocabulary axes and the 107
+local axes used in two or more tasks to a facet, and scores the gate's 587 condition pairs (v4 vs Claude) with each
+axis replaced by its facet, as a multiset so a dropped axis still disagrees. "Heuristic" also assigns the gate's
+other local axes by name.
+
+| | axes | facets (strict) | facets (heuristic) |
+|---|---|---|---|
+| condition pairs agreeing | 197 (33.6%) | 211 (35.9%) | 246 (41.9%) |
+| per-task mean (75 tasks) | 47.7% | 52.9% | 57.1% |
+
+Gold factors (127) against v4's factors with the same split of conditions: 57 same name; 13 renamed within a
+facet (`response_switch`/`response_change`, `lexical_category`/`word_class`, `reward_value`/`reward`,
+`content`/`clothing`); 19 renamed into another facet, mostly stimulus vs demand (the guide's content vs
+judgment/operation confusion); 38 with no factor splitting the conditions the same way. Separately, in 151 of the
+587 pairs (25.7%) v4 names a strict subset of the gold's axes.
+
+Required slots in the gold labels: stimulus modality in 68 of 100 tasks, response modality in 8, phase in 15.
+
+Reading: facets as a merge scope recover about a tenth of the gold's factors. The larger value is that every axis
+must state its facet, which turns the most common cross-name disagreement (stimulus vs demand) into an explicit,
+checkable choice. Neither touches the biggest error, missing axes and splits (38 factors, 151 pairs); that is what
+reading the paper is for. Making response modality and phase required would need new labels: the gold rarely fills
+them.
