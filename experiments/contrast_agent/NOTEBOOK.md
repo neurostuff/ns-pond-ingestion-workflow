@@ -526,6 +526,24 @@ analyses, all recorded whole_brain, 3 are ROI or small-volume, shown only in the
 with a wide interval on 30). Reading the paper is the only way to find those; the reconciliation's quoted scope
 measures it on its 118 papers.
 
+**H26 (setup). Audit the atlas's own analyses.** The atlas's entries come from automated readers: a contrast
+identity (task, positive, negative and held atoms, frame, direction) per analysis, and constructs per analysis
+from one of several rules (`constructs/analysis_constructs.json`: own reading 19,332, carried from another
+analysis 14,319, the task's constructs 13,125, a table reading 5,270, deactivation 1,238, claims 837, coarse 632,
+pool 279). `atlas_audit.py`: for one atlas analysis, Qwen starts at the record's evidence in the main text and
+judges the contrast identity (correct / wrong / unclear), the spatial scope (whole_brain / roi / small_volume /
+partial_coverage / unclear), the design, and each construct link (supported: the paper says this contrast
+measures or engages it; weak: only the task is said to, or the quote only describes the task; unsupported;
+wrong_polarity), plus up to 3 constructs the paper names for this contrast that the atlas lacks, all with
+verbatim quotes. Sample: 130 analyses, 10 per construct source (7 sources; the deactivation analyses' papers are
+not in the sentence index) and 60 at random from the 48,454 atlas analyses whose papers are indexed. Smoke test
+(2 analyses, 4.5 min): a music > speech contrast's identity, scope and links check out; a Know > Remember
+(placebo group) analysis is linked to encoding (unsupported: a retrieval contrast) and recognition, and lacks
+familiarity, the construct the paper defines Know by ("the recognition being based primarily on feelings of
+familiarity"). Qwen called recognition `supported` on a sentence describing the task instructions; the prompt
+now says that is `weak`. Queued after the reconciliation; the pilot-task construct jobs follow, and the gate and
+Stroop-verifier reruns moved to the end of the queue.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
