@@ -1,0 +1,232 @@
+"""Qwen3.8 writes each paradigm's condition vocabulary and simple contrast types in the atlas's own atoms (H27).
+
+    python -I atlas_vocab.py build OUT_DIR TASK [TASK ...]     # per-paradigm material from the atlas build (CPU)
+    python -I atlas_vocab.py run OUT_DIR TASK [TASK ...] --model M --url U
+    python -I atlas_vocab.py apply OUT_DIR TASK [TASK ...]     # assign every atlas analysis of the task to a type (CPU)
+
+A record lists each task's conditions; an analysis combines conditions with signs (its effect cells); the atlas
+maps the cells to atoms (`axis:value`) on a positive and a negative side, with held atoms (what the comparison is
+held within) and material atoms (implementation). For one paradigm, this collects every atom with its counts and
+the paper phrases behind it (cell levels paired with the atoms on the same side), every identity (positive vs
+negative atoms) with its counts, and examples of analyses with empty sides. Qwen writes:
+- the condition vocabulary: axes, each with a role (`comparison`: varied to make the paradigm's contrasts;
+  `context`: a comparison is held within it, e.g. phase, previous trial; `implementation`: stimuli, response,
+  modality, which never change what a contrast means), values, and aliases folding synonymous atoms;
+- the simple contrast types: positive vs negative atom sets over comparison axes, each with its inverse and
+  whether its negative side is a baseline.
+Checks: types use only vocabulary atoms after aliases; every identity reported by 3+ papers is a type or rejected
+with a reason; an alias points at a vocabulary value; an inverse names a type that names it back. `apply` then
+assigns each atlas analysis deterministically (aliases, then the type whose sides equal its comparison atoms),
+leaving the held and implementation atoms as its facets.
+"""
+import argparse, collections, json, re, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agent as A  # noqa: E402
+import pool_agent as P  # noqa: E402
+
+B = Path("/data2/james/atlas-catalog-20261128/build-v4j")
+V = lambda x: (x.get("value") if isinstance(x, dict) else x)
+ROLES = ("comparison", "context", "implementation", "baseline")
+
+
+def identities():
+    notes = json.load(open(B / "neurostore-production" / "annotation.json"))["notes"]
+    atlas = {n["analysis"] for n in notes if n["note"].get("constructs")}
+    return [x for x in map(json.loads, open(B / "export" / "export.tsv.identities.jsonl")) if x["neurostore_analysis"] in atlas]
+
+
+def art_map():
+    import sqlite3
+    cat = sqlite3.connect("file:/data/alejandro/projects/ns-pond/catalog/catalog.sqlite?mode=ro", uri=True)
+    out = {}
+    for art, s in cat.execute("select article_id, summary from artifacts where stage='sync'"):
+        try:
+            b = json.loads(s).get("base_study_id")
+        except Exception:
+            continue
+        if b:
+            out[b] = art
+    return out
+
+
+def side(x, k):
+    return tuple(sorted((x.get("identity") or {}).get(k) or []))
+
+
+def build(out, tasks):
+    out.mkdir(parents=True, exist_ok=True)
+    ids, arts = identities(), art_map()
+    for task in tasks:
+        xs = [x for x in ids if task in (x.get("tasks") or [])]
+        atoms = collections.defaultdict(lambda: {"analyses": 0, "papers": set(), "roles": collections.Counter(), "phrases": collections.Counter()})
+        pairs = collections.defaultdict(lambda: {"analyses": 0, "papers": set(), "held": collections.Counter(), "names": collections.Counter()})
+        empty = []
+        for x in xs:
+            idn = x.get("identity") or {}
+            for k in ("positive", "negative", "held", "material"):
+                for a in idn.get(k) or []:
+                    atoms[a]["analyses"] += 1; atoms[a]["papers"].add(x["paper"]); atoms[a]["roles"][k] += 1
+            pos, neg = side(x, "positive"), side(x, "negative")
+            if not pos and not neg:
+                if len(empty) < 25:
+                    empty.append({"neurostore_analysis": x["neurostore_analysis"], "kind": x.get("kind"), "frame": idn.get("frame"),
+                                  "record_name": x.get("record_name")})
+                continue
+            p = pairs[(pos, neg, idn.get("frame"))]
+            p["analyses"] += 1; p["papers"].add(x["paper"]); p["names"][str(x.get("record_name"))[:80]] += 1
+            for h in idn.get("held") or []:
+                p["held"][h] += 1
+            art = arts.get(x["paper"])
+            rec = P.record_of(art) if art else None
+            ra = next((a for a in (rec or {}).get("analyses") or [] if a["local_id"] == x["record_analysis"]), None)
+            for c in ((ra or {}).get("effect") or {}).get("cells") or []:
+                d, lv = V(c.get("direction")), str(V(c.get("level")) or "")[:60]
+                for a in (pos if d == "positive" else neg if d == "negative" else ()):
+                    atoms[a]["phrases"][lv] += 1
+        n_empty = sum(1 for x in xs if not side(x, "positive") and not side(x, "negative"))
+        mat = {"task": task, "name": A.INVENTORY.get(task, {}).get("name"), "analyses": len(xs),
+               "papers": len({x["paper"] for x in xs}), "empty_sides": n_empty, "empty_examples": empty,
+               "atoms": {a: {"analyses": v["analyses"], "papers": len(v["papers"]), "as": dict(v["roles"]),
+                             "phrases": [p for p, _ in v["phrases"].most_common(6)]}
+                         for a, v in sorted(atoms.items(), key=lambda kv: -kv[1]["analyses"])},
+               "identities": [{"positive": list(k[0]), "negative": list(k[1]), "frame": k[2], "analyses": v["analyses"],
+                               "papers": len(v["papers"]), "held": [h for h, _ in v["held"].most_common(4)],
+                               "names": [n for n, _ in v["names"].most_common(3)]}
+                              for k, v in sorted(pairs.items(), key=lambda kv: -kv[1]["analyses"])]}
+        (out / f"material-{task}.json").write_text(json.dumps(mat, indent=1, ensure_ascii=False))
+        print(task, len(xs), "analyses,", len(mat["atoms"]), "atoms,", len(mat["identities"]), "identities,", n_empty, "empty")
+
+
+SYSTEM = """You write one task paradigm's condition vocabulary for a brain atlas, from how papers' conditions were
+mapped to atoms (`axis:value`). A task is a paradigm defined by its logic; its stimuli, response and modality are
+implementation and never make another task or another contrast. Each analysis compares a positive set of
+condition atoms with a negative set; held atoms say what the comparison was held within; material atoms are the
+implementation. Using the material (atoms with counts and the paper phrases behind them; identities with counts;
+analyses with empty sides), and the papers when needed (search_task_papers), write:
+1. axes: every axis used, with its role -- `comparison` (varied to make this paradigm's contrasts, e.g.
+   congruency in Stroop; a variant's axis too, e.g. valence for the emotional variant), `context` (a comparison is
+   held within it: trial phase, previous-trial congruency, block), `implementation` (stimuli, response,
+   modality, the judged dimension), or `baseline` (fixation, rest, implicit or low-level control conditions a
+   condition is compared against) -- and its values. A value names one condition of its axis; a property of
+   blocks or lists (proportion congruent, block type, session) is its own context axis, not a value of the
+   trial axis (mostly-congruent blocks are `proportion_congruent:mostly_congruent`, not a congruency value). Values
+   are plain words, never `key=value` strings: split such atoms into their axis and value;
+2. aliases: atoms that mean the same thing folded onto one value (`"congruency:inc": "congruency:incongruent"`);
+3. types: the simple contrasts papers run, each a positive and a negative set of comparison atoms, with an
+   `id`, a `label`, its `inverse` (a type id or null), `baseline` (true when the negative side is a baseline such as
+   neutral trials, fixation or rest), and `variant` (null for the paradigm's core contrasts, else e.g.
+   "emotional");
+4. rejected: identities reported by 3+ papers that are not simple contrasts of this paradigm (another task's
+   conditions, an error or accuracy sorting that belongs elsewhere, a mapping error), each with why;
+5. notes: what the empty-sided analyses are, and anything a curator should fix.
+Every identity reported by 3+ papers must be a type (after aliases, held and implementation atoms aside) or be
+rejected. At most {max_calls} tool calls. Submit {{"axes": [{{"axis": "...", "role": "...", "values": ["..."]}}],
+"aliases": {{"atom": "atom"}}, "types": [{{"id": "...", "label": "...", "positive": ["axis:value"],
+"negative": ["axis:value"], "inverse": "... or null", "baseline": false, "variant": null}}],
+"rejected": [{{"positive": [...], "negative": [...], "why": "..."}}], "notes": "..."}}"""
+
+
+def canon(atoms, aliases):
+    return tuple(sorted({aliases.get(a, a) for a in atoms}))
+
+
+def problems(ans, mat):
+    if not isinstance(ans, dict) or not isinstance(ans.get("types"), list) or not ans.get("axes"):
+        return ["submit {axes, aliases, types, rejected, notes}"]
+    p = []
+    role = {}
+    for ax in ans["axes"]:
+        if not isinstance(ax, dict) or ax.get("role") not in ROLES:
+            p.append(f"axis {ax!r}: role must be one of {', '.join(ROLES)}"); continue
+        role[ax["axis"]] = ax["role"]
+    vocab = {f"{ax['axis']}:{v}" for ax in ans["axes"] if isinstance(ax, dict) for v in ax.get("values") or []}
+    al = ans.get("aliases") or {}
+    p += [f"alias {a} -> {b}: {b} is not a vocabulary value" for a, b in al.items() if b not in vocab]
+    p += [f"value {v!r} is a key=value string; split it into its axis and value" for v in vocab if "=" in v]
+    p += [f"type uses {a}: a baseline atom belongs on the negative side only" for t in ans["types"]
+          for a in t.get("positive") or [] if role.get(al.get(a, a).split(":")[0]) == "baseline"]
+    comp = lambda atoms: tuple(sorted(a for a in canon(atoms, al) if role.get(a.split(":")[0]) in ("comparison", "baseline")))
+    types = {}
+    for t in ans["types"]:
+        tid = t.get("id")
+        for a in (t.get("positive") or []) + (t.get("negative") or []):
+            if al.get(a, a) not in vocab:
+                p.append(f"type {tid}: {a} is not a vocabulary value")
+            elif role.get(al.get(a, a).split(":")[0]) not in ("comparison", "baseline"):
+                p.append(f"type {tid}: {a} is on a {role.get(al.get(a, a).split(':')[0])} axis; types compare comparison "
+                         "atoms (against a baseline atom at most)")
+        types[(comp(t.get("positive") or []), comp(t.get("negative") or []))] = tid
+    ids = {t.get("id"): t for t in ans["types"]}
+    p += [f"type {t['id']}: inverse {t['inverse']} is not a type that names it back" for t in ans["types"]
+          if t.get("inverse") and (ids.get(t["inverse"]) or {}).get("inverse") != t["id"]]
+    rej = {(comp(r.get("positive") or []), comp(r.get("negative") or [])) for r in ans.get("rejected") or [] if isinstance(r, dict)}
+    for i in mat["identities"]:
+        if i["papers"] < 3:
+            continue
+        k = (comp(i["positive"]), comp(i["negative"]))
+        if k not in types and k not in rej:
+            p.append(f"identity {i['positive']} > {i['negative']} ({i['papers']} papers) is neither a type nor rejected")
+    return p
+
+
+def item(out, task, args):
+    mat = json.loads((out / f"material-{task}.json").read_text())
+    must = [i for i in mat["identities"] if i["papers"] >= 3]
+    show = {**mat, "identities": must + [i for i in mat["identities"] if i["papers"] == 2][:max(0, 80 - len(must))],
+            "atoms": dict(list(mat["atoms"].items())[:120])}
+    user = json.dumps(show, ensure_ascii=False)[:60000]
+    tools = [A.TOOLS[[t["name"] for t in A.TOOLS].index("search_task_papers")],
+             P.tool("submit", "Submit the vocabulary.", {"answer": {"type": "object"}}, ["answer"])]
+    handlers = {"search_task_papers": lambda a: A.search_task_papers(P.dbs(), "", a.get("task", task), a["query"], a.get("k", 8))}
+    ans, finish, trace = P.run(SYSTEM.format(max_calls=args.max_calls), user, tools, handlers, lambda a: problems(a, mat),
+                               args, args.max_calls)
+    return {"task": task, "finish": finish, "vocabulary": ans, "trace": trace}
+
+
+def apply(out, tasks):
+    ids = identities()
+    for task in tasks:
+        v = json.loads((out / f"vocab-{task}.json").read_text())["vocabulary"] or {}
+        al = v.get("aliases") or {}
+        role = {ax["axis"]: ax["role"] for ax in v.get("axes") or [] if isinstance(ax, dict)}
+        comp = lambda atoms: tuple(sorted(a for a in canon(atoms, al) if role.get(a.split(":")[0]) in ("comparison", "baseline")))
+        types = {(comp(t.get("positive") or []), comp(t.get("negative") or [])): t["id"] for t in v.get("types") or []}
+        c, rows = collections.Counter(), []
+        for x in (x for x in ids if task in (x.get("tasks") or [])):
+            idn = x.get("identity") or {}
+            k = (comp(idn.get("positive") or []), comp(idn.get("negative") or []))
+            tid = types.get(k)
+            facets = sorted(set(canon((idn.get("held") or []) + (idn.get("material") or []), al))
+                            | {a for a in canon((idn.get("positive") or []) + (idn.get("negative") or []), al)
+                               if role.get(a.split(":")[0]) not in ("comparison", "baseline")})
+            raw = (idn.get("positive") or []) + (idn.get("negative") or [])
+            c["typed" if tid else "empty sides" if not raw else "compares only context or implementation atoms"
+              if not k[0] and not k[1] else "untyped"] += 1
+            rows.append({"neurostore_analysis": x["neurostore_analysis"], "type": tid, "facets": facets})
+        (out / f"assigned-{task}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        print(task, dict(c), "| types used:", len({r["type"] for r in rows if r["type"]}), "of", len(types))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=["build", "run", "apply"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
+    ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
+    ap.add_argument("--max-tokens", type=int, default=12000); ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--workers", type=int, default=4); ap.add_argument("--max-calls", type=int, default=6)
+    args = ap.parse_args()
+    out = Path(args.out)
+    if args.mode == "build":
+        build(out, args.tasks)
+    elif args.mode == "run":
+        with ThreadPoolExecutor(args.workers) as pool:
+            for r in pool.map(lambda t: item(out, t, args), args.tasks):
+                (out / f"vocab-{r['task']}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+                print(r["task"], r["finish"], len((r["vocabulary"] or {}).get("types") or []), "types", flush=True)
+    else:
+        apply(out, args.tasks)
+
+
+if __name__ == "__main__":
+    main()

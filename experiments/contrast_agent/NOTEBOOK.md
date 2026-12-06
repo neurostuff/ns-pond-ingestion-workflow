@@ -561,6 +561,44 @@ the new reference on task 20 of 30 (it called those versions `no`); it is queued
 the run over all 375 Stroop analyses, which now names the paradigm. Whether the inventory should merge
 `hedtsk_stroop_color_word` and `hedtsk_emotional_stroop` into one paradigm is James's call (shared with the atlas).
 
+**H25 (result). One reconciliation per paper works, but its sides must be written in the paradigm's atoms.**
+`reconcile.py` over 118 papers (about 2 h of the 4 GPUs, two runs): all 118 submitted and passed the checks.
+- Tables: 36 of 59 gradable design tables grouped as the judges said (the separate adjudicator: 33 of 60; the
+  trust rules: 19); 13 of 20 gradable validation tables.
+- Scope: of the 30 Stroop gold analyses (all recorded whole_brain), Qwen found 5 restricted with a quote (2 small
+  volume, 2 ROI, 1 partial coverage); my hand notes had 3.
+- Stroop label against the paradigm-level reference: the string scorer says 20 of 30, but reading the 10
+  disagreements, 7 are the scorer failing on Qwen's wording ("IC words" vs "CC words", "interferent" vs
+  "congruent", "RI (response-incompatible)" vs "CO", a task named "face-word congruency task" without the word
+  Stroop, a held "response-repetition blocks" qualifier tripping my exclusion of "response"); 1 is Qwen fixing
+  the gold's own complaint (the parse set mixed incongruent > congruent rows with congruent > incongruent rows;
+  Qwen split it at the printed "Congruent > incongruent" header, so the reconciled analysis is right); 2 are
+  cases the gold calls unclear (one is the "high conflict" overreach of the smoke test). By my reading about 28
+  of 30 agree.
+Lesson: free-text sides cannot be scored or pooled exactly. Next: the reconciliation writes each analysis's sides,
+held context and implementation in the paradigm's condition atoms from `atlas_vocab.py` (H27), so the record's
+conditions, the atlas identity and the audit all speak one vocabulary.
+
+**H27 (setup). Each paradigm's condition vocabulary, in the atlas's own atoms.** James: records list each task's
+conditions; an analysis combines conditions with signs, and "contrast" is a reductive word for how conditions are
+compared; for the atlas the focus is simple within-subject comparisons, with a simple vocabulary per task and
+facets that can be compared. The atlas identity already has that shape (positive atoms vs negative atoms, held
+atoms, material atoms; Stroop: 564 atlas analyses, 147 incongruent > congruent, 46 incongruent > neutral, 22
+negative > neutral, 75 with empty sides; `stimulus:words` 379, `stimulus:numbers` 13). My dossier vocabularies
+used another string form, so they do not apply to atlas analyses directly. `atlas_vocab.py`: per paradigm, every
+atom with counts and the record's condition phrases behind it (cell levels paired with the atoms on their side),
+every identity with counts, and examples of empty-sided analyses; Qwen writes axes with roles (comparison,
+context, implementation, baseline), aliases, simple contrast types as positive vs negative atom sets (inverse,
+baseline, variant), and rejections; checks require every identity reported by 3+ papers to be a type or
+rejected; `apply` assigns each atlas analysis to a type deterministically and keeps its held and implementation
+atoms as facets. Stroop pilot (5 min): 13 types (the congruency core and inverses, incongruent and congruent >
+neutral, previous-trial congruency, naming vs reading, and the emotional variant's valence types marked
+`variant: emotional`); stimulus, modality, judgment and articulation as implementation; 318 of 564 analyses typed,
+75 empty, 82 comparing only context or implementation atoms (switch > repeat, gain > neutral inside a Stroop),
+89 untyped. Faults the checks now catch or the prompt now rules out: mostly-congruent blocks filed as a congruency
+value (a block property is its own context axis), fixation and rest filed as implementation (a `baseline` role),
+and `key=value` strings left as values. All 8 paradigms are queued first.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
