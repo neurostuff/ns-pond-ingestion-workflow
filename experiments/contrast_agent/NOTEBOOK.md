@@ -468,6 +468,25 @@ So matching on quoted points re-links the wrong analysis about 4 times in 14 eve
 should be judged before they are applied. Cost at 20 s a case (4 parallel): the 4,278 non-auto candidates about
 24 GPU-hours, the 9,723 auto ones about 54, all 20,143 about 112. Not started: James to choose.
 
+**H25 (setup). One reconciliation per paper instead of four separate judges.** The table adjudicator, re-link
+judge, contrast verifier and group judge each settle one disagreement between the record and the coordinate
+parse, and each was right the same way: reading the main text. `reconcile.py`: per paper, Qwen gets the focus
+tables (rows numbered, from `parsed_paper.json`), the current parse's sets on them (rows, from
+`coordinate_parse.json`), the record analyses that touch them (linked to those sets, quoting their points, or the
+focus analysis) with their evidence located in the main text, and the paper's sentences. It returns the analyses
+the paper reports: name, task, positive and negative sides, design (within / interaction / group_at_condition /
+group_main / correlation / conjunction / other), rows per table, parse sets and record analyses it corresponds
+to, overrides, and verbatim quotes; every record analysis shown must be placed or listed as not found. Cases:
+the 30 Stroop gold papers (focus: the gold analysis; 19 have a focus table, 11 are prose) and the 88 adjudicator
+tables (design graded by rows, validation by coordinates). Scoring: Stroop by a derived label (colour-word Stroop,
+incongruent > congruent, within) and usable (label plus coordinates) against the hand verdicts; tables by the
+partition of the rows involved against the judged-right grouping. Packets: median 6k characters, largest 41k.
+Smoke test, 3 papers (6 min, sharing the GPUs): the design table right; the Stroop paper re-linked its stale
+prose analysis to the current set with the same IPL point (fixing the missing coordinates), but labelled "high
+conflict > low conflict" in an expectancy x congruency design as incongruent > congruent (overreach); the
+validation table (amygdala ROI x contrast) came out as one analysis per contrast with both ROIs' peaks, where the
+gold, following the table rules, wants one per ROI x contrast. That is a definition question, not a misreading.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
