@@ -407,7 +407,8 @@ def main():
             v = json.loads((out / f"vocab-{task}.json").read_text())
             types = {t["id"]: t for t in v["answer"]["types"]}
             mem = members_of(task, v)
-            ranked = sorted((t for t in types if len({a for a, _, _ in mem.get(t, [])}) >= 3),
+            ranked = sorted((t for t in types if len({a for a, _, _ in mem.get(t, [])}) >= 3
+                             and not types[t]["canonical"].startswith("group difference")),   # interactions: no construct
                             key=lambda t: -len({a for a, _, _ in mem[t]}))[:args.types_per_task]
             chosen = set(ranked) | {types[t]["inverse"] for t in ranked if types[t].get("inverse") in mem
                                     and len({a for a, _, _ in mem[types[t]["inverse"]]}) >= 3}

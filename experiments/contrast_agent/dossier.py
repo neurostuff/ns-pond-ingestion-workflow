@@ -63,7 +63,9 @@ different trial phases, dimensions and baselines are different types; a member k
 are not types of this one (list them under `rejected`, naming the task); name the axes that do not change
 what a comparison means in this task and can be ignored when pooling (`ignored_axes`): the material or the
 response, such as the stimulus class of a neutral Stroop condition, but never an axis that defines a
-comparison or another task's (valence in an emotional Stroop); name each
+comparison or another task's (valence in an emotional Stroop); a "group difference in [X]" signature is an
+interaction (X differs between groups): it is its own type, never a member of X's type, and its inverse is the
+reversed group comparison; name each
 type's canonical form `axis: a > b` with vocabulary axes where one fits (axis_values). Members are signature ids.
 Then write the dossier: 150-400 words in your own words on how the field uses this task's contrasts, which are
 standard, which are confused with each other, and what papers say they measure, citing refs from the notes.
@@ -98,8 +100,8 @@ def choose(task, rng):
                       (task,)).fetchall()
     by = collections.defaultdict(list)
     for canon, art, name, d in rows:
-        s, group = pooling_signature(canon)      # a group x condition contrast is read under its condition part
-        if s[0] != "kind":
+        s, group = pooling_signature(canon)      # a group x condition interaction is its own unit
+        if s[0] != "kind" and not (s[0] == "group_x" and s[1][0] == "kind"):
             by[render(s)].append((art, f"{name} [groups: {group}]" if group else name, d))
     ranked = sorted(by, key=lambda s: -len({a for a, _, _ in by[s]}))
     head = ranked[:20]
