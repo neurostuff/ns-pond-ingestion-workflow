@@ -91,6 +91,29 @@ paper whose group contrast is active-minus-neutral priming, and a heterogeneous 
 shapes vs symbols) under incongruent > neutral. They keep interference, inhibition and facilitation apart and
 describe congruent > incongruent as a deactivation contrast. Full review when the run ends.
 
+**H17. Dossier citations are real and support their claims.** 12 claims sampled from the Stroop and MID notes
+(`show_refs.py`, seed 20261206), each with its cited sentences printed. Result: confirmed with caveats. 12/12 cite
+sentences that exist verbatim at that id; about 10/12 support the claim as stated. Misses: a MID claim about the
+consumption phase cites a sentence listing both phases under an anticipation signature; a Stroop sequential-congruency
+claim restates the cited mechanism but muddles which trial pair it names. One ref was a table row. Two MID notes are
+on error > correct and other ride-along signatures, which the notes flag as such.
+
+**H14 (part 1). Stale links can be re-linked by quoted coordinates, without re-recording.** The record's evidence
+spans quote the rows it read; every three consecutive numbers are a candidate point, matched exactly against each
+current-parse set (`relink.py`). Proposal when the quotes cover at least half a set's points and no set ties.
+Result on the Stroop interference pool (375 analyses; 38 own only sets missing from the current parse, 13 own none):
+**18 of 38 re-link to one current set** (most at full coverage: 5/5, 15/15, 6/6). The other 20 quote too few of the
+rows (e.g. 1/23). The re-link also exposes record errors: of the first 12, one current set is captioned
+"incongruent ... compared with neutral trials" (the record says congruent), and one record analysis named
+"congruent > incongruent" matches the set "incongruent > congruent" at 2/2. Next: the adjudicator takes re-links as
+a fourth reading and flags name or direction conflicts between the record and the set it re-links to.
+
+**H15 (setup). Qwen as the record/parse adjudicator.** `adjudicate.py`: PR #286's 88 judged cases (60 design, 28
+validation), the two groupings shown blind as A/B, FIX_BRIEF rules 1-6 in the prompt, the paper text the judges read
+behind grep/read tools; the answer is A, B or neither (with its own grouping), quotes checked verbatim. Gold, strict
+(only "yes"): table model right in 12, record right in 43, neither in 33. Baseline: PR #286's trust rules (37 cases
+pass; take the record there, else the table model). Queued after verify-calibrate.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
