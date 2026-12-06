@@ -66,12 +66,15 @@ response, such as the stimulus class of a neutral Stroop condition, but never an
 comparison or another task's (valence in an emotional Stroop); a "group difference in [X]" signature is an
 interaction (X differs between groups): it is its own type, never a member of X's type, and its inverse is the
 reversed group comparison; name each
-type's canonical form `axis: a > b` with vocabulary axes where one fits (axis_values). Members are signature ids.
+type's canonical form `axis: a > b` with vocabulary axes where one fits (axis_values); a group type's canonical is
+`group difference in [axis: a > b]`, copied from its members, with no group names inside; a contrast whose sides
+differ on two axes at once keeps both (false alarm > hit: `accuracy: error > correct; response_demand: nogo > go`),
+and a value both sides share is a qualifier (`phase: outcome`). Members are signature ids.
 Then write the dossier: 150-400 words in your own words on how the field uses this task's contrasts, which are
 standard, which are confused with each other, and what papers say they measure, citing refs from the notes.
 Submit:
 {{"types": [{{"id": "snake_case", "canonical": "axis: a > b", "definition": "...", "inverse": "id or null",
-   "members": ["S1"], "refs": ["article:sid"], "claims": ["..."]}}],
+   "members": ["S1"], "refs": ["<article id>:<sentence id>"], "claims": ["..."]}}],
   "axis_aliases": {{"old": "new"}}, "ignored_axes": {{"axis": "why"}},
   "rejected": [{{"candidate": "...", "why": "..."}}], "dossier": "..."}}"""
 
@@ -170,12 +173,28 @@ GROUP = re.compile(r"^\s*group difference in \[(.+)\]\s*$", re.I)
 
 
 def split_canonical(c):
-    """(is_group, axis, a, b) of `axis: a > b` or `group difference in [axis: a > b]`;
-    qualifiers joined by `;` (`phase: outcome; incentive: gain > none`) are allowed. None if none of these."""
+    """(is_group, axis, a, b) of the first comparison in `axis: a > b[; axis2: c > d]` or
+    `group difference in [...]`; qualifiers joined by `;` (`phase: outcome`) are allowed. None if no comparison
+    or a part that is neither."""
     g = GROUP.match(c or "")
-    parts = [q for q in (g.group(1) if g else (c or "")).split(";") if ">" in q]
-    m = re.match(r"^\s*([\w ]+?)\s*:\s*(.+?)\s*>\s*(.+?)\s*$", parts[0]) if len(parts) == 1 else None
-    return (bool(g), m.group(1), m.group(2), m.group(3)) if m else None
+    parts = [q.strip() for q in (g.group(1) if g else (c or "")).split(";")]
+    rx = r"^([\w ]+?)\s*:\s*(.+?)\s*>\s*(.+?)$"
+    if not parts or not all(re.match(rx, q) or re.match(r"^[\w ]+:\s*[^>]+$", q) for q in parts):
+        return None
+    ms = [re.match(rx, q) for q in parts if ">" in q]
+    return (bool(g), ms[0].group(1), ms[0].group(2), ms[0].group(3)) if ms else None
+
+
+def normalize_canonical(c):
+    """Known spellings of a group interaction, rewritten to `group difference in [X]`."""
+    marked = bool(re.search(r"\(group interaction\)", c or "", re.I))
+    c = re.sub(r"\s*\(group interaction\)", "", (c or "").strip(), flags=re.I)
+    m0 = GROUP.match(c)
+    inner, g = (m0.group(1).strip() if m0 else c), bool(m0) or marked
+    m = re.match(r"^group\s*x\s*\(?(.+?)\)?$", inner, re.I)
+    if m:
+        inner, g = m.group(1).strip(), True
+    return f"group difference in [{inner}]" if g else c
 
 
 def real_comparisons(c):
@@ -238,6 +257,34 @@ def canonical_problems(t, ids):
     return p
 
 
+def vocab_problems(ans, ids):
+    """Every check a task vocabulary must pass (canonicals rewritten to the one group form in place)."""
+    if not isinstance(ans, dict) or not ans.get("types"):
+        return ["submit {types, axis_aliases, rejected, dossier}"]
+    p, seen, tids = [], {}, {t.get("id") for t in ans["types"]}
+    for t in ans["types"]:
+        t["canonical"] = normalize_canonical(t.get("canonical"))
+        if not t.get("members"):
+            p.append(f"{t.get('id')}: has no members; a type is only what papers report (an unreported inverse "
+                     "is `inverse: null`, not an empty type)")
+        for m in t.get("members") or []:
+            if m not in ids:
+                p.append(f"{t.get('id')}: {m} is not a signature id")
+            elif m in seen:
+                p.append(f"{m} is in both {seen[m]} and {t.get('id')}")
+            seen[m] = t.get("id")
+        if t.get("inverse") and t["inverse"] not in tids:
+            p.append(f"{t.get('id')}: inverse {t['inverse']} is not a type id")
+        p += check_refs(t.get("refs"), t.get("id"))
+        p += [f"{t.get('id')}: member {m} ({ids[m]}) points the other way from {t.get('canonical')!r}"
+              for m in t.get("members") or [] if m in ids and reversed_of(t.get("canonical"), ids[m])]
+        p += canonical_problems(t, ids)
+    by_id = {t.get("id"): t for t in ans["types"]}
+    p += [f"{t['id']}: inverse {t['inverse']} does not name {t['id']} as its inverse"
+          for t in ans["types"] if t.get("inverse") in by_id and by_id[t["inverse"]].get("inverse") != t["id"]]
+    return p
+
+
 def synth_item(task, out, args):
     notes = [json.loads(l) for l in open(out / f"notes-{task}.jsonl")]
     ids = json.loads((out / f"ids-{task}.json").read_text())
@@ -247,29 +294,69 @@ def synth_item(task, out, args):
     tools = [A.TOOLS[[t["name"] for t in A.TOOLS].index("axis_values")], submit_tool()]
     handlers = {"axis_values": lambda a: A.axis_values(a["query"])}
 
-    def check(ans):
-        if not isinstance(ans, dict) or not ans.get("types") or not ans.get("dossier"):
-            return ["submit {types, axis_aliases, rejected, dossier}"]
-        p, seen, tids = [], {}, {t.get("id") for t in ans["types"]}
-        for t in ans["types"]:
-            for m in t.get("members") or []:
-                if m not in ids:
-                    p.append(f"{t.get('id')}: {m} is not a signature id")
-                elif m in seen:
-                    p.append(f"{m} is in both {seen[m]} and {t.get('id')}")
-                seen[m] = t.get("id")
-            if t.get("inverse") and t["inverse"] not in tids:
-                p.append(f"{t.get('id')}: inverse {t['inverse']} is not a type id")
-            p += check_refs(t.get("refs"), t.get("id"))
-            p += [f"{t.get('id')}: member {m} ({ids[m]}) points the other way from {t.get('canonical')!r}"
-                  for m in t.get("members") or [] if m in ids and reversed_of(t.get("canonical"), ids[m])]
-            p += canonical_problems(t, ids)
-        by_id = {t.get("id"): t for t in ans["types"]}
-        p += [f"{t['id']}: inverse {t['inverse']} does not name {t['id']} as its inverse"
-              for t in ans["types"] if t.get("inverse") in by_id and by_id[t["inverse"]].get("inverse") != t["id"]]
-        return p
+    check = lambda ans: (vocab_problems(ans, ids) if isinstance(ans, dict) and ans.get("dossier")
+                         else ["submit {types, axis_aliases, rejected, dossier}"])
     ans, finish, trace = P.run(SYN_SYSTEM, user, tools, handlers, check, args, 4)
     return {"task": task, "finish": finish, "vocabulary": ans, "trace": trace}
+
+
+REPAIR_SYSTEM = """A task's contrast vocabulary failed some checks. Fix only what the problems name, under the
+same rules it was written with:
+
+{rules}
+
+You get the problems, the types they name (with their inverses), every type's id and canonical, and the reading
+notes for the signatures involved. Submit {{"replace": [whole type objects: a fixed type keeps its id, a new type
+gets a new id], "remove": ["ids of types to drop"], "rejected": [{{"candidate": "...", "why": "..."}}]}}. Every
+signature of a removed type must go to another type or to `rejected`."""
+
+
+def type_ids_in(problems, ids_known):
+    return {q.split(":", 1)[0].strip() for q in problems} & ids_known
+
+
+def apply_repair(voc, ans):
+    """The vocabulary with the repair's types replaced, added and removed."""
+    rep = {t.get("id"): t for t in ans.get("replace") or [] if isinstance(t, dict)}
+    drop = set(ans.get("remove") or []) - set(rep)
+    types = [rep.pop(t["id"], t) for t in voc["types"] if t["id"] not in drop] + list(rep.values())
+    return {**voc, "types": types, "rejected": (voc.get("rejected") or []) + (ans.get("rejected") or [])}
+
+
+def repair_item(task, out, args):
+    v = json.loads((out / f"vocab-{task}.json").read_text())
+    voc, ids = v.get("vocabulary"), json.loads((out / f"ids-{task}.json").read_text())
+    probs = vocab_problems(voc, ids) if voc else ["no vocabulary"]
+    if not voc or not probs:
+        return {**v, "repair": {"finish": "clean" if voc else "no-vocabulary", "problems": probs}}
+    by = {t["id"]: t for t in voc["types"]}
+    bad = type_ids_in(probs, set(by))
+    bad |= {by[b].get("inverse") for b in bad if by[b].get("inverse") in by}
+    sids = {m for b in bad for m in by[b].get("members") or []}
+    notes = [json.loads(l) for l in open(out / f"notes-{task}.jsonl")]
+    user = (f"Task: {task}\n\nProblems:\n- " + "\n- ".join(probs)
+            + "\n\nTypes named:\n" + json.dumps([by[b] for b in sorted(bad)], ensure_ascii=False)
+            + "\n\nAll types:\n" + "\n".join(f"- {t['id']}: {t['canonical']}" for t in voc["types"])
+            + "\n\nSignatures:\n" + "\n".join(f"- {k}: {x}" for k, x in ids.items())
+            + "\n\nNotes:\n" + "\n\n".join(f"{n['sid']} | {n['signature']}\n" + json.dumps(n["note"], ensure_ascii=False)[:1500]
+                                             for n in notes if n["sid"] in sids and isinstance(n.get("note"), dict)))
+    rules = SYN_SYSTEM.split("Then write the dossier")[0]
+    tools = [A.TOOLS[[t["name"] for t in A.TOOLS].index("axis_values")], submit_tool()]
+    handlers = {"axis_values": lambda a: A.axis_values(a["query"])}
+
+    def check(ans):
+        if not isinstance(ans, dict) or not isinstance(ans.get("replace", []), list):
+            return ["submit {replace: [...], remove: [...], rejected: [...]}"]
+        merged = apply_repair(voc, ans)
+        lost = {m for b in ans.get("remove") or [] if b in by for m in by[b].get("members") or []}
+        kept = {m for t in merged["types"] for m in t.get("members") or []}
+        p = vocab_problems(merged, ids)
+        return p + [f"signature {m} of a removed type is in no type; place it or reject it" for m in lost - kept
+                    if not any(m in json.dumps(r) for r in ans.get("rejected") or [])]
+    ans, finish, trace = P.run(REPAIR_SYSTEM.format(rules=rules), user, tools, handlers, check, args, 2)
+    if isinstance(ans, dict) and finish == "submit":
+        v["vocabulary"] = apply_repair(voc, ans)
+    return {**v, "repair": {"finish": finish, "problems": probs, "answer": ans, "trace": trace}}
 
 
 def all_types(out):
@@ -406,7 +493,7 @@ def render_md(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["read", "synthesize", "connect", "render"])
+    ap.add_argument("mode", choices=["read", "synthesize", "repair", "connect", "render"])
     ap.add_argument("out")
     ap.add_argument("tasks", nargs="*")
     ap.add_argument("--url", default="http://localhost:8460/v1")
@@ -436,6 +523,12 @@ def main():
             for r in pool.map(lambda t: synth_item(t, out, args), args.tasks):
                 (out / f"vocab-{r['task']}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
                 print(r["task"], r["finish"], len((r["vocabulary"] or {}).get("types") or []), "types", flush=True)
+    elif args.mode == "repair":
+        with ThreadPoolExecutor(args.workers) as pool:
+            for r in pool.map(lambda t: repair_item(t, out, args), args.tasks):
+                if r["repair"]["finish"] not in ("clean", "no-vocabulary"):
+                    (out / f"vocab-{r['task']}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+                print(r["task"], r["repair"]["finish"], len(r["repair"]["problems"]), "problems", flush=True)
     elif args.mode == "connect":
         pairs = candidates(out)
         types = all_types(out)

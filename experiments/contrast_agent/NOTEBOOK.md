@@ -257,6 +257,30 @@ join a type that is not. Over the current vocabularies they flag exactly these f
 and stop-signal pass). Emotion regulation, MID and theory of mind are queued to be synthesized again under them.
 Lesson: Qwen's pooling errors are local (one member in the wrong bucket), so checks have to look at members.
 
+**H23. A targeted repair beats rewriting the whole vocabulary.** Synthesis of the 3 failed tasks then
+went through (go/no-go 17 types, recognition 20, n-back 20) and the 3 flagged tasks were rewritten (emotion
+regulation 24, MID 17, theory of mind 21), but Qwen still wrote `group x axis: a > b` for group types through
+every retry. The prompt never stated the group form: it now does, and a deterministic rewrite turns the known
+spellings (`group x A`, `[group x A]`, a `(group interaction)` suffix) into `group difference in [A]` before the
+check, since retries were being spent on spelling. Canonicals may now compare on two axes at once: go/no-go false
+alarm > hit is (nogo, error) > (go, correct), and the one-comparison rule had pushed Qwen to call `nogo` a
+qualifier shared by both sides.
+
+The full check then still found 18 real problems in 4 tasks: emotion regulation had 5 signatures filed in two
+types and 9 inverses naming no type (my earlier check script ran only the canonical checks and missed them),
+go/no-go and recognition each a two-axis member inside a one-axis type, and theory of mind a
+`physical > physical` type. New mode `dossier.py repair`: Qwen gets the problems, the types they name (with
+their inverses), every type's id and canonical, and the notes for the signatures involved, and submits only
+replacements, additions and removals, checked by the same function. All 4 passed on the first submit, in 4.5 min
+for the 4 tasks (about 4-14k completion tokens each, against 40+ min and failed JSON for full rewrites). By hand:
+go/no-go now keeps false alarm > hit as two axes; recognition gave match: mismatch > match; novelty: new > old
+its own type; theory of mind turned `physical > physical` into `complexity: structured > random`, which is what
+its notes say those papers contrast. Emotion regulation gamed the check: it answered "inverse X is not a type
+id" by creating X with no members (9 empty types). A type must now have a member (an unreported inverse is
+`inverse: null`); the 9 were dropped. All 8 vocabularies pass (154 types), and links are running on them.
+Lesson: a check Qwen can satisfy by adding structure will be satisfied that way; each check needs the cheapest
+wrong fix ruled out too.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
