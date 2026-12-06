@@ -76,8 +76,9 @@ def build(relink, out, seed=20261206):
 
 SYSTEM = """A paper's extraction record names an analysis (a contrast) and quotes the text it read its coordinates
 from, but the coordinate set it pointed to is gone from the paper's current coordinate parse. A matcher proposed
-the current set whose points the record quotes. Decide, reading the paper (grep_paper, read_paper), whether the
-proposed set reports the record's analysis:
+the current set whose points the record quotes. Decide from the paper's main text, not the record, whether the
+proposed set reports the record's analysis: start at the evidence passages you are given, then read
+(grep_paper, read_paper) the methods that define the contrast and the table or results text the set comes from.
 - `same`: the same contrast, in the record's direction;
 - `reversed`: the same comparison, but the set reports the other direction (the record's name or sides are flipped);
 - `different`: another contrast (another condition, baseline, group, or a conjunction or correlation); if another
@@ -95,8 +96,12 @@ def norm(s):
 
 def item(c, args):
     paper = A.Paper(P.dbs()["records"], c["article"])
-    user = json.dumps({k: c[k] for k in ("record_name", "record_label", "record_evidence", "quoted_points",
-                                         "proposal", "parse_sets")}, ensure_ascii=False)[:20000]
+    ctx = P.evidence_context(P.dbs()["records"], c["article"], [{"text": t} for t in c["record_evidence"][:4]])
+    user = ("The record (an automated extraction; it can be wrong) and the matcher's proposal:\n"
+            + json.dumps({k: c[k] for k in ("record_name", "record_label", "record_evidence", "quoted_points",
+                                             "proposal", "parse_sets")}, ensure_ascii=False)[:14000]
+            + "\n\nWhere the record's evidence sits in the paper (sentence ids in brackets):\n\n"
+            + "\n\n".join(ctx)[:6000])
     tools = [A.TOOLS[0], A.TOOLS[1], P.tool("submit", "Submit the judgement.", {"answer": {"type": "object"}}, ["answer"])]
     handlers = {"grep_paper": lambda a: paper.grep(a["pattern"], a.get("max_hits", 10)),
                 "read_paper": lambda a: paper.read(a["sid"], a.get("before", 2), a.get("after", 8))}
