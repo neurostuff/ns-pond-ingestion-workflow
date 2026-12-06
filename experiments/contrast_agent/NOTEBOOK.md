@@ -411,6 +411,18 @@ and affect inhibitory control in the reappraisal task"). Two are weak: stop fail
 stop-signal-only sentence, and go/no-go ~ Stroop stays `analogous` on "the cognitive process assessed by the two
 tasks is not the same". Before the rule, 1 of 5 checked direct links held.
 
+**H15 (result). Qwen as the record/parse table adjudicator: better than the trust rules on design cases, not
+on validation.** `adjudicate.py` on the 88 judged PR #286 cases (60 min): Qwen picks the right grouping in 52 of
+88 against 39 for the trust rules alone; on the 60 design cases 33 vs 19, but on the 28 validation cases 19 vs 20.
+Qwen answered `neither` 31 times; its own grouping matched the rules' exactly in only 7. Reading its misses: the
+gold is right and Qwen over-splits. 7 of 36 misses split one contrast's cluster list into an analysis per
+cluster (FDG-PET "Cluster 1..6"; a 91-cluster VBM table), citing rule 1's "a column whose value changes"; most of
+the rest split by hemisphere, ROI row or statistic column. The table rules never say clusters are peaks of one
+contrast. The adjudicator's prompt now adds two readings (clusters are not results; count results the way the
+paper does, so region, hemisphere and ROI rows of one result stay together unless the paper tested each ROI
+separately); a rerun over the same 88 is queued last. Not yet good enough to be the final adjudicator before
+upload: it beats the rules by 13 cases overall but loses on validation.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

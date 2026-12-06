@@ -91,6 +91,13 @@ about this table (grep_paper for the table number, the block names and the condi
 Notation in the table: `|` separates cells; `#` marks header rows, `<N:` a row group spanning N rows, `^N:` a cell
 spanning N rows, `~` a continued cell.
 
+Two readings the rules do not spell out. **Clusters are not results**: rows numbered or named by cluster
+("Cluster 1", "Cluster 2 (128 vox)", a "Cluster" index column) are the peaks of one contrast and stay in one
+analysis, like anatomical headers. **Count results the way the paper does**: a separate analysis is a contrast,
+group, seed, test or direction the paper names and reports as its own result; rows that only list the regions,
+hemispheres or ROIs where one result's peaks fall are not separate results unless the paper analysed each ROI as
+its own test. When in doubt, check the paper's text for how many results this table reports.
+
 Answer "A" or "B" when that grouping is what the rules and the paper require for the rows involved (names may be
 worded differently; judge which rows go together and how many analyses). Answer "neither" when both are wrong, and
 then give the grouping the rules require. At most {max_calls} tool calls. Submit
