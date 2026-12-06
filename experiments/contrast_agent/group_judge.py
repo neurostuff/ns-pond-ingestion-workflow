@@ -96,14 +96,14 @@ def build(shapes, out, per=10, seed=20261206):
     print(len(cases), "cases")
 
 
-def build_rule(disagree, out, per=10, seed=20261206):
+def build_rule(disagree, out, per=10, seed=20261206, one_per_paper=True):
     """Add cases where the record-based between-group rule disagrees with the analysis kind (H24b)."""
     rng, cat = random.Random(seed), sqlite3.connect(f"file:{C}/catalog.sqlite?mode=ro", uri=True)
     d, cases = json.load(open(disagree)), []
     for s, xs in d.items():
         seen = set()
         for x in rng.sample(xs, len(xs)):
-            if x["article"] in seen or len([c for c in cases if c["stratum"] == s]) >= per:
+            if one_per_paper and x["article"] in seen or len([c for c in cases if c["stratum"] == s]) >= per:
                 continue
             seen.add(x["article"])
             r = record(cat, x["article"])

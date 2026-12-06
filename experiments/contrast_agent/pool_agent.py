@@ -345,6 +345,7 @@ def construct_lookup(query):
 
 GROUP_KINDS = ("group_difference", "group_by_condition")
 CATALOG = "/data/alejandro/projects/ns-pond/catalog"
+WORK = A.WORK
 
 
 @functools.lru_cache(maxsize=4096)
@@ -361,8 +362,9 @@ def record_of(article):
 def between_group(article, analysis, kind):
     """True when the analysis compares two different participant groups, by the record: its effect cells put
     different groups on opposite sides (or name two as undirected, a group F-test), or it has a group kind and uses
-    two or more groups. A contrast held at one group (one group used, e.g. drug vs placebo in patients) or pooled
-    over groups (every group on the same side) is not between-group."""
+    two or more groups. A contrast pooled over groups (every group on the same side) is not between-group. None when
+    the record cannot tell: a group kind with one recorded group is a subgroup split (fast vs slow stoppers,
+    medicated vs not) or a within-subject factor (drug vs placebo in the same people); the group judge decides."""
     val = lambda x: x.get("value") if isinstance(x, dict) else x
     norm = lambda x: re.sub(r"[^a-z0-9]+", "", str(x or "").lower())
     r = record_of(article)
@@ -383,7 +385,9 @@ def between_group(article, analysis, kind):
     if pos and neg and pos != neg or len(und) >= 2:     # groups on opposite sides, or a group F-test
         return True
     used = {g.get("group") for g in a.get("groups") or []}
-    return kind in GROUP_KINDS and len(used) >= 2
+    if kind in GROUP_KINDS and len(used) < 2:
+        return None     # one recorded group: a subgroup split (fast vs slow stoppers) or a within-subject factor
+    return kind in GROUP_KINDS
 
 
 def no_construct_reason(ty, members):
@@ -397,8 +401,34 @@ def no_construct_reason(ty, members):
     db = dbs()["contrasts"]
     rows = [(a, aid, k) for a, aid, _ in members for (k,) in db.execute(
         "select kind from contrasts where article_id=? and analysis=?", (a, aid))]
-    b = [k for a, aid, k in rows if between_group(a, aid, k)]
-    return f"{len(b)} of {len(rows)} member analyses compare groups ({', '.join(sorted(set(map(str, b))))})" if b else None
+    judged = group_verdicts()
+    b, u = [], []
+    for a, aid, k in rows:
+        x = between_group(a, aid, k)
+        if x is None:
+            x = judged.get(f"{a}|{aid}")
+            if x is None:
+                u.append(k)
+        if x:
+            b.append(k)
+    if b:
+        return f"{len(b)} of {len(rows)} member analyses compare groups ({', '.join(sorted(set(map(str, b))))})"
+    return f"{len(u)} of {len(rows)} member analyses may compare subgroups (not yet judged)" if u else None
+
+
+GROUP_VERDICTS = WORK / "runs" / "group-judge.jsonl"
+
+
+@functools.lru_cache(maxsize=1)
+def group_verdicts():
+    """`article|analysis` -> between-group (True) or not (False), from the group judge's reading of the paper."""
+    out = {}
+    if GROUP_VERDICTS.exists():
+        for x in map(json.loads, open(GROUP_VERDICTS)):
+            d = (x.get("answer") or {}).get("design")
+            if d and d != "unclear":
+                out[f"{x['article']}|{x['analysis']}"] = d in ("interaction", "group_at_condition", "group_main")
+    return out
 
 
 def construct_item(task, ty, members, inverse_canonical, args):

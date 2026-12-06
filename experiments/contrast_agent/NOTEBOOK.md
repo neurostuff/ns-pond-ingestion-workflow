@@ -366,6 +366,32 @@ reactivity"). 1 of 5 holds. Change: `direct` now needs a verbatim `direct_quote`
 the two contrasts; running both tasks is not direct; a paper that separates them goes in `against`. The 35 direct
 or same links are queued to be checked again (`dossier.py recheck`).
 
+**H24 (result). What a "group x condition" analysis really is, read from the papers.** `group_judge.py` on
+80 cases (22 min), Qwen starting from the record's evidence in the main text. Verdicts by stratum (strata from
+the rough cell classifier):
+- interaction-shaped cells, condition named: 8 interaction, 1 group at one condition, 1 group main effect;
+- interaction-shaped, canonical condition lost (`task > ...`): 7 interaction (the condition is recoverable;
+  several are group x time, pre vs post an intervention), 2 group main effect, 1 group at one condition;
+- a group term only: 4 group at one condition, 4 group main effect, 1 not a group comparison, 1 interaction (so
+  9 of 10 are not interactions, as the cells said);
+- a group term with a held condition: 8 group at one condition, 2 interaction;
+- no term with two participant groups: 10 interaction (my name match failed, not the record);
+- same group on both sides (`A > A`): 8 interaction, 2 group at one condition.
+**Correction.** I wrote above that `A > A` canonicals are mostly within-subject factors. They are not: reading
+the 10 papers, all compare two distinct groups that the record does list (suicide attempters vs patient
+controls, aerobic vs stretching, COMT genotypes, medicated vs unmedicated, modafinil vs placebo cohorts, ketamine
+vs saline cohorts). The canonical reads `A > A` because both groups map to the same medical-condition term, so
+the normalizer loses the groups' identity. 3 of the 10 also have the group order reversed against the paper
+(the bipolar table reports `PC>SA`).
+The between-group rule (H24b): of 10 analyses it newly excluded, 9 compare groups (agrees). Of 10 it newly
+allowed (group kind, one recorded group), 6 are within-subject (hypnosis vs normal, ADHD on placebo vs
+methylphenidate, after subthalamotomy) but 4 are subgroups split within one recorded group (median split into
+hard vs easy, fast vs slow stoppers, medicated vs not, JME with vs without HIMAL). The record cannot tell these
+apart, so the rule now answers "undecided" for a group kind with one recorded group, and such an analysis gets
+no construct until the group judge says it is within-subject. The 34 unjudged undecided analyses in the 8 tasks
+(44 in all) are queued for the judge. For the normalizer: a group's canonical label should come from the
+record's own group, not its condition term, and the condition of a group x time design is time.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
