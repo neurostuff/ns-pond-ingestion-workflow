@@ -233,6 +233,30 @@ contrast in a paper that names RI-CO as the traditional Stroop effect; the promp
 `no` when the paper names another contrast as the standard effect. H12 passes (>= 80%). The verifier is queued
 over all 375 pool packets (it re-runs the 30, so it also tests the sub-type rule).
 
+**H22. Within-task merges need member-level checks, not only canonical-level ones.** The second synthesis rerun
+(5 tasks, 30 min) gave clean vocabularies for emotion regulation (25 types) and theory of mind (16), n-back 25
+with 7 problems, and still nothing for go/no-go and recognition. Two causes were mine. (1) After the `group x`
+form was dropped, `group x load: 2 > 0` parsed as an ordinary comparison on an axis named "group x load", and the
+check's suggested fix told Qwen to write `group difference in [group x load: 2 > 0]`, which it then did on
+every retry. (2) The large vocabularies (11-16k characters) came back as nearly-valid JSON: recognition's answer
+was complete apart from one extra closing brace. The parser now takes the first whole JSON object and ignores
+what trails it (recognition's last two submits then parse with 23 types), and refs written with the prompt's
+literal `article:` placeholder are accepted.
+
+Reading the clean vocabularies by hand found merges that every canonical-level check passed:
+- theory of mind `mentalizing: mental > physical` absorbed `mentalizing=mental > implicit` and
+  `mentalizing=physical > implicit`; the second has the *physical* condition as its test side;
+- theory of mind `valence: negative > positive` absorbed `outcome: loss > gain` (a monetary outcome, not a
+  stimulus valence);
+- emotion regulation `regulation: reappraise > look; valence: negative` absorbed
+  `regulation: reappraise > look; valence: negative > neutral`, a member that compares on two axes at once;
+- MID `incentive: gain > neutral` absorbed `incentive=gain; phase=anticipation > implicit`.
+Two new checks over each member: a member may not compare on more real axes than its type (a one-sided
+`success > -` or a held `loss > loss` is a qualifier, not a comparison), and a member against a baseline may not
+join a type that is not. Over the current vocabularies they flag exactly these four and nothing else (Stroop
+and stop-signal pass). Emotion regulation, MID and theory of mind are queued to be synthesized again under them.
+Lesson: Qwen's pooling errors are local (one member in the wrong bucket), so checks have to look at members.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
