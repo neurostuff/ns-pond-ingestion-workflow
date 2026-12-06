@@ -392,6 +392,25 @@ no construct until the group judge says it is within-subject. The 34 unjudged un
 (44 in all) are queued for the judge. For the normalizer: a group's canonical label should come from the
 record's own group, not its condition term, and the condition of a group x time design is time.
 
+**H24c. The undecided group analyses, judged.** All 34 unjudged "group kind, one recorded group" analyses of
+the 8 tasks (9.5 min): 24 within-subject (hypnosis vs normal state, drug-on vs drug-off, methylphenidate vs
+placebo in a crossover, pre vs post training or surgery, cocaine vs saline administration), 10 between-group
+subgroups (median split into hard vs easy stoppers, medicated vs unmedicated patients, JME with vs without
+HIMAL, men vs women). Reading the quotes, the within-subject calls rest on the design sentence ("Each patient was
+studied twice", "a paired t test across the whole brain for each subject", "within-participant reductions ...
+associated with MPH") and the between calls on the subgroup definitions. The 24 may now get constructs; the 10
+stay out. Two side findings: one case is an ALE meta-analysis paper (triage should drop it), and one record named
+"Easy > Hard" where the paper reports Hard > Easy.
+
+**H19 (recheck under the direct-quote rule).** 34 links re-judged (21 min): direct evidence fell from 28 to 11,
+`same` from 8 to 6. The 11 direct quotes are all verbatim, and `against` now holds the papers that separate the
+tasks; the meta-analysis that had been cited for go/no-go ~ Stroop is now cited against it. By my reading 9 of 11
+direct quotes relate the two contrasts (go/no-go and stop-signal "engage overlapping but also different brain
+activations during successful inhibition"; right IFG "supports motor inhibitory control in the stop-signal task
+and affect inhibitory control in the reappraisal task"). Two are weak: stop failure ~ Stroop error quotes a
+stop-signal-only sentence, and go/no-go ~ Stroop stays `analogous` on "the cognitive process assessed by the two
+tasks is not the same". Before the rule, 1 of 5 checked direct links held.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
