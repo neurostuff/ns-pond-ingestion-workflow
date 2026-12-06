@@ -317,6 +317,18 @@ participants and the design, and the results sentence or table for the analysis.
 `SA vs. PC` case comes with its table rows, whose last column reports `PC>SA`, the opposite of the record's
 name order.
 
+**Rule (from James, 2026-12-06): group main effects get no constructs for now.** Before, the construct job
+skipped only types whose canonical starts with `group difference`. Every pilot task's signature list holds group
+main effects (`healthy_controls > patients_schizophrenia`; 1,739 analyses of kind `group_difference` and 270 of
+`group_by_condition` across the 8 tasks), and none happened to become a member of a type that got constructs (the
+89 v1 construct rows include no group or main-effect type), but nothing enforced it. Now
+`pool_agent.no_construct_reason` excludes a type when its canonical is a group difference or when any member
+analysis's record-derived kind is `group_difference` or `group_by_condition`, and each excluded type is written to
+`no-construct.jsonl` with the reason. Checks: 0 of the 121 pool types are excluded (as found), 41 of the 154
+dossier types are excluded by canonical, and adding one group main-effect analysis to a `load: 2 > 0` type
+excludes it ("1 of 3 member analyses are group comparisons"). Interactions stay excluded too. The group judge's
+`group_main` cases (H24) need no extra handling: they are group comparisons either way.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

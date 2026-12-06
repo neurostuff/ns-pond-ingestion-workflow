@@ -341,6 +341,23 @@ def construct_lookup(query):
         or "no construct node matches; try broader words"
 
 
+GROUP_KINDS = ("group_difference", "group_by_condition")
+
+
+def no_construct_reason(ty, members):
+    """Why a pooled type gets no construct for now (None if it may): group comparisons, whether a main effect of
+    group or a group x condition interaction, by the canonical or by any member analysis's record-derived kind."""
+    if (ty.get("canonical") or "").startswith("group difference"):
+        return "group x condition interaction"
+    if not members:
+        return None
+    db = dbs()["contrasts"]
+    kinds = [k for a, aid, _ in members for (k,) in db.execute(
+        "select kind from contrasts where article_id=? and analysis=?", (a, aid))]
+    g = [k for k in kinds if k in GROUP_KINDS]
+    return f"{len(g)} of {len(kinds)} member analyses are group comparisons ({', '.join(sorted(set(g)))})" if g else None
+
+
 def construct_item(task, ty, members, inverse_canonical, args):
     arts = list(dict.fromkeys(a for a, _, _ in members))
     examples = "\n".join(f"- [{a}] {n}: {(d or '')[:160]}" for a, n, d in members[:10])
@@ -469,10 +486,15 @@ def main():
             v = json.loads((out / f"vocab-{task}.json").read_text())
             types = {t["id"]: t for t in v["answer"]["types"]}
             mem = members_of(task, v)
-            ranked = sorted((t for t in types if len({a for a, _, _ in mem.get(t, [])}) >= 3
-                             and not types[t]["canonical"].startswith("group difference")),   # interactions: no construct
+            why = {t: no_construct_reason(types[t], mem.get(t, [])) for t in types}
+            with open(out / "no-construct.jsonl", "a") as f:
+                for t, w in why.items():
+                    if w:
+                        f.write(json.dumps({"task": task, "type": t, "canonical": types[t]["canonical"], "why": w}) + "\n")
+            ranked = sorted((t for t in types if len({a for a, _, _ in mem.get(t, [])}) >= 3 and not why[t]),
                             key=lambda t: -len({a for a, _, _ in mem[t]}))[:args.types_per_task]
             chosen = set(ranked) | {types[t]["inverse"] for t in ranked if types[t].get("inverse") in mem
+                                    and not why.get(types[t]["inverse"])
                                     and len({a for a, _, _ in mem[types[t]["inverse"]]}) >= 3}
             for t in chosen:
                 inv = types.get(types[t].get("inverse") or "", {}).get("canonical")
