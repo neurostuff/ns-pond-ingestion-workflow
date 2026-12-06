@@ -27,6 +27,7 @@ C = "/data/alejandro/projects/ns-pond/catalog"
 DATA = Path("/data/alejandro/projects/ns-pond/data")
 V = lambda x: (x.get("value") if isinstance(x, dict) else x)
 norm = lambda s: re.sub(r"\W+", " ", str(s or "")).strip().lower()
+SCOPES = ("whole_brain", "roi", "small_volume", "partial_coverage", "unclear")
 DESIGNS = ("within", "interaction", "group_at_condition", "group_main", "correlation", "conjunction", "other")
 MAX_ROWS, MAX_RECORD = 80, 25
 
@@ -48,12 +49,17 @@ groups compared, the larger first as reported; null negative for a correlation o
 design -- `within` (conditions or states of the same participants, including a contrast held at one group or
 pooled over groups), `interaction` (a group difference in a within-subject contrast), `group_at_condition`
 (groups compared within one condition or vs baseline), `group_main` (groups over the whole task),
-`correlation`, `conjunction`, `other`; its rows per table (or its text sentence ids); the parse set keys and the
+`correlation`, `conjunction`, `other`; its spatial scope -- `whole_brain` (a voxelwise search of the whole
+brain), `roi` (values or peaks within predefined regions: ROI analyses, centres of mass of ROIs, ROI-to-ROI
+connectivity), `small_volume` (peaks reported only after small-volume correction in an a priori mask or sphere),
+`partial_coverage` (the acquisition or mask covers part of the brain), or `unclear` -- read from the methods,
+the caption and the footer, since table names often do not say; its rows per table (or its text sentence ids); the parse set keys and the
 record analysis ids that correspond to it (empty when none does); `overrides`: what you changed and why (a
 wrong name, reversed sides, a set split or merged, a wrong link); and quotes that settle it. Every record
 analysis listed must appear in some analysis or in `record_not_found` with the reason. At most {max_calls} tool
 calls. Submit
 {{"analyses": [{{"name": "...", "task": "...", "positive": "...", "negative": "... or null", "design": "...",
+"scope": "...", "scope_quote": "<exact text that shows the scope>",
 "rows": {{"<table id>": [<row numbers>]}}, "text_sids": [<sentence ids>], "parse_sets": ["analysis#..."],
 "record_analyses": ["<record id>"], "overrides": ["..."], "quotes": [{{"quote": "...", "ref": "<sid or table id>"}}]}}],
 "record_not_found": [{{"id": "<record id>", "why": "..."}}]}}"""
@@ -218,6 +224,10 @@ def item(c, args):
             tag = x.get("name") or f"analysis {i}"
             if x.get("design") not in DESIGNS:
                 p.append(f"{tag}: design must be one of {', '.join(DESIGNS)}")
+            if x.get("scope") not in SCOPES:
+                p.append(f"{tag}: scope must be one of {', '.join(SCOPES)}")
+            elif x["scope"] != "unclear" and (len(norm(x.get("scope_quote"))) < 10 or norm(x.get("scope_quote"))[:100] not in hay):
+                p.append(f"{tag}: scope_quote must be verbatim text (methods, caption or footer) that shows the scope")
             p += [f"{tag}: {k} is not a parse set key shown" for k in x.get("parse_sets") or [] if k not in keys]
             p += [f"{tag}: {r} is not a record analysis id shown" for r in x.get("record_analyses") or [] if r not in rids]
             for tid, rows in (x.get("rows") or {}).items():
@@ -293,6 +303,8 @@ def score(cases, out):
             t["stroop"]["label_agrees"] += (label == "correct") == (gl == "correct")
             t["stroop"]["usable_agrees"] += usable == gu
             t["stroop"]["focus_placed"] += x is not None
+            if x:
+                t["stroop"]["scope=" + str(x.get("scope"))] += 1
         else:
             tid = c["focus_tables"][0]
             mine = [y.get("rows", {}).get(tid) or [] for y in a.get("analyses") or []]

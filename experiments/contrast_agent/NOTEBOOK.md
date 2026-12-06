@@ -487,6 +487,27 @@ conflict > low conflict" in an expectancy x congruency design as incongruent > c
 validation table (amygdala ROI x contrast) came out as one analysis per contrast with both ROIs' peaks, where the
 gold, following the table rules, wants one per ROI x contrast. That is a definition question, not a misreading.
 
+**Rule (from James, 2026-12-06): ROI analyses are filtered out.** Census of the record's `spatial_scope` over
+the catalog (428,554 analyses): whole_brain 325,496 (76.0%), roi 90,380 (21.1%, in 20,245 papers), not
+extracted 5,032, searchlight 3,839, and 500+ free-text values (white-matter skeleton, partial volume, "whole_brain
+and ROI"...). Of the 334,882 analyses with coordinate sets, 48,603 (14.5%) are roi; in the 8 pilot tasks 6,918 of
+35,850. The field under-labels ROI: all 6 analyses of the amygdala-ROI table of H25's smoke test ("Left amygdala
+ROI (Anger vs shapes)") are recorded as whole_brain, and of the 30 hand-checked Stroop analyses 3 that I noted as
+ROI are recorded as whole_brain (ROI centres of mass; a single ACC peak footnoted "ROI analysis"; small-volume
+correction in 15 mm spheres). 5,522 whole_brain analyses with coordinates have ROI wording in their own name or
+definition. `pool_agent.roi_reason`: an analysis is ROI when the record's scope says ROI, small volume or partial
+volume, or its name or definition says ROI, region of interest, small volume, SVC, VOI or an N mm sphere;
+`members_of` now leaves ROI analyses out of every pool (logged in `pool-excluded.jsonl`). The misses that only
+the methods, caption or footer reveal need the paper read: the reconciliation now reports each analysis's scope
+(whole_brain / roi / small_volume / partial_coverage / unclear) with a verbatim quote.
+**Bug fixed on the way.** `members_of` yielded (article, name, definition), and the between-group rule read the
+name as the analysis id, so in real runs it excluded nothing (my test had built members by hand). Members now
+carry the analysis id, and between-group analyses leave pools one by one, like ROI ones, instead of a type losing
+its constructs because 2 of its 368 members compare groups. Pilot pools: 6,594 analyses, of which 949 leave as ROI
+by scope, 205 as ROI by wording, 77 as between-group; 4 of 121 types (small recognition types) are left with no
+members. The Stroop incongruent > congruent pool: 375 analyses in 177 papers -> 300 in 158 (73 ROI in 28 papers,
+2 between-group).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

@@ -275,17 +275,48 @@ At most {max_calls} tool calls. Then submit:
   "no_construct_reason": null}}"""
 
 
-def members_of(task, vocab):
-    """type id -> its member signatures' analyses (article, name, definition)."""
+ROI_CUE = re.compile(r"\bROIs?\b|regions? of interest|small[- ]volume|\bSVC\b|\bVOIs?\b|volumes? of interest|"
+                     r"\d+ ?mm spheres?|a[- ]priori (region|mask)", re.I)
+ROI_LOG = A.WORK / "runs" / "pool-excluded.jsonl"
+
+
+def roi_reason(article, analysis, name=None, definition=None):
+    """Why an analysis is an ROI analysis and stays out of pools (None if it is not, as far as the record shows):
+    the record's spatial scope says ROI, small volume or partial volume, or its own name or definition does. The
+    scope field misses some (ROI tables recorded as whole_brain), so the wording is checked too."""
+    val = lambda x: x.get("value") if isinstance(x, dict) else x
+    a = next((x for x in (record_of(article) or {}).get("analyses") or [] if x.get("local_id") == analysis), {})
+    scope = str(val(a.get("spatial_scope")) or "")
+    if scope == "roi" or re.search(r"\broi\b|region of interest|small volume|partial", scope, re.I):
+        return f"record scope: {scope}"
+    text = f"{name if name is not None else val(a.get('name'))} {definition if definition is not None else val(a.get('definition'))}"
+    m = ROI_CUE.search(text)
+    return f"name or definition says {m.group(0)!r}" if m else None
+
+
+def members_of(task, vocab, keep_roi=False, keep_between=False):
+    """type id -> its member analyses (article, analysis, name, definition). ROI analyses and between-group
+    comparisons are left out one by one (logged with the reason): a within-subject type keeps its other members."""
     ids = vocab["signature_ids"]
     want = {ids[m]: t["id"] for t in vocab["answer"]["types"] for m in t.get("members") or [] if m in ids}
     db = dbs()["contrasts"]
-    out = collections.defaultdict(list)
-    for art, name, definition, canon in db.execute(
-            "select article_id, name, definition, canonical from contrasts where task=? and canonical is not null", (task,)):
+    out, dropped = collections.defaultdict(list), []
+    for art, aid, name, definition, canon in db.execute(
+            "select article_id, analysis, name, definition, canonical from contrasts where task=? and canonical is not null",
+            (task,)):
         tid = want.get(render(pooling_signature(canon, frozenset((vocab["answer"].get("ignored_axes") or {})))[0]))
-        if tid:
-            out[tid].append((art, name, definition))
+        if not tid:
+            continue
+        why = None if keep_roi else roi_reason(art, aid, name, definition)
+        if not why and not keep_between:
+            why = between_reason(art, aid)
+        if why:
+            dropped.append({"task": task, "type": tid, "article": art, "analysis": aid, "why": why})
+        else:
+            out[tid].append((art, aid, name, definition))
+    if dropped:
+        with open(ROI_LOG, "a") as f:
+            f.write("".join(json.dumps(d) + "\n" for d in dropped))
     return out
 
 
@@ -390,30 +421,26 @@ def between_group(article, analysis, kind):
     return kind in GROUP_KINDS
 
 
+def between_reason(article, analysis):
+    """Why an analysis compares groups and stays out of pools (None if it does not): by the record, or, when the
+    record cannot tell (one recorded group), by the group judge's reading of the paper; unjudged ones stay out."""
+    db = dbs()["contrasts"]
+    k = (db.execute("select kind from contrasts where article_id=? and analysis=?", (article, analysis)).fetchone() or [None])[0]
+    x = between_group(article, analysis, k)
+    if x is None:
+        x = group_verdicts().get(f"{article}|{analysis}")
+        if x is None:
+            return "may compare subgroups (one recorded group; not yet judged)"
+        return "compares groups (group judge)" if x else None
+    return f"compares groups ({k})" if x else None
+
+
 def no_construct_reason(ty, members):
-    """Why a pooled type gets no construct for now (None if it may): a between-group comparison (a main effect of
-    group or a group x condition interaction), by the canonical or by any member analysis's record. A contrast
-    held at one group (patients only) may get constructs."""
+    """Why a pooled type gets no construct for now (None if it may): a between-group type (its canonical is a group
+    difference), or no member left once ROI and between-group analyses are out."""
     if (ty.get("canonical") or "").startswith("group difference"):
         return "between-group interaction"
-    if not members:
-        return None
-    db = dbs()["contrasts"]
-    rows = [(a, aid, k) for a, aid, _ in members for (k,) in db.execute(
-        "select kind from contrasts where article_id=? and analysis=?", (a, aid))]
-    judged = group_verdicts()
-    b, u = [], []
-    for a, aid, k in rows:
-        x = between_group(a, aid, k)
-        if x is None:
-            x = judged.get(f"{a}|{aid}")
-            if x is None:
-                u.append(k)
-        if x:
-            b.append(k)
-    if b:
-        return f"{len(b)} of {len(rows)} member analyses compare groups ({', '.join(sorted(set(map(str, b))))})"
-    return f"{len(u)} of {len(rows)} member analyses may compare subgroups (not yet judged)" if u else None
+    return None if members else "no whole-brain within-group member analyses"
 
 
 GROUP_VERDICTS = WORK / "runs" / "group-judge.jsonl"
@@ -432,8 +459,8 @@ def group_verdicts():
 
 
 def construct_item(task, ty, members, inverse_canonical, args):
-    arts = list(dict.fromkeys(a for a, _, _ in members))
-    examples = "\n".join(f"- [{a}] {n}: {(d or '')[:160]}" for a, n, d in members[:10])
+    arts = list(dict.fromkeys(a for a, *_ in members))
+    examples = "\n".join(f"- [{a}] {n}: {(d or '')[:160]}" for a, _, n, d in members[:10])
     user = (f"Task: {task} -- {A.INVENTORY.get(task, {}).get('name')}\nContrast: {ty['canonical']}\n"
             f"Definition: {ty.get('definition')}\nInverse in the corpus: {inverse_canonical or 'none listed'}\n"
             f"{len(members)} analyses in {len(arts)} papers report it, e.g.:\n{examples}\n"
@@ -550,7 +577,7 @@ def main():
             papers = members_of(task, v)
             rows.append({"task": task, "types": len(v["answer"]["types"]), "comparison analyses": two,
                          "pooled": n, "share": round(n / max(two, 1), 3),
-                         "types with 3+ papers": sum(1 for t, m in papers.items() if len({a for a, _, _ in m}) >= 3)})
+                         "types with 3+ papers": sum(1 for t, m in papers.items() if len({a for a, *_ in m}) >= 3)})
         (out / "apply.json").write_text(json.dumps(rows, indent=1))
         print(json.dumps(rows, indent=1))
     elif args.mode == "constructs":
@@ -564,11 +591,11 @@ def main():
                 for t, w in why.items():
                     if w:
                         f.write(json.dumps({"task": task, "type": t, "canonical": types[t]["canonical"], "why": w}) + "\n")
-            ranked = sorted((t for t in types if len({a for a, _, _ in mem.get(t, [])}) >= 3 and not why[t]),
-                            key=lambda t: -len({a for a, _, _ in mem[t]}))[:args.types_per_task]
+            ranked = sorted((t for t in types if len({a for a, *_ in mem.get(t, [])}) >= 3 and not why[t]),
+                            key=lambda t: -len({a for a, *_ in mem[t]}))[:args.types_per_task]
             chosen = set(ranked) | {types[t]["inverse"] for t in ranked if types[t].get("inverse") in mem
                                     and not why.get(types[t]["inverse"])
-                                    and len({a for a, _, _ in mem[types[t]["inverse"]]}) >= 3}
+                                    and len({a for a, *_ in mem[types[t]["inverse"]]}) >= 3}
             for t in chosen:
                 inv = types.get(types[t].get("inverse") or "", {}).get("canonical")
                 jobs.append((task, types[t], mem[t], inv))
