@@ -446,11 +446,11 @@ def inventory_list():
 
 def parse_label(text):
     text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
+    i = text.find("{")
+    if i < 0:
         return None
     try:
-        return json.loads(m.group(0))
+        return json.JSONDecoder().raw_decode(text[i:])[0]  # the first whole object; trailing text is ignored
     except json.JSONDecodeError:
         return None
 

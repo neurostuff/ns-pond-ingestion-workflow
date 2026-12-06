@@ -96,8 +96,13 @@ def submit_tool():
                   {"answer": {"type": "object"}}, ["answer"])
 
 
+def ref_id(r):
+    """`article:abc123:26` (the prompt's placeholder copied literally) is `abc123:26`."""
+    return re.sub(r"^article:(?=\w+:\d+$)", "", str(r).strip())
+
+
 def check_refs(refs, where):
-    return [f"{where}: {r!r} is not a sentence id from the tools" for r in refs or [] if P.sentence(str(r)) is None]
+    return [f"{where}: {r!r} is not a sentence id from the tools" for r in refs or [] if P.sentence(ref_id(r)) is None]
 
 
 def choose(task, rng):
@@ -173,6 +178,26 @@ def split_canonical(c):
     return (bool(g), m.group(1), m.group(2), m.group(3)) if m else None
 
 
+def real_comparisons(c):
+    """The `axis: a > b` parts of a canonical with two different, non-empty sides (`success > -` is a qualifier,
+    `loss > loss` holds a value)."""
+    g = GROUP.match(c or "")
+    out = []
+    for q in (g.group(1) if g else (c or "")).split(";"):
+        m = re.match(r"^\s*([\w ]+?)\s*:\s*(.+?)\s*>\s*(.+?)\s*$", q)
+        if m and m.group(2) != m.group(3) and "-" not in (m.group(2), m.group(3)):
+            out.append(m.groups())
+    return out
+
+
+def against_baseline(c):
+    """True when the comparison's lower side is a baseline (rest, fixation, implicit...), in either spelling."""
+    g = GROUP.match(c or "")
+    c = g.group(1) if g else (c or "")
+    low = c.rsplit(">", 1)[-1] if ">" in c else ""
+    return bool(BASELINE.search(low)) and ":" not in low
+
+
 def is_group_type(t):
     """A between-group interaction type, by its canonical form or its id."""
     x = split_canonical(t.get("canonical"))
@@ -187,16 +212,26 @@ def canonical_problems(t, ids):
     if not x:
         return [f"{tid}: canonical {c!r} is not one comparison `axis: a > b` (qualifiers `; axis: value` allowed), "
                 f"or `group difference in [axis: a > b]`"]
-    grp, _, a, b = x
+    grp, axis, a, b = x
+    if re.search(r"\bgroup\b", axis, re.I) and not grp:
+        inner = re.sub(r"^\s*group\s*x\s*", "", c, flags=re.I)
+        return [f"{tid}: {c!r} is a group interaction; write it `group difference in [{inner}]`"]
     p = [f"{tid}: canonical {c!r} compares {a!r} with itself"] if a.strip().lower() == b.strip().lower() else []
     if grp and re.search(r"\bgroup\b|\bx group\b|\bon \w+:", GROUP.match(c).group(1), re.I):
         p.append(f"{tid}: inside `group difference in [...]` write only the within-subject comparison "
                  f"(`group difference in [axis: a > b]`); the groups are not named there")
     sigs = [ids[m] for m in t.get("members") or [] if m in ids]
     if sigs and all(GROUP.match(s_) for s_ in sigs) and not grp:
-        p.append(f"{tid}: its members are group interactions; write the canonical as `group difference in [{c}]`")
+        inner = re.sub(r"^\s*group\s*x\s*", "", c, flags=re.I)
+        p.append(f"{tid}: its members are group interactions; write the canonical as `group difference in [{inner}]`")
     if grp and sigs and not any(GROUP.match(s_) for s_ in sigs):
         p.append(f"{tid}: canonical is a group interaction but no member is")
+    for m, s_ in zip([m for m in t.get("members") or [] if m in ids], sigs):
+        if len(real_comparisons(s_)) > max(1, len(real_comparisons(c))):
+            p.append(f"{tid}: member {m} ({s_!r}) compares on more axes than {c!r}; give it its own type or reject it")
+        if against_baseline(s_) and not against_baseline(c) and len(sigs) > 1:
+            p.append(f"{tid}: member {m} ({s_!r}) compares against a baseline but {c!r} does not; "
+                     "it belongs in a type against that baseline")
     mb = [split_canonical(s_) for s_ in sigs]
     if mb and all(y and BASELINE.search(y[3]) for y in mb) and not BASELINE.search(b):
         p.append(f"{tid}: its members compare against a baseline ({mb[0][3]!r}) but the canonical {c!r} does not")

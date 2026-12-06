@@ -80,14 +80,14 @@ RAN_OUT = ("You used your whole token budget thinking and wrote nothing. Do not 
 def json_error(raw):
     """Where a submitted JSON string breaks, so the model can fix it (None if it parses)."""
     text = re.sub(r"<think>.*?</think>", "", raw, flags=re.S)
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
+    i = text.find("{")
+    if i < 0:
         return "answer is not a JSON object"
+    j = text[i:]
     try:
-        json.loads(m.group(0))
+        json.JSONDecoder().raw_decode(j)
         return None
     except json.JSONDecodeError as e:
-        j = m.group(0)
         return (f"answer is not valid JSON ({e.msg} at char {e.pos} of {len(j)}): "
                 f"...{j[max(0, e.pos - 120):e.pos]}<<HERE>>{j[e.pos:e.pos + 60]}... "
                 "Escape quotes inside strings, and submit the whole answer again.")
