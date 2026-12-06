@@ -24,11 +24,14 @@ wrong. Judge:
    emotional, auditory, crossmodal Stroop, flanker), or "unclear".
 2. sides: are the two sides the pool's two conditions (not vs another baseline, not a group difference, not an
    interaction, not a connectivity index, not a sorting by memory or accuracy)? "yes" / "no: <what>" / "unclear".
+   When the paper splits a condition into sub-types (semantic vs response incongruent) and names another
+   contrast as the standard effect, a sub-type contrast is "no: <sub-type>".
 3. direction: the pool's direction, not the reverse? "yes" / "no" / "unclear".
 4. coordinates: do the owned sets report that contrast? "yes" / "no: <what they report>" / "no_coordinates" (no set,
    a set not in the current parse, or 0 points) / "unclear".
 5. scope: "ok", or what breaks whole-brain (ROI, small volume, limited coverage) or healthy-only.
-verdict: "correct" when 1-4 are all yes, "wrong" when any is no or no_coordinates, else "unclear".
+verdict (is the analysis this contrast?): "correct" when 1-3 are all yes, "wrong" when any of 1-3 is no, else
+"unclear". Coordinates are judged apart: an analysis can be the right contrast with no usable coordinates.
 At most {max_calls} tool calls. Submit {{"task", "sides", "direction", "coordinates", "scope", "verdict", "why",
 "refs": ["sid", ...]}} with refs as sentence ids of this paper from the tools."""
 
@@ -56,6 +59,12 @@ def item(p, args):
             "seconds": None, "trace": trace}
 
 
+def label_verdict(a, first):
+    """Whether the analysis is the pool's contrast, from the task, sides and direction answers (coordinates apart)."""
+    v = [first(a.get(f)) for f in ("task", "sides", "direction")]
+    return "wrong" if "no" in v else "correct" if v == ["yes"] * 3 else "unclear"
+
+
 def score(out, ref):
     got = {(x["article"], x["analysis"]): x.get("answer") or {} for x in map(json.loads, open(out))}
     ref = {(x["article"], x["analysis"]): x for x in json.load(open(ref))}
@@ -66,8 +75,12 @@ def score(out, ref):
         if g is None:
             continue
         t["n"] += 1
-        conf[(r["verdict"], g.get("verdict"))] += 1
-        for f in ("verdict", "task", "sides", "direction", "coordinates"):
+        rv, gv = label_verdict(r, first), label_verdict(g, first)
+        conf[(rv, gv)] += 1
+        t["label"] += rv == gv
+        t["usable"] += (rv == "correct" and first(r.get("coordinates")) == "yes") == \
+                       (gv == "correct" and first(g.get("coordinates")) == "yes")
+        for f in ("task", "sides", "direction", "coordinates"):
             t[f] += first(r.get(f)) == first(g.get(f))
     print({k: (f"{v}/{t['n']}" if k != "n" else v) for k, v in t.items()})
     print("reference -> qwen:", dict(conf))

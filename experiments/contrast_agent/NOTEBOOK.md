@@ -194,6 +194,33 @@ Change: every construct link now carries a polarity, `engages` or `decreases_wit
 share a construct with one polarity only for a symmetric comparison (left > right). Constructs and the inverse
 check are queued again under the new rule (`runs/pool-pilot-v2`), then the quote judge over v2.
 
+**H18/H19 (rerun). Rewritten vocabularies and Qwen-proposed links.** The rewrite of 7 vocabularies under the
+canonical checks (44 min) gave clean vocabularies for MID (17 types), emotion regulation (24), recognition (21)
+and stop-signal (15), but none for 3 tasks. Go/no-go and n-back submitted JSON that does not parse (go/no-go
+closed its `types` array early and wrote stray keys after it), and the check answered only "submit {types, ...}",
+so Qwen never learned what was wrong. Theory of mind spent its whole 8,000-token budget thinking, three turns
+running, and wrote nothing. Fixes in the shared loop (`pool_agent.run`): a bad JSON submit is answered with the
+parse error and the text around it, and a turn that runs out while thinking is told to submit now.
+
+Group interactions came out in three spellings: `group: out_group > in_group on regulation: reappraise > look`
+(emotion regulation; Qwen took the *membership* axis, in-group vs out-group faces, for clinical vs healthy),
+`[novelty: old > new x group]` (recognition), and `group x congruency: ...` (Stroop), while every member
+signature already reads `group difference in [axis: a > b]`. The check now accepts only that form, with no
+group wording inside the brackets; it flags 11 types in emotion regulation and recognition, and Stroop's 8 were
+rewritten mechanically. The 3 failed tasks plus those 2 are queued for synthesis again.
+
+Links (5 tasks, 10 task pairs): the propose step named 29 candidate pairs, and the key match found 1 more.
+Verdicts: 26 analogous, 2 unrelated, 1 same. No group difference was called `same` as a within-subject
+contrast. The one `same` is emotion regulation negative > neutral with recognition negative > neutral (valence
+main effect in both): defensible for a valence pool, though the tasks differ. MID correct > error vs recognition
+correct > error is `unrelated` (a reward-task hit vs a memory judgement): right, and a case a key match alone
+would have pooled. Most analogous links are plausible (reappraise > look ~ stop > go as control; remembered >
+forgotten ~ stop success > failure as successful outcome), but some share only a baseline (encoding > implicit ~
+go > implicit; encoding > implicit ~ Stroop task > rest), and 26 of 29 in one bin says the relation is too
+coarse. Changes: a `baseline_only` relation; `analogous` must name one process that both compare high > low
+demand on; each verdict says whether a cited paper relates the two tasks (`direct`) or the link is `inferred`;
+the propose step skips baseline-only pairs, and a link's inverse (b > a ~ d > c) is not checked again.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
