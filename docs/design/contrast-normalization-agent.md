@@ -186,3 +186,40 @@ interactions) v4's analysis-level scores are unchanged but for manipulated axes,
 
 The new vocabulary version and code change the normalize stage's `version`, so every normalization reads stale
 until the stage runs again.
+
+## Gate results (2026-12-05 evening)
+
+Qwen3.8-27B (RedHatAI INT4, thinking, the bake-off's sampling), 100 gate tasks, 4 in flight on beast's 4x RTX
+3070. "No tools": the same guide and packet, answered in one turn.
+
+Task level (`score_design.py`):
+
+| | v4 | Qwen, no tools | Qwen + tools |
+|---|---|---|---|
+| task (gate >= 85%) | 71/100 | 82/99 | **87/100** |
+| manipulated axes, condition pairs (gate >= 80%; Claude self-agreement 61%) | 33.6% | 51.0% | **54.8%** |
+| family | 86 | 17 | 92 |
+| condition kind | 95.7% | 96.5% | 97.2% |
+| factor structure, same grouping | 175/236 | 208/241 | 238/257 |
+| invalid or cut | 0 | 1 | 0 |
+
+Analysis level (`score_contrasts.py`, 472 analyses):
+
+| | v4 | Qwen, no tools | Qwen + tools |
+|---|---|---|---|
+| task | 79.9% | 83.9% | **93.0%** |
+| key v2 | 77.1% | 80.9% | **91.3%** |
+| manipulated axes | 78.2% | **85.2%** | 79.0% |
+| canonical, exact | 50.0% | 59.3% | **60.8%** |
+
+Cost with tools: median 93 s per task (mean 115, max 505), 3 turns, 4 tool calls; median 35k prompt and 2.5k
+completion tokens per task. 90 of 100 answers cite evidence sentences. Tool use over the run: `task_details` 109,
+`similar_contrasts` 63, `grep_paper` 44, `search_literature` 39, `axis_values` 32, `read_paper` 16,
+`search_task_papers` 13, `submit` 133 (33 fixes after the validator). The no-tools family score is low because
+only `submit` checks the family against the task.
+
+Reading: the tools are what take the task past the gate (87 vs 82, and 93% of analyses). On manipulated axes the
+tools help at the pair level but lose to no tools at the analysis level (79.0 vs 85.2); the traces need reading
+before calling that a cost of `similar_contrasts` steering axis names toward the corpus's (v4's) names. At 115 s
+per task and 4 in flight, the 68,684 tasks would take about 23 days on beast, so the corpus run needs routing
+(candidate C), LS6, or distillation.
