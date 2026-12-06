@@ -281,6 +281,31 @@ id" by creating X with no members (9 empty types). A type must now have a member
 Lesson: a check Qwen can satisfy by adding structure will be satisfied that way; each check needs the cheapest
 wrong fix ruled out too.
 
+**H24 (setup). Group interactions should be defined from the record's cells, not the canonical string.**
+James asked whether the record defines group interactions. Partly: the catalog's design normalizer marks an
+analysis `group_by_condition` when an effect term's levels are groups, and writes the canonical
+`(A > B) x (condition)` from it; `pooling_signature` then re-detects the group from that string's shape, and the
+two agree on all 30,204 such analyses. But the cells say more than the canonical keeps. A rough read of every
+group_by_condition analysis's cells (`scratch/group_cells2.py`, 21 s, catalog-wide; group levels matched to the
+record's group names):
+- 17,879: a group term crossed with a two-sided condition term, and the canonical names the condition;
+- 3,341: interaction-shaped cells, but the canonical's condition is only `task > ...` (the comparison is lost,
+  though the cells have it);
+- 4,983: a group term only (a group main effect, not an interaction; noisy: term ids with a module prefix and
+  abbreviated group names defeat the name match);
+- 839: a group term with the condition held at one level (a group difference within one condition);
+- 816: no term has two participant groups;
+- 3,454 canonicals name the same group on both sides (`parkinson_disease > parkinson_disease`): drug on vs off,
+  hypnosis vs normal, sessions, but also two subtypes mapped to one condition (bipolar SA vs PC).
+So about 30% of what pools as "group difference in [X]" is something else or has lost X. `group_judge.py`: 60
+cases, 10 from each of 6 strata (one paper each), with the record's groups, the analysis's groups and its
+cells; Qwen reads the paper and says interaction / group at one condition / group main effect / within-subject
+factor / not a group comparison, gives the groups, the condition comparison and whether the group order is right,
+and quotes the paper. Queued after the links; I spot-check its answers against the papers. If it holds, the fix
+belongs in the design normalizer (read the cells' shape: crossed, held, group-only, one participant group), and
+pooling keeps these as separate units: `group difference in [a > b]`, `group difference at [a]`,
+`group difference`, and within-subject factors as ordinary axes (`drug: active > placebo`).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
