@@ -192,12 +192,15 @@ def item(out, task, args):
     must = [i for i in mat["identities"] if i["papers"] >= 3]
     show = {**mat, "identities": must + [i for i in mat["identities"] if i["papers"] == 2][:max(0, 80 - len(must))],
             "atoms": dict(list(mat["atoms"].items())[:120])}
-    user = json.dumps(show, ensure_ascii=False)[:60000]
+    user = json.dumps(show, ensure_ascii=False)[:args.max_chars]
     tools = [A.TOOLS[[t["name"] for t in A.TOOLS].index("search_task_papers")],
              P.tool("submit", "Submit the vocabulary.", {"answer": {"type": "object"}}, ["answer"])]
     handlers = {"search_task_papers": lambda a: A.search_task_papers(P.dbs(), "", a.get("task", task), a["query"], a.get("k", 8))}
-    ans, finish, trace = P.run(SYSTEM.format(max_calls=args.max_calls), user, tools, handlers, lambda a: problems(a, mat),
-                               args, args.max_calls, fixes=3)
+    try:
+        ans, finish, trace = P.run(SYSTEM.format(max_calls=args.max_calls), user, tools, handlers, lambda a: problems(a, mat),
+                                   args, args.max_calls, fixes=3)
+    except Exception as e:  # noqa: BLE001 - one task's request error must not end the others
+        return {"task": task, "finish": f"error: {e}", "vocabulary": None, "trace": []}
     return {"task": task, "finish": finish, "vocabulary": ans, "trace": trace}
 
 
@@ -281,6 +284,7 @@ def main():
     ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
     ap.add_argument("--max-tokens", type=int, default=12000); ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--max-calls", type=int, default=6)
+    ap.add_argument("--max-chars", type=int, default=60000, help="packet size; keep prompt + max-tokens under the context")
     args = ap.parse_args()
     out = Path(args.out)
     if args.mode == "build":

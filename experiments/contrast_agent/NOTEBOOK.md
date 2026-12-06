@@ -671,6 +671,24 @@ matched every context-only analysis; empty sides now match nothing. Applied coun
 564 typed, MID 310 of 766, go/no-go 405 of 696, emotion regulation 387 of 631, recognition 471 of 1,394, theory
 of mind 423 of 1,574, stop-signal 180 of 429.
 
+**H26 (result under the evidence-kind rule). A third of atlas construct links are supported by what papers say
+about the contrast.** `atlas-audit-v2`, the same 130 analyses (74 min), every link quote labelled design / result
+/ task / background: of 319 links, 106 supported (54 by a design statement, 52 by a result interpretation), 126
+weak (81 task-level only, 26 background, 19 a design or result statement that only partly fits), 83 unsupported,
+4 wrong polarity. The 60 random analyses: 57 of 173 links supported (33%). By the atlas's construct source
+(15-22 links each, so rough): carried 50%, reviewed table 50%, reader 41%, coarse 35%, claims 33%, pool 25%,
+inherited from the task 19%. Contrast wrong 38 of 130 again (18 of the 60 random); scope restricted 12 (6 of the
+random). My check of 10 link verdicts against the quotes: all 10 read right -- the unsupported ones are an alcohol
+> placebo drug contrast at neutral faces linked to emotion recognition (the atlas misread it as face perception
+> baseline), motor > off linked to music perception, number addition > number control linked to cognitive
+effort, foil > target linked to encoding where the paper says priming; the supported ones have design or result
+statements about the contrast (encoding > recognition -> memory acquisition; painful hot > warm -> pain;
+high > low demand -> cognitive load). So the atlas needs S8 (constructs judged per contrast type with quotes)
+before release: inherited task constructs are mostly task-level, and a wrong contrast drags wrong constructs.
+The n-back and go/no-go vocabulary rerun hit the server's context limit (an 18,000-token answer on top of
+n-back's prompt) and the error ended the job; one task's request error now fails only that task, the packet size
+is a setting, and the two run again at 14,000 tokens with a 42,000-character packet.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
