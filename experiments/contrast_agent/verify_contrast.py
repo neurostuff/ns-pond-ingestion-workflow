@@ -20,8 +20,10 @@ side), the evidence it read them from, the record's task and conditions, the coo
 (whether each is in the paper's current coordinate parse, its origin, block name, points) with their table or text,
 and sentences from the paper. Read the paper itself with grep_paper and read_paper before judging; the record can be
 wrong. Judge:
-1. task: is the task the pool's task? "yes", or "no: <what it is>" (e.g. counting, numerical, spatial, face-word,
-   emotional, auditory, crossmodal Stroop, flanker), or "unclear".
+1. task: is the task an instance of the pool's task paradigm? A paradigm is defined by its logic, not by its
+   stimuli or response: colour-word, counting, numerical, spatial, face-word, auditory or crossmodal versions of
+   the Stroop paradigm are all the Stroop paradigm. "yes", "no: <the paradigm it is>" (e.g. flanker, go/no-go),
+   or "unclear". Record how it was implemented in `implementation` (stimuli, what conflicts, response).
 2. sides: are the two sides the pool's two conditions (not vs another baseline, not a group difference, not an
    interaction, not a connectivity index, not a sorting by memory or accuracy)? "yes" / "no: <what>" / "unclear".
    When the paper splits a condition into sub-types (semantic vs response incongruent) and names another
@@ -32,7 +34,7 @@ wrong. Judge:
 5. scope: "ok", or what breaks whole-brain (ROI, small volume, limited coverage) or healthy-only.
 verdict (is the analysis this contrast?): "correct" when 1-3 are all yes, "wrong" when any of 1-3 is no, else
 "unclear". Coordinates are judged apart: an analysis can be the right contrast with no usable coordinates.
-At most {max_calls} tool calls. Submit {{"task", "sides", "direction", "coordinates", "scope", "verdict", "why",
+At most {max_calls} tool calls. Submit {{"task", "implementation", "sides", "direction", "coordinates", "scope", "verdict", "why",
 "refs": ["sid", ...]}} with refs as sentence ids of this paper from the tools."""
 
 

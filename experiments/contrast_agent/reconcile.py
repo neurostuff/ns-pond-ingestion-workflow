@@ -161,7 +161,7 @@ def packet(art, m, focus_tables, focus_records):
 
 def build(out):
     cat, cases = catalog(), []
-    gold = json.load(open(A.WORK / "runs" / "verdicts-stroop-inc-con-claude.json"))
+    gold = json.load(open(A.WORK / "runs" / "verdicts-stroop-inc-con-paradigm.json"))
     for g in gold:
         m = paper_material(cat, g["article"])
         if not m:
@@ -269,12 +269,11 @@ def partition(groups, involved):
 
 
 def stroop_label(x):
-    """Derived verdict of a reconciled analysis against the pool (colour-word Stroop, incongruent > congruent)."""
+    """Derived verdict of a reconciled analysis against the pool (Stroop paradigm, incongruent > congruent)."""
     if not x:
         return "missing", False
     task, pos, neg = str(x.get("task") or "").lower(), str(x.get("positive") or "").lower(), str(x.get("negative") or "").lower()
-    variant = re.search(r"count|numer|emotion|spatial|face|auditor|crossmodal|word.?picture|number", task)
-    ok_task = "stroop" in task and not variant
+    ok_task = "stroop" in task      # any implementation of the Stroop paradigm (stimuli and response do not matter)
     ok_sides = bool(re.search(r"incongru", pos)) and bool(re.search(r"\bcongru", neg)) and not re.search(
         r"incongru|neutral|fixat|rest|baseline", neg) and not re.search(r"semantic|response|stimulus", pos)
     ok_design = x.get("design") == "within"

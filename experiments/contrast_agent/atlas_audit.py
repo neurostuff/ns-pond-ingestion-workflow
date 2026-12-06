@@ -35,7 +35,10 @@ groups, design, how the analysis was computed and thresholded) and the results f
 
 Judge, with verbatim quotes from the paper:
 1. contrast: does the atlas's identity (task; positive side; negative side; held atoms) match what the paper
-   computed for this analysis? "correct", "wrong" (say what it really compares), or "unclear".
+   computed for this analysis? "correct", "wrong" (say what it really compares), or "unclear". The task is a
+   paradigm, defined by its logic: its implementation (stimuli, response modality) does not make it another task
+   (colour-word, counting and numerical Stroop are one paradigm), so judge the paradigm and record the
+   implementation in `implementation`.
 2. scope: `whole_brain` (a voxelwise whole-brain search), `roi` (values or peaks within predefined regions),
    `small_volume` (peaks reported after small-volume correction in an a priori mask or sphere),
    `partial_coverage` (acquisition or mask covers part of the brain), or `unclear`. Read the methods, caption
@@ -52,7 +55,8 @@ Judge, with verbatim quotes from the paper:
 5. missing: up to 3 constructs the paper explicitly says this contrast measures that the atlas lacks, with quotes.
 At most {max_calls} tool calls. Submit
 {{"contrast": {{"verdict": "...", "paper_contrast": "<what the analysis compares, in the paper's words>",
-"quote": "..."}}, "scope": {{"scope": "...", "quote": "..."}}, "design": "...",
+"quote": "..."}}, "implementation": {{"stimuli": "...", "response": "...", "modality": "..."}},
+"scope": {{"scope": "...", "quote": "..."}}, "design": "...",
 "constructs": [{{"construct": "<atlas construct id>", "verdict": "...", "quote": "... or null", "ref": "<sid>"}}],
 "missing": [{{"construct": "...", "quote": "..."}}], "why": "<two sentences>"}}"""
 

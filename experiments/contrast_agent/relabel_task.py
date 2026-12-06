@@ -1,11 +1,14 @@
-"""Which paradigm did the participants actually perform? Qwen3.8 re-labels a paper's task by reading the paper.
+"""Which task paradigm did the participants perform, and how was it implemented? Qwen3.8 reads the paper.
 
     python -I relabel_task.py PACKETS.jsonl OUT.jsonl --family conflict_and_interference --model M --url U
     python -I relabel_task.py --score OUT.jsonl REFERENCE.json
 
-One call per paper (the first packet of each paper). Output: the inventory task id, a `variant` (an open value with
-suggested names, since the inventory has no ids for most Stroop variants), whether the paper runs more than one
-paradigm, and cited sentence ids. Scored against hand verdicts' `task` field (yes = the pool's task).
+A task is a paradigm; its implementation (the stimuli, what conflicts with what, the response and its modality)
+is recorded with it but does not make another task: colour-word, counting and numerical Stroop are all the Stroop
+paradigm. A variant follows from the contrasts a paper runs, not from its stimuli: a paper whose contrasts include
+a valence comparison runs the emotional variant. One call per paper (its first packet). Output: the paradigm (an
+inventory id; the Stroop ids map to one paradigm), the implementation, the contrast-defined variant, whether the
+paper runs more than one paradigm, and cited sentence ids. Scored against hand verdicts at the paradigm level.
 """
 import argparse, collections, json, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -14,19 +17,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent as A  # noqa: E402
 import pool_agent as P  # noqa: E402
 
-VARIANTS = ["colour-word", "emotional-word", "counting", "numerical", "spatial/arrow-word", "face-word",
-            "emotional face-word", "picture-word", "auditory", "crossmodal", "size-word", "other"]
+PARADIGM = {"hedtsk_stroop_color_word": "stroop", "hedtsk_emotional_stroop": "stroop"}   # one paradigm, two ids
 
-SYSTEM = """Decide which paradigm the participants in this paper performed, from the paper's own Methods. An earlier
-pipeline filed it as {task}; that is often wrong for task variants. Read the paper (grep_paper, read_paper): what
-was presented, what the participants had to judge or name, and what made a trial conflicting. Then choose:
-- task: the inventory id that fits best (task_details lists candidates; tct_interference_generic for an
-  interference task with no specific id);
-- variant: one of {variants}, or a short new name; for a Stroop-type task, colour-word means naming the ink colour
-  of colour words;
+SYSTEM = """Decide which task paradigm the participants in this paper performed, and how it was implemented, from
+the paper's own Methods. An earlier pipeline filed it as {task}. A paradigm is defined by its logic (for the Stroop
+paradigm: a prepotent stimulus dimension conflicts with the one to be judged, compared across congruent and
+incongruent trials), not by its stimuli or response: colour-word, counting, numerical and other Stroop tasks are
+all the Stroop paradigm. Read the paper (grep_paper, read_paper) and give:
+- task: the inventory id of the paradigm (task_details lists candidates; for the Stroop paradigm use
+  hedtsk_stroop_color_word; tct_interference_generic for an interference task with no specific id; another id
+  when the logic is another paradigm's, e.g. flanker or picture-word interference);
+- implementation: the stimuli, what conflicts with what, the response and its modality, as the paper describes
+  them (e.g. {{"stimuli": "digits of different physical sizes", "conflict": "numerical value vs physical size",
+  "response": "button press", "modality": "visual"}});
+- contrast_variant: a variant implied by the paper's contrasts, beyond the paradigm's own comparisons (e.g.
+  "emotional" when it compares negative with neutral words), or null;
 - several: true when the paper runs more than one paradigm in the analyses described, and name them.
-At most {max_calls} tool calls. Submit {{"task": "...", "variant": "...", "several": false, "others": [],
-"refs": [sentence ids], "why": "..."}}"""
+At most {max_calls} tool calls. Submit {{"task": "...", "implementation": {{...}}, "contrast_variant": "... or null",
+"several": false, "others": [], "refs": [sentence ids], "why": "..."}}"""
 
 
 def item(p, args):
@@ -40,10 +48,12 @@ def item(p, args):
                 "task_details": lambda a: A.task_details(a["query"])}
 
     def check(ans):
-        if not isinstance(ans, dict) or not ans.get("variant") or ans.get("task") not in A.INVENTORY:
-            return [f"task must be an inventory id (task_details), variant one of {VARIANTS} or a short name"]
+        if not isinstance(ans, dict) or ans.get("task") not in A.INVENTORY:
+            return ["task must be an inventory id (task_details)"]
+        if not isinstance(ans.get("implementation"), dict) or not ans["implementation"]:
+            return ["give implementation: stimuli, conflict, response, modality as the paper describes them"]
         return []
-    system = SYSTEM.format(task=args.task, variants=", ".join(VARIANTS), max_calls=args.max_calls)
+    system = SYSTEM.format(task=args.task, max_calls=args.max_calls)
     ans, finish, trace = P.run(system, user, tools, handlers, check, args, args.max_calls)
     return {"article": p["article"], "analysis": p["analysis"], "finish": finish, "answer": ans, "trace": trace}
 
@@ -55,11 +65,12 @@ def score(out, ref):
         g = got.get(r["article"])
         if g is None:
             continue
-        hand_cw = str(r.get("task")).lower().startswith("yes")
-        qwen_cw = g.get("task") == "hedtsk_stroop_color_word" and g.get("variant") == "colour-word"
-        t["n"] += 1; t["agree"] += hand_cw == qwen_cw
-        t[f"hand {'colour-word' if hand_cw else 'other'} / qwen {'colour-word' if qwen_cw else 'other'}"] += 1
-        rows.append((r["article"], str(r.get("task"))[:60], g.get("task"), g.get("variant")))
+        hand = str(r.get("task")).lower()
+        hand_stroop = hand.startswith("yes") or (hand.startswith("no") and "stroop" in hand)   # any Stroop implementation
+        qwen_stroop = PARADIGM.get(g.get("task")) == "stroop"
+        t["n"] += 1; t["agree"] += hand_stroop == qwen_stroop
+        t[f"hand {'stroop' if hand_stroop else 'other'} / qwen {'stroop' if qwen_stroop else 'other'}"] += 1
+        rows.append((r["article"], str(r.get("task"))[:60], g.get("task"), g.get("contrast_variant"), (g.get("implementation") or {}).get("stimuli")))
     print(dict(t))
     for x in rows:
         print("  ", x)
@@ -84,7 +95,7 @@ def main():
     with open(args.out, "a") as f, ThreadPoolExecutor(args.workers) as pool:
         for r in pool.map(lambda p: item(p, args), [p for p in packets if p["article"] not in done]):
             f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
-            print(r["article"], (r["answer"] or {}).get("task"), (r["answer"] or {}).get("variant"), flush=True)
+            print(r["article"], (r["answer"] or {}).get("task"), (r["answer"] or {}).get("contrast_variant"), flush=True)
 
 
 if __name__ == "__main__":

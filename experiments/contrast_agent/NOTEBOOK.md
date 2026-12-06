@@ -544,6 +544,23 @@ familiarity"). Qwen called recognition `supported` on a sentence describing the 
 now says that is `weak`. Queued after the reconciliation; the pilot-task construct jobs follow, and the gate and
 Stroop-verifier reruns moved to the end of the queue.
 
+**Rule (from James, 2026-12-06): a task is a paradigm; stimuli and response are its implementation.**
+Colour-word, counting, numerical and other Stroop tasks whose main contrast is incongruent > congruent are one
+task, the Stroop paradigm; the stimuli, what conflicts with what, and the response and its modality are recorded
+per paper as implementation facets, not a separate task. A variant follows from the contrasts a paper runs: a
+valence contrast makes the emotional variant, still within the Stroop paradigm (James: a task is partly defined by
+its contrasts). Changes: the re-label job (H13) now returns the paradigm (the two Stroop inventory ids map to
+one), the implementation (stimuli, conflict, response, modality) and a contrast-defined variant, scored at the
+paradigm level; the contrast verifier asks whether the task is an instance of the pool's paradigm and records the
+implementation; the reconciliation's Stroop scoring and the atlas audit judge the paradigm, not the stimuli.
+The hand reference was re-decided under the rule (`verdicts-stroop-inc-con-paradigm.json`, originals kept as
+`task_colour_word`): 27 of the 30 analyses are the Stroop paradigm (face-word, arrow-word, counting, crossmodal,
+auditory, size-word and emotional face-word versions included); 3 are other paradigms (an affective go/no-go, a
+valence-by-sign conflict task, a colour flanker). The verifier run made under the old colour-word rule agrees with
+the new reference on task 20 of 30 (it called those versions `no`); it is queued again under the new rule, before
+the run over all 375 Stroop analyses, which now names the paradigm. Whether the inventory should merge
+`hedtsk_stroop_color_word` and `hedtsk_emotional_stroop` into one paradigm is James's call (shared with the atlas).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
