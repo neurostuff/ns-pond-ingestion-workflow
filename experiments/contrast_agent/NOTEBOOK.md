@@ -344,6 +344,28 @@ mostly "main effect of group", "group by task interaction" and "X vs. Y" between
 signs missed F-tests; needing any two named groups excluded contrasts pooled over both groups). 10 cases of each
 disagreement were added to the group judge, which reads the paper and scores the rule.
 
+**H19 (result on the clean vocabularies). Links between tasks.** `dossier.py connect` over the 8 clean
+vocabularies (154 types, 67 min): the propose step and the key match gave 97 candidate links (inverse pairs
+checked once). Verdicts: 37 unrelated, 36 analogous, 16 baseline_only, 8 same; 27 say `direct` evidence. The
+relation is no longer one bin (it was 26 of 29 analogous). No group difference is `same` as a within-subject
+contrast. The 8 `same` links are sound: negative > neutral across emotion regulation, recognition and theory of
+mind; group differences in negative > neutral across 3 tasks; go/no-go error > implicit with stop failure >
+implicit; go/no-go commission error > correct within no-go with stop failure > success; go/no-go false alarm >
+hit with failed stop > go (group versions). Borderline: go > implicit in go/no-go and stop-signal is `same`, though
+both are against a baseline. The analogous links read well where the literature pairs the tasks (nogo > go with
+stop > go: response inhibition).
+
+But `direct` is overclaimed. Reading the cited sentences for 5 direct links: n-back 2 > 0 ~ Stroop
+incongruent > congruent cites a paper that runs both, as different functions ("an N-back task (working memory), a
+Stroop task (inhibitory control)"); go/no-go ~ Stroop cites a meta-analysis that separates them ("Response
+Inhibition (Go/No-go and Stop Signal) and Interference Control (Stroop and Flanker)"), evidence against the link;
+MID gain > neutral ~ n-back gain > neutral cites studies that ran both tasks but relate no contrasts; MID gain >
+loss ~ theory of mind positive > negative cites no theory-of-mind paper; emotion regulation decrease > look ~
+stop > go is weakly supported ("the inhibition of motor responses helped to downregulate emotional
+reactivity"). 1 of 5 holds. Change: `direct` now needs a verbatim `direct_quote` from a cited sentence that relates
+the two contrasts; running both tasks is not direct; a paper that separates them goes in `against`. The 35 direct
+or same links are queued to be checked again (`dossier.py recheck`).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

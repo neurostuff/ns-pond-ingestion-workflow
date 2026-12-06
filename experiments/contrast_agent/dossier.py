@@ -88,10 +88,15 @@ and claims. Relations:
 - `baseline_only`: both compare a task condition with a baseline (rest, fixation, implicit); they share only
   general task activation, not a specific process.
 - `unrelated`: they share words or valence but not a process.
-evidence is `direct` when a paper you cite runs both tasks or relates the two contrasts, `inferred` when you
-judged only from the definitions and each task's own papers. At most {max_calls} tool calls. Submit:
+evidence is `direct` only when a paper says that these two contrasts (or these two tasks' versions of them)
+measure the same or a related process; quote that sentence verbatim in direct_quote. A paper that merely runs
+both tasks, or lists them side by side, is not direct evidence, and a paper that separates them (different
+functions, different factors, dissociable networks) is evidence against the link: say so and weigh it. Otherwise
+evidence is `inferred` (from the definitions and each task's own papers) and direct_quote is null. At most
+{max_calls} tool calls. Submit:
 {{"relation": "same|analogous|baseline_only|unrelated", "shared_process": "... or null",
-"evidence": "direct|inferred", "why": "...", "refs": ["article:sid"]}}"""
+"evidence": "direct|inferred", "direct_quote": "... or null", "against": "... or null", "why": "...",
+"refs": ["<article id>:<sentence id>"]}}"""
 
 
 def submit_tool():
@@ -445,8 +450,12 @@ def connect_item(a, b, why, args):
             return ["evidence must be direct or inferred"]
         if ans["relation"] in ("same", "analogous") and not ans.get("shared_process"):
             return [f"name the shared process of a `{ans['relation']}` link in shared_process"]
-        if ans["evidence"] == "direct" and not ans.get("refs"):
-            return ["`direct` evidence needs the refs of the paper that relates the two"]
+        if ans["evidence"] == "direct":
+            q = re.sub(r"\W+", " ", ans.get("direct_quote") or "").strip().lower()
+            texts = [re.sub(r"\W+", " ", str(P.sentence(ref_id(r)) or "")).lower() for r in ans.get("refs") or []]
+            if len(q) < 20 or not any(q[:100] in t for t in texts):
+                return ["`direct` evidence needs direct_quote: a verbatim sentence from one of your refs that relates "
+                        "the two contrasts (or use `inferred`)"]
         if ans["relation"] == "same" and is_group_type(a) != is_group_type(b):
             return ["one type is a between-group interaction and the other a within-subject contrast: they cannot be "
                     "`same` (at most `analogous`)"]
@@ -493,7 +502,7 @@ def render_md(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["read", "synthesize", "repair", "connect", "render"])
+    ap.add_argument("mode", choices=["read", "synthesize", "repair", "connect", "recheck", "render"])
     ap.add_argument("out")
     ap.add_argument("tasks", nargs="*")
     ap.add_argument("--url", default="http://localhost:8460/v1")
@@ -529,6 +538,18 @@ def main():
                 if r["repair"]["finish"] not in ("clean", "no-vocabulary"):
                     (out / f"vocab-{r['task']}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
                 print(r["task"], r["repair"]["finish"], len(r["repair"]["problems"]), "problems", flush=True)
+    elif args.mode == "recheck":
+        by = {(t["task"], t["id"]): t for t in all_types(out)}
+        rows = [json.loads(l) for l in open(out / "connections.jsonl")]
+        redo = [r for r in rows if (r.get("answer") or {}).get("evidence") == "direct"
+                or (r.get("answer") or {}).get("relation") == "same"]
+        pairs = [(by[tuple(r["a"].split(":", 1))], by[tuple(r["b"].split(":", 1))], r["why"]) for r in redo
+                 if tuple(r["a"].split(":", 1)) in by and tuple(r["b"].split(":", 1)) in by]
+        print(len(pairs), "links to recheck", flush=True)
+        with open(out / "connections-recheck.jsonl", "w") as f, ThreadPoolExecutor(args.workers) as pool:
+            for r in pool.map(lambda p: connect_item(*p, args), pairs):
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+                print(r["a"], r["b"], (r["answer"] or {}).get("relation"), (r["answer"] or {}).get("evidence"), flush=True)
     elif args.mode == "connect":
         pairs = candidates(out)
         types = all_types(out)
