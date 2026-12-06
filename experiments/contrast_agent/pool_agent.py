@@ -30,14 +30,31 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import agent as A  # noqa: E402
-from contrast_vocab import per_task, render, signature  # noqa: E402
+from contrast_vocab import per_task, pooling_signature, render, signature  # noqa: E402
 
 HIER = Path("/data2/james/atlas-catalog-20261128/build-v4j/corpus_hierarchy.json")
 H = json.loads(HIER.read_text())
 NODES = {k: v for k, v in H["labels"].items() if k.startswith("c:") or k in set(x for ps in H["parents"].values() for x in ps)}
 FAMILIES = {t["family"] for t in A.INVENTORY.values()}
 NODES = {k: v for k, v in NODES.items() if not re.match(r"^(hedtsk|tct)_", k) and k not in FAMILIES}
-PARENTS = H["parents"]
+PARENTS = dict(H["parents"])
+# Every Cognitive Atlas concept is a choice (James, 2026-12-06), as `ca:<name>`. An atlas node judged the same as a
+# concept (cogat_normalize, relation "same") is replaced by it; atlas-only nodes stay as `c:<label>`.
+CA_DIR = Path("/data2/james/atlas-catalog-20261128/cca-v4j")
+CONCEPTS = json.loads((CA_DIR / "data/cognitive_atlas/concepts.json").read_text())
+SAME = {}
+for f in (CA_DIR.parent / "build-v4j/cogat_normalize.json", CA_DIR / "inputs/cogat_normalize_v4.json"):
+    if f.exists():
+        for k, x in json.loads(f.read_text()).items():
+            if isinstance(x, dict) and x.get("relation") == "same" and x.get("concept"):
+                SAME[k] = x["concept"]
+ca_names = {c["name"] for c in CONCEPTS}
+fold = lambda x: re.sub(r"[^a-z0-9]+", " ", (x or "").lower()).strip().removesuffix("s")
+ca_folded = {fold(n) for n in ca_names}
+NODES = {k: v for k, v in NODES.items() if fold(SAME.get(k)) not in ca_folded and fold(v) not in ca_folded}
+for c in CONCEPTS:
+    NODES[f"ca:{c['name']}"] = c["name"]
+    PARENTS[f"ca:{c['name']}"] = ["ca:" + x["name"] for x in c.get("is_a") or [] if isinstance(x, dict) and x.get("name")]
 CLAIM = r"(reflect|index|indic|measur|associat|involv|engag|recruit|underl|sensitive|thought to|interpreted|capture|tap)"
 
 local = threading.local()
@@ -191,14 +208,14 @@ and usually does not take the same construct; do not give it one without evidenc
 
 Find claims: sentences saying what this comparison reflects, indexes or isolates (grep_member_papers over the
 papers that report it, read_paper around a hit, search_task_papers and search_literature for how the field
-describes it). Then choose construct nodes from the atlas (construct_lookup). Rules:
+describes it). Then choose constructs (construct_lookup): every Cognitive Atlas concept (`ca:`), plus atlas-only nodes (`c:`). Rules:
 - Every construct needs at least one cited sentence, as "article:sid" ids from the tools, that claims it for
   this comparison or its direction; the task's general topic is not evidence.
 - Prefer the most specific node the evidence supports; at most 4 constructs.
 - If no sentence claims a construct, submit no constructs and say why.
 - `direction_specific`: true when the evidence is about this direction (A > B) and would not hold for B > A.
 At most {max_calls} tool calls. Then submit:
-{{"constructs": [{{"construct": "c:...", "evidence": ["article:sid"], "direction_specific": true, "why": "..."}}],
+{{"constructs": [{{"construct": "ca:...", "evidence": ["article:sid"], "direction_specific": true, "why": "..."}}],
   "no_construct_reason": null}}"""
 
 
@@ -210,7 +227,7 @@ def members_of(task, vocab):
     out = collections.defaultdict(list)
     for art, name, definition, canon in db.execute(
             "select article_id, name, definition, canonical from contrasts where task=? and canonical is not null", (task,)):
-        tid = want.get(render(signature(canon)))
+        tid = want.get(render(pooling_signature(canon, frozenset((vocab["answer"].get("ignored_axes") or {})))[0]))
         if tid:
             out[tid].append((art, name, definition))
     return out
@@ -283,7 +300,7 @@ def construct_item(task, ty, members, inverse_canonical, args):
                   {"ref": {"type": "string"}, "before": {"type": "integer"}, "after": {"type": "integer"}}, ["ref"]),
              A.TOOLS[[t["name"] for t in A.TOOLS].index("search_task_papers")],
              A.TOOLS[[t["name"] for t in A.TOOLS].index("search_literature")],
-             tool("construct_lookup", "Atlas construct nodes whose label shares words with the query, with parents.",
+             tool("construct_lookup", "Cognitive Atlas concepts (ca:) and atlas-only nodes (c:) whose name shares words with the query, with parents.",
                   {"query": {"type": "string"}}, ["query"]),
              tool("submit", "Submit the constructs (see the system prompt).", {"answer": {"type": "object"}}, ["answer"])]
     handlers = {"grep_member_papers": lambda a: grep_papers(arts, a["pattern"]),
@@ -301,7 +318,7 @@ def construct_item(task, ty, members, inverse_canonical, args):
             p.append("give constructs, or no_construct_reason")
         for c in cs:
             if c.get("construct") not in NODES:
-                p.append(f"{c.get('construct')!r} is not an atlas node id (construct_lookup gives them, e.g. 'c:inhibition')")
+                p.append(f"{c.get('construct')!r} is not a construct id (construct_lookup gives them: 'ca:<Cognitive Atlas concept>' or 'c:<atlas node>')")
             ev = c.get("evidence") or []
             if not ev:
                 p.append(f"{c.get('construct')}: cite at least one sentence id")
@@ -373,11 +390,11 @@ def main():
             db = dbs()["contrasts"]
             mem = {v["signature_ids"][m]: t["id"] for t in v["answer"]["types"] for m in t.get("members") or []}
             two = n = 0
+            ignored = frozenset((v["answer"].get("ignored_axes") or {}))
             for (canon,) in db.execute("select canonical from contrasts where task=? and canonical is not null", (task,)):
-                s = signature(canon)
-                if s[0] in ("cmp", "base", "base-reversed", "crossed"):
+                if signature(canon)[0] in ("cmp", "base", "base-reversed", "crossed"):
                     two += 1
-                    n += render(s) in mem
+                    n += render(pooling_signature(canon, ignored)[0]) in mem
             papers = members_of(task, v)
             rows.append({"task": task, "types": len(v["answer"]["types"]), "comparison analyses": two,
                          "pooled": n, "share": round(n / max(two, 1), 3),

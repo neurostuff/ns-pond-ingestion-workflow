@@ -54,6 +54,20 @@ def signature(canonical):
     return ("cmp", tuple((a, t.get(a, ()), b.get(a, ())) for a in axes))
 
 
+def pooling_signature(canonical, ignored=frozenset()):
+    """(signature, group): the comparison pooling matches on. A group x condition contrast pools by its condition
+    part, and its group comparison is returned as an attribute; axes the task's vocabulary ignores (material,
+    response) are dropped from a comparison that keeps another axis."""
+    s, group = signature(canonical), None
+    if s[0] == "crossed" and len(s[1]) == 2 and "=" not in s[1][0] and ("=" in s[1][1] or s[1][1].startswith("task")):
+        label = canonical.split(": ", 1)[0]
+        s, group = signature(f"{label}: {s[1][1]}"), s[1][0]
+    if s[0] == "cmp" and ignored:
+        keep = tuple(x for x in s[1] if x[0] not in ignored)
+        s = ("cmp", keep) if keep else s
+    return s, group
+
+
 def render(sig):
     if sig[0] == "cmp":
         return "; ".join(f"{a}: {'+'.join(t) or '-'} > {'+'.join(b) or '-'}" for a, t, b in sig[1])
