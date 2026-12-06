@@ -64,12 +64,31 @@ pooled; whole-brain + no patient group + fMRI/PET: 191 analyses / 102 papers, vs
 Spot check, 30 analyses (one per paper, seed 20261206), judged by independent reviewers from packets
 (`runs/spotcheck-stroop-inc-con.jsonl`). Before judging: 5 of 30 link to a coordinate set absent from the
 paper's current parse (record read an older parse), 2 own no set.
+Result: REJECTED. Three independent reviewers (Claude subagents, packets only): **10 correct, 16 wrong, 4 unclear**.
+Failures (overlapping): 13 not colour-word Stroop (face-word, emotional face-word, auditory pitch, counting,
+arrow-word, size-word, crossmodal AV, colour flanker, affective go/no-go, lexical valence; one pools social and colour
+tasks); 7 without usable coordinates (stale or no set); 4 wrong sides (semantic-only incongruent, PPI asymmetry index,
+subsequent memory, expectancy x conflict); 4 not whole-brain though `spatial_scope` says so (ROI / small-volume); 1
+extraction error mixing two directions from another task's column. Implication: the strict pool (102 papers) holds
+perhaps a third that are usable, about 35-40 papers, comparable to, not larger than, published colour-word ALEs. The
+dominant error is upstream: `hedtsk_stroop_color_word` absorbs every Stroop-like paradigm. Verdicts:
+`runs/verdicts-stroop-inc-con-claude.json`.
+
+**Infrastructure (2026-12-06 01:00-01:30).**
+- Construct phase stalled (4 of 89 types in 34 min, GPUs idle): every paper read scanned the FTS table, since
+  `article_id` is unindexed. Fix: `build_spans.py` (each article's rowid range; sentences are contiguous), and
+  `agent.rows_of` / `sentence_of` read by range. Sentence lookups went from a 27M-row scan to instant.
+- `runner.sh`: one vLLM server, jobs from `queue/pending.txt` (append any time), yields when `YIELD-GPUS` exists.
+- `verify_contrast.py`: Qwen applies the spot-check rubric with the full paper (calibrate on the 30 above first).
+- `judge_quotes.py`: Qwen classes each cited sentence for a construct (claims this direction / comparison only /
+  topic only / unrelated).
 
 ## Queue (Qwen does the bulk)
 
-1. Pool pilot: constructs per pooled type + inverse scrutiny (running) -> check quote accuracy.
-2. Dossier pilot: notes per comparison from the papers, vocabulary + dossier per task, links between tasks
-   (queued after 1) -> review Stroop, MID.
-3. Gate rerun with the fixed `axis_values` (H2).
-4. Record/parse alignment: an adjudicator over the PR #286 judged regrouping cases.
-5. Task naming: re-label tasks the notes flag as filed under the wrong task.
+Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
+quote judging, gate rerun (H2). Next to build:
+- H12: Qwen verifier agrees with the hand verdicts well enough (>= 80% on verdict) to audit whole pools.
+- H13: a Stroop-variant task re-label (colour-word vs counting/numerical/spatial/face-word/emotional/auditory/
+  crossmodal) by Qwen reading the paper removes most of H11's task errors.
+- H14: re-recording papers whose parse changed (stale links) recovers the 7/30 without coordinates.
+- H15: record/parse alignment adjudicator on the PR #286 judged regrouping cases.

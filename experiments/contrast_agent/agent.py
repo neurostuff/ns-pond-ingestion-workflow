@@ -44,10 +44,35 @@ def connect(path, mark_log, mark):
     if mark_log and not finished(mark_log, mark):
         return None
     db = sqlite3.connect(f"file:{path}?mode=ro", uri=True, factory=Conn)
+    spans = Path(path).with_name(Path(path).stem + ".spans.sqlite")
+    db.has_spans = spans.exists()      # each article's rowid range (build_spans.py): read a paper without a full scan
+    if db.has_spans:
+        db.execute(f"attach database 'file:{spans}?mode=ro' as sp")
     t0 = [0.0]
     db.set_progress_handler(lambda: int(time.time() - t0[0] > 20) if t0[0] else 0, 100000)
     db.t0 = t0
     return db
+
+
+def rows_of(db, article, cols="sid, section, text"):
+    """A paper's sentences in sid order: by its rowid range when the index has spans, else by a scan."""
+    if getattr(db, "has_spans", False):
+        span = db.execute("select lo, hi from sp.spans where article_id=?", (article,)).fetchone()
+        if not span:
+            return []
+        return db.execute(f"select {cols} from sents where rowid between ? and ? order by rowid", span).fetchall()
+    return db.execute(f"select {cols} from sents where article_id=? order by cast(sid as int)", (article,)).fetchall()
+
+
+def sentence_of(db, article, sid):
+    """One sentence by article and sid (rowid = lo + sid with spans); None when absent or the index has no spans."""
+    if not getattr(db, "has_spans", False):
+        return None
+    span = db.execute("select lo, hi from sp.spans where article_id=?", (article,)).fetchone()
+    if not span or not 0 <= sid <= span[1] - span[0]:
+        return None
+    r = db.execute("select text, sid from sents where rowid=?", (span[0] + sid,)).fetchone()
+    return r[0] if r and int(r[1]) == sid else None
 
 
 def timed(db, sql, params):
@@ -118,8 +143,7 @@ TOOLS = [
 class Paper:
     def __init__(self, db, article):
         self.db, self.article = db, article
-        self.sents = db.execute("select sid, section, text from sents where article_id=? order by cast(sid as int)",
-                                (article,)).fetchall() if db else []
+        self.sents = rows_of(db, article) if db else []
 
     def grep(self, pattern, max_hits=10):
         try:

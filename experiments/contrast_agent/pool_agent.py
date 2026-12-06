@@ -241,7 +241,7 @@ def grep_papers(articles, pattern, max_hits=15):
     db = dbs()["records"]
     hits = []
     for art in articles[:40]:
-        for sid, text in db.execute("select sid, text from sents where article_id=?", (art,)):
+        for sid, text in A.rows_of(db, art, "sid, text"):
             if rx.search(text) and text.count("\t") < 4:
                 hits.append(f"[{art}:{sid}] {text[:350]}")
                 if len(hits) >= max_hits:
@@ -256,8 +256,9 @@ def read_any(ref, before=1, after=4):
         db = dbs().get(key)
         if db is None:
             continue
-        rows = db.execute("select sid, text from sents where article_id=? and cast(sid as int) between ? and ? "
-                          "order by cast(sid as int)", (art, sid - int(before), sid + int(after))).fetchall()
+        if not getattr(db, "has_spans", False):
+            continue
+        rows = [(s_, t) for s_, t in A.rows_of(db, art, "sid, text") if sid - int(before) <= int(s_) <= sid + int(after)]
         if rows:
             return "\n".join(f"[{art}:{s}] {t}" for s, t in rows)
     return "no such sentence"
@@ -272,9 +273,9 @@ def sentence(ref):
         db = dbs().get(key)
         if db is None:
             continue
-        r = db.execute("select text from sents where article_id=? and sid=?", (art, int(sid) if sid.isdigit() else sid)).fetchone()
+        r = A.sentence_of(db, art, int(sid)) if sid.isdigit() else None
         if r:
-            return r[0]
+            return r
     return None
 
 
