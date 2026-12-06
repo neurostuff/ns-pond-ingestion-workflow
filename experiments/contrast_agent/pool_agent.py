@@ -121,10 +121,10 @@ def evidence_context(db, article, spans, before=2, after=3):
     return out
 
 
-def run(system, user, tools, handlers, check, args, max_calls):
-    """The agent loop: tool calls until a submit passes check (two fixes at most)."""
+def run(system, user, tools, handlers, check, args, max_calls, fixes=2):
+    """The agent loop: tool calls until a submit passes check (`fixes` fix rounds at most)."""
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-    trace, calls, fixes, last = [], 0, 0, None
+    trace, calls, n_fixes, last = [], 0, 0, None
     for turn in range(max_calls + 6):
         offered = tools if calls < max_calls else [t for t in tools if t["name"] == "submit"]
         r = A.chat(args.url, args.model, msgs, offered, args.max_tokens, args.temperature)
@@ -150,9 +150,9 @@ def run(system, user, tools, handlers, check, args, max_calls):
                     ans = A.parse_label(ans)
                 last = ans if ans is not None else last
                 problems = [bad] if bad and ans is None else check(ans)
-                if not problems or fixes >= 2:
+                if not problems or n_fixes >= fixes:
                     return ans, "submit" if not problems else "submit-with-problems", trace
-                fixes += 1
+                n_fixes += 1
                 out = "Problems; fix them and submit again:\n- " + "\n- ".join(problems)
             else:
                 calls += 1

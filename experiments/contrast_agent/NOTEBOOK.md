@@ -639,6 +639,38 @@ contrast's result as reflecting it) can support a link; `task` and `background` 
 suggestion must be a cognitive process or function, not a finding, region, gene or group difference. The running
 audit started under the old prompt, so its link and suggestion verdicts are re-judged under the new one.
 
+**H26 (result, old evidence rule). About a fifth of atlas contrasts look wrong.** `atlas_audit.py` over 130 atlas
+analyses (66 min): contrast identity wrong in 35 (27%); in the 60 sampled at random, 14 (23%). Scope: 8 recorded
+whole_brain are ROI or small volume (2 of the 60 random). Design: 124 within, 5 interaction, 1 group main effect.
+Links (lenient prompt, before the evidence-kind rule): 131 of 321 supported, 94 weak, 87 unsupported, 9 wrong
+polarity; these are re-judged by `atlas-audit-v2` under the evidence-kind rule. My check of 10 "wrong contrast"
+verdicts against the quotes: about 8 are right. Wrong task 3 (a passive face-viewing paradigm filed as face
+identity matching; persuasive gambling messages as risky decision; naming-to-definition as semantic judgment),
+garbled or empty identity 3 (a positive - negative outcome contrast recorded as all atoms > nothing; a
+correct-trials > baseline contrast with `accuracy:error` on its positive side; unfamiliar > familiar music with
+empty sides), reversed 1 (think/no-think: the paper's table reports suppress > recall), wrong sides 1 (semantic >
+phonemic fluency where the paper reports difficult > easy letter fluency). Two look like overcalls (an old > new
+contrast that matches; a self > baseline whose negative side is arguably the physical judgment). Wrong tasks are
+a large share, which supports doing task identity before contrasts.
+
+**H27 (result). Per-task vocabularies in atlas atoms, and the first move/split proposals.** `atlas_vocab.py run`
+over 13 tasks (28 min): 11 clean, n-back empty (each answer hit the 12,000-token limit: 381 atoms, 452
+identities), go/no-go out of fix rounds (the check did not say an empty negative side is the implicit baseline);
+both rerun with 18,000 tokens, a clearer message and 3 fix rounds. Stroop: 7 types (interference and its inverse,
+incongruent > neutral, facilitation, naming > reading, previous-trial congruency and its inverse); stimulus,
+modality, judgment, articulation and writing system as implementation; mostly-congruent blocks aliased to a
+`proportion` context axis; valence comparisons rejected as "the emotional/affective Stroop". `split` (instances
+= one paper's task): Stroop -> emotional Stroop, 21 papers (15 instances report only valence contrasts and move;
+6 also report congruency types: crossed Stroop x valence designs such as "an affective Stroop task", left for a
+ruling); stop-signal -> go/no-go, 7 papers (nogo > go); recognition -> a new "repetition priming" task, 9 papers
+(repeated vs first presentation); recognition -> autobiographical memory, 3 papers (self > other). The moving
+Stroop instances' titles are emotional Stroop papers ("Neural correlates of the individual emotional Stroop in
+borderline personality disorder", "emotion-modulated Stroop interference", "linguistic cues related to death").
+A bug made 38 emotion-regulation papers point to a "chanting" task: a rejection with empty comparison sides
+matched every context-only analysis; empty sides now match nothing. Applied counts (8 pilot tasks): Stroop 269 of
+564 typed, MID 310 of 766, go/no-go 405 of 696, emotion regulation 387 of 631, recognition 471 of 1,394, theory
+of mind 423 of 1,574, stop-signal 180 of 429.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

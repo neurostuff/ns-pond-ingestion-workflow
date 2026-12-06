@@ -181,7 +181,9 @@ def problems(ans, mat):
             continue
         k = (comp(i["positive"]), comp(i["negative"]))
         if k not in types and k not in rej:
-            p.append(f"identity {i['positive']} > {i['negative']} ({i['papers']} papers) is neither a type nor rejected")
+            p.append(f"identity {i['positive']} > {i['negative']} ({i['papers']} papers) is neither a type nor rejected; "
+                     f"as a type it is {list(k[0])} > {list(k[1]) or '[] (an empty negative side is the implicit baseline)'}, "
+                     "held and implementation atoms aside")
     return p
 
 
@@ -195,7 +197,7 @@ def item(out, task, args):
              P.tool("submit", "Submit the vocabulary.", {"answer": {"type": "object"}}, ["answer"])]
     handlers = {"search_task_papers": lambda a: A.search_task_papers(P.dbs(), "", a.get("task", task), a["query"], a.get("k", 8))}
     ans, finish, trace = P.run(SYSTEM.format(max_calls=args.max_calls), user, tools, handlers, lambda a: problems(a, mat),
-                               args, args.max_calls)
+                               args, args.max_calls, fixes=3)
     return {"task": task, "finish": finish, "vocabulary": ans, "trace": trace}
 
 
@@ -240,8 +242,8 @@ def split(out, tasks, min_papers=3):
         role = {ax["axis"]: ax["role"] for ax in v.get("axes") or [] if isinstance(ax, dict)}
         key = lambda atoms: tuple(sorted(a for a in canon(atoms, al) if role.get(a.split(":")[0]) in ("comparison", "baseline")))
         own = {(key(x.get("positive") or []), key(x.get("negative") or [])) for x in v.get("types") or []}
-        away = {(key(r.get("positive") or []), key(r.get("negative") or [])): r["task"]
-                for r in v.get("rejected") or [] if isinstance(r, dict) and r.get("task")}
+        away = {k: r["task"] for r in v.get("rejected") or [] if isinstance(r, dict) and r.get("task")
+                for k in [(key(r.get("positive") or []), key(r.get("negative") or []))] if k[0]}   # empty sides match nothing
         inst = collections.defaultdict(lambda: {"own": 0, "away": collections.Counter(), "analyses": []})
         for x in identities():
             if t not in (x.get("tasks") or []):
