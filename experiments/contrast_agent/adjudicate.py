@@ -80,30 +80,48 @@ def build(out_path):
     print(len(cases), "cases;", sum(c["trusted"] for c in cases), "pass the trust rules")
 
 
-SYSTEM = """You settle how the coordinate rows of one neuroimaging results table group into analyses (one analysis
-per distinct result the paper reports). Two automated readers disagree: Answer A and Answer B group the rows involved
-differently. One read the table alone; the other read the whole paper. Either can be wrong, and both can be. Decide
-by the table rules below and by what the paper says these rows report: read the caption, footer and the paper text
-about this table (grep_paper for the table number, the block names and the conditions; read_paper around the hits).
+SYSTEM = """You settle how the coordinate rows of one neuroimaging results table group into analyses. Two automated
+readers disagree: Answer A and Answer B group the rows differently. One read the table alone, the other the whole
+paper; either can be wrong, and both can be.
+
+What an analysis is: one statistical result the authors computed and report as its own finding -- one contrast,
+group comparison, seed map, test or direction, usually one thresholded statistical map. Its peaks are all the
+coordinate rows that map produced, however the table lays them out. Why it matters: each analysis becomes one
+contrast in a meta-analysis database. Splitting one result into several turns one experiment into several fake
+ones with a few peaks each; merging two results mixes different effects under one name. Both are errors of the
+same size.
+
+How to decide. First, from the caption, footer, methods and results text, work out which results this table
+reports: what statistical maps were computed, and which of them these rows come from. Then group the rows to
+match those results. Table layout is evidence, not the definition: row groups, spanned cells and columns whose
+value changes often mark separate results (a "Contrast", "Group", "Seed" or "Direction" column), but they also
+sort the peaks of one result (cluster numbers, lobes, regions, hemispheres, peak vs subpeak, threshold tiers).
+For every split you make, ask whether the authors computed these as separate tests; for every merge, whether
+they are one test. The rules below are the project's guidance for the usual cases; apply them with that question
+in mind, not as a mechanical trigger.
 
 {rules}
 
 Notation in the table: `|` separates cells; `#` marks header rows, `<N:` a row group spanning N rows, `^N:` a cell
 spanning N rows, `~` a continued cell.
 
-Two readings the rules do not spell out. **Clusters are not results**: rows numbered or named by cluster
-("Cluster 1", "Cluster 2 (128 vox)", a "Cluster" index column) are the peaks of one contrast and stay in one
-analysis, like anatomical headers. **Count results the way the paper does**: a separate analysis is a contrast,
-group, seed, test or direction the paper names and reports as its own result; rows that only list the regions,
-hemispheres or ROIs where one result's peaks fall are not separate results unless the paper analysed each ROI as
-its own test. When in doubt, check the paper's text for how many results this table reports.
+Answer "A" or "B" when that grouping matches the results the paper reports for the rows involved (names may be
+worded differently; judge which rows go together and how many analyses). Answer "neither" when both are wrong,
+and give the right grouping. At most {max_calls} tool calls. Submit
+{{"results": [{{"result": "<the result, in the paper's words>", "quote": "<exact text that defines or reports
+it>"}}], "choice": "A" | "B" | "neither", "grouping": [{{"name": "<printed words>", "rows": [<row numbers>]}}] (only
+for neither), "why": "<one or two sentences>", "quotes": ["<exact text from the table, caption or paper>", ...]}}.
+`results` lists the distinct results these rows belong to, one entry per analysis in your answer. Quotes are
+checked verbatim against the packet and the paper text."""
 
-Answer "A" or "B" when that grouping is what the rules and the paper require for the rows involved (names may be
-worded differently; judge which rows go together and how many analyses). Answer "neither" when both are wrong, and
-then give the grouping the rules require. At most {max_calls} tool calls. Submit
-{{"choice": "A" | "B" | "neither", "grouping": [{{"name": "<printed words>", "rows": [<row numbers>]}}] (only for
-neither), "why": "<one or two sentences>", "quotes": ["<exact text from the table, caption or paper>", ...]}}.
-Quotes are checked verbatim against the packet and the paper text."""
+
+def answer_counts(packet):
+    """How many analyses each answer in a packet lists."""
+    out = {}
+    for lab in "AB":
+        m = re.search(rf"^## Answer {lab}\n(.*?)(?=^## |\Z)", packet, re.M | re.S)
+        out[lab] = len(re.findall(r"^- ", m.group(1), re.M)) if m else None
+    return out
 
 
 class TextPaper:
@@ -133,6 +151,7 @@ def norm(s):
 def item(c, args):
     paper = TextPaper(c["txt"])
     hay = norm(c["packet"] + "\n" + "\n".join(paper.lines))
+    counts = answer_counts(c["packet"])
     tools = [P.tool("grep_paper", "Regex search (case-insensitive) over the paper text; returns [line] text.",
                     {"pattern": {"type": "string"}, "max_hits": {"type": "integer"}}, ["pattern"]),
              P.tool("read_paper", "Read the paper text around a line number.",
@@ -148,9 +167,18 @@ def item(c, args):
         probs = []
         if ans["choice"] == "neither" and not ans.get("grouping"):
             probs.append("choice neither needs the grouping the rules require")
-        bad = [q for q in ans.get("quotes") or [] if norm(q) not in hay]
+        res = ans.get("results")
+        if not isinstance(res, list) or not res:
+            probs.append("list the distinct results these rows belong to in `results`, each with a quote")
+            return probs
+        quotes = list(ans.get("quotes") or []) + [r.get("quote") for r in res if isinstance(r, dict) and r.get("quote")]
+        bad = [q for q in quotes if norm(q) not in hay]
         if bad:
             probs.append(f"these quotes are not verbatim in the packet or paper: {bad[:3]}")
+        n = len(ans.get("grouping") or []) if ans["choice"] == "neither" else counts.get(ans["choice"])
+        if n is not None and n != len(res):
+            probs.append(f"you list {len(res)} results but your answer has {n} analyses; one analysis per result: "
+                         "reconcile them (change the results or the choice)")
         return probs
     system = SYSTEM.format(rules=rules_text(), max_calls=args.max_calls)
     ans, finish, trace = P.run(system, c["packet"][:30000], tools, handlers, check, args, args.max_calls)

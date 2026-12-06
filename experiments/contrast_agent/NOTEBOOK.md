@@ -423,6 +423,22 @@ paper does, so region, hemisphere and ROI rows of one result stay together unles
 separately); a rerun over the same 88 is queued last. Not yet good enough to be the final adjudicator before
 upload: it beats the rules by 13 cases overall but loses on validation.
 
+**H15b (setup, from James: a less literal prompt).** The first prompt gave the table rules as the definition of
+an analysis, so Qwen fired on every layout cue ("a column whose value changes" made each cluster an analysis),
+and my first fix (a "clusters are not results" exception) only added another rule to apply literally. Rewritten
+instead: the prompt now says what an analysis is (one statistical result the authors computed and report as its
+own finding, usually one thresholded map) and why it matters (a split turns one experiment into several fake
+ones; a merge mixes effects; both errors cost the same); it asks Qwen to work out from the caption, methods and
+results which results the table reports before grouping rows, and it presents layout as evidence that can mark
+separate results (contrast, group, seed, direction columns) or only sort one result's peaks (cluster numbers,
+lobes, regions, hemispheres, peak vs subpeak, threshold tiers), with the table rules as guidance to apply with the
+question "did the authors compute these as separate tests?". The answer must list those results, each with a
+verbatim quote, and the check refuses an answer whose number of analyses differs from the number of results it
+listed. The cluster exception was removed. Smoke test: both cluster cases Qwen had split now come out right, with
+"the 91 numbered clusters are merely the spatially connected components (thresholded blobs) of that one map, not
+91 separate tests". The full 88 are queued (`adjudicate-v3`), to be compared case by case with the first run,
+watching for the opposite error (merging distinct results).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
