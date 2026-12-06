@@ -704,6 +704,24 @@ forbade baseline atoms on a positive side, so 5 deactivation contrasts (fixation
 rejected in 4 tasks; a positive baseline side now makes a `deactivation` type (the inverse of its task > baseline
 type, linked with the opposite polarity), and those 4 tasks are queued again.
 
+**H21 (quote judge on the new links).** `judge_quotes.py` over the 116 links (13 min) classifies each cited
+sentence: 135 claim the construct for this direction, 22 for the comparison only, 33 for another comparison, 82
+topic only, 2 unrelated. Per link, 81 of 116 (70%) have a sentence claiming the construct for this contrast or
+its direction; 21 cite only topic sentences ("describes activity during incongruent trials and associates it
+with cognitive control demands" for incongruent > implicit), 14 only claims about another comparison (a negative
+> positive valence claim about faces cited for a word-valence type). Against the atlas's own links (33%
+supported, H26), judging constructs per contrast type with quotes roughly doubles the support rate, and the
+quote judge still catches overclaims the evidence-kind rule lets through.
+
+**H27 (stability).** The rerun meant only to admit deactivation types rewrote Stroop from scratch: 4 types,
+where the run before had 7; the previous-trial congruency pair (the congruency sequence effect) was rejected as
+"a context axis, not a trial-level comparison", and naming > reading as implementation. Temperature 1.0 makes
+single runs disagree, and the earlier file was overwritten. Now each task gets 3 independent runs
+(`vocab-<task>.r<k>.json`, all kept) and `consensus` merges them: the majority role per axis, aliases, types and
+rejections kept when 2 of 3 runs agree (types matched by comparison atoms under the merged roles and aliases),
+inverses recomputed, the same checks run on the merged vocabulary, and the share of types present in every run
+reported as the stage's stability gate. The current single runs are run 0; runs 1 and 2 are queued first.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

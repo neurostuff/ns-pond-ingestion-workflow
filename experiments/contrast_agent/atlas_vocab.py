@@ -207,6 +207,58 @@ def item(out, task, args):
     return {"task": task, "finish": finish, "vocabulary": ans, "trace": trace}
 
 
+def consensus(out, tasks, runs):
+    """Merge a task's independent runs: majority role per axis, aliases and types and rejections kept when most
+    runs agree (types matched by their comparison atoms under the merged roles and aliases), inverses recomputed.
+    Writes vocab-<task>.json and reports how stable the types were."""
+    need = runs // 2 + 1
+    for task in tasks:
+        vs = [json.loads(f.read_text())["vocabulary"] for f in sorted(out.glob(f"vocab-{task}.r*.json"))]
+        vs = [v for v in vs if isinstance(v, dict) and v.get("types")]
+        if not vs:
+            print(task, "no usable runs"); continue
+        roles, values = collections.defaultdict(collections.Counter), collections.defaultdict(set)
+        for v in vs:
+            for ax in v.get("axes") or []:
+                if isinstance(ax, dict) and ax.get("role") in ROLES:
+                    roles[ax["axis"]][ax["role"]] += 1; values[ax["axis"]] |= set(ax.get("values") or [])
+        role = {a: c.most_common(1)[0][0] for a, c in roles.items()}
+        al_votes = collections.Counter((a, b) for v in vs for a, b in (v.get("aliases") or {}).items())
+        al = {a: b for (a, b), n in al_votes.items() if n >= min(need, len(vs))}
+        key = lambda atoms: tuple(sorted(a for a in canon(atoms, al) if role.get(a.split(":")[0]) in ("comparison", "baseline")))
+        tv, first = collections.Counter(), {}
+        for v in vs:
+            seen = set()
+            for t in v.get("types") or []:
+                k = (key(t.get("positive") or []), key(t.get("negative") or []))
+                if k[0] and k not in seen:
+                    seen.add(k); tv[k] += 1; first.setdefault(k, t)
+        rv, rfirst = collections.Counter(), {}
+        for v in vs:
+            for r in v.get("rejected") or []:
+                if isinstance(r, dict):
+                    k = (key(r.get("positive") or []), key(r.get("negative") or []))
+                    rv[k] += 1; rfirst.setdefault(k, r)
+        keep = [k for k, n in tv.items() if n >= min(need, len(vs))]
+        types = []
+        for k in keep:
+            t = dict(first[k]); t["positive"], t["negative"] = list(k[0]), list(k[1]); t["runs"] = tv[k]
+            types.append(t)
+        ids = {(tuple(t["positive"]), tuple(t["negative"])): t["id"] for t in types}
+        for t in types:
+            t["inverse"] = ids.get((tuple(t["negative"]), tuple(t["positive"])))
+        rejected = [dict(rfirst[k], runs=n) for k, n in rv.items() if n >= min(need, len(vs)) and k not in set(keep)]
+        merged = {"axes": [{"axis": a, "role": role[a], "values": sorted(values[a])} for a in role], "aliases": al,
+                  "types": types, "rejected": rejected, "notes": f"consensus of {len(vs)} runs"}
+        mat = json.loads((out / f"material-{task}.json").read_text())
+        probs = problems(merged, mat)
+        (out / f"vocab-{task}.json").write_text(json.dumps({"task": task, "finish": "consensus", "runs": len(vs),
+                                                             "problems": probs, "vocabulary": merged}, indent=1, ensure_ascii=False))
+        all_runs = sum(1 for k in keep if tv[k] == len(vs))
+        print(f"{task}: {len(vs)} runs, {len(tv)} distinct types, {len(keep)} kept ({all_runs} in every run), "
+              f"{len(rejected)} rejected, {len(probs)} problems")
+
+
 def apply(out, tasks):
     ids = identities()
     for task in tasks:
@@ -283,20 +335,24 @@ def split(out, tasks, min_papers=3):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["build", "run", "apply", "split"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
+    ap.add_argument("mode", choices=["build", "run", "consensus", "apply", "split"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
     ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
     ap.add_argument("--max-tokens", type=int, default=12000); ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--max-calls", type=int, default=6)
     ap.add_argument("--max-chars", type=int, default=60000, help="packet size; keep prompt + max-tokens under the context")
+    ap.add_argument("--runs", type=int, default=3, help="independent runs per task, merged by consensus")
     args = ap.parse_args()
     out = Path(args.out)
     if args.mode == "build":
         build(out, args.tasks)
-    elif args.mode == "run":
+    elif args.mode == "run":     # independent runs, kept as vocab-<task>.r<k>.json; `consensus` merges them
+        jobs = [(t, k) for t in args.tasks for k in range(args.runs) if not (out / f"vocab-{t}.r{k}.json").exists()]
         with ThreadPoolExecutor(args.workers) as pool:
-            for r in pool.map(lambda t: item(out, t, args), args.tasks):
-                (out / f"vocab-{r['task']}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
-                print(r["task"], r["finish"], len((r["vocabulary"] or {}).get("types") or []), "types", flush=True)
+            for (t, k), r in zip(jobs, pool.map(lambda j: item(out, j[0], args), jobs)):
+                (out / f"vocab-{t}.r{k}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+                print(t, k, r["finish"], len((r["vocabulary"] or {}).get("types") or []), "types", flush=True)
+    elif args.mode == "consensus":
+        consensus(out, args.tasks, args.runs)
     elif args.mode == "split":
         split(out, args.tasks)
     else:
