@@ -214,8 +214,14 @@ describes it). Then choose constructs (construct_lookup): every Cognitive Atlas 
 - Prefer the most specific node the evidence supports; at most 4 constructs.
 - If no sentence claims a construct, submit no constructs and say why.
 - `direction_specific`: true when the evidence is about this direction (A > B) and would not hold for B > A.
+- `polarity`: `engages` when the target engages the construct beyond the comparison (3-back > 1-back: working
+  memory); `decreases_with` when the comparison is the condition that demands the construct and this contrast
+  maps activity that falls as that demand rises (1-back > 3-back: "reduced activation to memory load"; task-
+  related deactivation). A low-demand > high-demand contrast is `decreases_with`, never `engages`, for the
+  construct the high-demand condition loads.
 At most {max_calls} tool calls. Then submit:
-{{"constructs": [{{"construct": "ca:...", "evidence": ["article:sid"], "direction_specific": true, "why": "..."}}],
+{{"constructs": [{{"construct": "ca:...", "evidence": ["article:sid"], "direction_specific": true,
+   "polarity": "engages|decreases_with", "why": "..."}}],
   "no_construct_reason": null}}"""
 
 
@@ -320,6 +326,8 @@ def construct_item(task, ty, members, inverse_canonical, args):
         for c in cs:
             if c.get("construct") not in NODES:
                 p.append(f"{c.get('construct')!r} is not a construct id (construct_lookup gives them: 'ca:<Cognitive Atlas concept>' or 'c:<atlas node>')")
+            if c.get("polarity") not in ("engages", "decreases_with"):
+                p.append(f"{c.get('construct')}: polarity must be engages or decreases_with")
             ev = c.get("evidence") or []
             if not ev:
                 p.append(f"{c.get('construct')}: cite at least one sentence id")
@@ -342,15 +350,20 @@ construct. That can be right (a symmetric comparison such as left > right vs rig
 names the shared process, or a construct each direction's papers claim for that direction) but it often is not:
 the construct of A > B is what A engages beyond B, and B > A is a different claim. For each shared construct,
 read both directions' evidence and decide: keep_both, keep_a, keep_b or drop_both, with a one-sentence reason.
-Keep a direction only if its own cited sentences claim the construct for that direction. Submit:
-{{"verdicts": [{{"construct": "c:...", "decision": "keep_both|keep_a|keep_b|drop_both", "why": "..."}}]}}"""
+Keep a direction only if its own cited sentences claim the construct for that direction. Each link has a polarity:
+`engages` (the target engages the construct beyond the comparison) or `decreases_with` (activity that falls as the
+construct's demand rises). Both directions may keep a construct with the same polarity only for a symmetric
+comparison (left > right and right > left: lateralized motor control); otherwise keep_both means one direction
+`engages` and the other `decreases_with`, and you give each direction's polarity. Submit:
+{{"verdicts": [{{"construct": "c:...", "decision": "keep_both|keep_a|keep_b|drop_both",
+   "polarity_a": "engages|decreases_with|null", "polarity_b": "engages|decreases_with|null", "why": "..."}}]}}"""
 
 
 def inverse_item(a, b, shared, args):
     def block(x, tag):
         cs = [c for c in x["answer"].get("constructs") or [] if c["construct"] in shared]
         return f"{tag}: {x['canonical']} ({x['n_papers']} papers)\n" + "\n".join(
-            f"  {c['construct']}: " + " | ".join(f"[{r}] {q[:300]}" for r, q in c.get("quotes", {}).items()) for c in cs)
+            f"  {c['construct']} ({c.get('polarity') or 'polarity not given'}): " + " | ".join(f"[{r}] {q[:300]}" for r, q in c.get("quotes", {}).items()) for c in cs)
     user = block(a, "A") + "\n\n" + block(b, "B") + f"\n\nShared constructs: {', '.join(shared)}"
     tools = [tool("submit", "Submit the verdicts.", {"answer": {"type": "object"}}, ["answer"])]
 

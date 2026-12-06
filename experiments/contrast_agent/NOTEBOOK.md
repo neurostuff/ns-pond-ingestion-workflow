@@ -181,6 +181,19 @@ postpartum group comparison the record's name lacks, and an "increase" record ma
 one-case smoke test (go > no-go, 13 of 13 points) came back `same` with the paper's sentence. Queued after the
 adjudicator; I spot-check 20 of its verdicts against the papers.
 
+**H21. Construct links with quotes, and a contrast and its inverse.** `pool_agent.py constructs` over the 89
+pooled types of the 8 pilot tasks (27 min): 82 types got 125 construct links, 7 none. The inverse check found 4
+pairs sharing a construct: stop-signal failure > success kept error detection on the failure side only, and
+recognition correct > error kept memory retrieval on the correct side (both right). For both n-back pairs (1 > 3
+and 3 > 1, 1 > 2 and 2 > 1) Qwen kept working memory on both directions; the 1 > 3 quote says the contrast
+"assessed areas of reduced activation to memory load". That claim is about working memory, but the inverse
+polarity: pooled with 3 > 1 it would mix activation with deactivation. My hand check of 12 random links: 8
+right, 2 partial (a methylphenidate effect cited for stop failure; a hippocampal repetition-suppression result
+cited for MID gain > neutral), 2 wrong (stop success > failure given error detection, a failure-side process).
+Change: every construct link now carries a polarity, `engages` or `decreases_with`; a contrast and its inverse
+share a construct with one polarity only for a symmetric comparison (left > right). Constructs and the inverse
+check are queued again under the new rule (`runs/pool-pilot-v2`), then the quote judge over v2.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
