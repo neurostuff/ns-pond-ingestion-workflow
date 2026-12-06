@@ -616,6 +616,16 @@ whose comparison fits another task's vocabulary (or is rejected toward it) rathe
 run now covers the conflict family too (emotional Stroop 98 atlas analyses, flanker 211, Simon 98, generic
 interference 206, MSIT 87) next to the 8 pilot tasks, so contrasts can be compared across those tasks.
 
+**Order (James corrected me).** Not "normalize the analyses first": (1) text-based matching assigns tasks (the
+atlas's current assignment stays the start); (2) each task's contrasts are found from its own analyses (the
+per-task vocabulary); (3) an audit moves analyses between tasks by the contrasts they report, or splits them off:
+if a number of papers in the Stroop task report a valence contrast, those papers and that contrast support an
+emotional Stroop task of their own. `atlas_vocab.py retask` (per analysis) is replaced by `split`, which works on
+task instances (one paper's task as the record lists it): an instance whose analyses report a comparison the
+vocabulary rejected toward another task, or `new: <name>`, points there; it is proposed to move when that is all
+it reports, or marked `mixed` when it also reports the task's own types (a paper may run both tasks); a move or
+split is proposed when 3+ papers support it, with the papers and contrasts listed for review.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

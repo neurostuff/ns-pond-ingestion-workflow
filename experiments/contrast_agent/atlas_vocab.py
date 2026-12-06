@@ -3,6 +3,11 @@
     python -I atlas_vocab.py build OUT_DIR TASK [TASK ...]     # per-task material from the atlas build (CPU)
     python -I atlas_vocab.py run OUT_DIR TASK [TASK ...] --model M --url U
     python -I atlas_vocab.py apply OUT_DIR TASK [TASK ...]     # assign every atlas analysis of the task to a type (CPU)
+    python -I atlas_vocab.py split OUT_DIR TASK [TASK ...]     # move or split task instances by their contrasts (CPU)
+
+Order: tasks come from text matching (the atlas's current assignment), each task's vocabulary is built from its own
+analyses, and the audit (`split`) then proposes moving task instances whose contrasts belong to another task, or
+splitting them off into a new one, when enough papers report those contrasts.
 
 A record lists each task's conditions; an analysis combines conditions with signs (its effect cells); the atlas
 maps the cells to atoms (`axis:value`) on a positive and a negative side, with held atoms (what the comparison is
@@ -218,43 +223,59 @@ def apply(out, tasks):
         print(task, dict(c), "| types used:", len({r["type"] for r in rows if r["type"]}), "of", len(types))
 
 
-def retask(out, tasks):
-    """Analyses whose comparison fits another task's vocabulary better than their own (the task follows from what
-    the analysis compares): untyped in their own task but a type of another, or rejected naming another task."""
+def split(out, tasks, min_papers=3):
+    """Proposals to move task instances, or split them off into a task of their own, from the contrasts they report.
+
+    Tasks come first from text matching (the atlas's current assignment); each task's vocabulary is built from its
+    own analyses; then a task instance (one paper's task, as the record lists it) whose analyses report a comparison
+    the vocabulary rejected toward another task (or `new: <name>`) points there. Instances reporting only such
+    comparisons are proposed to move; instances that also report the task's own types are `mixed` (a paper may run
+    both tasks, or one design analysed both ways) and left for review. A proposal needs `min_papers` papers."""
     vocab = {t: json.loads((out / f"vocab-{t}.json").read_text())["vocabulary"] or {} for t in tasks
              if (out / f"vocab-{t}.json").exists()}
-    keyfn = {}
+    arts = art_map()
+    props = collections.defaultdict(lambda: {"papers": set(), "move": [], "mixed": [], "contrasts": collections.Counter()})
     for t, v in vocab.items():
         al = v.get("aliases") or {}
         role = {ax["axis"]: ax["role"] for ax in v.get("axes") or [] if isinstance(ax, dict)}
-        keyfn[t] = (lambda al, role: lambda atoms: tuple(sorted(a for a in canon(atoms, al)
-                                                                if role.get(a.split(":")[0]) in ("comparison", "baseline"))))(al, role)
-    typed = {t: {(keyfn[t](x.get("positive") or []), keyfn[t](x.get("negative") or [])): x["id"] for x in v.get("types") or []}
-             for t, v in vocab.items()}
-    named = {t: {(keyfn[t](r.get("positive") or []), keyfn[t](r.get("negative") or [])): r.get("task")
-                 for r in v.get("rejected") or [] if isinstance(r, dict) and r.get("task")} for t, v in vocab.items()}
-    moves, ex = collections.Counter(), collections.defaultdict(list)
-    for x in identities():
-        idn = x.get("identity") or {}
-        for t in [t for t in (x.get("tasks") or []) if t in vocab]:
-            own = (keyfn[t](idn.get("positive") or []), keyfn[t](idn.get("negative") or []))
-            if own in typed[t] or not (own[0] or own[1]):
+        key = lambda atoms: tuple(sorted(a for a in canon(atoms, al) if role.get(a.split(":")[0]) in ("comparison", "baseline")))
+        own = {(key(x.get("positive") or []), key(x.get("negative") or [])) for x in v.get("types") or []}
+        away = {(key(r.get("positive") or []), key(r.get("negative") or [])): r["task"]
+                for r in v.get("rejected") or [] if isinstance(r, dict) and r.get("task")}
+        inst = collections.defaultdict(lambda: {"own": 0, "away": collections.Counter(), "analyses": []})
+        for x in identities():
+            if t not in (x.get("tasks") or []):
                 continue
-            dest = named[t].get(own) or next((u for u in vocab if u != t and (
-                keyfn[u](idn.get("positive") or []), keyfn[u](idn.get("negative") or [])) in typed[u]), None)
-            if dest:
-                moves[(t, dest)] += 1
-                if len(ex[(t, dest)]) < 5:
-                    ex[(t, dest)].append((x["neurostore_analysis"], x.get("record_name"), idn.get("positive"), idn.get("negative")))
-    rows = [{"from": a, "to": b, "analyses": n, "examples": ex[(a, b)]} for (a, b), n in moves.most_common()]
-    (out / "retask.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
-    for r in rows[:20]:
-        print(f"{r['analyses']:4d} {r['from']} -> {r['to']}  e.g. {r['examples'][:2]}")
+            idn = x.get("identity") or {}
+            k = (key(idn.get("positive") or []), key(idn.get("negative") or []))
+            rec = P.record_of(arts.get(x["paper"])) if arts.get(x["paper"]) else None
+            ra = next((a for a in (rec or {}).get("analyses") or [] if a["local_id"] == x["record_analysis"]), {})
+            rt = ",".join(sorted(ra.get("tasks") or [])) or "?"
+            i_ = inst[(x["paper"], rt)]
+            i_["analyses"].append(x["neurostore_analysis"])
+            if k in own:
+                i_["own"] += 1
+            elif k in away:
+                i_["away"][away[k]] += 1
+                props[(t, away[k])]["contrasts"][f"{' + '.join(k[0])} > {' + '.join(k[1]) or '-'}"] += 1
+        for (paper, rt), i_ in inst.items():
+            for dest, n in i_["away"].items():
+                pr = props[(t, dest)]
+                pr["papers"].add(paper)
+                (pr["mixed"] if i_["own"] else pr["move"]).append({"paper": paper, "record_task": rt, "away": n,
+                                                                    "own": i_["own"], "analyses": i_["analyses"]})
+    rows = [{"from": a, "to": b, "papers": len(p_["papers"]), "move": p_["move"], "mixed": p_["mixed"],
+             "contrasts": p_["contrasts"].most_common(6), "proposed": len(p_["papers"]) >= min_papers}
+            for (a, b), p_ in sorted(props.items(), key=lambda kv: -len(kv[1]["papers"]))]
+    (out / "split.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    for r in rows:
+        print(f"{'PROPOSE' if r['proposed'] else 'below  '} {r['from']} -> {r['to']}: {r['papers']} papers "
+              f"({len(r['move'])} instances move, {len(r['mixed'])} mixed) via {r['contrasts'][:3]}")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["build", "run", "apply", "retask"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
+    ap.add_argument("mode", choices=["build", "run", "apply", "split"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
     ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
     ap.add_argument("--max-tokens", type=int, default=12000); ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--max-calls", type=int, default=6)
@@ -267,8 +288,8 @@ def main():
             for r in pool.map(lambda t: item(out, t, args), args.tasks):
                 (out / f"vocab-{r['task']}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
                 print(r["task"], r["finish"], len((r["vocabulary"] or {}).get("types") or []), "types", flush=True)
-    elif args.mode == "retask":
-        retask(out, args.tasks)
+    elif args.mode == "split":
+        split(out, args.tasks)
     else:
         apply(out, args.tasks)
 
