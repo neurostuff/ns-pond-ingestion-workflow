@@ -157,16 +157,16 @@ def fts_terms(query):
 
 def show(rows, k):
     out, per = [], {}
-    for aid, text, title, year in rows or []:  # at most two sentences per paper; skip table rows
+    for aid, sid, text, title, year in rows or []:  # at most two sentences per paper; skip table rows
         if text.count("\t") >= 4 or text.count("|") >= 4:
             continue
         if per.get(aid, 0) < 2:
             per[aid] = per.get(aid, 0) + 1
-            out.append(f"- {text[:350]}  [{(title or '')[:80]}, {year or ''}]")
+            out.append(f"- [{aid}:{sid}] {text[:350]}  [{(title or '')[:80]}, {year or ''}]")
     return out[:k]
 
 
-SQL = ("select s.article_id, s.text, d.title, d.year from sents s join docs d using(article_id) "
+SQL = ("select s.article_id, s.sid, s.text, d.title, d.year from sents s join docs d using(article_id) "
        "where sents match ? and s.article_id != ? {extra} order by rank limit ?")
 
 
@@ -246,15 +246,31 @@ LOCAL = json.loads((ROUND4 / "local_axes.json").read_text())
 
 
 def axis_values(query):
+    """A vocabulary axis's values, or the vocabulary and local axes whose name, values or definition share words
+    with the query, best first: the model asks with the dimension's words, not the axis name."""
     q = query.strip().lower()
     q = ALIASES.get(q, q)
     if q in AXES:
         a = AXES[q]
         kind = "open" if a.get("open") else "closed"
         return f"{q} ({kind}): {', '.join(a.get('values') or []) or 'any well-formed value'}"
-    hits = [f"local {name}: {', '.join(list(v.get('values', {}))[:10])} (tasks: {', '.join(list(v.get('tasks', {}))[:3])})"
-            for name, v in LOCAL.items() if q in name or q in " ".join(v.get("values", {}))]
-    return "\n".join(hits[:10]) or f"no vocabulary or local axis matches {query!r}"
+    words = {w for w in re.findall(r"[a-z0-9]+", q.replace("_", " ")) if len(w) > 2}
+    scored = []
+    for name, a in AXES.items():
+        text = " ".join([name.replace("_", " "), " ".join(a.get("values") or []), a.get("definition", "")]).lower()
+        n = sum(w in text for w in words)
+        if n:
+            kind = "open" if a.get("open") else "closed"
+            scored.append((-n, 0, f"vocabulary {name} ({kind}): {', '.join(a.get('values') or []) or 'any value'}"
+                                  + (f" -- {a['definition'][:120]}" if a.get("definition") else "")))
+    for name, v in LOCAL.items():
+        text = (name.replace("_", " ") + " " + " ".join(v.get("values", {}))).lower()
+        n = sum(w in text for w in words)
+        if n:
+            scored.append((-n, 1, f"local {name}: {', '.join(list(v.get('values', {}))[:10])} "
+                                  f"(tasks: {', '.join(list(v.get('tasks', {}))[:3])})"))
+    hits = [x[2] for x in sorted(scored)[:10]]
+    return "\n".join(hits) or f"no vocabulary or local axis shares a word with {query!r}"
 
 
 def check(label, item):

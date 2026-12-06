@@ -95,6 +95,7 @@ def main():
                     t['canonical'] += x['canonical'] == gi['canonical']
                     t['task'] += x['task'] == gi['task']
                     row[name] = x['canonical']
+                    row[name + '_manipulated'] = sorted(x['manipulated'] or [])
                 fr.write(json.dumps(row, ensure_ascii=False) + '\n')
     summary = {name: {k: (f"{t[k]}/{t['analyses']} ({100 * t[k] / max(t['analyses'], 1):.1f}%)" if k != 'analyses' else t[k])
                       for k in ('analyses', 'task', 'key', 'manipulated', 'canonical', 'missing')}
