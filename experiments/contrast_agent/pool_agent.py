@@ -73,6 +73,26 @@ def tool(name, description, props, required):
             "parameters": {"type": "object", "properties": props, "required": required}}
 
 
+RAN_OUT = ("You used your whole token budget thinking and wrote nothing. Do not deliberate again: "
+           "call submit now with your best answer; the check will tell you what to fix.")
+
+
+def json_error(raw):
+    """Where a submitted JSON string breaks, so the model can fix it (None if it parses)."""
+    text = re.sub(r"<think>.*?</think>", "", raw, flags=re.S)
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        return "answer is not a JSON object"
+    try:
+        json.loads(m.group(0))
+        return None
+    except json.JSONDecodeError as e:
+        j = m.group(0)
+        return (f"answer is not valid JSON ({e.msg} at char {e.pos} of {len(j)}): "
+                f"...{j[max(0, e.pos - 120):e.pos]}<<HERE>>{j[e.pos:e.pos + 60]}... "
+                "Escape quotes inside strings, and submit the whole answer again.")
+
+
 def run(system, user, tools, handlers, check, args, max_calls):
     """The agent loop: tool calls until a submit passes check (two fixes at most)."""
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
@@ -90,16 +110,18 @@ def run(system, user, tools, handlers, check, args, max_calls):
         if not found:
             ans = A.parse_label(m.get("content"))
             if ans is None:
-                msgs.append({"role": "user", "content": "Call a tool, or call submit."})
+                ran_out = r["choices"][0].get("finish_reason") == "length"
+                msgs.append({"role": "user", "content": RAN_OUT if ran_out else "Call a tool, or call submit."})
                 continue
             found = [("submit", {"answer": ans}, None)]
         for name, a, tcid in found:
             if name == "submit":
                 ans = a.get("answer", a)
+                bad = json_error(ans) if isinstance(ans, str) else None
                 if isinstance(ans, str):
                     ans = A.parse_label(ans)
-                last = ans
-                problems = check(ans)
+                last = ans if ans is not None else last
+                problems = [bad] if bad and ans is None else check(ans)
                 if not problems or fixes >= 2:
                     return ans, "submit" if not problems else "submit-with-problems", trace
                 fixes += 1

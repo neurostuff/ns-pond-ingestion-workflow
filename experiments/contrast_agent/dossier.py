@@ -78,10 +78,17 @@ Submit:
 CONNECT_SYSTEM = """Two contrast types from different neuroimaging tasks may make the same comparison, an
 analogous one, or an unrelated one that shares words. Decide from the literature: search_literature and
 search_task_papers for papers that run both tasks or relate their contrasts, and read the types' definitions
-and claims. Relations: `same` (the same conditions compared, the same process isolated: incongruent > congruent
-in two conflict tasks), `analogous` (different conditions isolating a related process: nogo > go and stop > go),
-`unrelated`. At most {max_calls} tool calls. Submit:
-{{"relation": "same|analogous|unrelated", "shared_process": "... or null", "why": "...", "refs": ["article:sid"]}}"""
+and claims. Relations:
+- `same`: the same conditions compared, the same process isolated (incongruent > congruent in two conflict tasks).
+- `analogous`: different conditions, but both are a high-demand > low-demand comparison of one named process
+  (nogo > go and stop > go: response inhibition). Name that process in shared_process.
+- `baseline_only`: both compare a task condition with a baseline (rest, fixation, implicit); they share only
+  general task activation, not a specific process.
+- `unrelated`: they share words or valence but not a process.
+evidence is `direct` when a paper you cite runs both tasks or relates the two contrasts, `inferred` when you
+judged only from the definitions and each task's own papers. At most {max_calls} tool calls. Submit:
+{{"relation": "same|analogous|baseline_only|unrelated", "shared_process": "... or null",
+"evidence": "direct|inferred", "why": "...", "refs": ["article:sid"]}}"""
 
 
 def submit_tool():
@@ -157,13 +164,10 @@ BASELINE = re.compile(r"implicit|baseline|rest|fixation|low.?level|control|passi
 GROUP = re.compile(r"^\s*group difference in \[(.+)\]\s*$", re.I)
 
 
-GROUP_X = re.compile(r"^\s*group\s*x\s*\(?(.+?)\)?\s*$", re.I)
-
-
 def split_canonical(c):
-    """(is_group, axis, a, b) of `axis: a > b`, `group difference in [axis: a > b]` or `group x axis: a > b`;
+    """(is_group, axis, a, b) of `axis: a > b` or `group difference in [axis: a > b]`;
     qualifiers joined by `;` (`phase: outcome; incentive: gain > none`) are allowed. None if none of these."""
-    g = GROUP.match(c or "") or GROUP_X.match(c or "")
+    g = GROUP.match(c or "")
     parts = [q for q in (g.group(1) if g else (c or "")).split(";") if ">" in q]
     m = re.match(r"^\s*([\w ]+?)\s*:\s*(.+?)\s*>\s*(.+?)\s*$", parts[0]) if len(parts) == 1 else None
     return (bool(g), m.group(1), m.group(2), m.group(3)) if m else None
@@ -185,6 +189,9 @@ def canonical_problems(t, ids):
                 f"or `group difference in [axis: a > b]`"]
     grp, _, a, b = x
     p = [f"{tid}: canonical {c!r} compares {a!r} with itself"] if a.strip().lower() == b.strip().lower() else []
+    if grp and re.search(r"\bgroup\b|\bx group\b|\bon \w+:", GROUP.match(c).group(1), re.I):
+        p.append(f"{tid}: inside `group difference in [...]` write only the within-subject comparison "
+                 f"(`group difference in [axis: a > b]`); the groups are not named there")
     sigs = [ids[m] for m in t.get("members") or [] if m in ids]
     if sigs and all(GROUP.match(s_) for s_ in sigs) and not grp:
         p.append(f"{tid}: its members are group interactions; write the canonical as `group difference in [{c}]`")
@@ -265,6 +272,21 @@ pairs that only share words. Submit {"pairs": [{"a": "type id from task A", "b":
 "guess": "same|analogous", "why": "one line"}]} (an empty list is fine)."""
 
 
+def drop_inverse_pairs(pairs):
+    """Keep one of each link and its inverse (a>b ~ c>d implies b>a ~ d>c): the inverse link is not checked again."""
+    keep, seen = [], set()
+    for a, b, why in pairs:
+        k = ((a["task"], a["id"]), (b["task"], b["id"]))
+        inv = ((a["task"], a.get("inverse")), (b["task"], b.get("inverse")))
+        if k in seen:
+            continue
+        seen.add(k)
+        if a.get("inverse") and b.get("inverse"):
+            seen.add(inv)
+        keep.append((a, b, why))
+    return keep
+
+
 def propose_item(ta, tb, types, args):
     """Qwen names candidate links between two tasks' vocabularies (no tools); the connect step checks each."""
     block = lambda t: "\n".join(f"- {x['id']} | {x['canonical']} | {(x.get('definition') or '')[:200]}"
@@ -295,8 +317,14 @@ def connect_item(a, b, why, args):
                 "read_paper": lambda x: P.read_any(x["ref"], x.get("before", 1), x.get("after", 4))}
 
     def check(ans):
-        if not isinstance(ans, dict) or ans.get("relation") not in ("same", "analogous", "unrelated"):
-            return ["relation must be same, analogous or unrelated"]
+        if not isinstance(ans, dict) or ans.get("relation") not in ("same", "analogous", "baseline_only", "unrelated"):
+            return ["relation must be same, analogous, baseline_only or unrelated"]
+        if ans.get("evidence") not in ("direct", "inferred"):
+            return ["evidence must be direct or inferred"]
+        if ans["relation"] in ("same", "analogous") and not ans.get("shared_process"):
+            return [f"name the shared process of a `{ans['relation']}` link in shared_process"]
+        if ans["evidence"] == "direct" and not ans.get("refs"):
+            return ["`direct` evidence needs the refs of the paper that relates the two"]
         if ans["relation"] == "same" and is_group_type(a) != is_group_type(b):
             return ["one type is a between-group interaction and the other a within-subject contrast: they cannot be "
                     "`same` (at most `analogous`)"]
@@ -336,7 +364,7 @@ def render_md(out):
         md = ["# Links between tasks' contrast types (checked by Qwen3.8)", ""]
         for r in sorted(rows, key=lambda r: (r.get("answer") or {}).get("relation") or "z"):
             a = r.get("answer") or {}
-            md.append(f"- **{a.get('relation')}**: {r['a']} <-> {r['b']} ({r['why']}). {a.get('shared_process') or ''} "
+            md.append(f"- **{a.get('relation')}** ({a.get('evidence')}): {r['a']} <-> {r['b']} ({r['why']}). {a.get('shared_process') or ''} "
                       f"{a.get('why') or ''} Refs {', '.join(a.get('refs') or [])}")
         (out / "connections.md").write_text("\n".join(md))
 
@@ -388,6 +416,7 @@ def main():
                     ka, kb = (r["a"], q["a"]), (r["b"], q["b"])
                     if ka in by and kb in by and (*ka, *kb) not in have:
                         pairs.append((by[ka], by[kb], f"proposed by Qwen as {q.get('guess')}: {q.get('why')}"))
+        pairs = drop_inverse_pairs(pairs)
         print(len(pairs), "candidate links", flush=True)
         with open(out / "connections.jsonl", "w") as f, ThreadPoolExecutor(args.workers) as pool:
             for r in pool.map(lambda p: connect_item(*p, args), pairs):
