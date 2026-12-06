@@ -306,6 +306,17 @@ belongs in the design normalizer (read the cells' shape: crossed, held, group-on
 pooling keeps these as separate units: `group difference in [a > b]`, `group difference at [a]`,
 `group difference`, and within-subject factors as ordinary axes (`drug: active > placebo`).
 
+**Method (from James, 2026-12-06): verify the record against the main text.** A judge must say what the paper
+did, using the record only to find the place. `pool_agent.evidence_context` locates each of the record's
+evidence spans in the paper's indexed sentences (by the span's character offset, checked against its words, else
+by its words), and returns the sentences around it with their ids; spans found in neither are table cells and
+are shown as table text. On the 60 group-judge cases, 45 of 51 name spans landed on the right sentence by offset;
+the misses were table cells. The group judge now gets the record (labelled as an extraction that can be wrong)
+plus these passages, and its prompt tells it to start there and then read the methods that define the
+participants and the design, and the results sentence or table for the analysis. Example: the bipolar
+`SA vs. PC` case comes with its table rows, whose last column reports `PC>SA`, the opposite of the record's
+name order.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

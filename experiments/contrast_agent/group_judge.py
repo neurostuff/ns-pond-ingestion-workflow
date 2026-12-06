@@ -22,8 +22,11 @@ C = "/data/alejandro/projects/ns-pond/catalog"
 V = lambda x: (x.get("value") if isinstance(x, dict) else x)
 DESIGNS = ("interaction", "group_at_condition", "group_main", "within_subject", "not_group", "unclear")
 
-SYSTEM = """An extraction pipeline labelled one neuroimaging analysis a group x condition contrast. Read the paper
-(grep_paper, read_paper) and say what the analysis really compares. design:
+SYSTEM = """An extraction pipeline labelled one neuroimaging analysis a group x condition contrast. Verify what
+the paper really did from its main text, not from the record: start at the evidence passages you are given, then
+read (grep_paper, read_paper) the methods that define the participants and the design (who is in each group;
+whether the factor varied between participants or within the same participants) and the results sentence or table
+that reports this analysis. Say what the analysis really compares. design:
 - `interaction`: a between-group difference in a within-subject contrast ((A > B) in patients vs controls);
 - `group_at_condition`: groups compared within one condition or one condition vs baseline (patients > controls
   during incongruent trials), not in a difference between conditions;
@@ -56,8 +59,10 @@ def stratum(x):
 
 
 def spans(x):
+    """The evidence spans of a record field: text and character offset in the paper."""
     ev = (x or {}).get("evidence") or {} if isinstance(x, dict) else {}
-    return [s.get("text", "")[:400] for st in ev.get("sets") or [] for s in st.get("spans") or []][:3]
+    return [{"text": s.get("text", "")[:400], "start": s.get("start_char")}
+            for st in ev.get("sets") or [] for s in st.get("spans") or []][:3]
 
 
 def build(shapes, out, per=10, seed=20261206):
@@ -94,8 +99,13 @@ norm = lambda s: re.sub(r"\s+", " ", str(s or "")).strip().lower()
 
 def item(c, args):
     paper = A.Paper(P.dbs()["records"], c["article"])
-    user = json.dumps({k: c[k] for k in ("canonical", "name", "name_evidence", "definition", "definition_evidence",
-                                         "cells", "record_groups", "analysis_groups")}, ensure_ascii=False)[:20000]
+    ev = c["name_evidence"] + c["definition_evidence"] + [e for x in c["cells"] for e in x.get("evidence") or []]
+    record = {k: c[k] for k in ("canonical", "name", "definition", "cells", "record_groups", "analysis_groups")}
+    for x in record["cells"]:
+        x.pop("evidence", None)
+    user = ("The record (an automated extraction; it can be wrong):\n" + json.dumps(record, ensure_ascii=False)[:9000]
+            + "\n\nWhere the record's evidence sits in the paper (sentence ids in brackets):\n\n"
+            + "\n\n".join(P.evidence_context(P.dbs()["records"], c["article"], ev))[:9000])
     tools = [A.TOOLS[0], A.TOOLS[1], P.tool("submit", "Submit the judgement.", {"answer": {"type": "object"}}, ["answer"])]
     handlers = {"grep_paper": lambda a: paper.grep(a["pattern"], a.get("max_hits", 10)),
                 "read_paper": lambda a: paper.read(a["sid"], a.get("before", 2), a.get("after", 8))}

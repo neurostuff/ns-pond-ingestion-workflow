@@ -93,6 +93,32 @@ def json_error(raw):
                 "Escape quotes inside strings, and submit the whole answer again.")
 
 
+def evidence_context(db, article, spans, before=2, after=3):
+    """Each evidence span located in the paper's indexed text (by its character offset, else by its words), with
+    the sentences around it and their ids; a span found in neither (a table cell) is returned as `table text`."""
+    rows = A.rows_of(db, article, "sid, start, text")
+    norm = lambda x: re.sub(r"\W+", " ", x or "").strip().lower()
+    out, used = [], set()
+    for sp in spans:
+        t, s0 = sp.get("text") or "", sp.get("start")
+        key, at = norm(t)[:60], None
+        if s0 is not None:
+            prior = [i for i, (_, st, _) in enumerate(rows) if st is not None and int(st) <= int(s0)]
+            if prior and key[:40] in norm(" ".join(x[2] for x in rows[prior[-1]:prior[-1] + 3])):
+                at = prior[-1]
+        if at is None and len(key) >= 20:
+            at = next((i for i, x in enumerate(rows) if key[:40] in norm(x[2])), None)
+        if at is None:
+            out.append(f"(table text, not in the sentences) {t[:300]}")
+            continue
+        lo, hi = max(0, at - before), min(len(rows), at + after + 1)
+        if (lo, hi) in used:
+            continue
+        used.add((lo, hi))
+        out.append("\n".join(f"[{x[0]}] {x[2][:500]}" for x in rows[lo:hi]))
+    return out
+
+
 def run(system, user, tools, handlers, check, args, max_calls):
     """The agent loop: tool calls until a submit passes check (two fixes at most)."""
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
