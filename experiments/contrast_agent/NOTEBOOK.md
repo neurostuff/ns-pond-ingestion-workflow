@@ -509,6 +509,23 @@ by scope, 205 as ROI by wording, 77 as between-group; 4 of 121 types (small reco
 members. The Stroop incongruent > congruent pool: 375 analyses in 177 papers -> 300 in 158 (73 ROI in 28 papers,
 2 between-group).
 
+**The target (from James, 2026-12-06).** What has to work well is the Cognitive Construct Atlas as a Cognitive
+Atlas replacement: studyset `SEQAMjFz8pit` (15,216 studies; 52,719 atlas analyses carry constructs in its
+annotation), built on beast in `/data2/james/atlas-catalog-20261128/build-v4j`. The contrast normalization,
+construct linking and record/parse audits here are judged by whether they make those analyses and links right.
+
+**ROI analyses in the atlas.** Every one of the 52,719 atlas analyses maps to a record analysis
+(`export/export.tsv.identities.jsonl`, base study -> article via the catalog). None has the record's scope `roi`:
+the export already drops those. But 1,181 (2.2%, in 675 papers) are recorded as whole_brain while their own name
+or definition says the analysis was restricted: small-volume correction 553 ("with small-volume correction in
+medial temporal lobe", "SVC-corrected"), ROI or ROIs 446, regions of interest 65, VOI 39, a priori region 7. In a
+sample of 10 flagged by their definition, 9 are restricted analyses; the miss is a localizer run "to localize
+candidate prefrontal ROIs". List: `runs/atlas-roi-wording.tsv` (Neurostore analysis and study ids, article,
+record analysis, cue, name, definition). The rest are not visible from the record: of the 30 hand-checked Stroop
+analyses, all recorded whole_brain, 3 are ROI or small-volume, shown only in the methods or a footer (about 10%,
+with a wide interval on 30). Reading the paper is the only way to find those; the reconciliation's quoted scope
+measures it on its 118 papers.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
