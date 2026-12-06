@@ -1,5 +1,7 @@
 # Contrast normalization agent (design, 2026-12-05)
 
+The workflow it belongs to (objects, stages, decisions, gates) is specified in [the PRD](../prd/normalization-workflow.md).
+
 Status: prototype. The gate run (below) decides between the candidates; results are filled in when it finishes.
 
 ## Question
