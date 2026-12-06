@@ -447,6 +447,27 @@ listed. The cluster exception was removed. Smoke test: both cluster cases Qwen h
 91 separate tests". The full 88 are queued (`adjudicate-v3`), to be compared case by case with the first run,
 watching for the opposite error (merging distinct results).
 
+**H20 (result). Qwen settles re-links of stale record analyses, and the "no review" tier needs review.**
+`relink_judge.py` on 75 stratified re-links (25 min), Qwen starting from the record's evidence in the main text:
+- auto (full coverage, names share a word, 2+ points; the tier proposed for re-linking without review), 15:
+  same 10, reversed 2, different 2, no answer 1;
+- names differ, 20: same 16, different 3, no answer 1;
+- partial coverage, 20: same 15, different 5;
+- sides swapped, 20: reversed 11, same 6, different 3.
+In 10 cases Qwen named another parse set as the record's analysis. My check of 18 verdicts against the quoted
+sentences: all 18 right. The auto tier's 4 are real: two reversed (the record says younger > older, the set holds
+the paper's older > younger peaks), two a neighbouring contrast (SilT > SemT matched to the LexT > SemT points;
+an NRS-5 analysis matched to the NRS-3/5 set, where Qwen named the right set). The 6 sides-swapped `same` verdicts
+are reworded names ("controls > MDD patients: positive > rest" vs "positive > rest: controls > patients"), and
+two catch a wrong name (the record's "HCU > controls (lower ReHo)" is HCU < controls; a set named "unimodal
+bilinguals > monolinguals" whose points the paper reports for monolinguals > bilinguals). The `different` verdicts
+name what the proposed set is (left vs right visual field, increase vs decrease, a 2-point subset of a 15-point
+table, symbolic vs nonsymbolic, a regression vs a category contrast). The one failure was Qwen's JSON carrying a
+raw tab copied from a table row; the parser now accepts control characters in strings.
+So matching on quoted points re-links the wrong analysis about 4 times in 14 even in the safest tier: re-links
+should be judged before they are applied. Cost at 20 s a case (4 parallel): the 4,278 non-auto candidates about
+24 GPU-hours, the 9,723 auto ones about 54, all 20,143 about 112. Not started: James to choose.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

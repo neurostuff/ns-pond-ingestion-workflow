@@ -87,7 +87,7 @@ def json_error(raw):
         return "answer is not a JSON object"
     j = text[i:]
     try:
-        json.JSONDecoder().raw_decode(j)
+        json.JSONDecoder(strict=False).raw_decode(j)
         return None
     except json.JSONDecodeError as e:
         return (f"answer is not valid JSON ({e.msg} at char {e.pos} of {len(j)}): "

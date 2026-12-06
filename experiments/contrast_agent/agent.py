@@ -450,7 +450,7 @@ def parse_label(text):
     if i < 0:
         return None
     try:
-        return json.JSONDecoder().raw_decode(text[i:])[0]  # the first whole object; trailing text is ignored
+        return json.JSONDecoder(strict=False).raw_decode(text[i:])[0]  # first whole object; tabs in strings allowed
     except json.JSONDecodeError:
         return None
 
