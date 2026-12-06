@@ -438,10 +438,11 @@ def between_reason(article, analysis):
 
 def no_construct_reason(ty, members):
     """Why a pooled type gets no construct for now (None if it may): a between-group type (its canonical is a group
-    difference), or no member left once ROI and between-group analyses are out."""
+    difference), or no member analyses at all. The evidence for a within-task type may come from any paper that
+    ran it, whole-brain or ROI, with or without patient groups."""
     if (ty.get("canonical") or "").startswith("group difference"):
         return "between-group interaction"
-    return None if members else "no whole-brain within-group member analyses"
+    return None if members else "no member analyses"
 
 
 GROUP_VERDICTS = WORK / "runs" / "group-judge.jsonl"
@@ -586,7 +587,8 @@ def main():
         for task in args.tasks:
             v = json.loads((out / f"vocab-{task}.json").read_text())
             types = {t["id"]: t for t in v["answer"]["types"]}
-            mem = members_of(task, v)
+            mem = members_of(task, v, keep_roi=True, keep_between=True)   # evidence for a within-task type's
+            # constructs may come from any paper that ran the contrast: ROI analyses and group studies included
             why = {t: no_construct_reason(types[t], mem.get(t, [])) for t in types}
             with open(out / "no-construct.jsonl", "a") as f:
                 for t, w in why.items():

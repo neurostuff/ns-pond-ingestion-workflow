@@ -599,6 +599,23 @@ neutral, previous-trial congruency, naming vs reading, and the emotional variant
 value (a block property is its own context axis), fixation and rest filed as implementation (a `baseline` role),
 and `key=value` strings left as values. All 8 paradigms are queued first.
 
+**Rules (from James, 2026-12-06), refining the task rule above.** (1) The analysis is the first-class citizen;
+a task is a downstream consequence of what its analyses compare, identified by which contrasts they normalize
+onto. Stimuli and response stay implementation facets (colour-word, counting, numerical Stroop with incongruent >
+congruent are one task), but contrasts can make another task: valence comparisons in a "Stroop" paper mean the
+emotional Stroop, a separate task, and contrasts atypical for a task may motivate a variant or a new task. James
+accepts the circularity (the same data can be analysed differently): tasks are grouped by what their contrasts are
+about. (2) A contrast and its inverse may share a construct with the relationship inverted: this is the polarity
+of H21 (`engages` / `decreases_with`), kept as is. (3) Evidence for a contrast-to-construct link may come from any
+paper that ran the contrast, whole-brain or ROI, any population; only group-difference types get no constructs.
+Changes: the construct job gathers its evidence papers from every member analysis again (ROI and group studies
+included); the re-label job treats the emotional Stroop as its own task, chosen when the paper's analyses compare
+valence; the vocabulary step no longer tags variants inside a task: a comparison that belongs to another task is
+rejected naming that task (a related inventory id, or `new: <name>`), and `atlas_vocab.py retask` lists analyses
+whose comparison fits another task's vocabulary (or is rejected toward it) rather than their own. The vocabulary
+run now covers the conflict family too (emotional Stroop 98 atlas analyses, flanker 211, Simon 98, generic
+interference 206, MSIT 87) next to the 8 pilot tasks, so contrasts can be compared across those tasks.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

@@ -5,9 +5,9 @@
 
 A task is a paradigm; its implementation (the stimuli, what conflicts with what, the response and its modality)
 is recorded with it but does not make another task: colour-word, counting and numerical Stroop are all the Stroop
-paradigm. A variant follows from the contrasts a paper runs, not from its stimuli: a paper whose contrasts include
-a valence comparison runs the emotional variant. One call per paper (its first packet). Output: the paradigm (an
-inventory id; the Stroop ids map to one paradigm), the implementation, the contrast-defined variant, whether the
+paradigm. The task follows from what the paper's analyses compare, not from its stimuli: a Stroop-type paper whose
+analyses compare valence runs the emotional Stroop, a separate task. One call per paper (its first packet). Output: the paradigm (an
+inventory id), the implementation, the contrast-defined variant, whether the
 paper runs more than one paradigm, and cited sentence ids. Scored against hand verdicts at the paradigm level.
 """
 import argparse, collections, json, sys
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent as A  # noqa: E402
 import pool_agent as P  # noqa: E402
 
-PARADIGM = {"hedtsk_stroop_color_word": "stroop", "hedtsk_emotional_stroop": "stroop"}   # one paradigm, two ids
+PARADIGM = {"hedtsk_stroop_color_word": "stroop", "hedtsk_emotional_stroop": "emotional_stroop"}   # separate tasks
 
 SYSTEM = """Decide which task paradigm the participants in this paper performed, and how it was implemented, from
 the paper's own Methods. An earlier pipeline filed it as {task}. A paradigm is defined by its logic (for the Stroop
@@ -30,8 +30,9 @@ all the Stroop paradigm. Read the paper (grep_paper, read_paper) and give:
 - implementation: the stimuli, what conflicts with what, the response and its modality, as the paper describes
   them (e.g. {{"stimuli": "digits of different physical sizes", "conflict": "numerical value vs physical size",
   "response": "button press", "modality": "visual"}});
-- contrast_variant: a variant implied by the paper's contrasts, beyond the paradigm's own comparisons (e.g.
-  "emotional" when it compares negative with neutral words), or null;
+- contrast_variant: what the paper's analyses compare, when it is not the paradigm's usual contrast; a task
+  follows from what its analyses compare, so a Stroop-type paper whose analyses compare valence (negative vs
+  neutral words) runs the emotional Stroop, its own task (hedtsk_emotional_stroop); otherwise null;
 - several: true when the paper runs more than one paradigm in the analyses described, and name them.
 At most {max_calls} tool calls. Submit {{"task": "...", "implementation": {{...}}, "contrast_variant": "... or null",
 "several": false, "others": [], "refs": [sentence ids], "why": "..."}}"""

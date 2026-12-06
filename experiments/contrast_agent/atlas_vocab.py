@@ -1,6 +1,6 @@
 """Qwen3.8 writes each paradigm's condition vocabulary and simple contrast types in the atlas's own atoms (H27).
 
-    python -I atlas_vocab.py build OUT_DIR TASK [TASK ...]     # per-paradigm material from the atlas build (CPU)
+    python -I atlas_vocab.py build OUT_DIR TASK [TASK ...]     # per-task material from the atlas build (CPU)
     python -I atlas_vocab.py run OUT_DIR TASK [TASK ...] --model M --url U
     python -I atlas_vocab.py apply OUT_DIR TASK [TASK ...]     # assign every atlas analysis of the task to a type (CPU)
 
@@ -86,7 +86,10 @@ def build(out, tasks):
                 for a in (pos if d == "positive" else neg if d == "negative" else ()):
                     atoms[a]["phrases"][lv] += 1
         n_empty = sum(1 for x in xs if not side(x, "positive") and not side(x, "negative"))
-        mat = {"task": task, "name": A.INVENTORY.get(task, {}).get("name"), "analyses": len(xs),
+        fam = A.INVENTORY.get(task, {}).get("family")
+        mat = {"task": task, "name": A.INVENTORY.get(task, {}).get("name"),
+               "related_tasks": {k: v.get("name") for k, v in A.INVENTORY.items() if v.get("family") == fam and k != task},
+               "analyses": len(xs),
                "papers": len({x["paper"] for x in xs}), "empty_sides": n_empty, "empty_examples": empty,
                "atoms": {a: {"analyses": v["analyses"], "papers": len(v["papers"]), "as": dict(v["roles"]),
                              "phrases": [p for p, _ in v["phrases"].most_common(6)]}
@@ -114,18 +117,20 @@ analyses with empty sides), and the papers when needed (search_task_papers), wri
    trial axis (mostly-congruent blocks are `proportion_congruent:mostly_congruent`, not a congruency value). Values
    are plain words, never `key=value` strings: split such atoms into their axis and value;
 2. aliases: atoms that mean the same thing folded onto one value (`"congruency:inc": "congruency:incongruent"`);
-3. types: the simple contrasts papers run, each a positive and a negative set of comparison atoms, with an
-   `id`, a `label`, its `inverse` (a type id or null), `baseline` (true when the negative side is a baseline such as
-   neutral trials, fixation or rest), and `variant` (null for the paradigm's core contrasts, else e.g.
-   "emotional");
-4. rejected: identities reported by 3+ papers that are not simple contrasts of this paradigm (another task's
-   conditions, an error or accuracy sorting that belongs elsewhere, a mapping error), each with why;
+3. types: the simple contrasts this task's papers run, each a positive and a negative set of comparison atoms,
+   with an `id`, a `label`, its `inverse` (a type id or null), and `baseline` (true when the negative side is a
+   baseline such as neutral trials, fixation or rest);
+4. rejected: identities reported by 3+ papers that are not this task's simple contrasts, each with why and, when
+   the comparison shows the analysis belongs to another task, `task`: that task's id from `related_tasks`, or
+   "new: <name>" for a task the inventory lacks. A task follows from what its analyses compare: valence
+   comparisons (negative vs neutral words) in a Stroop task mean the emotional Stroop task, not a Stroop contrast;
 5. notes: what the empty-sided analyses are, and anything a curator should fix.
 Every identity reported by 3+ papers must be a type (after aliases, held and implementation atoms aside) or be
 rejected. At most {max_calls} tool calls. Submit {{"axes": [{{"axis": "...", "role": "...", "values": ["..."]}}],
 "aliases": {{"atom": "atom"}}, "types": [{{"id": "...", "label": "...", "positive": ["axis:value"],
-"negative": ["axis:value"], "inverse": "... or null", "baseline": false, "variant": null}}],
-"rejected": [{{"positive": [...], "negative": [...], "why": "..."}}], "notes": "..."}}"""
+"negative": ["axis:value"], "inverse": "... or null", "baseline": false}}],
+"rejected": [{{"positive": [...], "negative": [...], "why": "...", "task": "<related task id, new: name, or null>"}}],
+"notes": "..."}}"""
 
 
 def canon(atoms, aliases):
@@ -162,6 +167,10 @@ def problems(ans, mat):
     p += [f"type {t['id']}: inverse {t['inverse']} is not a type that names it back" for t in ans["types"]
           if t.get("inverse") and (ids.get(t["inverse"]) or {}).get("inverse") != t["id"]]
     rej = {(comp(r.get("positive") or []), comp(r.get("negative") or [])) for r in ans.get("rejected") or [] if isinstance(r, dict)}
+    rel = set(mat.get("related_tasks") or {})
+    p += [f"rejected {r.get('positive')} > {r.get('negative')}: task {r['task']!r} is neither a related task id nor 'new: <name>'"
+          for r in ans.get("rejected") or [] if isinstance(r, dict) and r.get("task")
+          and r["task"] not in rel and not str(r["task"]).startswith("new:")]
     for i in mat["identities"]:
         if i["papers"] < 3:
             continue
@@ -209,9 +218,43 @@ def apply(out, tasks):
         print(task, dict(c), "| types used:", len({r["type"] for r in rows if r["type"]}), "of", len(types))
 
 
+def retask(out, tasks):
+    """Analyses whose comparison fits another task's vocabulary better than their own (the task follows from what
+    the analysis compares): untyped in their own task but a type of another, or rejected naming another task."""
+    vocab = {t: json.loads((out / f"vocab-{t}.json").read_text())["vocabulary"] or {} for t in tasks
+             if (out / f"vocab-{t}.json").exists()}
+    keyfn = {}
+    for t, v in vocab.items():
+        al = v.get("aliases") or {}
+        role = {ax["axis"]: ax["role"] for ax in v.get("axes") or [] if isinstance(ax, dict)}
+        keyfn[t] = (lambda al, role: lambda atoms: tuple(sorted(a for a in canon(atoms, al)
+                                                                if role.get(a.split(":")[0]) in ("comparison", "baseline"))))(al, role)
+    typed = {t: {(keyfn[t](x.get("positive") or []), keyfn[t](x.get("negative") or [])): x["id"] for x in v.get("types") or []}
+             for t, v in vocab.items()}
+    named = {t: {(keyfn[t](r.get("positive") or []), keyfn[t](r.get("negative") or [])): r.get("task")
+                 for r in v.get("rejected") or [] if isinstance(r, dict) and r.get("task")} for t, v in vocab.items()}
+    moves, ex = collections.Counter(), collections.defaultdict(list)
+    for x in identities():
+        idn = x.get("identity") or {}
+        for t in [t for t in (x.get("tasks") or []) if t in vocab]:
+            own = (keyfn[t](idn.get("positive") or []), keyfn[t](idn.get("negative") or []))
+            if own in typed[t] or not (own[0] or own[1]):
+                continue
+            dest = named[t].get(own) or next((u for u in vocab if u != t and (
+                keyfn[u](idn.get("positive") or []), keyfn[u](idn.get("negative") or [])) in typed[u]), None)
+            if dest:
+                moves[(t, dest)] += 1
+                if len(ex[(t, dest)]) < 5:
+                    ex[(t, dest)].append((x["neurostore_analysis"], x.get("record_name"), idn.get("positive"), idn.get("negative")))
+    rows = [{"from": a, "to": b, "analyses": n, "examples": ex[(a, b)]} for (a, b), n in moves.most_common()]
+    (out / "retask.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    for r in rows[:20]:
+        print(f"{r['analyses']:4d} {r['from']} -> {r['to']}  e.g. {r['examples'][:2]}")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["build", "run", "apply"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
+    ap.add_argument("mode", choices=["build", "run", "apply", "retask"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
     ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
     ap.add_argument("--max-tokens", type=int, default=12000); ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--max-calls", type=int, default=6)
@@ -224,6 +267,8 @@ def main():
             for r in pool.map(lambda t: item(out, t, args), args.tasks):
                 (out / f"vocab-{r['task']}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
                 print(r["task"], r["finish"], len((r["vocabulary"] or {}).get("types") or []), "types", flush=True)
+    elif args.mode == "retask":
+        retask(out, args.tasks)
     else:
         apply(out, args.tasks)
 
