@@ -164,3 +164,25 @@ must state its facet, which turns the most common cross-name disagreement (stimu
 checkable choice. Neither touches the biggest error, missing axes and splits (38 factors, 151 pairs); that is what
 reading the paper is for. Making response modality and phase required would need new labels: the gold rarely fills
 them.
+
+## Proportion congruent and condition interactions (2026-12-05)
+
+Vocabulary 3.2.0 adds one axis per scope of proportion congruent, so the proactive/reactive distinction is in
+the label rather than lost in `congruency` or a generic `probability`: `proportion_congruent` (list-wide;
+sustained, proactive control), `item_proportion_congruent` (item sets in one list; reactive control) and
+`context_proportion_congruent` (signalled by a context such as location). Values `mostly_congruent`,
+`mostly_incongruent`, `balanced`, or a share as `<n>_pct`. Before this, the catalog's 15 proportion-congruent
+analyses (5 papers) carried it four ways: `congruency=mostly_incongruent`, local `proportion` and `environment`,
+and `contingency`. No alias maps those yet: `congruency=mostly_*` does not say whether the proportion was
+list-wide or item-specific.
+
+`identity.py` rendered a condition interaction from the union of its cells, so a 2x2 put every level on both
+sides (`congruency=congruent+incongruent > congruency=congruent+incongruent`) and had no manipulated axes. The
+structure now keeps each crossed term's sides (`crossed`), and the identity renders them as the group-by-condition
+kind already does: `(item_proportion_congruent=mostly_congruent > item_proportion_congruent=mostly_incongruent) x
+(congruency=incongruent > congruency=congruent)`. The key is unchanged. In the catalog this affects 8,293
+condition-interaction analyses in 3,273 papers, 3,428 of which had no manipulated axes. On the gate (few condition
+interactions) v4's analysis-level scores are unchanged but for manipulated axes, 78.4% to 78.2%.
+
+The new vocabulary version and code change the normalize stage's `version`, so every normalization reads stale
+until the stage runs again.

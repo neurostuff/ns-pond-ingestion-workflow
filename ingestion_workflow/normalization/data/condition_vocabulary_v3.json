@@ -1,7 +1,7 @@
 {
  "name": "ns-pond condition vocabulary",
- "version": "3.1.0",
- "status": "frozen: 3.0.0 approved by James, 2026-11-20; 3.1.0 (local-axis aliases, sharper judgment/operation/content definitions) approved the same day",
+ "version": "3.2.0",
+ "status": "frozen: 3.0.0 approved by James, 2026-11-20; 3.1.0 (local-axis aliases, sharper judgment/operation/content definitions) approved the same day; 3.2.0 (proportion-congruent axes by scope) proposed in ns-pond #290, 2026-12-05",
  "source": "guide c2 vocabulary v3 plus the review of 994 Claude-labelled tasks (2026-11-20)",
  "rules": [
   "Rest and fixation are a condition's `kind`, never an atom.",
@@ -1018,6 +1018,39 @@
    ],
    "open": false,
    "since": "v1"
+  },
+  "proportion_congruent": {
+   "values": [
+    "mostly_congruent",
+    "mostly_incongruent",
+    "balanced"
+   ],
+   "open": false,
+   "since": "v3.2",
+   "numeric": true,
+   "definition": "the proportion of congruent trials in a list or block (list-wide proportion congruent; sustained, proactive control); a share as `<n>_pct`. Trial congruency is `congruency`"
+  },
+  "item_proportion_congruent": {
+   "values": [
+    "mostly_congruent",
+    "mostly_incongruent",
+    "balanced"
+   ],
+   "open": false,
+   "since": "v3.2",
+   "numeric": true,
+   "definition": "the proportion congruent of an item set mixed with other sets in one list (item-specific proportion congruent; reactive control), e.g. mostly congruent vs mostly incongruent colour sets"
+  },
+  "context_proportion_congruent": {
+   "values": [
+    "mostly_congruent",
+    "mostly_incongruent",
+    "balanced"
+   ],
+   "open": false,
+   "since": "v3.2",
+   "numeric": true,
+   "definition": "the proportion congruent signalled by a context such as location or font within one list (context-specific proportion congruent)"
   }
  },
  "aliases": {

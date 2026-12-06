@@ -77,3 +77,38 @@ def test_the_models_condition_kinds_override_the_records():
 def test_prompts_are_one_per_task_with_conditions():
     for study, held in DATA.items():
         assert set(api.prompts(held["record"], None, "task-design-v4")) == set(held["answers"])
+
+
+INTERACTIONS = json.loads((Path(__file__).parent / "data" / "interaction_records.json").read_text())["studies"]
+
+
+def found_interaction(study):
+    record = INTERACTIONS[study]["record"]
+    designs = {t: design.read(a["content"]) for t, a in INTERACTIONS[study]["answers"].items()}
+    kinds = {c["id"]: c["kind"] for d in designs.values() for c in d["conditions"] if c["kind"]}
+    return identity.identities(record, structure.assemble(record, None, kinds=kinds), designs)
+
+
+def test_a_condition_interaction_is_rendered_as_its_crossed_comparisons():
+    # (incongruent - congruent in the mostly congruent set) - (the same in the mostly incongruent set)
+    got = found_interaction("csmhskrm4kt4")["a_t0025_1"]
+    assert got["kind"] == "condition_interaction"
+    assert got["manipulated"] == ["congruency", "item_proportion_congruent"]
+    assert [x["manipulated"] for x in got["crossed"]] == [["item_proportion_congruent"], ["congruency"]]
+    assert got["canonical"] == (
+        "hedtsk_stroop_color_word: (item_proportion_congruent=mostly_congruent > "
+        "item_proportion_congruent=mostly_incongruent) x (congruency=incongruent > congruency=congruent)")
+
+
+def test_a_two_sided_contrast_has_nothing_crossed():
+    got = found_interaction("csmhskrm4kt4")["a_t0015_1"]   # incongruent MC items vs incongruent MI items
+    assert got["kind"] == "condition_vs_condition" and got["crossed"] == []
+    assert got["manipulated"] == ["item_proportion_congruent"]
+
+
+def test_the_proportion_congruent_axes_are_vocabulary_axes_by_scope():
+    from ingestion_workflow.normalization import vocabulary
+    for axis in ("proportion_congruent", "item_proportion_congruent", "context_proportion_congruent"):
+        assert vocabulary.status(axis, "mostly_incongruent") == "in"
+        assert vocabulary.status(axis, "75_pct") == "in"
+        assert vocabulary.status(axis, "sometimes") != "in"

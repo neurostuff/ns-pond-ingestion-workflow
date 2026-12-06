@@ -193,9 +193,16 @@ def analysis_structure(analysis, terms, conditions, groups, parse=None, regions=
     if kind == "correlation" and continuous and continuous[0]["direction"] in ("positive", "negative"):
         sign = continuous[0]["direction"]
     connectivity = connectivity_of(details, regions or {})
+    crossed = []   # a condition interaction keeps each term's sides: the union of all cells hides the crossing
+    if kind == "condition_interaction":
+        for term in dict.fromkeys(c["term"] for c in cells if c["direction"] in ("positive", "negative")):
+            t, b = _side([c for c in cells if c["term"] == term], "positive"), \
+                _side([c for c in cells if c["term"] == term], "negative")
+            if t["conditions"] and b["conditions"]:
+                crossed.append({"term": term, "target": t["conditions"], "baseline": b["conditions"]})
     return {"analysis": analysis.get("local_id"), "kind": kind, "effect_kind": effect_kind,
             "measure": "connectivity" if connectivity else "activation", "connectivity": connectivity,
-            "target": target, "baseline": baseline, "groups": {"target": gt, "baseline": gb},
+            "target": target, "baseline": baseline, "crossed": crossed, "groups": {"target": gt, "baseline": gb},
             "held": held, "restricted_to": restricted,
             "baseline_type": _baseline_type(kind, baseline, conditions),
             "covariates": sorted({c["assessment"] or c["term_name"] for c in continuous}), "sign": sign,

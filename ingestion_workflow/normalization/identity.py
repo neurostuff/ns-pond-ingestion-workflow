@@ -3,11 +3,12 @@
 key and its canonical text follow from them.
 
     identity(structure, task, design) -> {kind, measure, task, family, baseline_type, manipulated, shared,
-                                          target, baseline, complete, key, canonical}
+                                          target, baseline, crossed, complete, key, canonical}
 
 `manipulated` holds the axes whose values differ between the two sides; `shared` the task's context and the axes
 both sides hold at the same values. A side's atoms are the union over its conditions. `complete` is False when the
-design has no atoms for some condition on a side.
+design has no atoms for some condition on a side. A condition interaction also has `crossed`, one comparison per
+crossed term, and its manipulated axes are theirs: the union of its cells puts every level on both sides.
 
 Contrast key v2 is (kind, measure, task or family, baseline type) (`key_of`). The manipulated axes are part of the
 identity and of the sidecar, but not of the key: v4's agree with Claude's on 35% of condition pairs.
@@ -65,7 +66,11 @@ def canonical_of(identity: dict, structure: dict) -> str:
     t = _text(target, axes) or "task"
     b = _text(baseline, axes) or identity["baseline_type"]
     gt, gb = (" + ".join(structure["groups"][k]) or "?" for k in ("target", "baseline"))
-    if kind in ("condition_vs_condition", "condition_vs_baseline", "condition_interaction"):
+    if kind == "condition_interaction" and identity.get("crossed"):
+        said = " x ".join(f"({_text(x['target'], x['manipulated']) or 'task'} > "
+                          f"{_text(x['baseline'], x['manipulated']) or identity['baseline_type']})"
+                          for x in identity["crossed"])
+    elif kind in ("condition_vs_condition", "condition_vs_baseline", "condition_interaction"):
         said = f"{t} > {b}"
     elif kind == "group_by_condition":
         said = f"({gt} > {gb}) x ({t} > {b})"
@@ -91,6 +96,15 @@ def identity(structure: dict, task: Optional[str], design: Optional[dict]) -> di
         and bool(structure["baseline"]["conditions"])
     manipulated = sorted(a for a in set(target) | set(baseline) if target.get(a) != baseline.get(a)) \
         if two_sided else []
+    crossed = []
+    for x in structure.get("crossed") or []:   # a condition interaction: one comparison per crossed term
+        t, _ = _side(x["target"], atoms)
+        b, _ = _side(x["baseline"], atoms)
+        crossed.append({"target": {a: sorted(vs) for a, vs in sorted(t.items())},
+                        "baseline": {a: sorted(vs) for a, vs in sorted(b.items())},
+                        "manipulated": sorted(a for a in set(t) | set(b) if t.get(a) != b.get(a))})
+    if crossed:
+        manipulated = sorted({a for x in crossed for a in x["manipulated"]})
     context = {(x["axis"], x["value"]) for x in (design or {}).get("context") or []}
     same = {(a, v) for a in set(target) & set(baseline) if target[a] == baseline[a] for v in target[a]} \
         if two_sided else set()
@@ -101,6 +115,7 @@ def identity(structure: dict, task: Optional[str], design: Optional[dict]) -> di
            "shared": [{"axis": a, "value": v} for a, v in sorted(context | same)],
            "target": {a: sorted(vs) for a, vs in sorted(target.items())},
            "baseline": {a: sorted(vs) for a, vs in sorted(baseline.items())},
+           "crossed": crossed,
            "complete": design is not None and t_complete and b_complete,
            "task_id": task}
     out["key"] = key_of(out)

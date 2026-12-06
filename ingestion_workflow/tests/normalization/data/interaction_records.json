@@ -1,0 +1,3712 @@
+{
+ "note": "csmhskrm4kt4: the 27B record from the production catalog (record stage), an item-specific proportion congruent Stroop (MC and MI colour sets in one list). The design is hand-labelled to guide c4 with vocabulary 3.2's item_proportion_congruent.",
+ "studies": {
+  "csmhskrm4kt4": {
+   "record": {
+    "acquisitions": [
+     {
+      "acquisition_duration_seconds": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "acquisition_type": "MRI",
+      "acquisition_voxel_size_mm": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        3.4,
+        3.4,
+        3
+       ],
+       "value_source": "generated"
+      },
+      "brain_coverage": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "device": "dev_allegra",
+      "echo_time_seconds": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        0.04
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "acq_fmri",
+      "magnetic_field_strength_tesla": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 3,
+       "value_source": "generated"
+      },
+      "modality": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "fMRI",
+       "value_source": "generated"
+      },
+      "mr_acquisition_type": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "number_of_volumes": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "pulse_sequence_type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "gradient-echo echo-planar imaging",
+       "value_source": "generated"
+      },
+      "repetition_time_seconds": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 2.13,
+       "value_source": "generated"
+      }
+     },
+     {
+      "acquisition_duration_seconds": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "acquisition_type": "MRI",
+      "acquisition_voxel_size_mm": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        1,
+        1,
+        1
+       ],
+       "value_source": "generated"
+      },
+      "brain_coverage": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "device": "dev_allegra",
+      "echo_time_seconds": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        0.0024
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "acq_smri",
+      "magnetic_field_strength_tesla": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 3,
+       "value_source": "generated"
+      },
+      "modality": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "sMRI",
+       "value_source": "generated"
+      },
+      "mr_acquisition_type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "3D",
+       "value_source": "generated"
+      },
+      "number_of_volumes": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "pulse_sequence_type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "T1-weighted MDEFT",
+       "value_source": "generated"
+      },
+      "repetition_time_seconds": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 0.00792,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "analyses": [
+     {
+      "acquisitions": [
+       "acq_fmri"
+      ],
+      "coordinate_space": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "MNI",
+       "value_source": "generated"
+      },
+      "definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "General interference effect, incongruent versus congruent items, with ACC activity reported at p < .001 uncorrected.",
+       "value_source": "generated"
+      },
+      "details": {
+       "details_type": "MassUnivariateDetails"
+      },
+      "effect": {
+       "cells": [
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "Incongruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "congruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        }
+       ],
+       "kind": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "contrast",
+        "value_source": "generated"
+       },
+       "statistic": {
+        "degrees_of_freedom_denominator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "degrees_of_freedom_numerator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "family": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "z",
+         "value_source": "generated"
+        }
+       }
+      },
+      "groups": [
+       {
+        "group": "grp_participants",
+        "n": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "inference_settings": "inf_uncorrected",
+      "interpretations": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "ACC activity was found only at a p <.001 uncorrected statistical level."
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "a_prose_1",
+      "measure": "mea_bold",
+      "model_estimation": "mod_anova",
+      "model_representation_notes": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "general interference effect in MC and MI sets",
+       "value_source": "generated"
+      },
+      "outcome": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "significant_effect",
+       "value_source": "generated"
+      },
+      "prespecification": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "source_table_analysis": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "analysis#47208fe948c14f36",
+       "value_source": "generated"
+      },
+      "spatial_scope": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "tasks": [
+       "tsk_stroop"
+      ]
+     },
+     {
+      "acquisitions": [
+       "acq_fmri"
+      ],
+      "coordinate_space": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "MNI",
+       "value_source": "generated"
+      },
+      "definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "High contingency (incongruent items of MI set and congruent items of MC set) compared to low contingency trials (congruent items of MI set and incongruent items of MC set).",
+       "value_source": "generated"
+      },
+      "details": {
+       "details_type": "MassUnivariateDetails"
+      },
+      "effect": {
+       "cells": [
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MI",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MC",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "Incongruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "congruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        }
+       ],
+       "kind": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "interaction",
+        "value_source": "generated"
+       },
+       "statistic": {
+        "degrees_of_freedom_denominator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "degrees_of_freedom_numerator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "family": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "z",
+         "value_source": "generated"
+        }
+       }
+      },
+      "groups": [
+       {
+        "group": "grp_participants",
+        "n": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "inference_settings": "inf_uncorrected",
+      "interpretations": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "This analysis only revealed a medial frontal activation at a p <.001 uncorrected p threshold."
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "a_prose_2",
+      "measure": "mea_bold",
+      "model_estimation": "mod_anova",
+      "model_representation_notes": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "The reported comparison is a difference of differences, not a main effect of contingency. The contingency factor is represented by the crossed set and item-type factors.",
+       "value_source": "generated"
+      },
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "high contingency > low contingency",
+       "value_source": "generated"
+      },
+      "outcome": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "significant_effect",
+       "value_source": "generated"
+      },
+      "prespecification": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "source_table_analysis": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "analysis#ad7ebbff6e874652",
+       "value_source": "generated"
+      },
+      "spatial_scope": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "tasks": [
+       "tsk_stroop"
+      ]
+     },
+     {
+      "acquisitions": [
+       "acq_fmri"
+      ],
+      "coordinate_space": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "MNI",
+       "value_source": "generated"
+      },
+      "definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "The change in neural activity was compared for incongruent and congruent items, independently of the set of colors.",
+       "value_source": "generated"
+      },
+      "details": {
+       "details_type": "MassUnivariateDetails"
+      },
+      "effect": {
+       "cells": [
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "Incongruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "congruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        }
+       ],
+       "kind": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "contrast",
+        "value_source": "generated"
+       },
+       "statistic": {
+        "degrees_of_freedom_denominator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "degrees_of_freedom_numerator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "family": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "z",
+         "value_source": "generated"
+        }
+       }
+      },
+      "groups": [
+       {
+        "group": "grp_participants",
+        "n": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "inference_settings": "inf_fwe",
+      "interpretations": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "This general interference effect in MC and MI sets activated the classic fronto-parietal network associated with conflict resolution in the Stroop literature, with increased activity especially in the DLPFC, and inferior parietal lobule."
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "a_t0010_1",
+      "measure": "mea_bold",
+      "model_estimation": "mod_anova",
+      "model_representation_notes": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "general interference effect (incongruent vs. congruent) in MC and MI sets",
+       "value_source": "generated"
+      },
+      "outcome": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "significant_effect",
+       "value_source": "generated"
+      },
+      "prespecification": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "source_table_analysis": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "analysis#cba1c5bafc654031",
+       "value_source": "generated"
+      },
+      "spatial_scope": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "tables": [
+       "tbl2"
+      ],
+      "tasks": [
+       "tsk_stroop"
+      ]
+     },
+     {
+      "acquisitions": [
+       "acq_fmri"
+      ],
+      "coordinate_space": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "MNI",
+       "value_source": "generated"
+      },
+      "definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Incongruent items in MC set vs. incongruent items in MI set.",
+       "value_source": "generated"
+      },
+      "details": {
+       "details_type": "MassUnivariateDetails"
+      },
+      "effect": {
+       "cells": [
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MC",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MI",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "held",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "Incongruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        }
+       ],
+       "kind": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "contrast",
+        "value_source": "generated"
+       },
+       "statistic": {
+        "degrees_of_freedom_denominator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "degrees_of_freedom_numerator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "family": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "z",
+         "value_source": "generated"
+        }
+       }
+      },
+      "groups": [
+       {
+        "group": "grp_participants",
+        "n": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "inference_settings": "inf_fwe",
+      "interpretations": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "The network of brain areas revealed by this contrast evidenced cingulate, parietal and prefrontal activations."
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "a_t0015_1",
+      "measure": "mea_bold",
+      "model_estimation": "mod_anova",
+      "model_representation_notes": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "(a) Incongruent items in MC set vs. incongruent items in MI set",
+       "value_source": "generated"
+      },
+      "outcome": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "significant_effect",
+       "value_source": "generated"
+      },
+      "prespecification": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "source_table_analysis": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "analysis#49aa3a5f5945827e",
+       "value_source": "generated"
+      },
+      "spatial_scope": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "tables": [
+       "tbl3"
+      ],
+      "tasks": [
+       "tsk_stroop"
+      ]
+     },
+     {
+      "acquisitions": [
+       "acq_fmri"
+      ],
+      "coordinate_space": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "MNI",
+       "value_source": "generated"
+      },
+      "definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Incongruent vs. congruent items in MC set.",
+       "value_source": "generated"
+      },
+      "details": {
+       "details_type": "MassUnivariateDetails"
+      },
+      "effect": {
+       "cells": [
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "held",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MC",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "Incongruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "congruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        }
+       ],
+       "kind": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "contrast",
+        "value_source": "generated"
+       },
+       "statistic": {
+        "degrees_of_freedom_denominator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "degrees_of_freedom_numerator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "family": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "z",
+         "value_source": "generated"
+        }
+       }
+      },
+      "groups": [
+       {
+        "group": "grp_participants",
+        "n": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "inference_settings": "inf_fwe",
+      "interpretations": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Increased activity in the same large fronto-parietal network."
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "a_t0020_1",
+      "measure": "mea_bold",
+      "model_estimation": "mod_anova",
+      "model_representation_notes": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "(a) Incongruent vs. congruent items in MC set",
+       "value_source": "generated"
+      },
+      "outcome": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "significant_effect",
+       "value_source": "generated"
+      },
+      "prespecification": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "source_table_analysis": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "analysis#0150307b71786a24",
+       "value_source": "generated"
+      },
+      "spatial_scope": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "tables": [
+       "tbl4"
+      ],
+      "tasks": [
+       "tsk_stroop"
+      ]
+     },
+     {
+      "acquisitions": [
+       "acq_fmri"
+      ],
+      "coordinate_space": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "MNI",
+       "value_source": "generated"
+      },
+      "definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "(incongruent vs. congruent items in MC set)\u2013(incongruent vs. congruent items in MI set).",
+       "value_source": "generated"
+      },
+      "details": {
+       "details_type": "MassUnivariateDetails"
+      },
+      "effect": {
+       "cells": [
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MC",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MI",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "Incongruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "congruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        }
+       ],
+       "kind": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "interaction",
+        "value_source": "generated"
+       },
+       "statistic": {
+        "degrees_of_freedom_denominator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "degrees_of_freedom_numerator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "family": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "z",
+         "value_source": "generated"
+        }
+       }
+      },
+      "groups": [
+       {
+        "group": "grp_participants",
+        "n": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "inference_settings": "inf_fwe",
+      "interpretations": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "A network of areas including the cingulate, frontal and parietal regions is specifically associated with the processing of incongruent items in the mostly congruent set only."
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "a_t0025_1",
+      "measure": "mea_bold",
+      "model_estimation": "mod_anova",
+      "model_representation_notes": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "(a) Proportion congruency\u00d7item type interaction (incongruent vs. Congruent in MC set)-(incongruent vs. congruent in MI set)",
+       "value_source": "generated"
+      },
+      "outcome": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "significant_effect",
+       "value_source": "generated"
+      },
+      "prespecification": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "source_table_analysis": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "analysis#cc670dfaa54841bb",
+       "value_source": "generated"
+      },
+      "spatial_scope": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "tables": [
+       "tbl5"
+      ],
+      "tasks": [
+       "tsk_stroop"
+      ]
+     },
+     {
+      "acquisitions": [
+       "acq_fmri"
+      ],
+      "coordinate_space": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "MNI",
+       "value_source": "generated"
+      },
+      "definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "(incongruent in MC set vs. congruent in MI set)\u2013(incongruent in MI set vs. congruent in MC set).",
+       "value_source": "generated"
+      },
+      "details": {
+       "details_type": "MassUnivariateDetails"
+      },
+      "effect": {
+       "cells": [
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MC",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "MI",
+          "value_source": "generated"
+         },
+         "term": "trm_set"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "positive",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "Incongruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        },
+        {
+         "direction": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "negative",
+          "value_source": "generated"
+         },
+         "label": {
+          "evidence": {
+           "status": "not_applicable"
+          },
+          "extraction_status": "not_reported"
+         },
+         "level": {
+          "evidence": {
+           "status": "not_found"
+          },
+          "extraction_status": "extracted",
+          "value": "congruent",
+          "value_source": "generated"
+         },
+         "term": "trm_item"
+        }
+       ],
+       "kind": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "interaction",
+        "value_source": "generated"
+       },
+       "statistic": {
+        "degrees_of_freedom_denominator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "degrees_of_freedom_numerator": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "family": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "z",
+         "value_source": "generated"
+        }
+       }
+      },
+      "groups": [
+       {
+        "group": "grp_participants",
+        "n": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "inference_settings": "inf_fwe",
+      "interpretations": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "This interaction failed to evoke any significant activation at the statistical threshold used (FWE, p <.05), supporting thus the role of associative learning mechanisms in the ISPC effect."
+       ],
+       "value_source": "generated"
+      },
+      "local_id": "a_t0025_2",
+      "measure": "mea_bold",
+      "model_estimation": "mod_anova",
+      "model_representation_notes": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "The contingency factor is represented by the crossed set and item-type factors. The table reports no surviving foci, not a separately estimated omnibus F test.",
+       "value_source": "generated"
+      },
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "(b) Contingency\u00d7item type interaction (incongruent in MC set vs. congruent in MI set)-(incongruent in MI set vs. congruent in MC set)",
+       "value_source": "generated"
+      },
+      "outcome": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "no_significant_effect",
+       "value_source": "generated"
+      },
+      "prespecification": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "planned",
+       "value_source": "generated"
+      },
+      "source_table_analysis": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "analysis#1b448acddbe34576",
+       "value_source": "generated"
+      },
+      "spatial_scope": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "tables": [
+       "tbl5"
+      ],
+      "tasks": [
+       "tsk_stroop"
+      ]
+     }
+    ],
+    "coordinate_sets": [
+     {
+      "analysis": "a_prose_1",
+      "anchor_kind": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "ACC peak for the general interference effect at p < .001 uncorrected.",
+       "value_source": "generated"
+      },
+      "local_id": "analysis#47208fe948c14f36",
+      "result_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "contrast",
+       "value_source": "generated"
+      },
+      "role": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "result",
+       "value_source": "generated"
+      }
+     },
+     {
+      "analysis": "a_prose_2",
+      "anchor_kind": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Medial frontal peak for high versus low contingency at p < .001 uncorrected.",
+       "value_source": "generated"
+      },
+      "local_id": "analysis#ad7ebbff6e874652",
+      "result_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "contrast",
+       "value_source": "generated"
+      },
+      "role": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "result",
+       "value_source": "generated"
+      }
+     },
+     {
+      "analysis": "a_t0010_1",
+      "anchor_kind": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Cerebral areas associated with the general interference effect (incongruent vs. congruent) in MC and MI sets.",
+       "value_source": "generated"
+      },
+      "local_id": "analysis#cba1c5bafc654031",
+      "result_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "contrast",
+       "value_source": "generated"
+      },
+      "role": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "result",
+       "value_source": "generated"
+      }
+     },
+     {
+      "analysis": "a_t0015_1",
+      "anchor_kind": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Incongruent items in MC set vs. incongruent items in MI set.",
+       "value_source": "generated"
+      },
+      "local_id": "analysis#49aa3a5f5945827e",
+      "result_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "contrast",
+       "value_source": "generated"
+      },
+      "role": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "result",
+       "value_source": "generated"
+      }
+     },
+     {
+      "analysis": "a_t0020_1",
+      "anchor_kind": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Incongruent vs. congruent items in MC set.",
+       "value_source": "generated"
+      },
+      "local_id": "analysis#0150307b71786a24",
+      "result_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "contrast",
+       "value_source": "generated"
+      },
+      "role": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "result",
+       "value_source": "generated"
+      }
+     },
+     {
+      "analysis": "a_t0025_1",
+      "anchor_kind": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Proportion congruency\u00d7item type interaction (incongruent vs. congruent in MC set)\u2013(incongruent vs. congruent in MI set).",
+       "value_source": "generated"
+      },
+      "local_id": "analysis#cc670dfaa54841bb",
+      "result_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "contrast",
+       "value_source": "generated"
+      },
+      "role": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "result",
+       "value_source": "generated"
+      }
+     },
+     {
+      "analysis": "a_t0025_2",
+      "anchor_kind": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Contingency\u00d7item type interaction (incongruent in MC set vs. congruent in MI set)\u2013(incongruent in MI set vs. congruent in MC set).",
+       "value_source": "generated"
+      },
+      "local_id": "analysis#1b448acddbe34576",
+      "result_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "contrast",
+       "value_source": "generated"
+      },
+      "role": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "result",
+       "value_source": "generated"
+      }
+     }
+    ],
+    "description": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Behavioral and fMRI investigation of associative learning versus item-specific control in the item-specific proportion congruent Stroop effect, using a classic two-item-sets design.",
+     "value_source": "generated"
+    },
+    "design": {
+     "allocation": {
+      "evidence": {
+       "status": "not_found"
+      },
+      "extraction_status": "extracted",
+      "value": "not_applicable",
+      "value_source": "generated"
+     },
+     "assignment_structure": {
+      "evidence": {
+       "status": "not_found"
+      },
+      "extraction_status": "extracted",
+      "value": "observational_cohorts",
+      "value_source": "generated"
+     },
+     "blinding": {
+      "evidence": {
+       "status": "not_applicable"
+      },
+      "extraction_status": "not_reported"
+     },
+     "description": {
+      "evidence": {
+       "status": "not_found"
+      },
+      "extraction_status": "extracted",
+      "value": "Single-cohort task-fMRI experiment with within-participant manipulation of item-specific proportion congruency. No treatment arms or longitudinal intervention were reported.",
+      "value_source": "generated"
+     }
+    },
+    "devices": [
+     {
+      "local_id": "dev_allegra",
+      "manufacturer": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Siemens Medical Solutions",
+       "value_source": "generated"
+      },
+      "model": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Magnetom Allegra",
+       "value_source": "generated"
+      }
+     }
+    ],
+    "extraction_metadata": {
+     "extraction_date": "2026-11-26",
+     "extractor_model": "Qwen/Qwen3.8-27B",
+     "extractor_version": "ns-27b-f-bf09e3a0e196",
+     "source_text_hash": "28ed7c46c42a341303a267b800617b3b6f6d3a0494f7176b529b4eddee87bff1"
+    },
+    "groups": [
+     {
+      "acquired_count": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 28,
+       "value_source": "generated"
+      },
+      "age_maximum": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 29,
+       "value_source": "generated"
+      },
+      "age_mean": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 21.8,
+       "value_source": "generated"
+      },
+      "age_median": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "age_minimum": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 18,
+       "value_source": "generated"
+      },
+      "age_standard_deviation": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 2.68,
+       "value_source": "generated"
+      },
+      "age_unit": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "years",
+       "value_source": "generated"
+      },
+      "approached_count": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "clinical_characteristics": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Normal or corrected-to-normal vision, with no color vision or color discrimination deficiencies; screened for physical or medical conditions that could rule out fMRI experimentation.",
+       "value_source": "generated"
+      },
+      "consented_count": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 28,
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "University-community participants; 28 recruited and 25 retained after three exclusions for technical problems or incomplete acquisition.",
+       "value_source": "generated"
+      },
+      "diagnostic_system": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "education_summary": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "enrolled_count": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 28,
+       "value_source": "generated"
+      },
+      "excluded_count": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 3,
+       "value_source": "generated"
+      },
+      "exclusion_criteria": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Physical or medical condition ruling out fMRI experimentation",
+        "Technical problems during scanning or incomplete data acquisition"
+       ],
+       "value_source": "generated"
+      },
+      "handedness_distribution": [
+       {
+        "category": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "right-handed",
+         "value_source": "generated"
+        },
+        "count": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 28,
+         "value_source": "generated"
+        },
+        "denominator": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 28,
+         "value_source": "generated"
+        },
+        "percentage": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 100,
+         "value_source": "generated"
+        },
+        "reporting_framework": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "inclusion_criteria": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Right-handed",
+        "French native speakers",
+        "Normal or corrected-to-normal vision",
+        "No color vision or color discrimination deficiencies",
+        "No diagnosed psychological or neurological disorders"
+       ],
+       "value_source": "generated"
+      },
+      "is_healthy": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": true,
+       "value_source": "generated"
+      },
+      "local_id": "grp_participants",
+      "medical_condition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "No diagnosed psychological or neurological disorders"
+       ],
+       "value_source": "generated"
+      },
+      "medication_status": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "medications": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "participants",
+       "value_source": "generated"
+      },
+      "other_characteristics": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "population_characteristics": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "French native speakers"
+       ],
+       "value_source": "generated"
+      },
+      "recruitment_dates": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "recruitment_method": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Recruited from the university community.",
+       "value_source": "generated"
+      },
+      "sample_overlap_count": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "sample_source": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "recruited",
+       "value_source": "generated"
+      },
+      "sample_source_reference": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "sex_distribution": [
+       {
+        "category": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "men",
+         "value_source": "generated"
+        },
+        "count": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 12,
+         "value_source": "generated"
+        },
+        "denominator": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        },
+        "percentage": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "reporting_framework": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "category": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "women",
+         "value_source": "generated"
+        },
+        "count": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 13,
+         "value_source": "generated"
+        },
+        "denominator": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 25,
+         "value_source": "generated"
+        },
+        "percentage": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "reporting_framework": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "socioeconomic_status_summary": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "species": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "human",
+       "value_source": "generated"
+      }
+     }
+    ],
+    "hypothesis": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "At the behavioral level, we first expected to replicate the ISPC effect, namely a modulation of the Stroop effect size as a function of proportion congruency (larger interference and facilitation effects in the MC compared to the MI set).",
+      "In addition, we expected to find a significant contingency\u00d7item type interaction if the ISPC effect was due to item-specific control, but no interaction if pure associative learning mechanisms were engaged.",
+      "More specifically, if item-specific control underlies the ISPC effect, as argued by Blais and Bunge (2010) in their recent study, the presence of specific brain activity in the ACC-DLPFC network (reflecting conflict detection and control implementation, respectively) should be observed for the interference effect in low contingency trials (compared to high contingency trials).",
+      "On the contrary, if associative learning mechanisms underlie the ISPC effect with the classic 2-item sets design, low contingency incongruent trials (compared to low contingency congruent trials) should not elicit specific activations of this ACC-DLPFC network in comparison to high contingency incongruent trials (compared to high contingency congruent trials)."
+     ],
+     "value_source": "generated"
+    },
+    "inference_settings": [
+     {
+      "alpha_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 0.05,
+       "value_source": "generated"
+      },
+      "cluster_extent_threshold": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "clusterwise_threshold_value": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "correction_scope": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "whole_brain",
+       "value_source": "generated"
+      },
+      "height_threshold_type": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "height_threshold_value": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "inference_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "voxel",
+       "value_source": "generated"
+      },
+      "local_id": "inf_fwe",
+      "multiple_comparison_method": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "FWE",
+       "value_source": "generated"
+      },
+      "neighborhood_definition": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "number_of_tests": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "permutation_count": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "search_volume": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "tfce_parameters": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "tfce_used": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "alpha_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 0.001,
+       "value_source": "generated"
+      },
+      "cluster_extent_threshold": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "clusterwise_threshold_value": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "correction_scope": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "height_threshold_type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "p",
+       "value_source": "generated"
+      },
+      "height_threshold_value": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 0.001,
+       "value_source": "generated"
+      },
+      "inference_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "voxel",
+       "value_source": "generated"
+      },
+      "local_id": "inf_uncorrected",
+      "multiple_comparison_method": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "none",
+       "value_source": "generated"
+      },
+      "neighborhood_definition": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "number_of_tests": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "permutation_count": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "search_volume": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "tfce_parameters": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "tfce_used": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "local_id": "csmhskrm4kt4",
+    "measures": [
+     {
+      "family": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "functional_bold",
+       "value_source": "generated"
+      },
+      "local_id": "mea_bold",
+      "source_label": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "BOLD responses",
+       "value_source": "generated"
+      },
+      "specific_metric": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Event-related BOLD response parameter estimates",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "bold_response",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "model_estimations": [
+     {
+      "estimator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "hrf_model": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "canonical hemodynamic response function",
+       "value_source": "generated"
+      },
+      "local_id": "mod_glm",
+      "model_family": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "glm",
+       "value_source": "generated"
+      },
+      "model_settings": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Six event-related regressors crossing MC/MI set with incongruent/congruent/neutral item type; event duration from presentation to response, maximum 2 s; incorrect trials and no responses modeled separately; realignment parameters included; high-pass cutoff 256 s.",
+       "value_source": "generated"
+      },
+      "model_type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "general linear model with events as regressors",
+       "value_source": "generated"
+      },
+      "preprocessing": [
+       "prp_spm8"
+      ],
+      "software": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "SPM8 in MATLAB 7.5.0",
+       "value_source": "generated"
+      },
+      "spatial_unit": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "voxel",
+       "value_source": "generated"
+      },
+      "stage": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "participant",
+       "value_source": "generated"
+      },
+      "terms": [
+       {
+        "functional_form": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "levels": [
+         {
+          "conditions": [
+           "cond_mc_incongruent",
+           "cond_mc_congruent"
+          ],
+          "level": {
+           "evidence": {
+            "status": "not_found"
+           },
+           "extraction_status": "extracted",
+           "value": "MC",
+           "value_source": "generated"
+          },
+          "order": {
+           "evidence": {
+            "status": "not_applicable"
+           },
+           "extraction_status": "not_reported"
+          }
+         },
+         {
+          "conditions": [
+           "cond_mi_incongruent",
+           "cond_mi_congruent"
+          ],
+          "level": {
+           "evidence": {
+            "status": "not_found"
+           },
+           "extraction_status": "extracted",
+           "value": "MI",
+           "value_source": "generated"
+          },
+          "order": {
+           "evidence": {
+            "status": "not_applicable"
+           },
+           "extraction_status": "not_reported"
+          }
+         }
+        ],
+        "local_id": "trm_set",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "set",
+         "value_source": "generated"
+        },
+        "source_definition": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "MC: orange and mauve, congruent 80% of the time; MI: gray and yellow, incongruent 80% of the time.",
+         "value_source": "generated"
+        },
+        "type": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "categorical",
+         "value_source": "generated"
+        },
+        "unit": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "variation_level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "within_subject",
+         "value_source": "generated"
+        }
+       },
+       {
+        "functional_form": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "levels": [
+         {
+          "conditions": [
+           "cond_mc_incongruent",
+           "cond_mi_incongruent"
+          ],
+          "level": {
+           "evidence": {
+            "status": "not_found"
+           },
+           "extraction_status": "extracted",
+           "value": "Incongruent",
+           "value_source": "generated"
+          },
+          "order": {
+           "evidence": {
+            "status": "not_applicable"
+           },
+           "extraction_status": "not_reported"
+          }
+         },
+         {
+          "conditions": [
+           "cond_mc_congruent",
+           "cond_mi_congruent"
+          ],
+          "level": {
+           "evidence": {
+            "status": "not_found"
+           },
+           "extraction_status": "extracted",
+           "value": "congruent",
+           "value_source": "generated"
+          },
+          "order": {
+           "evidence": {
+            "status": "not_applicable"
+           },
+           "extraction_status": "not_reported"
+          }
+         },
+         {
+          "conditions": [
+           "cond_neutral"
+          ],
+          "level": {
+           "evidence": {
+            "status": "not_found"
+           },
+           "extraction_status": "extracted",
+           "value": "neutral",
+           "value_source": "generated"
+          },
+          "order": {
+           "evidence": {
+            "status": "not_applicable"
+           },
+           "extraction_status": "not_reported"
+          }
+         }
+        ],
+        "local_id": "trm_item",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "item type",
+         "value_source": "generated"
+        },
+        "source_definition": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Incongruent: incompatibility between ink color and word meaning; congruent: compatibility between ink color and word meaning; neutral: a string of five percent signs presented in one of the four colors.",
+         "value_source": "generated"
+        },
+        "type": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "categorical",
+         "value_source": "generated"
+        },
+        "unit": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "variation_level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "within_subject",
+         "value_source": "generated"
+        }
+       },
+       {
+        "functional_form": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "levels": [
+         {
+          "level": {
+           "evidence": {
+            "status": "not_found"
+           },
+           "extraction_status": "extracted",
+           "value": "Incorrect trials",
+           "value_source": "generated"
+          },
+          "order": {
+           "evidence": {
+            "status": "not_applicable"
+           },
+           "extraction_status": "not_reported"
+          }
+         }
+        ],
+        "local_id": "trm_incorrect",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Incorrect trials",
+         "value_source": "generated"
+        },
+        "source_definition": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Incorrect trials modeled as a separate regressor.",
+         "value_source": "generated"
+        },
+        "type": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "categorical",
+         "value_source": "generated"
+        },
+        "unit": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "variation_level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "within_subject",
+         "value_source": "generated"
+        }
+       },
+       {
+        "functional_form": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "levels": [
+         {
+          "level": {
+           "evidence": {
+            "status": "not_found"
+           },
+           "extraction_status": "extracted",
+           "value": "no responses",
+           "value_source": "generated"
+          },
+          "order": {
+           "evidence": {
+            "status": "not_applicable"
+           },
+           "extraction_status": "not_reported"
+          }
+         }
+        ],
+        "local_id": "trm_no_response",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "no responses",
+         "value_source": "generated"
+        },
+        "source_definition": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "No responses modeled as a separate regressor.",
+         "value_source": "generated"
+        },
+        "type": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "categorical",
+         "value_source": "generated"
+        },
+        "unit": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "variation_level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "within_subject",
+         "value_source": "generated"
+        }
+       },
+       {
+        "functional_form": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "local_id": "trm_realignment",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "realignment parameters",
+         "value_source": "generated"
+        },
+        "source_definition": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Realignment parameters included to account for residual movement-related effects.",
+         "value_source": "generated"
+        },
+        "type": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "continuous",
+         "value_source": "generated"
+        },
+        "unit": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        },
+        "variation_level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "within_subject",
+         "value_source": "generated"
+        }
+       }
+      ]
+     },
+     {
+      "estimator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "hrf_model": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "inputs_from": [
+       "mod_glm"
+      ],
+      "local_id": "mod_anova",
+      "model_family": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "anova",
+       "value_source": "generated"
+      },
+      "model_settings": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Random-effect second-level analysis of smoothed first-level contrast images; contingency analyses reorganize the same set-by-item-type data.",
+       "value_source": "generated"
+      },
+      "model_type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "2 (set: MC vs. MI)\u00d72 (item type: incongruent vs. congruent) whole-brain voxel-wise repeated measures ANOVA",
+       "value_source": "generated"
+      },
+      "preprocessing": [
+       "prp_contrasts"
+      ],
+      "software": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "SPM8 in MATLAB 7.5.0",
+       "value_source": "generated"
+      },
+      "spatial_unit": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "voxel",
+       "value_source": "generated"
+      },
+      "stage": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "second-level",
+       "value_source": "generated"
+      }
+     }
+    ],
+    "preprocessings": [
+     {
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Functional preprocessing with anatomical coregistration and MNI normalization; first three functional volumes discarded.",
+       "value_source": "generated"
+      },
+      "local_id": "prp_spm8",
+      "smoothing_fwhm_mm": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        8
+       ],
+       "value_source": "generated"
+      },
+      "software": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "SPM8",
+        "MATLAB 7.5.0"
+       ],
+       "value_source": "generated"
+      },
+      "steps": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Discard first three volumes",
+        "Realignment and motion correction",
+        "Coregister mean EPI to anatomical MRI and apply parameters to BOLD time series",
+        "Normalize anatomical MRI to MNI and apply normalization to BOLD time series",
+        "Gaussian spatial smoothing"
+       ],
+       "value_source": "generated"
+      }
+     },
+     {
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Additional smoothing of first-level contrast images before second-level analysis.",
+       "value_source": "generated"
+      },
+      "local_id": "prp_contrasts",
+      "smoothing_fwhm_mm": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        6
+       ],
+       "value_source": "generated"
+      },
+      "software": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "SPM8"
+       ],
+       "value_source": "generated"
+      },
+      "steps": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Gaussian smoothing of contrast images"
+       ],
+       "value_source": "generated"
+      }
+     }
+    ],
+    "result_reporting": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "analyses_reported",
+     "value_source": "generated"
+    },
+    "tables": [
+     {
+      "caption": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Accuracy data (percentage of errors and no responses) in MC and MI sets for incongruent and congruent items.",
+       "value_source": "generated"
+      },
+      "column_headings": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "footer": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "local_id": "tbl1",
+      "purpose": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "table_number": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Table 1",
+       "value_source": "generated"
+      }
+     },
+     {
+      "caption": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Cerebral areas associated with the general interference effect (incongruent vs. congruent) in MC and MI sets.",
+       "value_source": "generated"
+      },
+      "column_headings": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "footer": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "L=left; R=right; x, y, z: coordinates (mm) in the stereotactic space defined by the Montreal Neurological Institute (MNI). This analysis was conducted with a p value <.05 FWE corrected.",
+       "value_source": "generated"
+      },
+      "local_id": "tbl2",
+      "purpose": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "reported_effect",
+       "value_source": "generated"
+      },
+      "table_number": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Table 2",
+       "value_source": "generated"
+      }
+     },
+     {
+      "caption": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Cerebral areas associated with the ISPC effect: Brain activity related to incongruent items.",
+       "value_source": "generated"
+      },
+      "column_headings": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "footer": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "L=left; R=right; x, y, z: coordinates (mm) in the stereotactic space defined by the Montreal Neurological Institute (MNI). This analysis was conducted with a p value <.05 FWE corrected.",
+       "value_source": "generated"
+      },
+      "local_id": "tbl3",
+      "purpose": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "reported_effect",
+       "value_source": "generated"
+      },
+      "table_number": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Table 3",
+       "value_source": "generated"
+      }
+     },
+     {
+      "caption": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Cerebral areas associated with the ISPC effect: Brain activity related to incongruent vs. congruent items in MC and MI sets.",
+       "value_source": "generated"
+      },
+      "column_headings": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "footer": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "L=left; R=right; x, y, z: coordinates (mm) in the stereotactic space defined by the Montreal Neurological Institute (MNI). This analysis was conducted with a p value <.05 FWE corrected.",
+       "value_source": "generated"
+      },
+      "local_id": "tbl4",
+      "purpose": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "reported_effect",
+       "value_source": "generated"
+      },
+      "table_number": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Table 4",
+       "value_source": "generated"
+      }
+     },
+     {
+      "caption": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Cerebral areas associated with the proportion congruency\u00d7item type and the contingency\u00d7item type interaction analyses.",
+       "value_source": "generated"
+      },
+      "column_headings": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "footer": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "L=left; R=right; x, y, z: coordinates (mm) in the stereotactic space defined by the Montreal Neurological Institute (MNI). These analyses were conducted with a p value <.05 FWE corrected.",
+       "value_source": "generated"
+      },
+      "local_id": "tbl5",
+      "purpose": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "reported_effect",
+       "value_source": "generated"
+      },
+      "table_number": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Table 5",
+       "value_source": "generated"
+      }
+     }
+    ],
+    "tasks": [
+     {
+      "acquisitions": [
+       "acq_fmri"
+      ],
+      "conditions": [
+       {
+        "condition_kind": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "task_state",
+         "value_source": "generated"
+        },
+        "description": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Incongruent orange or mauve trials, 20% of those items' presentations.",
+         "value_source": "generated"
+        },
+        "local_id": "cond_mc_incongruent",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Incongruent MC",
+         "value_source": "generated"
+        },
+        "stimulus_content": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": [
+          "color words"
+         ],
+         "value_source": "generated"
+        }
+       },
+       {
+        "condition_kind": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "task_state",
+         "value_source": "generated"
+        },
+        "description": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Congruent orange or mauve trials, 80% of those items' presentations.",
+         "value_source": "generated"
+        },
+        "local_id": "cond_mc_congruent",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "congruent MC",
+         "value_source": "generated"
+        },
+        "stimulus_content": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": [
+          "color words"
+         ],
+         "value_source": "generated"
+        }
+       },
+       {
+        "condition_kind": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "task_state",
+         "value_source": "generated"
+        },
+        "description": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Incongruent gray or yellow trials, 80% of those items' presentations.",
+         "value_source": "generated"
+        },
+        "local_id": "cond_mi_incongruent",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Incongruent MI",
+         "value_source": "generated"
+        },
+        "stimulus_content": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": [
+          "color words"
+         ],
+         "value_source": "generated"
+        }
+       },
+       {
+        "condition_kind": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "task_state",
+         "value_source": "generated"
+        },
+        "description": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "Congruent gray or yellow trials, 20% of those items' presentations.",
+         "value_source": "generated"
+        },
+        "local_id": "cond_mi_congruent",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "congruent MI",
+         "value_source": "generated"
+        },
+        "stimulus_content": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": [
+          "color words"
+         ],
+         "value_source": "generated"
+        }
+       },
+       {
+        "condition_kind": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "control_state",
+         "value_source": "generated"
+        },
+        "description": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "A string of five percent signs presented in one of the four colors.",
+         "value_source": "generated"
+        },
+        "local_id": "cond_neutral",
+        "name": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "neutral",
+         "value_source": "generated"
+        },
+        "stimulus_content": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": [
+          "percent signs"
+         ],
+         "value_source": "generated"
+        }
+       }
+      ],
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Classic two-item-sets color-word Stroop task. Gray and yellow were incongruent on 80% of trials; orange and mauve were congruent on 80%. Thirty blocks contained five congruent, five incongruent and two neutral items each, totaling 360 items. Items appeared for up to 2000 ms or until response. Fixation breaks lasted 5000 ms every two or three blocks.",
+       "value_source": "generated"
+      },
+      "design_type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "event_related",
+       "value_source": "generated"
+      },
+      "instructions": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Select the color in which each item was printed; respond as fast and accurately as possible using four response keys in the fixed order mauve, yellow, grey, orange.",
+       "value_source": "generated"
+      },
+      "local_id": "tsk_stroop",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Stroop task",
+       "value_source": "generated"
+      },
+      "performance_measures": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Mean reaction times for correct responses",
+        "Percentage of errors and no responses"
+       ],
+       "value_source": "generated"
+      },
+      "presentation_software": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "references": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "Jacoby et al. (2003)"
+       ],
+       "value_source": "generated"
+      },
+      "response_modality": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "button_press"
+       ],
+       "value_source": "generated"
+      },
+      "stimuli": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "French color words: orange, yellow, gray, and mauve",
+        "Five percent signs (%%%%%)",
+        "Four response-key labels: first letters of the four color names"
+       ],
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "stimulus_modality": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": [
+        "visual"
+       ],
+       "value_source": "generated"
+      }
+     }
+    ]
+   },
+   "answers": {
+    "tsk_stroop": {
+     "content": "{\"task\": \"hedtsk_stroop_color_word\", \"family\": \"conflict_and_interference\", \"task_confidence\": \"high\", \"factors\": [{\"from_term\": \"set\", \"axis\": \"item_proportion_congruent\", \"levels\": [{\"level\": \"MC\", \"value\": \"mostly_congruent\"}, {\"level\": \"MI\", \"value\": \"mostly_incongruent\"}]}, {\"from_term\": \"item type\", \"axis\": \"congruency\", \"levels\": [{\"level\": \"Incongruent\", \"value\": \"incongruent\"}, {\"level\": \"congruent\", \"value\": \"congruent\"}, {\"level\": \"neutral\", \"value\": \"neutral\"}]}], \"context\": [{\"axis\": \"stimulus\", \"value\": \"words\"}, {\"axis\": \"modality\", \"value\": \"visual\"}], \"conditions\": [{\"id\": \"cond_mc_incongruent\", \"kind\": \"task_state\", \"atoms\": [{\"axis\": \"congruency\", \"value\": \"incongruent\"}, {\"axis\": \"item_proportion_congruent\", \"value\": \"mostly_congruent\"}]}, {\"id\": \"cond_mc_congruent\", \"kind\": \"task_state\", \"atoms\": [{\"axis\": \"congruency\", \"value\": \"congruent\"}, {\"axis\": \"item_proportion_congruent\", \"value\": \"mostly_congruent\"}]}, {\"id\": \"cond_mi_incongruent\", \"kind\": \"task_state\", \"atoms\": [{\"axis\": \"congruency\", \"value\": \"incongruent\"}, {\"axis\": \"item_proportion_congruent\", \"value\": \"mostly_incongruent\"}]}, {\"id\": \"cond_mi_congruent\", \"kind\": \"task_state\", \"atoms\": [{\"axis\": \"congruency\", \"value\": \"congruent\"}, {\"axis\": \"item_proportion_congruent\", \"value\": \"mostly_incongruent\"}]}, {\"id\": \"cond_neutral\", \"kind\": \"task_state\", \"atoms\": [{\"axis\": \"congruency\", \"value\": \"neutral\"}]}]}"
+    }
+   }
+  }
+ }
+}
