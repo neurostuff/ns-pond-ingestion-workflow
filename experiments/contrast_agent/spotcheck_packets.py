@@ -48,7 +48,8 @@ def main():
     task, canonical, n, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     cat = sqlite3.connect(f"file:{C}/catalog.sqlite?mode=ro", uri=True)
     con = sqlite3.connect("file:/data2/james/contrast-agent-20261205/index/contrasts.sqlite?mode=ro", uri=True)
-    sents = sqlite3.connect("file:/data2/james/contrast-agent-20261205/index/records.sqlite?mode=ro", uri=True)
+    import agent as A
+    sents = A.connect(A.INDEX, "", "")      # sentence rows by the index's per-article rowid spans, not a scan
     by = collections.defaultdict(set)
     for a, aid, c in con.execute("select article_id, analysis, canonical from contrasts where task=? and canonical is not null", (task,)):
         if render(pooling_signature(c, IGN)[0]) == canonical:
@@ -103,12 +104,10 @@ def main():
                       break
               if any(x["origin"] == "text" for x in sets):   # coordinates read from prose: the sentences around them
                   tables.append({"table_id": "text", "caption": "coordinates reported in the text", "footer": None,
-                                 "cells": "\n".join(f"[{sid}] {t[:400]}" for sid, t in sents.execute(
-                                     "select sid, text from sents where article_id=? order by cast(sid as int)", (art,))
+                                 "cells": "\n".join(f"[{sid}] {t[:400]}" for sid, t in A.rows_of(sents, art, "sid, text")
                                      if re.search(r"-?\d+\s*,\s*-?\d+\s*,\s*-?\d+", t))[:2500]})
               task_rec = next((t for t in r.get("tasks") or [] if t.get("local_id") in (a.get("tasks") or [])), {})
-              hits = [f"[{s}] ({sec}) {t[:400]}" for s, sec, t in sents.execute(
-                  "select sid, section, text from sents where article_id=? order by cast(sid as int)", (art,))
+              hits = [f"[{s}] ({sec}) {t[:400]}" for s, sec, t in A.rows_of(sents, art)
                   if re.search(r"stroop|incongruen|congruen", t, re.I) and t.count("\t") < 4][:18]
               meta = cat.execute("select summary from artifacts where article_id=? and stage='metadata'", (art,)).fetchone()
               md = json.loads(meta[0]) if meta else {}

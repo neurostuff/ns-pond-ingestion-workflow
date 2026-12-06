@@ -170,6 +170,17 @@ filed under. The quote judge should score claim-to-signature fit, not only quote
 76 h of the 4 GPUs, plus about 6 min of synthesis a task. With 10 notes a task (the most common signatures only),
 about 30 h. Not started: James to choose.
 
+**H20 (setup). Qwen can settle the uncertain re-links.** `relink_judge.py`: 75 re-links from the catalog census,
+stratified: 15 from the tier proposed for re-linking without review (full coverage, names share a word, 2+
+points; a control), 20 with full coverage but names sharing no word, 20 partial coverage, 20 where the record's
+sides and the set's are swapped. Census counts by stratum: auto 9,723, auto with one point 6,142, names differ
+2,815, partial 1,392, direction 71. Qwen reads the paper and answers same / reversed / different / unclear, names
+another parse set if that one is the analysis, says whether the record's name is right, and quotes the paper
+(checked verbatim). The sample already shows why review is needed: an auto-tier pair whose set adds a
+postpartum group comparison the record's name lacks, and an "increase" record matched to a "decrease" set. A
+one-case smoke test (go > no-go, 13 of 13 points) came back `same` with the paper's sentence. Queued after the
+adjudicator; I spot-check 20 of its verdicts against the papers.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
