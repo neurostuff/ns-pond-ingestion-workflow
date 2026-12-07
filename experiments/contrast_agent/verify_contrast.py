@@ -55,7 +55,7 @@ def item(p, args):
         n = len(paper.sents)
         bad = [r for r in ans.get("refs") or [] if not str(r).isdigit() or int(r) >= n]
         return [f"refs {bad} are not sentence ids of this paper (0..{n - 1})"] if bad else []
-    ans, finish, trace = P.run(SYSTEM.format(pool=args.pool, max_calls=args.max_calls), user, tools, handlers, check,
+    ans, finish, trace = P.run(SYSTEM.format(pool=" ".join(args.pool), max_calls=args.max_calls), user, tools, handlers, check,
                                args, args.max_calls)
     return {"article": p["article"], "analysis": p["analysis"], "finish": finish, "answer": ans,
             "seconds": None, "trace": trace}
@@ -92,7 +92,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("packets")
     ap.add_argument("out")
-    ap.add_argument("pool", nargs="?")
+    ap.add_argument("pool", nargs="*", help="the pool's description (words joined; avoid shell characters such as > in queue lines)")
     ap.add_argument("--score", action="store_true")
     ap.add_argument("--url", default="http://localhost:8460/v1")
     ap.add_argument("--model", default="qwen38-27b-agent")
