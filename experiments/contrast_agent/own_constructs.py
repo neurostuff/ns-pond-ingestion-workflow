@@ -38,14 +38,17 @@ Rules:
   interpret this comparison's result as reflecting it). A sentence about the task as a whole, the literature in
   general, or another comparison is not evidence. The analysis's own name can be evidence when it names the
   construct (e.g. "reactive control").
-- `polarity`: `engages` when the positive side demands the construct more; `decreases_with` when the negative side
-  demands it and this contrast maps activity that falls as that demand rises (low load > high load; rest > task).
+- A construct is a mental process or representation. A brain region or network ("default mode network") is never
+  one; nor is a property both sides share (the same stimuli or partner on both sides is a facet of the design).
+- `more_on` names the side that has more of the construct: `positive` or `negative`. Decide it from the
+  conditions, not from whether the paper says activity rose or fell: in low load > high load, rest > task or
+  congruent > incongruent, the construct the paper names (load, task engagement, interference) is `negative`.
 - Prefer the most specific construct the sentence supports; at most 3 per analysis. Use a `ca:` or `c:` id from
   construct_lookup, or "new: <name>" when nothing fits.
 - If the paper never says what an analysis measures, give it no constructs and say so in `none_reason`. Do not
   carry a construct from another analysis of the paper unless the sentence covers that analysis too.
 At most {max_calls} tool calls. Submit one entry per analysis id given:
-{{"analyses": [{{"id": "...", "constructs": [{{"construct": "ca:...", "polarity": "engages|decreases_with",
+{{"analyses": [{{"id": "...", "constructs": [{{"construct": "ca:...", "more_on": "positive|negative",
    "evidence": ["sid", ...], "evidence_kind": "design|result"}}], "none_reason": null}}]}}"""
 
 
@@ -60,10 +63,11 @@ def atlas_rows():
         for x in map(json.loads, open(f)):
             if x.get("type"):
                 typ[x["neurostore_analysis"]] = (task, x["type"])
-    out = collections.defaultdict(list)
+    out, seen = collections.defaultdict(list), set()
     for x in AV.identities():
         art = arts.get(x["paper"])
-        if art:
+        if art and x["neurostore_analysis"] not in seen:
+            seen.add(x["neurostore_analysis"])
             t = typ.get(x["neurostore_analysis"])
             out[art].append({"ns": x["neurostore_analysis"], "analysis": x["record_analysis"], "tasks": x.get("tasks") or [],
                              "type": f"{t[0]}:{t[1]}" if t else None, "type_label": label.get(t) if t else None})
@@ -181,8 +185,8 @@ def item(p, chunk, args):
             if not cs and not x.get("none_reason"):
                 errs.append(f"{x.get('id')}: give constructs or a none_reason")
             for c in cs:
-                if c.get("polarity") not in ("engages", "decreases_with"):
-                    errs.append(f"{x.get('id')}: polarity must be engages or decreases_with")
+                if c.get("more_on") not in ("positive", "negative"):
+                    errs.append(f"{x.get('id')}: more_on must be positive or negative")
                 if c.get("evidence_kind") not in ("design", "result"):
                     errs.append(f"{x.get('id')}: evidence_kind must be design or result")
                 ev = c.get("evidence") or []
@@ -195,6 +199,9 @@ def item(p, chunk, args):
                 errs.append(f"{x.get('id')}: at most 3 constructs")
         return errs
     ans, finish, trace = P.run(SYSTEM.format(max_calls=args.max_calls), user, tools, handlers, check, args, args.max_calls, fixes=3)
+    for x in ((ans or {}).get("analyses") or []) if isinstance(ans, dict) else []:
+        for c in x.get("constructs") or []:
+            c["polarity"] = "engages" if c.get("more_on") == "positive" else "decreases_with"
     return {"article": p["article"], "ids": sorted(want), "finish": finish, "answer": ans}
 
 
@@ -221,6 +228,42 @@ def _safe(job, args):
         return {"article": job[0]["article"], "ids": [it["ns"] for it in job[1]], "finish": f"error: {e}", "answer": None}
 
 
+def sides(it):
+    """(positive levels, negative levels, held levels) of one analysis, as frozensets of lowercased levels."""
+    get = lambda d: frozenset(str(c["level"]).strip().lower() for c in it["cells"] if (c["direction"] or "held") == d
+                              or (d == "held" and c["direction"] not in ("positive", "negative")))
+    return get("positive"), get("negative"), get("held")
+
+
+def links(args):
+    """Per-analysis links: Qwen's own, then mirrored from the paper's reverse comparison (sides swapped, the same
+    held levels) for an analysis left without one, with the polarity flipped."""
+    own = {}
+    for r in map(json.loads, open(args.out)):
+        for x in ((r.get("answer") or {}).get("analyses") or []):
+            own[x["id"]] = x
+    flip = {"engages": "decreases_with", "decreases_with": "engages"}
+    n = mirrored = 0
+    with open(args.links, "w") as f:
+        for p in map(json.loads, open(args.packets)):
+            S = {it["ns"]: sides(it) for it in p["analyses"]}
+            for it in p["analyses"]:
+                x = own.get(it["ns"]) or {}
+                cs = [{**c, "source": "own"} for c in x.get("constructs") or []]
+                if not cs:
+                    pos, neg, held = S[it["ns"]]
+                    for other, (opos, oneg, oheld) in S.items():
+                        ocs = (own.get(other) or {}).get("constructs") or []
+                        if other != it["ns"] and pos and neg and (opos, oneg, oheld) == (neg, pos, held) and ocs:
+                            cs = [{**c, "polarity": flip[c["polarity"]], "source": f"mirrored:{other}"} for c in ocs]
+                            mirrored += 1
+                            break
+                n += 1
+                f.write(json.dumps({"ns": it["ns"], "article": p["article"], "type": it.get("type"), "constructs": cs,
+                                    "none_reason": None if cs else x.get("none_reason")}, ensure_ascii=False) + "\n")
+    print(f"{n} analyses, {mirrored} mirrored from their reverse")
+
+
 def summary(args):
     rows = [json.loads(l) for l in open(args.out)]
     fin = collections.Counter(r["finish"].split(":")[0] for r in rows)
@@ -238,7 +281,7 @@ def summary(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["build", "run", "summary"])
+    ap.add_argument("mode", choices=["build", "run", "links", "summary"])
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--tasks"); ap.add_argument("--papers", type=int, default=30); ap.add_argument("--articles")
     ap.add_argument("--seed", type=int, default=20261207)
@@ -250,6 +293,8 @@ def main():
         args.out = args.paths[0]; build(args)
     elif args.mode == "run":
         args.packets, args.out = args.paths; run(args)
+    elif args.mode == "links":
+        args.packets, args.out, args.links = args.paths; links(args)
     else:
         args.out = args.paths[0]; summary(args)
 
