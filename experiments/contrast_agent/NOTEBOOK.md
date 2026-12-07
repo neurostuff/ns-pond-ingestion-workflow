@@ -876,6 +876,25 @@ across the 13 tasks (31 analyses). I graded every pilot 2 link against the paper
 - **Cost of the full run:** 15,216 papers and 52,719 analyses, 15,789 calls. At the pilots' rate (8 to 11 calls in 4 to 7.5 min, 4 workers), that is 4 to 8 days on beast.
 
 Next: a quote-judge pass over the v3 links. Then measure throughput at 8 workers once the GPUs are free; the modular-audit pilot holds them after this queue.
+## 2026-12-07 — Quote judge on the S8a v3 links
+
+judge_quotes.py over the 104 links that Qwen itself gave (not the mirrored ones) in the two v3 pilots. The input
+is `scratch/own_to_judge.py`: the contrast as written in the analysis's own cells, plus its name. 54 are
+supported (a cited sentence claims this comparison in this direction) and 50 unsupported. For the unsupported,
+the best sentence is topic-only in 19, about another comparison in 13, and about this comparison but not its
+direction in 11.
+
+Against my grades of pilot 2:
+
+| My grade | Judge: supported | Judge: unsupported |
+|---|---|---|
+| wrong (4) | 0 | 4 |
+| right or defensible (33) | 21 | 12 |
+
+- **It catches every bad link:** both task-framing citations (incongruent > baseline and congruent > baseline citing s3) and the shared "social power" facet.
+- **Of the 12 I accepted and it rejected, about half it is right to be strict on.** Deactivations cite a literature sentence about the default mode network failing to deactivate; incongruent > congruent cites the abstract's framing of the task. I had accepted those as defensible.
+- **The other half fail for lack of context.** The judge sees the paper's condition codes (TY > TN, pre-C > pre-IC) without their meaning, and one analysis has an empty positive side in its record.
+- **How to use it:** store the verdict as a tier on each link (`claims_this_direction` versus topic or other) rather than dropping unsupported links. Then give the judge each analysis's definition and the paper's expansion of its codes, and measure again.
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
