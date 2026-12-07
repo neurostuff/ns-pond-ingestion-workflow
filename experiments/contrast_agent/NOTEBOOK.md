@@ -810,6 +810,26 @@ a per-analysis second-factor check belongs between typing and construct linking 
 cells should be repaired from it. Note: the incentive-delay vocabulary pools cue and outcome phases into one type
 with phase as a facet; the pool description says so.
 
+**H28 result (two harder tasks): the second factor is Stroop's main error, not every task's.** Atlas types as pools,
+paradigm-level verifier:
+- Incentive delay `reward_vs_neutral`: 104 of 120 correct (16 wrong, 13%). Wrong: 8 another paradigm under the
+  task id (social incentive delay, passive reward-anticipation tasks), 4 another condition (loss vs no-loss, the
+  record's sides reversed), 2 parametric contrasts, 1 interaction (reward x repetition), 1 three-level motivation
+  contrast.
+- Theory of mind `mental_vs_physical`: 149 of 160 correct (11 wrong, 7%). Wrong: 9 another paradigm (empathy,
+  animacy or rational-agent, cueing), 1 cue contrast, 1 parametric.
+- Stroop's atlas-typed analyses for comparison: 21 of 147 wrong (14%), mostly second factors.
+Hand check of 12 accepted analyses (6 per task) on the record and the sentences the verifier cited: all 12 right
+(belief > photo localizers, Frith-Happe ToM > random, MID gain vs nongain anticipation, a child incentive delay
+validated against MID). Not a main-text read, so false accepts are bounded only loosely (Stroop's calibration had 4
+of 30). So the error mix depends on the task: crossed factors where papers build designs on top of a classic
+contrast (Stroop), sibling paradigms under one task id where the task name is generic (incentive delay, theory
+of mind). The split audit cannot see the second kind (a social incentive delay compares gain with neutral just
+like MID), but the verifier's task question does. Both kinds are caught by one reading per analysis, so a
+per-analysis verifier gate over every typed contrast is the general tool: `verify_types.py` runs it per type with
+the vocabulary's label as the pool (queued for go/no-go, stop-signal, emotion regulation, flanker, Simon: about
+1,050 analyses). Cost about 22 s per analysis with 4 workers. Running next: n-back 2-back > 0-back (203).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
