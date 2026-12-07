@@ -47,18 +47,28 @@ def item(x, c, args):
             "quotes": c.get("quotes"), "direction_specific": c.get("direction_specific"), "finish": finish, "answer": ans}
 
 
+def majority(runs):
+    """One verdict from several runs of the judge: the majority `overall`, with every run's verdict kept as `votes`
+    and the sentence classes of a run that agrees with the majority. A single run flips about 1 link in 6."""
+    votes = [(r["answer"] or {}).get("overall") for r in runs]
+    top = max(("supported", "unsupported"), key=votes.count)
+    r = next((r for r, v in zip(runs, votes) if v == top), runs[0])
+    return {**r, "votes": votes, "answer": {**(r["answer"] or {}), "overall": top}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("constructs"); ap.add_argument("out")
     ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
     ap.add_argument("--max-tokens", type=int, default=6000); ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--max-calls", type=int, default=0)
+    ap.add_argument("--runs", type=int, default=3, help="judge each link this many times and take the majority")
     args = ap.parse_args()
     jobs = [(x, c) for x in map(json.loads, open(args.constructs)) if isinstance(x.get("answer"), dict)
             for c in x["answer"].get("constructs") or [] if c.get("quotes")]
     print(len(jobs), "construct assignments to judge", flush=True)
     with open(args.out, "w") as f, ThreadPoolExecutor(args.workers) as pool:
-        for r in pool.map(lambda j: item(*j, args), jobs):
+        for r in pool.map(lambda j: majority([item(*j, args) for _ in range(args.runs)]), jobs):
             f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
             print(r["task"], r["type"], r["construct"], (r["answer"] or {}).get("overall"), flush=True)
 
