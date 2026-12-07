@@ -781,6 +781,35 @@ sign task, which the paradigm reference counts as another paradigm; two the refe
 run (H12) was made with a queue line whose unquoted `>` cut the pool description short, so this is the cleaner
 measurement; it misses the 80% usable gate's spirit on false accepts (4 of 30).
 
+## 2026-12-07
+
+**H21 at atlas scale (quote judge on the 175 atlas construct links).** `judge_quotes.py` on
+`runs/atlas-vocab/constructs.jsonl`: 116 of 175 links (66%) have a sentence claiming the construct for this
+contrast in this direction; 17 more (10%) claim it for the comparison without a direction; 15 cite a sentence about
+another comparison and 27 only a sentence on the topic. The pilot was 81 of 116 (70%), so the rate holds on the
+atlas's own vocabularies. Weakest: n-back (19 of 36 this direction, 9 topic only) and go/no-go (8 of 15); strongest
+the conflict tasks and theory of mind (22 of 28). Summary script `scratch/jq_atlas.py`.
+
+**H12 on the whole Stroop pool (375 analyses, 177 papers).** The paradigm-level verifier calls 273 correct, 101
+wrong, 1 unclear. The wrong ones are almost all the Stroop contrast crossed with a second factor that the record's
+cells do not carry: session or treatment change (29), connectivity (PPI, Granger; 26), masked or
+difference-of-differences contrasts (the Chinese vs English Stroop paper alone gives several), memory outcome,
+proportion congruent, previous-trial conflict, an inflammation challenge, group differences (7); 10 are another
+paradigm (affective go/no-go, flanker). Crossed with the atlas: of 147 atlas analyses typed `stroop_interference`,
+21 (14%) are called wrong; of the 226 pool analyses the atlas build left out, 80 (35%) are. So the build's filters
+remove most of these, but a second factor that never reached the record's cells goes through as plain
+interference.
+
+**H28 (new): the second factor is the main contrast error, and reading the text finds it.** Hypothesis: for any
+task, an analysis typed as a simple contrast is wrong mainly when the paper crossed it with another factor (time,
+group, seed, mask, another task variable) that the record dropped, and the verifier's reading catches this. Test:
+the same verifier on two harder tasks with the atlas types as pools, built by `spotcheck_packets.py --atlas`
+(byte-identical to the old builder on the Stroop pool): incentive delay `reward_vs_neutral` (120 analyses, 70
+papers) and theory of mind `mental_vs_physical` (160, 93). If the wrong verdicts are again mostly second factors,
+a per-analysis second-factor check belongs between typing and construct linking (S-stage gate), and the record's
+cells should be repaired from it. Note: the incentive-delay vocabulary pools cue and outcome phases into one type
+with phase as a facet; the pool description says so.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

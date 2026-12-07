@@ -1,6 +1,10 @@
 """Packets for a hand check of a pooled contrast: one analysis per paper, with what the paper says about it.
 
     python -I spotcheck_packets.py TASK "CANONICAL" N OUT.jsonl
+    python -I spotcheck_packets.py --atlas TASK TYPE N OUT.jsonl WORDS
+
+The second form pools by the atlas vocabulary's type (runs/atlas-vocab/assigned-TASK.jsonl) instead of the
+catalog canonical, and WORDS is the regular expression that picks the paper's sentences about the task.
 
 Samples N papers (seed 20261206) among those with an analysis in the pooled type that is whole-brain, has no
 patient group (a mapped MONDO condition with a medical role) and comes from an fMRI or PET paper, then one such
@@ -45,15 +49,27 @@ def table_text(path, limit=2500):
 
 
 def main():
-    task, canonical, n, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+    atlas = sys.argv[1] == "--atlas"
+    argv = sys.argv[2:] if atlas else sys.argv[1:]
+    task, key, n, out = argv[0], argv[1], int(argv[2]), argv[3]
+    words = re.compile(argv[4] if atlas else r"stroop|incongruen|congruen", re.I)
     cat = sqlite3.connect(f"file:{C}/catalog.sqlite?mode=ro", uri=True)
-    con = sqlite3.connect("file:/data2/james/contrast-agent-20261205/index/contrasts.sqlite?mode=ro", uri=True)
     import agent as A
     sents = A.connect(A.INDEX, "", "")      # sentence rows by the index's per-article rowid spans, not a scan
     by = collections.defaultdict(set)
-    for a, aid, c in con.execute("select article_id, analysis, canonical from contrasts where task=? and canonical is not null", (task,)):
-        if render(pooling_signature(c, IGN)[0]) == canonical:
-            by[a].add(aid)
+    if atlas:
+        import atlas_vocab as AV
+        typed = {x["neurostore_analysis"] for x in map(json.loads, open(f"runs/atlas-vocab/assigned-{task}.jsonl"))
+                 if x.get("type") == key}
+        arts = AV.art_map()
+        for x in AV.identities():
+            if x["neurostore_analysis"] in typed and arts.get(x["paper"]):
+                by[arts[x["paper"]]].add(x["record_analysis"])
+    else:
+        con = sqlite3.connect("file:/data2/james/contrast-agent-20261205/index/contrasts.sqlite?mode=ro", uri=True)
+        for a, aid, c in con.execute("select article_id, analysis, canonical from contrasts where task=? and canonical is not null", (task,)):
+            if render(pooling_signature(c, IGN)[0]) == key:
+                by[a].add(aid)
     strict = n > 0          # N = 0: every paper and every pooled analysis, no scope filter
     eligible = []
     for art, aids in sorted(by.items()):
@@ -108,7 +124,7 @@ def main():
                                      if re.search(r"-?\d+\s*,\s*-?\d+\s*,\s*-?\d+", t))[:2500]})
               task_rec = next((t for t in r.get("tasks") or [] if t.get("local_id") in (a.get("tasks") or [])), {})
               hits = [f"[{s}] ({sec}) {t[:400]}" for s, sec, t in A.rows_of(sents, art)
-                  if re.search(r"stroop|incongruen|congruen", t, re.I) and t.count("\t") < 4][:18]
+                  if words.search(t) and t.count("\t") < 4][:18]
               meta = cat.execute("select summary from artifacts where article_id=? and stage='metadata'", (art,)).fetchone()
               md = json.loads(meta[0]) if meta else {}
               f.write(json.dumps({
