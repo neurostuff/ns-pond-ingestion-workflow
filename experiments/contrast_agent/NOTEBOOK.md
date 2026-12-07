@@ -895,6 +895,41 @@ Against my grades of pilot 2:
 - **Of the 12 I accepted and it rejected, about half it is right to be strict on.** Deactivations cite a literature sentence about the default mode network failing to deactivate; incongruent > congruent cites the abstract's framing of the task. I had accepted those as defensible.
 - **The other half fail for lack of context.** The judge sees the paper's condition codes (TY > TN, pre-C > pre-IC) without their meaning, and one analysis has an empty positive side in its record.
 - **How to use it:** store the verdict as a tier on each link (`claims_this_direction` versus topic or other) rather than dropping unsupported links. Then give the judge each analysis's definition and the paper's expansion of its codes, and measure again.
+## 2026-12-07: Structure every analysis; sameness by definition; three facet vocabularies
+
+James: every analysis should be expressible in a structured form, whether or not another analysis shares its
+bucket, so that different grouping strategies can be tried (response limb may matter for one task and not
+another). The hard part is deciding that INC>CON in one paper is, or is not, I>C in another. He chose all three
+facet vocabularies (BrainMap/CogPO, HED, our own). PRD: D11–D13, S5b, S7 reworded.
+
+- **Structure exists for most analyses.** 44,144 of 52,719 atlas analyses (84%) have positive atoms in the atlas identity; 3,023 (6%) are typed. Coverage should be counted as verified structure, not typed share.
+- **Resolution quality: 26 random condition codes across the atlas** (`scratch/code_sample.py`, seeds 7 and 8)
+  - 16 resolved right.
+  - 5 partly: a compound level (`content:negative_past_counterfactual`), a dropped silence baseline, a genotype group inside a `level:` catch-all, `hits` given both `accuracy:correct` and `accuracy:error`, `how > why` as `inference_level:low > high`.
+  - 5 unresolved or wrong: `DPM`/`DPNM` and `A`–`D` left empty; `PVSAT` empty; `VS > VC + AS + AC` with an empty positive side; `critical` read as a catch trial.
+  - In all 5 the paper defines the code, often in one sentence (s36 DPM; s244–253 A–D; s39–41 VS/AS/VC/AC). The definition is what decides sameness, so each resolution should cite it (D12).
+- **Factor census** (`scratch/factor_census.py` writes `runs/factor-census.json`)
+  - 1,842 factor names. The top 10 hold 58% of atoms, the top 100 hold 90.5%, the top 400 hold 96.3%. 51 are used once.
+  - Overlapping names in the top 70: `emotion`/`valence`/`content`; `novelty`/`familiarity`/`memory_outcome`; `incentive`/`outcome`; `attention`/`engagement`.
+  - `level` (4,261 atoms) is a catch-all of `name=value` pairs, e.g. `level:hemisphere=left` or `level:rs1538979_genotype=…`.
+  - Shared levels do not find merges: high/low/medium pairs `arousal` with `word_frequency` (Jaccard 0.6). Merges have to be judged from definitions.
+  - A factor's role is per task: `valence` is a comparison in the emotional Stroop and an implementation facet elsewhere.
+- **Facet vocabularies** (`vocab-src/`, outside the repo)
+  - Downloaded:
+    - HED 8.4.0 XML, 1,233 tags.
+    - CogPO v1 OWL from cogpo.org (190 classes; the 2010 file is gone).
+    - The BrainMap taxonomy page: 68 stimulus types, 17 stimulus contents, 10 response modalities, 22 response types, 46 instructions, 115 paradigm classes, behavioural domains and laterality.
+    - BrainMapLex.xls (paradigm class and domain definitions).
+  - `scratch/parse_vocabs.py` and `scratch/facet_map.py` flatten them to `vocab-src/terms.jsonl`.
+  - **Lexical matching, restricted to the branch of the same kind** (stimulus → BrainMap Stimulus Type, CogPO Explicit Stimulus, HED Item; effector → Response Modality, HED Body-part; modality → Stimulus Modality, HED Sensory-presentation)
+    - Over the 11 facet factors: an exact term for 72% of atom uses in BrainMap, 66% in CogPO, 66% in HED.
+    - The misses need judgment (`modality:audiovisual`, `stimulus:speech`, `stimulus:money`, `articulation:covert`, `judgment:semantic`).
+    - Some exact hits are wrong (`stimulus:letters` → HED `Document/Letter`; `side:right` is response or stimulus laterality depending on the analysis).
+
+Next:
+1. A Qwen pass that confirms or replaces each facet candidate from the term's definition. This waits until the GPUs are free after the modular-audit pilot.
+2. A Qwen pass that resolves each paper label to an atom, citing the paper's defining sentence (D12), piloted on the 26 sampled codes.
+3. Merge proposals for the top 100 factors (S5b).
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
