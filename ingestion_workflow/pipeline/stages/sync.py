@@ -18,6 +18,7 @@ from ingestion_workflow.models import (
     DownloadCopy,
     DownloadResult,
     ExtractedContent,
+    ExtractedTable,
 )
 from ingestion_workflow.models.metadata import ArticleMetadata
 from ingestion_workflow.services import nspond, paper_parse
@@ -611,10 +612,10 @@ class SyncStage:
         analysis_payload = excl.kept(
             ctx.payload(analyses.get(work.article_id, {}).get("")), excluded or {}
         )
-        per_table = {
+        per_table = in_paper_order({
             table_id: AnalysisCollection.from_dict(blob)
             for table_id, blob in analysis_payload.items()
-        }
+        }, content.tables)
 
         files: List[DownloadResult] = []
         download = downloads.get(work.article_id, {}).get(read_from(source, extraction))
@@ -637,6 +638,21 @@ class SyncStage:
         )
         self._synced.clear()
         self._retracted.clear()
+
+
+def in_paper_order(per_table: Dict[str, AnalysisCollection],
+                   tables: Sequence[ExtractedTable]) -> Dict[str, AnalysisCollection]:
+    """`per_table` in the order the extraction holds its tables, which is the paper's:
+    its main-text tables, then its supplementary ones. Ids the extraction holds no table
+    for (`prose`, read from the text) follow, in the order they came.
+
+    The blob store keeps a payload's keys sorted, so the analyses come back with a
+    supplement's `s1-table-004` before the paper's `t0015`, and neurostore numbers a
+    study's analyses in the order they are sent.
+    """
+    position = {table.table_id: index for index, table in enumerate(tables)}
+    return dict(sorted(per_table.items(),
+                       key=lambda item: position.get(item[0], len(position))))
 
 
 def _skip(plan: StagePlan, ref: ArticleRef, spaced: Artifact, existing: Optional[Artifact],
