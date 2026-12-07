@@ -957,6 +957,27 @@ All 26 papers submitted. The paper's definition was cited for every label resolv
   - `critical` became `trial_type:catch`. In this paper the critical sounds are task-irrelevant speech presented in noise (s33), not catch trials.
   - In both cases Qwen picked a listed factor whose name fits and whose meaning doesn't, because the factor list has names and example levels but no definitions.
 - **What follows:** sameness needs definitions on both sides, the paper's for its label and the vocabulary's for the atom. S5b (definitions for the top factors) comes before resolution at scale. Then a judge compares the two definitions and passes only labels whose definitions agree; a disagreement creates a new level.
+## 2026-12-07: Quote judge with the contrast frame and joint evidence (D8 tiers)
+
+Rerun of judge_quotes.py on the same 104 S8a v3 links, with two changes:
+- **The frame:** the judge is told each contrast's frame. For `condition_vs_baseline`, a sentence saying what the task measures counts as a claim about the comparison.
+- **Joint reading:** it reads the cited sentences together. A link is supported when one sentence or several together make the claim.
+
+| | Earlier run | With frame and joint reading |
+|---|---|---|
+| supported | 54 | 62 |
+| unsupported | 50 | 42 |
+
+- **Frame (9 task-vs-baseline links):**
+  - **Now supported:** incongruent > baseline → response inhibition (citing the paper's s3, "The Stroop task ... examines ... the ability to inhibit prepotent responses"); congruent > baseline → cognitive control (also s3); two deactivation links → attentional engagement; one Stroop link → interference control.
+  - Under D8 tier 4 these are right, so I regraded them: the two s3 links I had marked wrong are now right.
+  - **Still unsupported:** incongruent > baseline → cognitive control (topic-only); one deactivation link; one conflict-monitoring link.
+- **Joint reading:** only 1 link was supported by sentences that each fall short alone (sChI > sEnI → interference resolution, s193 + s196). In most supported links the judge names a pair of sentences, but one of the pair already claims it.
+- **Judge variance:** outside the task-vs-baseline links, 6 of the 35 pilot 2 links changed verdict between the two runs with nothing else changed, 3 each way. Examples:
+  - `error detection` became unsupported while `performance monitoring` became supported on the same error > correct No-go analysis.
+  - The shared-facet link "social power", which I graded wrong, became supported.
+  A one-run verdict is noisy: about 1 in 6 flips between runs. Either judge at temperature 0 or take the majority of 3 runs before using verdicts as a filter.
+- **Against my grades of pilot 2 (44 links; two links regraded under tier 4):** the judge passed 26 of the 42 links I graded right, and 1 of the 2 I graded wrong (the "social power" facet).
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
