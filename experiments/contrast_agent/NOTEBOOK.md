@@ -736,6 +736,26 @@ values directly it is a comparison axis (it can still be held elsewhere), and th
 such a comparison unless it names the task it belongs to (faces > objects -> face perception). The v1 runs are
 archived (`runs/atlas-vocab/archive-v1`); 3 fresh runs per task are queued.
 
+**H27 (fresh runs under the use rule).** 3 new runs per task (78 min): Stroop now 7 types, 6 in every run
+(interference and facilitation as inverses, incongruent and congruent > neutral, naming > reading, and the
+congruency-sequence pair, post-congruent vs post-incongruent), valence rejected toward the emotional Stroop.
+Stable: flanker 4/4, Simon 3/3, go/no-go 13/13, emotion regulation 21/23, n-back 27/33, MID 18/22. Unstable:
+recognition 6 of 19 kept types in every run (14 problems after the merge), theory of mind 15/26, stop-signal 7/12;
+recognition and theory of mind get 5 runs. Split proposals: Stroop -> emotional Stroop 21 papers; recognition ->
+a new "emotional recognition memory" task, 19 papers (negative > neutral); generic interference -> emotional
+Stroop 5; MID -> a flanker-type conflict task 3 papers (all mixed: papers crossing reward with congruency).
+
+**H2 (rerun after the axis-tool fix): worse, not better.** `gate-tools-v2` on the normalize-v2 gate (100 tasks):
+task 85/100 (87 before), manipulated axes 228/587 = 38.8% (54.8% before; the no-tools run had 51.0%), family 91,
+condition kind 96.9%. The word-overlap ranking of `axis_values` (H2's fix) lowered agreement with Claude on axes
+by 16 points: S2b's axes gate (80%) is further away. To look at: which axes the new ranking suggests, against
+Claude's labels.
+
+**Ops.** The runner exits when its queue is empty and stops the server (20:24): the verifier jobs had failed at
+once because their pool description held parentheses, which the runner's shell parsed. The GPUs sat idle
+until 20:26; the runner was restarted (GPU_NOTES logged). Next: construct links per atlas contrast type (S8 on the
+consensus vocabularies: 141 types reported by 3+ papers in 12 tasks).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

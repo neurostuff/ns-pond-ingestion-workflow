@@ -348,9 +348,44 @@ def split(out, tasks, min_papers=3):
               f"({len(r['move'])} instances move, {len(r['mixed'])} mixed) via {r['contrasts'][:3]}")
 
 
+def render_type(t):
+    return f"{' + '.join(t.get('positive') or [])} > {' + '.join(t.get('negative') or []) or 'implicit baseline'}"
+
+
+def constructs(out, tasks, args, min_papers=3):
+    """Construct links per consensus contrast type (S8): the type's member papers are the atlas analyses assigned to
+    it; pool_agent.construct_item finds claims with polarity and design or result evidence. Types reported by fewer
+    than `min_papers` papers are left out."""
+    arts = art_map()
+    ids = {x["neurostore_analysis"]: x for x in identities()}
+    jobs = []
+    for task in tasks:
+        v = json.loads((out / f"vocab-{task}.json").read_text())["vocabulary"] or {}
+        by = {t["id"]: t for t in v.get("types") or []}
+        mem = collections.defaultdict(list)
+        for r in map(json.loads, open(out / f"assigned-{task}.jsonl")):
+            x = ids.get(r["neurostore_analysis"])
+            if r["type"] and x and arts.get(x["paper"]):
+                mem[r["type"]].append((arts[x["paper"]], x["record_analysis"], x.get("record_name"), None))
+        for tid, m in mem.items():
+            if len({a for a, *_ in m}) >= min_papers and tid in by:
+                t = by[tid]
+                ty = {"id": tid, "canonical": render_type(t), "definition": t.get("label")}
+                inv = by.get(t.get("inverse") or "")
+                jobs.append((task, ty, m, render_type(inv) if inv else None))
+    done = {(json.loads(l)["task"], json.loads(l)["type"]) for l in open(out / "constructs.jsonl")} \
+        if (out / "constructs.jsonl").exists() else set()
+    jobs = [j for j in jobs if (j[0], j[1]["id"]) not in done]
+    print(len(jobs), "types", flush=True)
+    with open(out / "constructs.jsonl", "a") as f, ThreadPoolExecutor(args.workers) as pool:
+        for r in pool.map(lambda j: P.construct_item(*j, args), jobs):
+            f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
+            print(r["task"], r["type"], r.get("finish"), [c.get("construct") for c in (r.get("answer") or {}).get("constructs") or []], flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["build", "run", "consensus", "apply", "split"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
+    ap.add_argument("mode", choices=["build", "run", "consensus", "apply", "split", "constructs"]); ap.add_argument("out"); ap.add_argument("tasks", nargs="+")
     ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
     ap.add_argument("--max-tokens", type=int, default=12000); ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--max-calls", type=int, default=6)
@@ -368,6 +403,8 @@ def main():
                 print(t, k, r["finish"], len((r["vocabulary"] or {}).get("types") or []), "types", flush=True)
     elif args.mode == "consensus":
         consensus(out, args.tasks, args.runs)
+    elif args.mode == "constructs":
+        constructs(out, args.tasks, args)
     elif args.mode == "split":
         split(out, args.tasks)
     else:
