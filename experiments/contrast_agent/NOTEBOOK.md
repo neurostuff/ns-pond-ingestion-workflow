@@ -756,6 +756,31 @@ once because their pool description held parentheses, which the runner's shell p
 until 20:26; the runner was restarted (GPU_NOTES logged). Next: construct links per atlas contrast type (S8 on the
 consensus vocabularies: 141 types reported by 3+ papers in 12 tasks).
 
+**S8 on the atlas vocabularies (construct links per atlas contrast type).** `atlas_vocab.py constructs` over the
+141 consensus types reported by 3+ papers in 12 tasks (47 min): 132 types got 175 links (99 design, 76 result;
+153 engages, 22 decreases_with), 9 none. The conflict tasks: Stroop incongruent > congruent -> cognitive control,
+response conflict, inhibition of prepotent responses; congruent > incongruent -> response conflict
+`decreases_with`; post-congruent > post-incongruent -> conflict adaptation and proactive control `decreases_with`;
+emotional Stroop negative > neutral -> emotional processing, attentional bias; flanker and Simon incongruent >
+congruent -> response conflict, stimulus-response conflict; error > correct -> error detection, performance
+monitoring. The quote judge runs on them next.
+
+**H27 (5 runs for recognition and theory of mind): more runs do not stabilize them.** Recognition 52 distinct
+types, 27 kept, 4 in every run; theory of mind 30 distinct, 23 kept, 2 in every run (with 3 runs: 6 of 19, 15 of
+26). The instability looks like a property of the task ids: each holds several paradigms (recognition mixes
+encoding, retrieval and subsequent memory; theory of mind mixes false-belief stories, cartoons, animations, trait
+judgement), so these need the split audit and paradigm work before a vocabulary.
+
+**H12 (recalibration at the paradigm level).** `verify_contrast.py` against the paradigm reference: label 23/30,
+usable 25/30, task 29/30, sides 23/30, direction 25/30; 4 analyses the reference calls wrong were accepted. Of the
+7 disagreements, 3 are verifier errors: the sub-type rule failed to reject a semantic-incongruent vs congruent
+contrast (the paper names RI vs CO as the standard effect) and was over-applied to reject a response-incompatible
+vs congruent one that is that paper's standard contrast; a left vs right DLPFC connectivity laterality index was
+accepted. The rest are borderline (a set mixing both directions, which the reconciliation splits; the valence x
+sign task, which the paradigm reference counts as another paradigm; two the reference marks unclear). The morning
+run (H12) was made with a queue line whose unquoted `>` cut the pool description short, so this is the cleaner
+measurement; it misses the 80% usable gate's spirit on false accepts (4 of 30).
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
