@@ -5,9 +5,15 @@ from __future__ import annotations
 import re
 from typing import Callable, List, Optional, Sequence, Tuple
 
-#: A paragraph that opens as a table's caption: "Table S3.", "Supplementary Table 2:", "eTable 1".
+#: A supplementary table's number as its label prints it, digits only: "3", "S3", and a
+#: two-letter prefix ("ST4", "SM1") whose second letter is a capital, so "Table states" is no label.
+SUPPLEMENT_NUMBER = r"(?:(?-i:S[A-Z])|s)?\d+"
+#: The same, also in Roman numerals: "SIII", "IV".
+TABLE_NUMBER = r"(?:(?-i:S[A-Z])\s*\d+|S?\s*[\dIVXLC]+)"
+#: A paragraph that opens as a table's caption: "Table S3.", "Supplementary Table 2:", "eTable 1",
+#: "Table ST4".
 CAPTION_START = re.compile(
-    r"\s*(?:(?:Supplementa(?:ry|l)|Suppl\.?|Additional|Online)\s+)?e?Table\s*S?\s*[\dIVXLC]+[a-z]?\b",
+    r"\s*(?:(?:Supplementa(?:ry|l)|Suppl\.?|Additional|Online)\s+)?e?Table\s*" + TABLE_NUMBER + r"[a-z]?\b",
     re.I)
 #: A caption that is only its label.
 LABEL_ONLY = re.compile(CAPTION_START.pattern + r"\s*[.:]?\s*", re.I)
@@ -129,5 +135,5 @@ def _label(text: str) -> str:
     return re.sub(r"\W+", "", match.group(0)).lower() if match else ""
 
 
-__all__ = ["CAPTION_START", "LABEL_ONLY", "PrintedText", "caption_before", "captions_from_text",
+__all__ = ["CAPTION_START", "LABEL_ONLY", "SUPPLEMENT_NUMBER", "TABLE_NUMBER", "PrintedText", "caption_before", "captions_from_text",
            "recovered", "table_rows", "wants_caption"]

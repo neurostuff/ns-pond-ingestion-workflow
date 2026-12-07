@@ -12,6 +12,8 @@ import math
 import re
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
+from ingestion_workflow.extractors.table_captions import SUPPLEMENT_NUMBER
+
 #: Characters, not tokens, so the builder needs no tokenizer. About 512
 #: tokens of English.
 MAX_CHARS = 2400
@@ -182,10 +184,10 @@ def as_point(point: Any) -> Dict[str, Any]:
 
 
 def citing_sentences(text: Optional[str], label: Optional[str], limit: int = 3) -> List[str]:
-    """Sentences of the article that cite a table by its label ("Table 2", "Table S1")."""
+    """Sentences of the article that cite a table by its label ("Table 2", "Table S1", "Table ST1")."""
     if not text or not label:
         return []
-    match = re.search(r"(?:supplementa\w*\s+)?table\s*(s?\d+[a-z]?)", label, re.I)
+    match = re.search(r"(?:supplementa\w*\s+)?table\s*(" + SUPPLEMENT_NUMBER + r"[a-z]?)", label, re.I)
     if not match:
         return []
     pattern = re.compile(rf"\btables?\s*{re.escape(match.group(1))}\b", re.I)

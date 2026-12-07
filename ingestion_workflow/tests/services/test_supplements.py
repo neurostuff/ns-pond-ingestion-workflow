@@ -615,3 +615,49 @@ def test_a_supplementary_table_read_without_its_caption_takes_the_one_printed_be
     assert second.caption == ("Supplementary file 1 (MOESM2_ESM.pdf): Supplementary Table 5: Perspective effect "
                               "in RIGHT hippocampus connectivity")
     assert second.metadata["table_label"] == "Table S5"
+
+
+# dtmaqepuixep's supplement (doi:10.1016/j.neulet.2023.137057, 1-s2.0-S0304394023000113-mmc1.docx) labels
+# its tables "Table ST1" to "Table ST6". Every pattern read "Table S" then a digit, so each table came
+# out uncaptioned and Neurostore named it "Supplementary file 1, table #4".
+ST4 = "Table ST4 Significant difference of gray matter volume between three groups"
+
+
+@pytest.mark.parametrize("paragraphs, caption", [
+    (["（I-J）", ST4], ST4),
+    (["Table ST5", "Significant difference of gray matter volume between HSTA group and HC group"],
+     "Table ST5 Significant difference of gray matter volume between HSTA group and HC group"),
+    # A word that starts "st" is no label.
+    (["Table states the peaks of each cluster."], ""),
+])
+def test_a_word_caption_labelled_st_is_read(tmp_path, paragraphs, caption):
+    import docx
+
+    document = docx.Document()
+    for text in paragraphs:
+        document.add_paragraph(text)
+    table = document.add_table(rows=2, cols=4)
+    for r, row in enumerate([["Brain region (AAL)", "X", "Y", "Z"], ["Cerebelum_Crus1 R", "54", "-66", "-35"]]):
+        for c, cell in enumerate(row):
+            table.cell(r, c).text = cell
+    path = tmp_path / "1-s2.0-S0304394023000113-mmc1.docx"
+    document.save(path)
+    item = sp.Supplement("elsevier", "https://x/mmc1.docx", path.name, path=str(path))
+
+    sp.read(item, tmp_path / "read")
+
+    assert (item.tables[0].get("caption") or "") == caption
+
+
+def test_a_table_labelled_st_is_cited_as_its_label():
+    from ingestion_workflow.services.set_roles.common import citing_sentences
+
+    assert sp.table_label(ST4, 1, 4) == "Table ST4"
+    assert sp.table_label("Table SM1. Demographics", 1, 1, own_numbers=False) == "Table SM1"
+    assert sp.table_label("Table states the peaks", 1, 4, own_numbers=False) == "Supplementary file 1, table #4"
+    text = "Gray matter volume differed between the three groups (Table ST4). Thickness did not (Table ST3)."
+    assert citing_sentences(text, "Table ST4") == ["Gray matter volume differed between the three groups (Table ST4)."]
+
+
+def test_reading_st_captions_changes_what_an_extraction_names_of_the_file():
+    assert sp.READ_VERSION == 3

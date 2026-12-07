@@ -124,3 +124,19 @@ def test_a_word_caption_cut_to_its_label_takes_the_paragraph_that_holds_it_whole
     assert recovered("", found) == found
     assert recovered("", found, others=[found]) == ""  # an earlier table already took it
     assert recovered("A real caption", found) == "A real caption"
+
+
+def test_a_caption_labelled_st_is_taken_from_the_text():
+    # Docling's text of dtmaqepuixep's Word supplement (1-s2.0-S0304394023000113-mmc1.docx), read before
+    # its Word captions knew "Table ST4".
+    text = ("| Superior temporal R | HSTA      | MSTA      | 0.002 | 0.953     | -0.087  | 0.092   |\n\n"
+            "Table ST4 Significant difference of gray matter volume between three groups\n\n"
+            "| Brain region (AAL)  | Peak MNI Coordinates   | Peak MNI Coordinates   | Peak t value   |\n"
+            "|---------------------|------------------------|------------------------|----------------|\n"
+            "| Cerebelum_Crus1 R   | 54                     | -66                    | 73.3           |\n")
+    html = _rows(["Brain region (AAL)", "Peak MNI Coordinates", "Peak MNI Coordinates", "Peak t value"],
+                 ["Cerebelum_Crus1 R", "54", "-66", "73.3"])
+    found, _ = caption_before(text, html)
+    assert found == "Table ST4 Significant difference of gray matter volume between three groups"
+    assert recovered("", found) == found
+    assert caption_before("Table states the peaks.\n\n" + text.split("\n\n", 2)[2], html)[0] == ""

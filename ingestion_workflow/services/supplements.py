@@ -29,7 +29,7 @@ from urllib.parse import quote, unquote, urljoin, urlparse
 from lxml import etree
 from nspond_corpus.text.sections import SUPPLEMENT_HEADING
 
-from ingestion_workflow.extractors.table_captions import captions_from_text
+from ingestion_workflow.extractors.table_captions import SUPPLEMENT_NUMBER, captions_from_text
 from ingestion_workflow.models import ExtractedContent, ExtractedTable
 
 logger = logging.getLogger(__name__)
@@ -492,13 +492,13 @@ def _word_converter():
     return _WORD_CONVERTER
 
 
-_CAPTION_LINE = re.compile(r"^\W*(?:supplementa\w*\s+)?table\s*s?\d+", re.I)
-#: A caption paragraph that is only its label: "Table S6", "Supplementary Table 2.".
-_LABEL_ONLY = re.compile(r"^\W*(?:supplementa\w*\s+)?table\s*s?\d+[a-z]?\s*[.:]?$", re.I)
+_CAPTION_LINE = re.compile(r"^\W*(?:supplementa\w*\s+)?table\s*" + SUPPLEMENT_NUMBER, re.I)
+#: A caption paragraph that is only its label: "Table S6", "Supplementary Table 2.", "Table ST1".
+_LABEL_ONLY = re.compile(r"^\W*(?:supplementa\w*\s+)?table\s*" + SUPPLEMENT_NUMBER + r"[a-z]?\s*[.:]?$", re.I)
 #: A caption begun mid-paragraph: the label, then "." or ":", a capitalised title, or nothing.
 #: "Table S1 for more information." and "Table 2) found in" are the text citing a table.
 _CAPTION_START = re.compile(
-    r"^\W*(?:supplementa\w*\s+)?table\s*s?\d+[a-z]?(?:\s*[.:]|\s*$|\s+(?-i:[A-Z\[(]))", re.I)
+    r"^\W*(?:supplementa\w*\s+)?table\s*" + SUPPLEMENT_NUMBER + r"[a-z]?(?:\s*[.:]|\s*$|\s+(?-i:[A-Z\[(]))", re.I)
 #: Text that reads on into what follows it ("... are listed in", "(see"): a table it names is cited.
 _READS_ON = re.compile(r"[a-z(\[,;]$")
 
@@ -659,20 +659,21 @@ def from_pdf_content(item: Supplement, content: ExtractedContent) -> None:
 
 # -- appending to the extraction ------------------------------------------------------
 
-_TABLE_NUMBER = re.compile(r"\btable\s*(s?)\s*(\d+)([a-z]?)\b", re.I)
+_TABLE_NUMBER = re.compile(r"\btable\s*((?-i:S[A-Z])|s?)\s*(\d+)([a-z]?)\b", re.I)
 
 #: Bump when what reading makes of the same file changes (a reader, a caption rule): the
-#: extractions that appended it go stale, and only those.
-READ_VERSION = 2
+#: extractions that appended it go stale, and only those. 3: "Table ST1" captions.
+READ_VERSION = 3
 
 
 def table_label(caption: str, file_index: int, table_index: int, own_numbers: bool = True) -> str:
-    """How the paper cites a supplementary table: "Table S3" when its caption says so, or when
-    it says "Table 3" and `own_numbers` (the only file that numbers its tables, whose 3 is the
-    paper's S3). Otherwise by file and position, in words no "Table N" citation matches."""
+    """How the paper cites a supplementary table: "Table S3" ("Table ST3") when its caption says
+    so, or when it says "Table 3" and `own_numbers` (the only file that numbers its tables, whose
+    3 is the paper's S3). Otherwise by file and position, in words no "Table N" citation matches."""
     match = _TABLE_NUMBER.search(caption or "")
     if match and (match.group(1) or own_numbers):
-        return f"Table S{match.group(2)}{match.group(3).lower()}"
+        prefix = match.group(1) if len(match.group(1)) == 2 else "S"
+        return f"Table {prefix}{match.group(2)}{match.group(3).lower()}"
     return f"Supplementary file {file_index}, table #{table_index}"
 
 
