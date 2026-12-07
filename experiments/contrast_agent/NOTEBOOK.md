@@ -722,6 +722,20 @@ rejections kept when 2 of 3 runs agree (types matched by comparison atoms under 
 inverses recomputed, the same checks run on the merged vocabulary, and the share of types present in every run
 reported as the stage's stability gate. The current single runs are run 0; runs 1 and 2 are queued first.
 
+**H27 (consensus of 3 runs).** Runs 1 and 2 for the 13 tasks (53 min) plus run 0: 201 distinct types, 176 kept
+by 2 of 3 runs, 148 (84%) in every run (Stroop 4/4, MID 18/20, n-back 27/32, go/no-go 12/14, emotion regulation
+21/23, recognition 23/33, theory of mind 23/28, stop-signal 7/7). Typed after merging: Stroop 262 of 564, n-back
+627, go/no-go 415, MID 314, emotion regulation 379, recognition 487, theory of mind 419, stop-signal 193. Split
+proposals that survive: Stroop -> emotional Stroop 21 papers; stop-signal -> go/no-go 7; generic interference ->
+emotional Stroop 5 (negative > neutral); repetition priming does not survive the merge. But consensus is only as
+good as the rule: all 3 runs rejected Stroop's previous-trial congruency comparison (the congruency sequence
+effect) as "a context axis", because my prompt named previous-trial congruency as the example of a context axis.
+Likewise theory of mind's human vs computer agent (filed as implementation), recognition's retrieval vs encoding
+(filed as context) and Stroop's naming vs reading. An axis's role now follows use: if 3+ papers compare its
+values directly it is a comparison axis (it can still be held elsewhere), and the check refuses a rejection of
+such a comparison unless it names the task it belongs to (faces > objects -> face perception). The v1 runs are
+archived (`runs/atlas-vocab/archive-v1`); 3 fresh runs per task are queued.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,

@@ -113,9 +113,10 @@ implementation and never make another task or another contrast. Each analysis co
 condition atoms with a negative set; held atoms say what the comparison was held within; material atoms are the
 implementation. Using the material (atoms with counts and the paper phrases behind them; identities with counts;
 analyses with empty sides), and the papers when needed (search_task_papers), write:
-1. axes: every axis used, with its role -- `comparison` (varied to make this paradigm's contrasts, e.g.
-   congruency in Stroop; a variant's axis too, e.g. valence for the emotional variant), `context` (a comparison is
-   held within it: trial phase, previous-trial congruency, block), `implementation` (stimuli, response,
+1. axes: every axis used, with its role -- `comparison` (papers compare its values directly to make this task's
+   contrasts: congruency in Stroop, and previous-trial congruency too when papers contrast post-congruent with
+   post-incongruent trials), `context` (only ever held: a comparison is computed within one of its values, e.g.
+   a phase or a block type, and no paper compares its values directly), `implementation` (stimuli, response,
    modality, the judged dimension), or `baseline` (fixation, rest, implicit or low-level control conditions a
    condition is compared against) -- and its values. A value names one condition of its axis; a property of
    blocks or lists (proportion congruent, block type, session) is its own context axis, not a value of the
@@ -176,6 +177,20 @@ def problems(ans, mat):
           if t.get("inverse") and (ids.get(t["inverse"]) or {}).get("inverse") != t["id"]]
     rej = {(comp(r.get("positive") or []), comp(r.get("negative") or [])) for r in ans.get("rejected") or [] if isinstance(r, dict)}
     rel = set(mat.get("related_tasks") or {})
+    for i in mat["identities"]:
+        if i["papers"] < 3:
+            continue
+        raw = canon(i["positive"], al), canon(i["negative"], al)
+        axes = {a.split(":")[0] for a in raw[0]} ^ {a.split(":")[0] for a in raw[1]} | {
+            a.split(":")[0] for a in set(raw[0]) ^ set(raw[1])}
+        held = [a for a in axes if role.get(a) in ("context", "implementation")]
+        k = (comp(i["positive"]), comp(i["negative"]))
+        rj = next((r for r in ans.get("rejected") or [] if isinstance(r, dict)
+                   and (comp(r.get("positive") or []), comp(r.get("negative") or [])) == k), None)
+        if held and not k[0] and not (rj and rj.get("task")):
+            p.append(f"identity {i['positive']} > {i['negative']} ({i['papers']} papers) compares {held} directly: make "
+                     "that axis `comparison` (it can still be held in other analyses), or reject it naming the task "
+                     "this comparison belongs to")
     p += [f"rejected {r.get('positive')} > {r.get('negative')}: task {r['task']!r} is neither a related task id nor 'new: <name>'"
           for r in ans.get("rejected") or [] if isinstance(r, dict) and r.get("task")
           and r["task"] not in rel and not str(r["task"]).startswith("new:")]
