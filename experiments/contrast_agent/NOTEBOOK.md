@@ -830,6 +830,24 @@ per-analysis verifier gate over every typed contrast is the general tool: `verif
 the vocabulary's label as the pool (queued for go/no-go, stop-signal, emotion regulation, flanker, Simon: about
 1,050 analyses). Cost about 22 s per analysis with 4 workers. Running next: n-back 2-back > 0-back (203).
 
+**Long-tail spot check (Stroop, 7 untyped analyses, one per contrast, read in the paper).** Question: can the
+paper itself give the contrast a construct? Yes in all 7, each from a design or result sentence:
+oddball colour > oddball control (gjer474qrvkv, s302 "isolated an attentional component ... distract attentional
+resources": selective attention; atlas already has it); response switch > repeat (ditoltcaiwjm, s69 "motor control
+component was measured as" RS - RR: motor control; atlas has it); Chinese congruent > English congruent
+(673keekjbzs5, s213 occipital word-form regions: visual word or script processing; atlas has interference
+resolution and automaticity, wrong for a no-conflict contrast); incongruent > neutral in mostly-congruent blocks
+(674k2uvwc5i5, named "reactive control" in the paper: reactive control; atlas has interference resolution);
+low > high expectancy of incongruent trials (inrx3xu2ig33, s4, s51: proactive control, decreases_with; atlas has
+none); pseudohomophone > exception word (2klotuxfokpa, s198 "reflect differences in decoding strategy":
+phonological decoding; atlas has lexical access, the other side's process); view > congruent > incongruent
+(rcken3hsqukg, s267 amygdala and IFG "decreased as the goal-directed load increased": cognitive load,
+decreases_with; atlas has emotion perception). Atlas constructs right in 2, defensible in 2, wrong or missing in
+3. Three of the 7 are not really Stroop long tail: two are other paradigms under the Stroop id (a reading and
+attention-cueing hybrid; an emotion-cognition load design) and one has garbled atoms (neutral items normalized to
+stimulus:symbols; it is incongruent > neutral with context mostly-congruent as a facet). So per-analysis linking
+from the analysis's own paper is workable for the long tail, after the verifier's task and sides check.
+
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
