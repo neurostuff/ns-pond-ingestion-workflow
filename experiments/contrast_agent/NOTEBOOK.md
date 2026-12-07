@@ -930,6 +930,33 @@ Next:
 1. A Qwen pass that confirms or replaces each facet candidate from the term's definition. This waits until the GPUs are free after the modular-audit pilot.
 2. A Qwen pass that resolves each paper label to an atom, citing the paper's defining sentence (D12), piloted on the 26 sampled codes.
 3. Merge proposals for the top 100 factors (S5b).
+## 2026-12-07: Label resolution with the defining sentence, pilot on the 26 sampled codes
+
+`resolve_labels.py` makes one Qwen pass per paper. Its input is each label of the analysis's cells, with candidate
+sentences containing that label; the record's conditions with their current atoms; and the top 149 factor names
+from the census with example levels. For each label it returns atoms and the sentence ids defining it. A check
+requires a cited sentence to contain the label.
+
+All 26 papers submitted. The paper's definition was cited for every label resolved.
+
+| | Existing atoms | resolve_labels |
+|---|---|---|
+| right | 16 | 22 |
+| partly right | 5 | 2 (compound `content:negative_past_counterfactual` copied from the record; `how > why` as `inference_level`) |
+| wrong or unresolved | 5 | 2 |
+
+- **Fixed:**
+  - `A`–`D` became operator movement × target domain, from s244–259.
+  - `VS`/`VC`/`AS`/`AC` became modality × pacing.
+  - `PVSAT` became numbers + arithmetic against fixation (s85: "the baseline visual task consisted of the presentation of a fixation cross").
+  - `hits` became correct trials only.
+  - The genotype groups moved out of the `level:` catch-all.
+  - `HD`/`HS` became human × moving/static.
+- **Still wrong, and both are the sameness problem:**
+  - `DPM`/`DPNM` became `match:match`/`match:mismatch`. In this paper they sort trials by whether the eyes lingered on the matching face (s36), so they are memory expression in eye movements, not stimulus match. Sharing the atom would make this analysis "the same" as match > mismatch in other papers.
+  - `critical` became `trial_type:catch`. In this paper the critical sounds are task-irrelevant speech presented in noise (s33), not catch trials.
+  - In both cases Qwen picked a listed factor whose name fits and whose meaning doesn't, because the factor list has names and example levels but no definitions.
+- **What follows:** sameness needs definitions on both sides, the paper's for its label and the vocabulary's for the atom. S5b (definitions for the top factors) comes before resolution at scale. Then a judge compares the two definitions and passes only labels whose definitions agree; a disagreement creates a new level.
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
