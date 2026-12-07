@@ -22,14 +22,21 @@ cognitive construct, citing sentences from papers. For each sentence decide:
 - claims_other_comparison: it is about a different comparison: another baseline (failed > correct is not
   failed > baseline), a group difference or group x condition effect when the contrast is within-subject (or
   the reverse), another condition, phase or task;
-- topic_only: it is about the task, the conditions or the construct in general, not what this comparison shows;
+- topic_only: it is about the task, the conditions or the construct in general, not what this comparison shows.
+  Exception: when the contrast's frame is `condition_vs_baseline` (the task against rest, fixation or a low-level
+  baseline), a sentence saying what the task measures is about this comparison: class it claims_this_direction;
 - unrelated.
-Then overall: "supported" if any sentence is claims_this_direction, else "unsupported". Submit
-{"sentences": [{"ref": "...", "class": "...", "why": "..."}], "overall": "supported|unsupported"}"""
+Then read the sentences together: evidence may take several sentences, e.g. one defines the paper's condition
+codes ("response switching (RS) and response repetition (RR) blocks") and another says the coded comparison
+reflects the construct ("RS > RR engaged a motor network supporting motor control"). `joint` lists the refs that
+together say this comparison, in this direction, reflects the construct (empty if none do), with `joint_why`.
+Overall: "supported" if any sentence is claims_this_direction or `joint` is non-empty, else "unsupported". Submit
+{"sentences": [{"ref": "...", "class": "...", "why": "..."}], "joint": ["ref", ...], "joint_why": "...",
+"overall": "supported|unsupported"}"""
 
 
 def item(x, c, args):
-    user = (f"Contrast: {x['canonical']} (task {x['task']})\nConstruct: {c['construct']} ({P.NODES.get(c['construct'], '')})\n"
+    user = (f"Contrast: {x['canonical']} (task {x['task']}; frame {x.get('frame') or 'unknown'})\nConstruct: {c['construct']} ({P.NODES.get(c['construct'], '')})\n"
             "Sentences:\n" + "\n".join(f"[{r}] {q}" for r, q in (c.get("quotes") or {}).items()))
     tools = [P.tool("submit", "Submit the classes.", {"answer": {"type": "object"}}, ["answer"])]
 

@@ -32,7 +32,8 @@ grep_paper and read_paper when the candidates do not settle an analysis (search 
 and the words of its design, e.g. "load", "demand", "conflict"). Find constructs with construct_lookup.
 
 Rules:
-- Evidence must be a sentence of this paper saying what this comparison (or its conditions as contrasted here)
+- Evidence is one or more sentences of this paper that, alone or read together (one may define the condition
+  codes, another interpret the coded comparison), say what this comparison (or its conditions as contrasted here)
   reflects, measures, isolates or engages: `design` (the comparison was built to measure it, e.g. "the motor
   control component was measured as the difference between switch and repeat blocks") or `result` (the authors
   interpret this comparison's result as reflecting it). A sentence about the task as a whole, the literature in
@@ -249,13 +250,13 @@ def links(args):
             S = {it["ns"]: sides(it) for it in p["analyses"]}
             for it in p["analyses"]:
                 x = own.get(it["ns"]) or {}
-                cs = [{**c, "source": "own"} for c in x.get("constructs") or []]
+                cs = [{**c, "tier": "own"} for c in x.get("constructs") or []]
                 if not cs:
                     pos, neg, held = S[it["ns"]]
                     for other, (opos, oneg, oheld) in S.items():
                         ocs = (own.get(other) or {}).get("constructs") or []
                         if other != it["ns"] and pos and neg and (opos, oneg, oheld) == (neg, pos, held) and ocs:
-                            cs = [{**c, "polarity": flip[c["polarity"]], "source": f"mirrored:{other}"} for c in ocs]
+                            cs = [{**c, "polarity": flip[c["polarity"]], "tier": "mirrored", "from": other} for c in ocs]
                             mirrored += 1
                             break
                 n += 1
