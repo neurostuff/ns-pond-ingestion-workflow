@@ -63,7 +63,7 @@ Rules that bind the objects (decisions in section 3):
 | D5 | The group design is decided once, from the record's cells and groups: interaction, group at one condition, group main effect, within-subject (held at one group or pooled over groups), with a Qwen judgment when the record cannot tell (one recorded group). Group-difference types get no constructs; within-group contrasts do. | H24: about 30% of `group_by_condition` analyses are something else or lost their condition; `A > A` canonicals are real subgroups mapped to one condition term; the rule's undecided cases split 24 within / 10 between when read (H24c). |
 | D6 | Spatial scope comes from the record field, the analysis's own wording, and a quoted reading of the methods. ROI and small-volume analyses stay out of atlas maps; they may still be evidence for construct links. | 1,181 atlas analyses recorded whole-brain say ROI / small volume in their own text (9 of 10 sampled are restricted); 3 of 30 hand-checked Stroop analyses are restricted only per the methods or a footer. |
 | D7 | Record and parse are reconciled per paper by one Qwen pass (rows, sets, record analyses, sides, design, scope, overrides, quotes), replacing four separate judges; quoted-point matching only proposes candidates. | H25: 118 papers, all pass checks; tables 36/59 vs 33/60 for the separate adjudicator and 19 for the trust rules; it split a parse set that mixed a contrast with its reverse. H20: matching re-links the wrong analysis about 4 in 14 even in its safest tier. |
-| D8 | Constructs attach to contrast types, with polarity and quotes; evidence may come from any paper that ran the contrast (ROI, any population). A contrast and its inverse sharing a construct must have opposite polarity. Every link is judged against its quote. | H21 (n-back 1 > 3 "reduced activation to memory load"); James 2026-12-06. Atlas audit (H26) measures the release's links. |
+| D8 | Every analysis is linked to constructs from its own paper (a design or result sentence about that comparison, with polarity), whether or not its contrast is typed. A type's constructs are the aggregate of its analyses' own-paper links (papers per construct and polarity); evidence for a type may come from any paper that ran the contrast (ROI, any population), and an analysis whose paper says nothing inherits its type's links marked as inherited, never the task's. A contrast and its inverse sharing a construct must have opposite polarity. Every link is judged against its quote. | James, 2026-12-07 (single-paper linking for all contrasts); long-tail check: in 7 of 7 untyped Stroop analyses the paper itself names the construct, and the atlas had it wrong or missing in 3. Task-inherited links are 19% supported (H26). H21 (n-back 1 > 3 "reduced activation to memory load"). |
 | D9 | Cross-task links (same / analogous / baseline-only) need a verbatim quote relating the two contrasts to count as direct; papers that separate the tasks are recorded as evidence against. | H19: 1 of 5 "direct" links held before the rule, about 9 of 11 after. |
 | D10 | Qwen3.8-27B (INT4, vLLM, 4x RTX 3070 on beast) does the bulk of the reading; Claude produces gold and spot checks; the small fine-tuned models stay as first passes where they are measured and cheap. | Bake-off 2026-12-05; H1 (task 87% vs 71% for task-design-v4). |
 
@@ -106,7 +106,8 @@ atlas audit sample (130 analyses, H26), checked by hand.
 | S5 | Per-task condition vocabulary and contrast types | each task's analyses (atoms, phrases, identities) | axes with roles, aliases, simple contrast types, rejections naming another task | `atlas_vocab.py` (Qwen) with `problems` checks; repair on failure; replaces B2's frequency rules as the source of aliases and roles | every identity reported by 3+ papers typed or rejected; hand review of each task's vocabulary | pilot (13 tasks queued) |
 | S6 | Task audit: move and split | task instances, vocabularies | moves and new tasks, each with 3+ papers and the contrasts behind them | `atlas_vocab.py split`, then a Qwen read of each proposal's papers | proposals checked against papers before applying | planned (built, not run) |
 | S7 | Assign analyses to types | analyses, vocabularies | type per analysis + facets (held, implementation) | `atlas_vocab.py apply`, deterministic | share typed per task; untyped reviewed | pilot |
-| S8 | Constructs per contrast type | types, member papers, corpus | construct links with polarity and quotes | candidates from B3 carry-over, B4 claims, B8 pools and B9 reader; judged by `pool_agent.py constructs` + `inverse` + `judge_quotes.py` (Qwen) | G5 link support rate; inverse pairs opposite polarity; quote judge agreement with hand check | pilot |
+| S8a | Constructs per analysis, from its own paper | verified analyses (S7 type or none), the paper | own-paper links: construct, polarity, quote, evidence kind | candidate sentences by code (the paper's condition codes x claim verbs, analysis name and table title, abstract aims, discussion opening); Qwen reads them, may grep for more, names construct and polarity or "none"; `judge_quotes.py` | agreement with hand-read set (7 now, 30 planned); quote support rate | planned |
+| S8b | Constructs per contrast type | S8a links of the type's analyses, corpus | type links with polarity, papers per link | aggregate S8a; `pool_agent.py constructs` + `inverse` for types whose papers say little; candidates from B3, B4, B8, B9 | G5 link support rate; inverse pairs opposite polarity | pilot (type-level run done: 175 links, 66% quote-supported) |
 | S9 | Cross-task links | types of all tasks | same / analogous / baseline-only links with direct quotes or evidence against | `dossier.py connect` / `recheck` (Qwen) | direct quotes hold on hand check (about 9/11) | pilot |
 | S10 | Cognitive Atlas mapping | constructs | CogAt ids or new concepts | B7 kept (Claude judge + hand overrides) | 170 hand-judged nodes | run |
 | S11 | Filter for maps | analyses | atlas map inputs | within-subject (S4), whole-brain (D6), task and type assigned (S7) | G5 scope rate | run (scope from wording: planned) |
@@ -115,7 +116,8 @@ atlas audit sample (130 analyses, H26), checked by hand.
 
 How the stages connect: S2–S3 make each analysis trustworthy as a comparison of conditions; S4 and S11 decide
 which analyses the atlas may pool; S5–S7 give each task one vocabulary and each analysis one type with its
-facets; S8–S10 put constructs on types (never on single analyses); S12 measures the whole and S13 publishes it.
+facets; S8a links each analysis to constructs from its own paper, S8b aggregates them onto types, S9–S10 relate
+types across tasks and to the Cognitive Atlas; S12 measures the whole and S13 publishes it.
 A stage's output is used downstream only when its gate passes on the gold sets; until then it is a proposal file.
 
 ## 5. What is kept, changed, swapped, dropped
@@ -144,7 +146,8 @@ A stage's output is used downstream only when its gate passes on the gold sets; 
    analyses compare (D2).
 2. Where S2b–S9 run in production: ns-pond's normalize stage, the atlas build, or contrast_hub.
 3. Scale and GPU time: S2b over all atlas papers; S3 over all atlas papers (cost per paper to be measured);
-   S5 over all 237 tasks; judging all 20,143 re-link candidates (~112 GPU-hours).
+   S5 over all 237 tasks; judging all 20,143 re-link candidates (~112 GPU-hours); S8a over all 52,719 atlas
+   analyses (one pass per paper over its 15,216 papers; cost per paper to be measured, likely days of beast).
 4. Facets: HED tags or ns-pond's own open vocabulary.
 5. Whether ROI and small-volume analyses are dropped from the release or kept as non-map evidence (D6 assumes the
    latter).
