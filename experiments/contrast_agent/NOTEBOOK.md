@@ -848,6 +848,34 @@ attention-cueing hybrid; an emotion-cognition load design) and one has garbled a
 stimulus:symbols; it is incongruent > neutral with context mostly-congruent as a facet). So per-analysis linking
 from the analysis's own paper is workable for the long tail, after the verifier's task and sides check.
 
+## 2026-12-07 — S8a pilot: per-analysis constructs from each analysis's own paper
+
+James asked for single-paper linking of every analysis, typed or not. `own_constructs.py` runs one Qwen pass per
+paper (10 analyses per call). Code first picks candidate sentences for each analysis: the words of its levels,
+name and definition, and the paper's own expansions of abbreviations, weighted by rarity, plus a claim verb.
+Qwen reads those, can grep and read the rest of the paper, and returns up to 3 constructs per analysis, each with
+its evidence sentence ids, or a `none_reason`.
+
+Two pilots: pilot 1 is the 7 long-tail Stroop papers I read by hand (52 analyses); pilot 2 is 12 random papers
+across the 13 tasks (31 analyses). I graded every pilot 2 link against the paper.
+
+| Version | Change | Hand cases (7) | Pilot 2 right or defensible (31) | Main error |
+|---|---|---|---|---|
+| v1 | — | 6 | 25 | 4 deactivation and inverse contrasts linked to "new: default mode network"; one polarity flipped |
+| v2 | a construct is a mental process, never a region or network, never a property both sides share; analyses deduplicated | 6 | 25 + 5 defensible nones | Qwen leaves inverse contrasts unlinked; same polarity flip |
+| v3 | Qwen names the side with more of the construct (`more_on`) and code maps it to engages/decreases_with; `links` mirrors a link onto the paper's reverse comparison with the polarity flipped | 7 | 28 | task-level framing sentences cited as evidence |
+
+- **Polarity:** asking "which side has more of it" fixed the flip that "decreases_with" invited, on "view > congruent > incongruent".
+- **Mirroring:** done in code, not by Qwen. An analysis left without a link takes the link of its reverse comparison in the same paper: sides swapped, the same held levels, polarity flipped, marked `mirrored:<ns>`. In v2 this linked 4 analyses that had none, e.g. sEnC−sChC from sChC−sEnC.
+- **Duplicate identities:** 1,876 Neurostore analyses map to two or more record analyses (`_2` splits), so v1 asked about some up to 4 times. The build now keeps the first. The other record contrasts of such an analysis are not linked: this is open.
+- **Remaining errors in v3:**
+  - incongruent > baseline and congruent > baseline both cite the abstract's framing of the whole Stroop task (s3).
+  - One link names the teacher, who is the partner on both sides ("social power").
+  The quote judge (judge_quotes) is the planned check for the first; it already separates topic-only quotes from claims about this comparison.
+- **Variance:** temperature 1.0 changes some answers between runs (oddball: selective attention, attentional capture, attentional control). Most are near-synonyms, but none-or-link flips also occur (congruent > baseline).
+- **Cost of the full run:** 15,216 papers and 52,719 analyses, 15,789 calls. At the pilots' rate (8 to 11 calls in 4 to 7.5 min, 4 workers), that is 4 to 8 days on beast.
+
+Next: a quote-judge pass over the v3 links. Then measure throughput at 8 workers once the GPUs are free; the modular-audit pilot holds them after this queue.
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
