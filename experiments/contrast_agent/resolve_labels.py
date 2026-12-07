@@ -26,6 +26,9 @@ the label is (its trials, stimuli, instruction, or how trials were sorted) and g
 `factor:level`, using a factor name from the list given when one means the same thing, else `new:factor:level`.
 
 Rules:
+- Use a listed factor only when its definition, and the level's definition, say what this paper's label is.
+  A factor whose name fits but whose definition does not is wrong: "DPM" (trials sorted by eye movements to the
+  matching face) is not `match:match` if `match` means two stimuli correspond. Then use `new:factor:level`.
 - The definition decides, not the label: "C" is `congruency:congruent` only if the paper's C trials are the
   congruent ones; if C is a neutral or control condition, say so. Two labels get the same atoms only if their
   definitions agree.
@@ -37,15 +40,27 @@ Rules:
 - Evidence: sentence ids of this paper whose text contains the label (or its long form), where the paper defines
   it. If the paper never defines a label, give no atoms and say why in `unresolved`.
 - `record_condition`: the id of the record condition this label is, if one matches, else null.
-Tools: grep_paper (regex over the paper), read_paper (a sentence with its neighbours). At most {max_calls} calls.
+`factor_names` lists every shared factor; `factor_definitions` defines those this paper's record already uses;
+look up any other with factor_lookup before using it. Tools: grep_paper (regex over the paper), read_paper (a
+sentence with its neighbours), factor_lookup. At most {max_calls} calls.
 Submit {{"labels": [{{"label": "...", "atoms": ["factor:level", ...], "evidence": ["sid", ...],
   "record_condition": "cond_..." or null, "unresolved": null}}]}}"""
 
 
+DEFS = Path("runs/factor-defs.jsonl")
+
+
 def factor_list(k=150):
+    """Factor name -> its definition and levels with definitions (from S5b, one entry per sense), else example levels."""
     c = json.loads(CENSUS.read_text())
     top = sorted(c.items(), key=lambda kv: -kv[1]["n"])[:k]
-    return {f: [l for l, _ in v["levels"][:8]] for f, v in top if f != "level"}
+    out = {f: {"levels": [l for l, _ in v["levels"][:8]]} for f, v in top if f != "level"}
+    if DEFS.exists():
+        for r in map(json.loads, open(DEFS)):
+            for sense in ((r.get("answer") or {}).get("senses") or []):
+                out[sense["factor"]] = {"definition": sense.get("definition"),
+                                        "levels": {l.get("level"): l.get("definition") for l in sense.get("levels") or []}}
+    return out
 
 
 def analyses_of(ids):
@@ -88,11 +103,22 @@ def item(art, xs, args, factors):
     for lab in labels:
         hits = [s for s, _, t in paper.sents if mentions(lab, t)]
         labels[lab] = [f"[{s}] {text[s][:400]}" for s in hits[:6]]
-    user = json.dumps({"factors": factors, "record_conditions": conds, "analyses": items,
+    used = {a.split(":")[0] for c in conds for a in c["atoms"]} | {a.split(":")[0] for x in xs.values()
+            for slot in ("positive", "negative", "held", "material") for a in x["identity"].get(slot) or []}
+    shown = {f: factors[f] for f in used if f in factors}
+    user = json.dumps({"factor_names": sorted(factors), "factor_definitions": shown, "record_conditions": conds, "analyses": items,
                        "labels": [{"label": l, "candidate_sentences": c} for l, c in labels.items()]}, ensure_ascii=False)[:40000]
-    tools = [A.TOOLS[0], A.TOOLS[1], P.tool("submit", "Submit the resolutions.", {"answer": {"type": "object"}}, ["answer"])]
+    def lookup(a):
+        q = [w for w in re.findall(r"[a-z0-9]+", str(a.get("query", "")).lower()) if len(w) > 2]
+        hit = {f: d for f, d in factors.items() if any(w in f or w in json.dumps(d).lower() for w in q)}
+        return json.dumps(dict(sorted(hit.items(), key=lambda kv: -sum(w in kv[0] for w in q))[:8]), ensure_ascii=False)[:6000]
+    tools = [A.TOOLS[0], A.TOOLS[1],
+             P.tool("factor_lookup", "Definitions and levels of shared factors whose name or definition contains the words.",
+                    {"query": {"type": "string"}}, ["query"]),
+             P.tool("submit", "Submit the resolutions.", {"answer": {"type": "object"}}, ["answer"])]
     handlers = {"grep_paper": lambda a: paper.grep(a["pattern"], a.get("max_hits", 10)),
-                "read_paper": lambda a: paper.read(a["sid"], a.get("before", 2), a.get("after", 8))}
+                "read_paper": lambda a: paper.read(a["sid"], a.get("before", 2), a.get("after", 8)),
+                "factor_lookup": lookup}
     want = set(labels)
 
     def check(ans):
