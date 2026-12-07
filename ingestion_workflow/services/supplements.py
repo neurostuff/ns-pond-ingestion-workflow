@@ -29,7 +29,14 @@ from urllib.parse import quote, unquote, urljoin, urlparse
 from lxml import etree
 from nspond_corpus.text.sections import SUPPLEMENT_HEADING
 
-from ingestion_workflow.extractors.table_captions import SUPPLEMENT_NUMBER, captions_from_text
+from ingestion_workflow.extractors.table_captions import (
+    CAPTION_START,
+    LABEL,
+    LABEL_LINE,
+    LABEL_ONLY,
+    captions_from_text,
+    label_parts,
+)
 from ingestion_workflow.models import ExtractedContent, ExtractedTable
 
 logger = logging.getLogger(__name__)
@@ -492,13 +499,6 @@ def _word_converter():
     return _WORD_CONVERTER
 
 
-_CAPTION_LINE = re.compile(r"^\W*(?:supplementa\w*\s+)?table\s*" + SUPPLEMENT_NUMBER, re.I)
-#: A caption paragraph that is only its label: "Table S6", "Supplementary Table 2.", "Table ST1".
-_LABEL_ONLY = re.compile(r"^\W*(?:supplementa\w*\s+)?table\s*" + SUPPLEMENT_NUMBER + r"[a-z]?\s*[.:]?$", re.I)
-#: A caption begun mid-paragraph: the label, then "." or ":", a capitalised title, or nothing.
-#: "Table S1 for more information." and "Table 2) found in" are the text citing a table.
-_CAPTION_START = re.compile(
-    r"^\W*(?:supplementa\w*\s+)?table\s*" + SUPPLEMENT_NUMBER + r"[a-z]?(?:\s*[.:]|\s*$|\s+(?-i:[A-Z\[(]))", re.I)
 #: Text that reads on into what follows it ("... are listed in", "(see"): a table it names is cited.
 _READS_ON = re.compile(r"[a-z(\[,;]$")
 
@@ -514,9 +514,31 @@ def _join_runs(parts: List[str]) -> str:
     return out
 
 
-def word_captions(document) -> List[str]:
-    """For each table of a Word document, in order, the nearest paragraph before it that starts
-    "Table N": Docling links no caption to a Word table (supplementary-extraction's rule).
+#: A short paragraph directly before a table that is not its title: a note, a footnote mark, a
+#: p-value line, a figure's legend, a fragment (lower case, or a bracket, first), a key of
+#: abbreviations ("IVQ = ..."), or a heading ("2 Materials and Methods", "Supporting information",
+#: "2. SUPPLEMENTARY TABLES S1-S6").
+_NOT_A_TITLE = re.compile(
+    r"(?:notes?\b|abbreviations?\b|sources?\b|[*\u2020\u2021\u00a7\u00b6#:;,.=(\u2013\u2014-]|(?-i:[a-z])|p\s*[<=>]|\S+\s*=\s"
+    r"|(?:supplementa\w*\s+)?(?:fig\.?|figure)\s*s?\d"
+    r"|(?:\d+(?:\.\d+)*\.?\s+)?(?:(?:supplementa\w*|supporting|additional)\b\s*)?"
+    r"(?:(?:materials?|and|methods?|results|discussion|introduction|references|appendix|acknowledg\w*|information"
+    r"|tables?|figures?|data|files?)\b\s*)*(?:[A-Z]?\d+(?:\s*[-\u2013]\s*[A-Z]?\d+)?)?\W*$)",
+    re.I)
+#: A figure cited: a legend's text ("Same tendencies as in Figure S7."), not a table's title.
+_CITES_FIGURE = re.compile(r"\b(?:fig\.?|figures?)\s*s?\d", re.I)
+#: A sentence rather than a title: it ends in "." and says something ("results were confirmed").
+_SENTENCE = re.compile(
+    r"\b(?:we|was|were|is|are|has|have|had|shows?|showed|shown|confirmed|calculated|depicted|presented)\b.*\.$",
+    re.I)
+#: How long a paragraph directly before a table may be and still be read as its title.
+_TITLE_MAX = 200
+
+
+def word_caption_candidates(document) -> List[Tuple[str, str]]:
+    """For each table of a Word document, in order: the nearest paragraph since the table
+    before that starts "Table N", and the paragraph directly before the table, with no picture
+    between them. Docling links no caption to a Word table (supplementary-extraction's rule).
 
     Docling reads a paragraph whose runs differ in format ("**Supplementary Table 5.**
     Whole-brain ...") as an inline group of texts; the group's texts, joined, are the paragraph.
@@ -525,32 +547,60 @@ def word_captions(document) -> List[str]:
     A paragraph that is only the label ("Table S6") takes the next paragraph, its title, when
     one comes before the table.
     """
-    out, last, grouped, titled = [], "", set(), True
+    out, last, grouped, titled, near = [], "", set(), True, ""
     for node, _ in document.iterate_items(with_groups=True):
         if node in document.tables:
-            out.append(last)
-            last, titled = "", True
+            out.append((last, near))
+            last, titled, near = "", True, ""
             continue
         if node.self_ref in grouped:
+            continue
+        if type(node).__name__ == "PictureItem":
+            near = ""
             continue
         if getattr(node, "label", None) == "inline":
             parts = [child.resolve(document) for child in node.children]
             grouped.update(part.self_ref for part in parts)
             runs = [getattr(part, "text", "") or "" for part in parts]
             text = _join_runs(runs)
-            if not _CAPTION_LINE.match(_squash(text)):
+            if not LABEL_LINE.match(_squash(text)):
                 begun = (_squash(_join_runs(runs[i:])) for i, run in enumerate(runs)
-                         if _CAPTION_LINE.match(_squash(run))
+                         if LABEL_LINE.match(_squash(run))
                          and not _READS_ON.search(_squash(_join_runs(runs[:i]))))
-                text = next((t for t in begun if _CAPTION_START.match(t)), text)
+                text = next((t for t in begun if CAPTION_START.match(t)), text)
         else:
             text = getattr(node, "text", "") or ""
         text = _squash(text)
-        if _CAPTION_LINE.match(text):
-            last, titled = text, not _LABEL_ONLY.match(text)
+        if text:
+            near = text
+        if LABEL_LINE.match(text):
+            last, titled = text, not LABEL_ONLY.fullmatch(text)
         elif text and not titled:
             last, titled = f"{last} {text}", True
     return out
+
+
+def titled_by_position(paragraph: str) -> str:
+    """`paragraph`, printed directly before a table, as the table's caption when it can be one:
+    short, with words, and either opening as a caption ("S1 Table. ...") or naming no table at
+    all (one citing a table, "... given in Table S1 for more information.", is text), and
+    neither a note, legend, fragment or heading (`_NOT_A_TITLE`), a sentence (`_SENTENCE`), a
+    figure's text, an introduction to what follows (":") nor a list of abbreviations (";");
+    else ""."""
+    if not paragraph or len(paragraph) > _TITLE_MAX or not re.search(r"[^\W\d_]{4}", paragraph):
+        return ""
+    if CAPTION_START.match(paragraph):
+        return paragraph
+    if LABEL.search(paragraph) or _CITES_FIGURE.search(paragraph) or paragraph.endswith(":") \
+            or paragraph.count(";") >= 2:
+        return ""
+    return "" if _NOT_A_TITLE.match(paragraph) or _SENTENCE.search(paragraph) else paragraph
+
+
+def word_captions(document) -> List[str]:
+    """Each Word table's caption: its labelled paragraph (`word_caption_candidates`), else the
+    paragraph directly before it when that can be a title (`titled_by_position`)."""
+    return [labelled or titled_by_position(near) for labelled, near in word_caption_candidates(document)]
 
 
 def read_docx(item: Supplement, out_dir: Path, path: Optional[Path] = None) -> None:
@@ -659,21 +709,26 @@ def from_pdf_content(item: Supplement, content: ExtractedContent) -> None:
 
 # -- appending to the extraction ------------------------------------------------------
 
-_TABLE_NUMBER = re.compile(r"\btable\s*((?-i:S[A-Z])|s?)\s*(\d+)([a-z]?)\b", re.I)
-
 #: Bump when what reading makes of the same file changes (a reader, a caption rule): the
 #: extractions that appended it go stale, and only those. 3: "Table ST1" captions.
 READ_VERSION = 3
 
 
 def table_label(caption: str, file_index: int, table_index: int, own_numbers: bool = True) -> str:
-    """How the paper cites a supplementary table: "Table S3" ("Table ST3") when its caption says
-    so, or when it says "Table 3" and `own_numbers` (the only file that numbers its tables, whose
-    3 is the paper's S3). Otherwise by file and position, in words no "Table N" citation matches."""
-    match = _TABLE_NUMBER.search(caption or "")
-    if match and (match.group(1) or own_numbers):
-        prefix = match.group(1) if len(match.group(1)) == 2 else "S"
-        return f"Table {prefix}{match.group(2)}{match.group(3).lower()}"
+    """How the paper cites a supplementary table: "Table S3" ("Table ST3", "eTable 3", "S3 Table") when its
+    caption says so, or when it says "Table 3" and `own_numbers` (the only file that numbers its
+    tables, whose 3 is the paper's S3). Otherwise by file and position, in words no "Table N"
+    citation matches."""
+    match = LABEL.search(caption or "")
+    if match:
+        word, prefix, number = label_parts(match)
+        number = re.sub(r"(?<=\d)[A-Z]$", lambda m: m.group().lower(), number)
+        if match["plos"]:
+            return f"S{number} Table"
+        if word[0] in "eE":
+            return f"eTable {prefix}{number}"
+        if prefix or own_numbers:
+            return f"Table {prefix if len(prefix) == 2 else 'S'}{number}"
     return f"Supplementary file {file_index}, table #{table_index}"
 
 
@@ -728,7 +783,7 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     if not base_path.is_file():
         raise FileNotFoundError(f"the extraction's text is not there: {base_path}")
     base = base_path.read_text(encoding="utf-8")
-    numbering = [s for s in read if any(_TABLE_NUMBER.search(t.get("caption") or "") for t in s.tables)]
+    numbering = [s for s in read if any(LABEL.search(t.get("caption") or "") for t in s.tables)]
     room = max_chars
     atx = re.search(r"(?m)^#{1,6} \S", base) is not None
     text = base.rstrip() + ("\n\n" if base.strip() else "") + ("## " if atx else "") + SUPPLEMENT_HEADING

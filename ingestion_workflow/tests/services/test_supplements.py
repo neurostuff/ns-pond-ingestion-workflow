@@ -627,8 +627,6 @@ ST4 = "Table ST4 Significant difference of gray matter volume between three grou
     (["（I-J）", ST4], ST4),
     (["Table ST5", "Significant difference of gray matter volume between HSTA group and HC group"],
      "Table ST5 Significant difference of gray matter volume between HSTA group and HC group"),
-    # A word that starts "st" is no label.
-    (["Table states the peaks of each cluster."], ""),
 ])
 def test_a_word_caption_labelled_st_is_read(tmp_path, paragraphs, caption):
     import docx
@@ -661,3 +659,82 @@ def test_a_table_labelled_st_is_cited_as_its_label():
 
 def test_reading_st_captions_changes_what_an_extraction_names_of_the_file():
     assert sp.READ_VERSION == 3
+
+
+def _word_file(tmp_path, paragraphs, picture=False):
+    """A Word file of `paragraphs`, then (after a picture, with `picture`) one table."""
+    import docx
+
+    document = docx.Document()
+    for text in paragraphs:
+        document.add_paragraph(text)
+    if picture:
+        from PIL import Image
+
+        Image.new("RGB", (8, 8)).save(tmp_path / "dot.png")
+        document.add_picture(str(tmp_path / "dot.png"))
+    table = document.add_table(rows=2, cols=4)
+    for r, row in enumerate([["Region", "x", "y", "z"], ["Insula", "-38", "4", "2"]]):
+        for c, cell in enumerate(row):
+            table.cell(r, c).text = cell
+    path = tmp_path / "s1.docx"
+    document.save(path)
+    return sp.Supplement("pmc", "https://x/s1.docx", path.name, path=str(path))
+
+
+@pytest.mark.parametrize("paragraphs, caption", [
+    # Paragraphs printed directly before a table in cached supplements, read by Docling.
+    (["S1 Table. Mean Neuropsychological Test Scores for Individual Tests"],  # 5d3gir5r4lvz, PLOS
+     "S1 Table. Mean Neuropsychological Test Scores for Individual Tests"),
+    (["Quality ratings of included papers."], "Quality ratings of included papers."),  # f2zhbuntgxxi
+    (["Table S.3: Approximate memory usage during the FOM and ROM calibrations"],  # au3vuue6stit
+     "Table S.3: Approximate memory usage during the FOM and ROM calibrations"),
+    (["SI Table 9: Comparison of included and excluded participants."],  # n4jpfnzlkp2d
+     "SI Table 9: Comparison of included and excluded participants."),
+    # A labelled caption wins over a paragraph between it and the table (3bmreqojldwp-like order).
+    (["Table S3 Bivariate Correlations and 95% Confidence Intervals", "Contrast: patients > controls"],
+     "Table S3 Bivariate Correlations and 95% Confidence Intervals"),
+    # Not titles.
+    (["2 Materials and Methods"], ""),  # fuhmxr22yydp, a heading
+    (["Supporting information"], ""),  # pfd2o6dvy5j3
+    (["IVQ = Internal validity related question; EVQ = External validity related question"], ""),  # g2vhn7j4wyf3
+    (["The Dice coefficient is calculated as:"], ""),  # sfy4mtrlp3y6
+    ([": a 3.0 T (MAGNETOM Verio, Siemens Healthcare, Erlangen, Germany) scanner with a 32-channel coil"], ""),
+    (["Reconstruction and analysis results from the main text were confirmed by another measurement."], ""),
+    (["Kurtosis fits on LR data of additional volunteer 2. Same tendencies as in Figure S7."], ""),
+    (["Details of the sample are given in Table S1 for more information."], ""),
+    (["Table states the peaks of each cluster."], "Table states the peaks of each cluster."),  # a title, not a label
+])
+def test_the_paragraph_directly_before_a_word_table_is_its_title_when_it_can_be(tmp_path, paragraphs, caption):
+    item = _word_file(tmp_path, paragraphs)
+
+    sp.read(item, tmp_path / "read")
+
+    assert (item.tables[0].get("caption") or "") == caption
+
+
+def test_a_picture_between_a_paragraph_and_a_table_parts_them(tmp_path):
+    item = _word_file(tmp_path, ["Quality ratings of included papers."], picture=True)
+
+    sp.read(item, tmp_path / "read")
+
+    assert (item.tables[0].get("caption") or "") == ""
+
+
+@pytest.mark.parametrize("caption, label", [
+    ("eTable 3. Peaks", "eTable 3"),
+    ("S2 Table. Correlations", "S2 Table"),
+    ("Table SIII. Peaks", "Table SIII"),
+    ("Supplemental Table S9A: Regions", "Table S9a"),
+    ("Supplementary Table ii: Demographics", "Table Sii"),
+])
+def test_every_label_form_is_cited_as_printed(caption, label):
+    assert sp.table_label(caption, 1, 1) == label
+
+
+def test_a_plos_label_finds_the_sentences_citing_either_order():
+    from ingestion_workflow.services.set_roles.common import citing_sentences
+
+    text = "Scores differed (S2 Table). Thickness did not (Table S3)."
+    assert citing_sentences(text, "S2 Table") == ["Scores differed (S2 Table)."]
+    assert citing_sentences(text, "Table S3") == ["Thickness did not (Table S3)."]

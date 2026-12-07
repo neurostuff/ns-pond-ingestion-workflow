@@ -5,18 +5,34 @@ from __future__ import annotations
 import re
 from typing import Callable, List, Optional, Sequence, Tuple
 
-#: A supplementary table's number as its label prints it, digits only: "3", "S3", and a
-#: two-letter prefix ("ST4", "SM1") whose second letter is a capital, so "Table states" is no label.
-SUPPLEMENT_NUMBER = r"(?:(?-i:S[A-Z])|s)?\d+"
-#: The same, also in Roman numerals: "SIII", "IV".
-TABLE_NUMBER = r"(?:(?-i:S[A-Z])\s*\d+|S?\s*[\dIVXLC]+)"
-#: A paragraph that opens as a table's caption: "Table S3.", "Supplementary Table 2:", "eTable 1",
-#: "Table ST4".
-CAPTION_START = re.compile(
-    r"\s*(?:(?:Supplementa(?:ry|l)|Suppl\.?|Additional|Online)\s+)?e?Table\s*" + TABLE_NUMBER + r"[a-z]?\b",
-    re.I)
-#: A caption that is only its label.
-LABEL_ONLY = re.compile(CAPTION_START.pattern + r"\s*[.:]?\s*", re.I)
+#: A table's label, the one pattern every caption and citation rule derives from: "Table 3",
+#: "Table S3", "Table S.3", "Table ST3" and "Table SM1" (a second letter counts only as a capital
+#: before digits, so "Table states" is none), "Table IV" and "Table iii" (lower case up to four
+#: letters, so "Table civil" is none), "Table 2b"; "Supplementary", "Supplemental", "Suppl.",
+#: "Supporting", "Additional", "Online" or "SI Table ..."; "eTable 1"; and PLOS's "S1 Table"
+#: (also "S1 Table 3").
+LABEL = re.compile(
+    r"\b(?:(?P<plos>S)(?P<plos_number>\d+)\s+(?P<plos_word>Table)(?:\s*\d+)?"
+    r"|(?:(?:Supplementa(?:ry|l)|Suppl\.?|Supporting|Additional|Online|(?-i:SI))\s+)?(?P<word>e?Table)\s*"
+    r"(?P<prefix>(?-i:S[A-Z])(?=\s*\d)|S\.?)?\s*"
+    r"(?P<number>\d+|(?-i:[IVXLC]+)|(?-i:[ivxlc]{1,4})(?![a-z]))(?P<suffix>[a-z]?))\b", re.I)
+
+
+def label_parts(match: re.Match) -> Tuple[str, str, str]:
+    """A `LABEL` match's (word, prefix, number with suffix): ("Table", "ST", "4"), ("eTable",
+    "", "1"), and PLOS's "S1 Table" as ("Table", "S", "1")."""
+    if match["plos"]:
+        return match["plos_word"], "S", match["plos_number"]
+    return match["word"], (match["prefix"] or "").rstrip("."), match["number"] + match["suffix"]
+
+
+#: A paragraph that opens with a label.
+LABEL_LINE = re.compile(r"\W*" + LABEL.pattern, re.I)
+#: A paragraph that opens as a caption: the label, then "." or ":", a dash, a capitalised title,
+#: or nothing. "Table S1 for more information." and "Table 2) found in" cite a table.
+CAPTION_START = re.compile(LABEL_LINE.pattern + r"(?=\s*[.:\uff1a\u2013\u2014-]|\s*$|\s+(?-i:[A-Z\[(]))", re.I)
+#: A caption that is only its label: "Table S6", "Supplementary Table 2.".
+LABEL_ONLY = re.compile(LABEL_LINE.pattern + r"\s*[.:]?\s*", re.I)
 _CELL_SPLIT = re.compile(r"\s*[|\t]\s*")
 _ROW_LINE = re.compile(r"[|\t]")
 #: How far a caption may run: the length `ace_extractor` keeps.
@@ -82,7 +98,7 @@ class PrintedText:
             i -= 1
         block = "\n".join(lines[i + 1:end])
         paragraph = " ".join(block.split())
-        if "|" in block or "\t" in block or not CAPTION_START.match(paragraph):
+        if "|" in block or "\t" in block or not LABEL_LINE.match(paragraph):
             return "", first
         return paragraph[:MAX_CAPTION], first
 
@@ -131,9 +147,9 @@ def recovered(caption: str, found: str, others: Sequence[str] = ()) -> str:
 
 
 def _label(text: str) -> str:
-    match = CAPTION_START.match(text)
+    match = LABEL_LINE.match(text)
     return re.sub(r"\W+", "", match.group(0)).lower() if match else ""
 
 
-__all__ = ["CAPTION_START", "LABEL_ONLY", "SUPPLEMENT_NUMBER", "TABLE_NUMBER", "PrintedText", "caption_before", "captions_from_text",
-           "recovered", "table_rows", "wants_caption"]
+__all__ = ["CAPTION_START", "LABEL", "LABEL_LINE", "LABEL_ONLY", "PrintedText", "caption_before", "label_parts",
+           "captions_from_text", "recovered", "table_rows", "wants_caption"]

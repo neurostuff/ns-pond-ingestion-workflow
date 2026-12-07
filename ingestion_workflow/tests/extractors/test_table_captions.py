@@ -15,7 +15,15 @@ from ingestion_workflow.extractors.ace_extractor import (
     _caption_and_footer,
     _fill_from_markup,
 )
-from ingestion_workflow.extractors.table_captions import caption_before, recovered
+from ingestion_workflow.extractors.table_captions import (
+    CAPTION_START,
+    LABEL,
+    LABEL_LINE,
+    LABEL_ONLY,
+    caption_before,
+    label_parts,
+    recovered,
+)
 
 DATA = Path(__file__).parents[1] / "data" / "table_captions"
 
@@ -140,3 +148,69 @@ def test_a_caption_labelled_st_is_taken_from_the_text():
     assert found == "Table ST4 Significant difference of gray matter volume between three groups"
     assert recovered("", found) == found
     assert caption_before("Table states the peaks.\n\n" + text.split("\n\n", 2)[2], html)[0] == ""
+
+
+
+@pytest.mark.parametrize("text, prefix, number, suffix", [
+    ("Table 3. Peaks of the group difference", None, "3", ""),
+    ("Table S3. Peaks", "S", "3", ""),
+    ("table s2: Correlations", "s", "2", ""),
+    ("Table ST4 Significant difference of gray matter volume", "ST", "4", ""),
+    ("Table SM1. Demographics", "SM", "1", ""),
+    ("Table SI 2. Passwords of the keypad modules", "SI", "2", ""),
+    ("Supplementary Table 1. MNI coordinates", None, "1", ""),
+    ("Supplemental Table S9A: Regions", "S", "9", "A"),
+    ("Suppl. Table 4 Results", None, "4", ""),
+    ("Additional Table S1", "S", "1", ""),
+    ("Online Table 2: Clusters", None, "2", ""),
+    ("eTable 4c. Patterns of right amygdala connectivity", None, "4", "c"),
+    ("Table IV: Regions", None, "IV", ""),
+    ("TABLE SIII. Peaks", "S", "III", ""),
+    ("Table 2b Meta regression", None, "2", "b"),
+    ("Supplementary Table ii: Optimal cut-off value", None, "ii", ""),
+    ("Table S.3: Approximate memory usage", "S.", "3", ""),
+    ("Supporting Table S1. Characteristics", "S", "1", ""),
+    ("SI Table 5: Age-adjusted associations", None, "5", ""),
+])
+def test_every_label_form_is_one_label(text, prefix, number, suffix):
+    match = LABEL_LINE.match(text)
+    assert match and (match["prefix"], match["number"], match["suffix"]) == (prefix, number, suffix)
+    assert CAPTION_START.match(text)
+
+
+@pytest.mark.parametrize("text, parts", [
+    ("S1 Table. Mean Neuropsychological Test Scores", ("Table", "S", "1")),
+    ("S1 Table 3：Quality assessment of randomized controlled trials", ("Table", "S", "1")),
+])
+def test_plos_labels_put_the_number_first(text, parts):
+    match = LABEL_LINE.match(text)
+    assert match and label_parts(match) == parts
+    assert CAPTION_START.match(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Table states the peaks of each cluster.",
+    "TABLE STATES 2",
+    "Table Stimuli 2",
+    "Table civil",
+    "Datatable 3 lists the runs",
+])
+def test_a_word_after_table_is_no_label(text):
+    assert not LABEL.search(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Table S1 for more information.",
+    "Table 2) found in the PLV comparison",
+    "Table S3 shows the peaks",
+])
+def test_a_label_that_cites_a_table_does_not_open_a_caption(text):
+    assert LABEL_LINE.match(text) and not CAPTION_START.match(text)
+
+
+@pytest.mark.parametrize("text, alone", [
+    ("Table S6", True), ("Supplementary Table 2.", True), ("TABLE ST1:", True), ("eTable 1", True),
+    ("Table S6 Conjunction analysis", False), ("Table states", False),
+])
+def test_a_label_alone(text, alone):
+    assert bool(LABEL_ONLY.fullmatch(text)) is alone

@@ -21,7 +21,7 @@ from nspond_corpus.text.captions import append_legends, take_html_figures
 
 from ingestion_workflow.config import Settings, load_settings
 from ingestion_workflow.extractors.base import BaseExtractor
-from ingestion_workflow.extractors.table_captions import LABEL_ONLY
+from ingestion_workflow.extractors.table_captions import LABEL, LABEL_ONLY
 from ingestion_workflow.extractors.utils import (
     build_downloaded_file,
     build_failure_extraction,
@@ -257,7 +257,8 @@ _ELEMENT_OPEN = re.compile(r"<(div|p|span|h\d|header|footer|figcaption)\b([^>]*)
 # A caption usually sits immediately before the table, in a <figcaption> or a block
 # whose class or id says so, or begins "Table 3." A footnote sits immediately after.
 _CAPTION_ATTRS = re.compile(r"(?:class|id)=\"[^\"]*(?:caption|tblCaption|table-title|label)", re.I)
-_TABLE_LABEL = re.compile(r"(?:^|>)\s*(Table\s+[IVXLC\d]+[.:]?\s[^<]{0,300})", re.I)
+#: A "Table N." line in the markup, its caption when no caption element is found.
+_TABLE_LABEL = re.compile(r"(?:^|>)\s*(" + LABEL.pattern + r"[.:]?\s[^<]{0,300})", re.I)
 _FOOTER_ATTRS = re.compile(r"(?:class|id)=\"[^\"]*(?:foot|note|legend|tblFn)", re.I)
 #: A figure's legend, which a table never takes for its caption.
 _FIGURE_LEGEND = re.compile(r"(?:Supplementa(?:ry|l)\s+)?(?:Fig\b|Figure\b)", re.I)
@@ -334,7 +335,7 @@ def _caption_and_footer(html_text: str, start: int, end: int, block: str) -> tup
     if not caption:
         caption = _caption_before(before)
     if not caption:
-        labels = _TABLE_LABEL.findall(_HTML_TAG.sub(" ", before))
+        labels = [m.group(1) for m in _TABLE_LABEL.finditer(_HTML_TAG.sub(" ", before))]
         if labels:
             caption = _plain(labels[-1])
 
