@@ -26,8 +26,10 @@ wrong. Judge:
    or "unclear". Record how it was implemented in `implementation` (stimuli, what conflicts, response).
 2. sides: are the two sides the pool's two conditions (not vs another baseline, not a group difference, not an
    interaction, not a connectivity index, not a sorting by memory or accuracy)? "yes" / "no: <what>" / "unclear".
-   When the paper splits a condition into sub-types (semantic vs response incongruent) and names another
-   contrast as the standard effect, a sub-type contrast is "no: <sub-type>".
+   A side restricted to a sub-type of the pool's condition (easy stop trials, semantic incongruent, negative
+   faces only) is still the pool's contrast: "yes", and name the sub-type in `implementation` as a facet. It is
+   "no" only when the comparison itself changes: sub-type against sub-type (hard vs easy stop), or a side that is
+   not the pool's condition at all (No-go where the pool wants Go).
 3. direction: the pool's direction, not the reverse? "yes" / "no" / "unclear".
 4. coordinates: do the owned sets report that contrast? "yes" / "no: <what they report>" / "no_coordinates" (no set,
    a set not in the current parse, or 0 points) / "unclear".
