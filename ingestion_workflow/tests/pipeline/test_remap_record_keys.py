@@ -22,7 +22,7 @@ from ingestion_workflow.pipeline.stages.offloaded import (
     NormalizeStage,
     RecordStage,
 )
-from ingestion_workflow.services.offload.contract import load_spec
+from nspond_offload.contract import load_spec
 from ingestion_workflow.services.offload.export import export
 from ingestion_workflow.services.offload.importer import import_run
 from pondie_astra import prompt
