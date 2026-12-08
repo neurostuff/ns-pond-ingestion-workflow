@@ -40,6 +40,7 @@ from ingestion_workflow.models import (
     ArticleExtractionBundle,
     DownloadCopy,
 )
+from ingestion_workflow.models.analysis import PROSE_KEYS
 from ingestion_workflow.services import coordinate_text
 from ingestion_workflow.services.coordinate_flags import PLACEHOLDER_NAME, SPLIT_RULE
 from ingestion_workflow.services.create_analyses import table_reading
@@ -995,19 +996,19 @@ def coordinate_parse(
         for a in collection.analyses:
             not_brain = _not_brain(a)
             if not_brain is not None:
-                where = None if table_id == "prose" else table_id
+                where = None if table_id in PROSE_KEYS else table_id
                 omitted.append(Omitted(a.name, where, not_brain))
             elif a.name.strip().upper() == PLACEHOLDER_NAME and not a.coordinates:
                 omitted.append(
                     Omitted(
                         a.name,
-                        None if table_id == "prose" else table_id,
+                        None if table_id in PROSE_KEYS else table_id,
                         "a placeholder analysis with no points",
                     )
                 )
             else:
                 table_analyses.append(a)
-        prose = table_id == "prose" or any(
+        prose = table_id in PROSE_KEYS or any(
             (a.metadata or {}).get("source") == "prose" for a in table_analyses
         )
         if prose:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 import re
 import shutil
@@ -17,8 +18,10 @@ from ingestion_workflow.models import (
     ArticleExtractionBundle,
     DownloadCopy,
     DownloadResult,
+    DownloadSource,
     ExtractedContent,
 )
+from ingestion_workflow.models.analysis import PROSE, SUPPLEMENT_PROSE
 from ingestion_workflow.models.metadata import ArticleMetadata
 from ingestion_workflow.services import nspond, paper_parse
 from ingestion_workflow.utils.preprints import is_preprint_doi
@@ -451,7 +454,7 @@ class SyncStage:
             try:
                 bundle, per_table, files, text_copy = self._assemble(
                     ctx, work, extractions, metadata, analyses, downloads, triaged,
-                    excluded.get(work.article_id, {}),
+                    excluded.get(work.article_id, {}), prose.get(work.article_id, {}).get(""),
                 )
             except LookupError as exc:
                 yield Outcome.failure(
@@ -584,7 +587,7 @@ class SyncStage:
         )
 
     def _assemble(self, ctx, work, extractions, metadata, analyses, downloads, triaged,
-                  excluded=None):
+                  excluded=None, prose=None):
         extraction = _synced_extraction(
             ctx,
             extractions.get(work.article_id, {}),
@@ -611,10 +614,10 @@ class SyncStage:
         analysis_payload = excl.kept(
             ctx.payload(analyses.get(work.article_id, {}).get("")), excluded or {}
         )
-        per_table = {
+        per_table = in_paper_order({
             table_id: AnalysisCollection.from_dict(blob)
             for table_id, blob in analysis_payload.items()
-        }
+        }, content, ctx.payload(prose) if prose is not None and prose.ok else None)
 
         files: List[DownloadResult] = []
         download = downloads.get(work.article_id, {}).get(read_from(source, extraction))
@@ -637,6 +640,72 @@ class SyncStage:
         )
         self._synced.clear()
         self._retracted.clear()
+
+
+def in_paper_order(per_table: Dict[str, AnalysisCollection], content: ExtractedContent,
+                   prose: Optional[dict] = None) -> Dict[str, AnalysisCollection]:
+    """`per_table` in the paper's order: its main text's tables, the analyses read from its
+    main text, its supplements' tables, then those read from its supplements' text. Ids the
+    extraction holds no table for follow, in the order they came.
+
+    Tables go in the extraction's order, which puts the supplements' after the paper's,
+    except ACE's main-text tables: ACE names each by its printed label (`2`, `2a`,
+    `html-table-1` for those it found no label for) and lists them out of the paper's
+    order, so they go by label.
+    `prose` is the prose stage's payload, whose passages place each prose analysis in the
+    text (`_prose_by_part`): one read only from passages in the supplements appended to
+    the text (`content.supplements`) goes under SUPPLEMENT_PROSE.
+
+    The blob store keeps a payload's keys sorted, so the analyses come back with a
+    supplement's `s1-table-004` before the paper's `t0015`, and neurostore numbers a
+    study's analyses in the order they are sent.
+    """
+    per_table = dict(per_table)
+    if PROSE in per_table:
+        main, supplement = _prose_by_part(per_table.pop(PROSE), content, prose)
+        per_table.update({key: collection for key, collection in (
+            (PROSE, main), (SUPPLEMENT_PROSE, supplement)) if collection.analyses})
+    by_label = content.source is DownloadSource.ACE
+    rank = {PROSE: (1, ()), SUPPLEMENT_PROSE: (3, ())}
+    for index, table in enumerate(content.tables):
+        supplement = bool((table.metadata or {}).get("supplement"))
+        place = _by_label(table.table_id) if by_label and not supplement else (index,)
+        rank.setdefault(table.table_id, (2 if supplement else 0, place))
+    return dict(sorted(per_table.items(), key=lambda item: rank.get(item[0], (4, ()))))
+
+
+def _by_label(table_id: str) -> tuple:
+    """A sort key putting `2` before `10` and `2a` before `2b` before `3`."""
+    return tuple((0, int(part)) if part.isdigit() else (1, part)
+                 for part in re.split(r"(\d+)", table_id))
+
+
+def _prose_by_part(collection: AnalysisCollection, content: ExtractedContent,
+                   prose: Optional[dict]) -> Tuple[AnalysisCollection, AnalysisCollection]:
+    """`collection`'s analyses read from the main text, and those read only from passages
+    in the supplements appended to it, each in the order the text reaches them: by where
+    the first passage each was read from starts. The prose stage numbers its passages in
+    another order, and analyses of one passage keep the order the stage gave them; one
+    with no passage placed goes last.
+    """
+    supplement = min((e["span"][0] for e in content.supplements or () if e.get("span")),
+                     default=None)
+    passages = (prose or {}).get("passages") or []
+
+    def spans(analysis) -> List[int]:
+        return [passages[i]["span"][0] for i in (analysis.metadata or {}).get("passages") or ()
+                if isinstance(i, int) and 0 <= i < len(passages) and passages[i].get("span")]
+
+    placed = sorted(((spans(a), a) for a in collection.analyses),
+                    key=lambda item: (not item[0], min(item[0], default=0)))
+    in_supplement = [bool(starts) and supplement is not None
+                     and all(start >= supplement for start in starts) for starts, _ in placed]
+    return (
+        dataclasses.replace(collection, analyses=[
+            a for (_, a), s in zip(placed, in_supplement) if not s]),
+        dataclasses.replace(collection, analyses=[
+            a for (_, a), s in zip(placed, in_supplement) if s]),
+    )
 
 
 def _skip(plan: StagePlan, ref: ArticleRef, spaced: Artifact, existing: Optional[Artifact],

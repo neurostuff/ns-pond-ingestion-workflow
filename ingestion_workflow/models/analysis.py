@@ -363,6 +363,14 @@ class Analysis:
         )
 
 
+#: The analyses payload's key for the analyses read from a paper's text.
+PROSE = "prose"
+#: Sync's key for those read from the supplements appended to the text, which follow the
+#: supplements' tables (`sync.in_paper_order`).
+SUPPLEMENT_PROSE = "prose-supplements"
+PROSE_KEYS = (PROSE, SUPPLEMENT_PROSE)
+
+
 @dataclass
 class AnalysisCollection:
     """Collection of analyses for a single table or article."""

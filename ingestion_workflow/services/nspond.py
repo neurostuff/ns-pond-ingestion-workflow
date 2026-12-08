@@ -24,6 +24,7 @@ from ingestion_workflow.models import (
     DownloadResult,
     Identifier,
 )
+from ingestion_workflow.models.analysis import PROSE, PROSE_KEYS
 from ingestion_workflow.services.coordinate_flags import declared_split, is_placeholder
 from ingestion_workflow.services.logging import get_logger
 from ingestion_workflow.services.naming import sanitize_table_id
@@ -206,6 +207,12 @@ def _write_tables_jsonl(path: Path, bundle: ArticleExtractionBundle, overwrite: 
     path.write_bytes(encode_jsonl(records))
 
 
+def _written_id(table_id: str) -> str:
+    """The id an analysis without one of its own is written under: sync's two prose keys
+    are one `prose`, as the analyses stage wrote it, so pondie's keys stay put."""
+    return PROSE if table_id in PROSE_KEYS else table_id
+
+
 def _write_analyses_jsonl(
     path: Path,
     per_table_analyses: Mapping[str, AnalysisCollection],
@@ -217,7 +224,7 @@ def _write_analyses_jsonl(
     records = [
         {
             **analysis.to_dict(),
-            "table_id": analysis.table_id or table_id,
+            "table_id": analysis.table_id or _written_id(table_id),
             "coordinate_space": _space_value(collection.coordinate_space),
         }
         for table_id, collection in per_table_analyses.items()
@@ -313,7 +320,7 @@ def write_stage1(
                     "held": bool((analysis.metadata or {}).get("held")),
                     "name": analysis.name,
                     "description": analysis.description,
-                    "table_id": analysis.table_id or table_id,
+                    "table_id": analysis.table_id or _written_id(table_id),
                     "table_number": analysis.table_number,
                     "table_caption": analysis.table_caption,
                     "table_footer": analysis.table_footer,
