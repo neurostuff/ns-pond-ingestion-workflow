@@ -11,11 +11,12 @@ task-design model; without one it too waits for an import.
 
 `normalize` reads the evidence record, or the record itself when evidence was skipped.
 
-A parse change that keeps the keys a record points at leaves the record fresh. So does one
-uploaded as a revision that carries every analysis (`carried_from`): each step since the
-parse the record read accepted, edited, split or merged every analysis, added none, and kept
-or extended the text. Neurostore carried the record's claims along, so the record stays as
-imported, keyed to the parse it read, and evidence reads the text the record read.
+A parse change that keeps the keys a record points at, and keeps or extends its text
+(`Parse.extends`), leaves the record fresh. So does one uploaded as a revision that carries
+every analysis (`carried_from`): each step since the parse the record read accepted, edited,
+split or merged every analysis, added none, and kept or extended the text. Neurostore carried
+the record's claims along. Either way the record stays as imported, and evidence made on the
+text the record read stays fresh, since every offset into that text still holds.
 """
 
 from __future__ import annotations
@@ -128,6 +129,26 @@ class Parse:
                    {a["key"] for a in held.get("analyses") or [] if a.get("key")}, path,
                    held.get("parse_id"))
 
+    def extends(self, text_sha256: Optional[str]) -> bool:
+        """Whether this parse's text begins with the text `text_sha256` names, up to a line
+        break, and goes on: supplements are appended so (`supplements.append`)."""
+        if not text_sha256 or text_sha256 == self.text_sha256 or self.path is None:
+            return False
+        try:
+            paper = json.loads((self.path.parent / "parsed_paper.json").read_text("utf-8"))
+            raw = (self.path.parent.parent / paper["text_path"]).read_bytes()
+        except (OSError, ValueError, KeyError, TypeError):
+            return False
+        if hashlib.sha256(raw).hexdigest() != self.text_sha256:
+            return False
+        digest, start = hashlib.sha256(), 0
+        for line_break in re.finditer(b"\n", raw):
+            digest.update(raw[start:line_break.start()])
+            start = line_break.start()
+            if digest.copy().hexdigest() == text_sha256:
+                return True
+        return False
+
 
 def carried_from(record: Artifact, parse: Optional[Parse],
                  upload: Optional[Artifact]) -> Optional[str]:
@@ -158,6 +179,16 @@ def carried_from(record: Artifact, parse: Optional[Parse],
             return None
         keys = {new for key in keys for new in mapped[key]}
     return steps[start]["revision_of"] if keys <= parse.keys else None
+
+
+def reaches(record: Artifact, parse: Parse, upload: Optional[Artifact]) -> bool:
+    """Whether `record` still points into `parse`, read from another text or keys: every key
+    it names is in `parse` and the parse's text extends the one it read, or the uploaded
+    revisions carry it there (`carried_from`)."""
+    summary = record.summary or {}
+    return carried_from(record, parse, upload) is not None or (
+        set(summary.get("parse_keys") or ()) <= parse.keys
+        and parse.extends(summary.get("text_sha256")))
 
 
 class _Runs:
@@ -293,7 +324,7 @@ def _with_uploads(ctx: Context, ids: List[str]) -> Dict[str, Dict[str, Any]]:
 
 class RecordStage(_OffloadedStage):
     """A schema-extraction record per extractor family, pointing into the article's parse,
-    or into an earlier one the uploaded revisions carry whole to it (`carried_from`)."""
+    or into an earlier one it still reaches (`reaches`)."""
 
     name = "record"
     requires = "sync"
@@ -307,7 +338,7 @@ class RecordStage(_OffloadedStage):
             return None
         named = set(mine.summary.get("parse_keys") or ())
         here = record_fingerprint(run, parse.text_sha256, named & parse.keys)
-        if here != mine.fingerprint and carried_from(mine, parse, inputs.get("upload")) \
+        if here != mine.fingerprint and reaches(mine, parse, inputs.get("upload")) \
                 and record_fingerprint(run, mine.summary.get("text_sha256"), named) \
                 == mine.fingerprint:
             return mine.fingerprint
@@ -336,11 +367,11 @@ class EvidenceStage(_OffloadedStage):
         parse, record = inputs.get("parse"), inputs.get("records", {}).get(source)
         if parse is None or record is None or not record.ok:
             return None
-        # Evidence asked of a carried record reads the parse's text, as the export sends it;
-        # evidence made before the revision read the record's, which the revision keeps.
+        # Evidence asked of a record that reaches the parse reads the parse's text, as the
+        # export sends it; evidence made before read the record's, which the parse keeps.
         text = parse.text_sha256
         if (mine.summary or {}).get("text_sha256") == record.summary.get("text_sha256") \
-                and carried_from(record, parse, inputs.get("upload")):
+                and reaches(record, parse, inputs.get("upload")):
             text = record.summary.get("text_sha256")
         return evidence_fingerprint(run, text, record)
 
@@ -606,6 +637,7 @@ __all__ = [
     "drop_siblings",
     "parse_check",
     "parse_keys",
+    "reaches",
     "record_digest",
     "record_fingerprint",
 ]
