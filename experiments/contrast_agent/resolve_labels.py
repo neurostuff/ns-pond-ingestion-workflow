@@ -41,8 +41,10 @@ Rules:
   side, sample vs target modality) or name the event or channel, `emotion[target]:fear`, `emotion[distractor]:happy`;
   a movie whose spoken word is positive and whose face and voice are negative is `valence[verbal]:positive`,
   `valence[nonverbal]:negative`. Take the qualifier from `qualifiers`; if none fits, write your own and define it
-  under `new_qualifiers` ({"name": "definition"}).
+  under `new_qualifiers` ({{"name": "definition"}}).
   A factor applied to one event is the plain factor with that event's phase (`valence:negative` and `phase:cue`).
+- A label that pools several conditions (e.g. "NV resolution" = foe judgments of V+NV- movies and friend
+  judgments of V-NV+ movies) gets `conditions`: one atom list per pooled condition, instead of `atoms`.
 - Name each factor's level, not a compound ("past counterfactual" is `content:past` and `thought:counterfactual`).
   Never use the factor `level`.
 - Evidence: sentence ids of this paper whose text contains the label (or its long form), where the paper defines
@@ -51,7 +53,7 @@ Rules:
 `factor_names` lists every shared factor; `factor_definitions` defines those this paper's record already uses;
 look up any other with factor_lookup before using it. Tools: grep_paper (regex over the paper), read_paper (a
 sentence with its neighbours), factor_lookup. At most {max_calls} calls.
-Submit {{"new_qualifiers": {{}}, "labels": [{{"label": "...", "atoms": ["factor:level", ...], "evidence": ["sid", ...],
+Submit {{"new_qualifiers": {{}}, "labels": [{{"label": "...", "atoms": ["factor:level", ...] or omitted, "conditions": [["factor:level", ...], ...] or omitted, "evidence": ["sid", ...],
   "record_condition": "cond_..." or null, "unresolved": null}}]}}"""
 
 
@@ -138,22 +140,23 @@ def item(art, xs, args, factors):
         if set(got) != want:
             errs.append(f"answer each label exactly once: missing {sorted(want - set(got))}, extra {sorted(set(got) - want)}")
         for x in xs_:
-            at, ev = x.get("atoms") or [], x.get("evidence") or []
+            conds = x.get("conditions") if isinstance(x.get("conditions"), list) and x.get("conditions") else [x.get("atoms") or []]
+            at, ev = [a for c in conds for a in (c if isinstance(c, list) else [])], x.get("evidence") or []
             if not at and not x.get("unresolved"):
-                errs.append(f"{x.get('label')}: give atoms or `unresolved`")
-            fl = collections.defaultdict(set)
-            for t in at:
-                f0, _, v0 = str(t).replace("new:", "", 1).partition(":")
-                fl[f0].add(v0)
+                errs.append(f"{x.get('label')}: give atoms (or conditions) or `unresolved`")
             newq = (ans or {}).get("new_qualifiers") or {}
-            for f0 in fl:
-                for q in re.findall(r"\[([^\]]+)\]", f0):
-                    if q not in QUALIFIERS and not (isinstance(newq, dict) and newq.get(q)):
-                        errs.append(f"{x.get('label')}: qualifier [{q}] is not listed; use a listed one or define it in new_qualifiers")
-            for f0, vs in fl.items():
-                if len(vs) > 1 and "[" not in f0:
-                    errs.append(f"{x.get('label')}: {f0} has two levels {sorted(vs)} in one condition; name each level's event "
-                                f"({f0}[target]:..., {f0}[distractor]:...) or use specific factors")
+            for cond in conds:
+                fl = collections.defaultdict(set)
+                for t in (cond if isinstance(cond, list) else []):
+                    f0, _, v0 = str(t).replace("new:", "", 1).partition(":")
+                    fl[f0].add(v0)
+                    for q in re.findall(r"\[([^\]]+)\]", f0):
+                        if q not in QUALIFIERS and not (isinstance(newq, dict) and newq.get(q)):
+                            errs.append(f"{x.get('label')}: qualifier [{q}] is not listed; use a listed one or define it in new_qualifiers")
+                for f0, vs in fl.items():
+                    if len(vs) > 1 and "[" not in f0:
+                        errs.append(f"{x.get('label')}: {f0} has two levels {sorted(vs)} in one condition; name each level's event or "
+                                    f"channel ({f0}[target]:..., {f0}[verbal]:...) or use specific factors")
             for t in at:
                 parts = re.sub(r"\[[^\]]+\]", "", str(t)).split(":")
                 if parts[0] == "new" and len(parts) == 3:
@@ -193,11 +196,12 @@ def run(args):
 def sides(item, labels):
     """An analysis's sides as condition lists (PRD D11): one condition per cell label, carrying that label's atoms;
     held cells' atoms join every condition; unresolved labels stay as `label:` atoms."""
-    atoms = {x.get("label"): x.get("atoms") or [f"label:{x.get('label')}"] for x in labels}
-    held = sorted({a for c in item["cells"] if c["direction"] not in ("positive", "negative") for a in atoms.get(c["level"], [])})
+    conds = {x.get("label"): (x.get("conditions") if x.get("conditions") else [x.get("atoms") or [f"label:{x.get('label')}"]]) for x in labels}
+    held = sorted({a for c in item["cells"] if c["direction"] not in ("positive", "negative") for cond in conds.get(c["level"], []) for a in cond})
     out = {}
     for d in ("positive", "negative"):
-        out[d] = [sorted(set(atoms.get(c["level"], [f"label:{c['level']}"])) | set(held)) for c in item["cells"] if c["direction"] == d]
+        out[d] = [sorted(set(cond) | set(held)) for c in item["cells"] if c["direction"] == d
+                  for cond in conds.get(c["level"], [[f"label:{c['level']}"]])]
     out["held"] = held
     return out
 
