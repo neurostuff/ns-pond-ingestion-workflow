@@ -17,6 +17,9 @@ One-off tools that are not part of the `ingest` command.
 | `remap_record_keys.py` | point the listed papers' 27B records, and the evidence made on them, at the current parse's keys where each set they name is the same set under a new key (renamed, or its statistics read again); refuses and lists any paper with a missing or ambiguous match; run once, after a catalog backup |
 | `repair_doi_collisions.py` | settle the DOIs two catalog articles hold in different case, by `doi_collisions.tsv`; run once, before the schema version 3 migration |
 | `migrate_normalized_records.py` | write a copy of the catalog's current task-design-v4 normalize records in the format the construct atlas reads (manifest vocabulary names, links on `CoordinateSet.analyses`, phase atoms from a `phases.jsonl`, the tasks' atoms moved onto their conditions, each contrast's identity and direction written again by the normalizer), in the blob layout of a new `--out` directory with an `index.jsonl`; the catalog is opened read-only and never written; run once |
+| `fit_audit_selector.py` | fit the audit stage's naive-Bayes table selector on the audit eval sets and write `services/table_audit/selector.json` |
+| `audit/ls6-serve-qwen4.sbatch` | serve the audit model (Qwen4, one engine per A100) on an LS6 node for the audit stage; writes `serving-<job>.txt` once up |
+| `audit/audit-ls6.sh` | on beast, tunnel to a serving LS6 job and run the audit stage, moving to the next job when one ends |
 | `data_sources/discover.py` | candidate data sources named in `ns-pond` text but missing from the curated dictionary |
 
 The other `data_sources/` scripts help curate `ingestion_workflow/data_sources/curated.tsv`:

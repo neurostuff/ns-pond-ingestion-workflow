@@ -1,0 +1,366 @@
+"""A second reading of the extractor's smelly tables by a general model, kept where a gate agrees.
+
+`analyses` reads each table with the fine-tuned extractor. This stage picks the tables whose
+answer has a smell (`table_audit.flags`, ranked by `table_audit.selector`), has the auditor
+(`audit_model`, Qwen4 at the time of writing) check each against its table and correct it, and
+keeps a correction only when it says "fixed" and passes `table_audit.gate`: every point printed
+on one table line, no printed point dropped, no printed value nulled. Everything else stands as
+`analyses` read it.
+
+Its payload is the analyses payload with the accepted corrections in place, so the stages after
+it read it in place of `analyses` (`tables_stage`): `resolve`, and `roles` without prose. An
+article where nothing was accepted has the same payload, and the same `basis` (analyses'
+fingerprint), so what was made from it stays fresh. What the auditor said of each table it read
+is in a second blob, `records`; a later run reuses a reply whose prompt is unchanged, so a change
+to the gate or the selection costs no model call.
+
+Runs only when `audit_model` is set; unset, nothing changes.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from functools import partial
+from typing import Any, Dict, Iterator, List, Optional, Sequence
+
+from ingestion_workflow.catalog import ArticleRef, Artifact, Outcome, Status, fingerprint
+from ingestion_workflow.clients.model_server import ModelUnavailable
+from ingestion_workflow.models import ExtractedContent, ExtractedTable
+from ingestion_workflow.models.analysis import PROSE_KEYS
+
+from ..plan import StagePlan, Work
+from ..stage import Context, alone, take_back_or_block, taking_back
+from .analyses import AnalysesStage, metadata_read
+
+logger = logging.getLogger(__name__)
+
+#: Bump when what is kept of a reply changes: which verdicts are accepted, and how.
+AUDIT_VERSION = "2026-12-08"
+
+#: What a table the auditor read came to (`records[table]["outcome"]`).
+ACCEPTED = "accepted"
+UNCHANGED = "unchanged"          # verdict "unchanged" or "unsure", or "fixed" to the same answer
+NO_VERDICT = "no verdict"        # no JSON object with a verdict in the reply
+CUT_OFF = "cut off"              # the reply reached its token limit
+BAD_TARGET = "bad target"        # "fixed", with no answer object
+REJECTED = "rejected"            # "fixed", refused by the gate (`gate` holds why)
+#: The server failed on this table (`error` holds why); it is asked again on the next run.
+ERROR = "error"
+
+#: Tables serialised longer than this are not read: with the prompt they leave the reply too
+#: little room in a 20k context (the bake-off pilot's limit).
+MAX_TABLE_CHARS = 30_000
+
+#: Why the plan waits.
+NO_SERVER = "audit_api_base is not set: the audit stage has no server to ask"
+
+
+def enabled(settings) -> bool:
+    return bool(getattr(settings, "audit_model", None))
+
+
+def tables_stage(settings) -> str:
+    """The stage holding the tables' analyses as the stages after `analyses` read them."""
+    return "audit" if enabled(settings) else "analyses"
+
+
+def basis(tables: Artifact) -> str:
+    """What a stage reading `tables` (an analyses or audit artifact) follows: an audit that
+    changed nothing follows the analyses it read."""
+    if tables.stage == "audit":
+        return (tables.summary or {}).get("basis") or tables.fingerprint
+    return tables.fingerprint
+
+
+def current_audit(analyses: Optional[Artifact], audit: Optional[Artifact]) -> Optional[str]:
+    """Why the audit of these analyses cannot be read in their place yet, or None when it can.
+
+    None too when there is nothing to audit: no OK analyses, or analyses with no table."""
+    if analyses is None or not analyses.ok or not (analyses.summary or {}).get("tables"):
+        return None
+    if audit is None or not audit.ok:
+        return "its tables wait for the audit stage"
+    if (audit.summary or {}).get("analyses_read") != analyses.fingerprint:
+        return "its audit read earlier analyses: it waits for the audit stage"
+    return None
+
+
+@dataclass
+class _Table:
+    """One table of an article's analyses, prepared on the stage's thread."""
+
+    key: str
+    stored: Dict[str, Any]
+    table: Optional[ExtractedTable]
+    source: str
+
+
+@dataclass
+class _Article:
+    work: Work
+    payload: Dict[str, Any]
+    title: str
+    identifier: Any
+    tables: List[_Table] = field(default_factory=list)
+    earlier: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+
+
+class AuditStage:
+    name = "audit"
+    requires = "analyses"
+    #: Analyses that hold no table have nothing to audit: `current_audit` reads them as they are.
+    requires_flag = "tables"
+
+    def __init__(self, settings) -> None:
+        self.settings = settings
+        self._client = None
+        self._builder = None
+
+    def client(self):
+        if self._client is None:
+            from ingestion_workflow.services.table_audit.client import AuditClient
+
+            self._client = AuditClient(self.settings)
+        return self._client
+
+    def builder(self):
+        if self._builder is None:
+            from ingestion_workflow.services.create_analyses import CreateAnalysesService
+
+            self._builder = CreateAnalysesService.without_client(self.settings)
+        return self._builder
+
+    def fingerprint_for(self, analyses: Artifact) -> str:
+        """The analyses it read, and everything that decides which tables are read, how, by
+        whom, and what is kept of the replies."""
+        from ingestion_workflow.services.table_audit.client import SAMPLING
+        from ingestion_workflow.services.table_audit.gate import GATE_VERSION
+        from ingestion_workflow.services.table_audit.prompt import PROMPT_VERSION
+        from ingestion_workflow.services.table_audit.selector import selector_version
+
+        s = self.settings
+        return fingerprint(
+            "audit", AUDIT_VERSION, PROMPT_VERSION, GATE_VERSION, selector_version(),
+            s.audit_min_score, s.audit_model, json.dumps(SAMPLING, sort_keys=True),
+            s.audit_max_tokens, s.audit_max_model_len, MAX_TABLE_CHARS,
+            upstream=analyses.fingerprint,
+        )
+
+    def plan(
+        self,
+        ctx: Context,
+        refs: Sequence[ArticleRef],
+        artifacts: Dict[str, Dict[str, Artifact]],
+        upstream: Dict[str, Dict[str, Artifact]],
+    ) -> StagePlan:
+        plan = StagePlan(stage=self.name)
+        ids = [ref.id for ref in refs]
+        attempts = ctx.catalog.attempt_counts(ids, self.name, "")
+        for ref in refs:
+            parent = upstream.get(ref.id, {}).get("")
+            existing = artifacts.get(ref.id, {}).get("")
+            if parent is not None and parent.status is Status.FAILED:
+                take_back_or_block(plan, ref, parent, existing)
+                continue
+            if parent is None or not parent.ok or not (parent.summary or {}).get("tables"):
+                # No tables read, or none that hold analyses (prose only, or nothing): the
+                # stages after read the analyses as they are (`current_audit`).
+                plan.add_skipped(ref, "no tables")
+                continue
+            if not self.settings.audit_api_base:
+                plan.wait(ref, NO_SERVER)
+                continue
+            fp = self.fingerprint_for(parent)
+            if ctx.is_fresh(existing, fp):
+                plan.add_fresh(ref)
+                continue
+            count, last = attempts.get(ref.id, (0, None))
+            if not ctx.should_attempt(existing, count, last, self.name):
+                plan.add_permanent(ref)
+                continue
+            plan.pending.append(Work(ref=ref, source="", fingerprint=fp, upstream=parent))
+        return plan
+
+    def execute(self, ctx: Context, works: List[Work]) -> Iterator[Outcome]:
+        back, works = taking_back(self.name, works)
+        yield from back
+        ids = [w.article_id for w in works]
+        triaged = ctx.catalog.artifacts(ids, "triage")
+        extractions = ctx.catalog.artifacts(ids, "extract")
+        metadata = ctx.catalog.artifacts(ids, "metadata")
+        earlier = ctx.catalog.artifacts(ids, self.name)
+        jobs = []
+        for work in works:
+            prepared = self._prepare(ctx, work, triaged.get(work.article_id, {}).get(""),
+                                     extractions.get(work.article_id, {}),
+                                     metadata.get(work.article_id, {}).get(""),
+                                     earlier.get(work.article_id, {}).get(""))
+            if isinstance(prepared, Outcome):
+                yield prepared
+            else:
+                jobs.append(prepared)
+        if not jobs:
+            return
+        with ThreadPoolExecutor(max_workers=max(1, self.settings.audit_workers)) as pool:
+            futures = [pool.submit(alone, self.name, job.work, partial(self._audit, job))
+                       for job in jobs]
+            for future in futures:
+                outcome = future.result()
+                if outcome.status is Status.OK:
+                    records = outcome.summary.pop("_records")
+                    outcome.summary["records"] = ctx.catalog.blobs.put(records)
+                yield outcome
+
+    def _prepare(self, ctx: Context, work: Work, triage: Optional[Artifact],
+                 extractions: Dict[str, Artifact], metadata: Optional[Artifact],
+                 earlier: Optional[Artifact]):
+        """The article's tables and what the auditor reads beside them, read on this thread;
+        or its failure."""
+        payload = ctx.payload(work.upstream)
+        if payload is None:
+            return Outcome.failure(work.article_id, self.name, "", "the analyses payload is gone",
+                                   fingerprint=work.fingerprint)
+        extraction = AnalysesStage._extraction_for(extractions, triage) if triage else None
+        found = ctx.payload(extraction) if extraction is not None else None
+        content = ExtractedContent.from_dict(found) if found else None
+        tables = {t.table_id: t for t in (content.tables if content else [])}
+        source = (triage.summary or {}).get("source", "") if triage else ""
+        read = metadata_read(ctx.payload(metadata)
+                             if metadata is not None and metadata.ok else None)
+        title = str(read["title"] or "")
+        records = ((earlier.summary or {}).get("records") if earlier is not None else None)
+        job = _Article(work=work, payload=payload, title=title,
+                       identifier=work.ref.identifier,
+                       earlier=(ctx.catalog.blobs.get(records) or {}) if records else {})
+        from ingestion_workflow.services.supplements import is_supplementary
+
+        for key, stored in payload.items():
+            if key in PROSE_KEYS:
+                continue
+            table = tables.get(key)
+            kind = "supplement" if table is not None and is_supplementary(table) else source
+            job.tables.append(_Table(key=key, stored=stored, table=table, source=kind))
+        return job
+
+    def _audit(self, job: _Article) -> Outcome:
+        """Read the article's chosen tables with the auditor and keep what the gate allows."""
+        out = dict(job.payload)
+        records: Dict[str, Any] = {}
+        counts = {"tables_seen": 0, "smelly": 0, "chosen": 0, "asked": 0, "reused": 0}
+        outcomes: Dict[str, int] = {}
+        for t in job.tables:
+            record = self._table(job, t, counts)
+            if record is None:
+                continue
+            records[t.key] = record
+            outcomes[record["outcome"]] = outcomes.get(record["outcome"], 0) + 1
+            if record["outcome"] == ACCEPTED:
+                rebuilt = record.pop("_collection")
+                if rebuilt.analyses:
+                    out[t.key] = rebuilt.to_dict()
+                else:
+                    out.pop(t.key, None)
+        changed = out != job.payload
+        coordinates = sum(len(a.get("coordinates") or []) for c in out.values()
+                          for a in (c or {}).get("analyses") or [])
+        return Outcome(
+            article_id=job.work.article_id, stage=self.name, source="", status=Status.OK,
+            fingerprint=job.work.fingerprint, payload=out,
+            summary={
+                "tables": sum(1 for c in out.values() if (c or {}).get("analyses")),
+                "coordinates": coordinates,
+                "analyses_read": job.work.upstream.fingerprint,
+                "basis": job.work.fingerprint if changed else job.work.upstream.fingerprint,
+                **counts,
+                "outcomes": outcomes,
+                "accepted": sorted(k for k, r in records.items() if r["outcome"] == ACCEPTED),
+                "_records": records,
+            },
+        )
+
+    def _table(self, job: _Article, t: _Table, counts: Dict[str, int]) -> Optional[Dict[str, Any]]:
+        """One table's record when it was chosen; None when it was not, or cannot be read."""
+        from ingestion_workflow.services.create_analyses import CreateAnalysesService
+        from ingestion_workflow.services.table_audit import answer, prompt, selector
+        from ingestion_workflow.services.table_audit.gate import gate
+        from ingestion_workflow.services.table_audit.reply import as_target, canon, final_object
+
+        if t.table is None or not t.table.raw_content_path:
+            return None
+        try:
+            markup = self.builder()._read_table_content(t.table)
+        except (FileNotFoundError, OSError):
+            return None
+        counts["tables_seen"] += 1
+        serialised = CreateAnalysesService._serialise(markup, t.key)
+        if len(serialised) > MAX_TABLE_CHARS:
+            counts["too_long"] = counts.get("too_long", 0) + 1
+            return None
+        cand = answer.candidate(t.stored)
+        item = {"title": job.title, "caption": t.table.caption or "",
+                "footer": t.table.footer or "", "table_serialised": serialised,
+                "candidate": cand, "source": t.source,
+                "table_id": t.key}
+        found = selector.features(item)
+        smells = selector.smelly(found)
+        counts["smelly"] += bool(smells)
+        if not selector.chosen(found, self.settings.audit_min_score):
+            return None
+        counts["chosen"] += 1
+        system, modules = prompt.system_prompt(item)
+        user = prompt.user_message(item)
+        client = self.client()
+        request = client.request(system, user)
+        key = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        record: Dict[str, Any] = {"key": key, "score": round(selector.score(found), 3),
+                                  "smells": smells, "modules": modules}
+        before = job.earlier.get(t.key)
+        if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
+            counts["reused"] += 1
+            for name in ("reply", "finish", "completion_tokens", "seconds"):
+                record[name] = before.get(name)
+        else:
+            counts["asked"] += 1
+            try:
+                reply = client.ask(system, user)
+            except ModelUnavailable:
+                raise
+            except Exception as exc:  # noqa: BLE001 - this table's answer stands; asked again next run
+                record.update(outcome=ERROR, error=f"{type(exc).__name__}: {exc}"[:300])
+                return record
+            obj = final_object(reply.content) if reply.finish != "length" else None
+            record.update(reply=obj, finish=reply.finish,
+                          completion_tokens=reply.completion_tokens, seconds=reply.seconds)
+        obj = record["reply"]
+        if record["finish"] == "length":
+            record["outcome"] = CUT_OFF
+        elif obj is None:
+            record["outcome"] = NO_VERDICT
+        elif obj.get("verdict") != "fixed":
+            record["outcome"] = UNCHANGED
+        else:
+            try:
+                fixed = as_target(obj.get("target_json"))
+            except (ValueError, TypeError):
+                record["outcome"] = BAD_TARGET
+                return record
+            if canon(fixed) == canon(cand):
+                record["outcome"] = UNCHANGED
+                return record
+            why = gate(serialised, cand, fixed)
+            if why:
+                record.update(outcome=REJECTED, gate=why)
+                return record
+            try:
+                rebuilt = answer.collection(fixed, t.table, t.stored, job.identifier, t.key,
+                                            self.builder())
+            except Exception as exc:  # noqa: BLE001 - this table's answer stands
+                record.update(outcome=BAD_TARGET, error=f"{type(exc).__name__}: {exc}"[:300])
+                return record
+            record.update(outcome=ACCEPTED, _collection=rebuilt,
+                          before=cand, after=fixed)
+        return record

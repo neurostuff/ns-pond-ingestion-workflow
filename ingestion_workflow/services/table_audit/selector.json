@@ -1,0 +1,236 @@
+{
+ "features": [
+  "unextracted coordinate row",
+  "answer point not on table",
+  "side-by-side coordinate blocks",
+  "banner rows (group blocks)",
+  "spanned label cells",
+  "null marker row",
+  "cluster N rows",
+  "hemisphere column",
+  "MNI and Talairach both named",
+  "space missing though named",
+  "stat column but no stat values",
+  "size column but no sizes",
+  "ambiguous stat header (max/peak/value)",
+  "no coordinates parsed from table",
+  "answer has empty analyses",
+  "printed stat missing",
+  "stat not on its row",
+  "printed size missing",
+  "size not on its row",
+  "fewer analyses than table blocks",
+  "more analyses than table blocks",
+  "fewer analyses than label-column values",
+  "leading partial-span row",
+  "packed x y z cell",
+  "decimal-comma cells",
+  "footnote letters glued to numbers",
+  "underscore or unusual minus",
+  "coordinate cell above 100 (symbol-as-digit?)",
+  "over 60 data rows",
+  "over 14 columns",
+  "3+ header rows",
+  "no header row",
+  "ragged rows (missing cells)",
+  "BA column just before x",
+  "two or more stat columns",
+  "statistic column before x",
+  "plus-minus (mean \u00b1 SD)",
+  "transposed (x/y/z as row labels)",
+  "duplicate data rows",
+  "hemisphere label contradicts x sign"
+ ],
+ "weights": [
+  [
+   2.132504,
+   -0.511489
+  ],
+  [
+   1.434902,
+   -0.115022
+  ],
+  [
+   0.636394,
+   -0.308745
+  ],
+  [
+   0.138992,
+   -0.056753
+  ],
+  [
+   0.171782,
+   -0.071866
+  ],
+  [
+   0.502863,
+   -0.052824
+  ],
+  [
+   -0.810525,
+   0.119572
+  ],
+  [
+   -0.014193,
+   0.004732
+  ],
+  [
+   1.14722,
+   -0.049318
+  ],
+  [
+   2.938979,
+   -0.067803
+  ],
+  [
+   0.217684,
+   -0.039946
+  ],
+  [
+   1.19601,
+   -0.091438
+  ],
+  [
+   -0.056753,
+   0.001025
+  ],
+  [
+   -0.916954,
+   0.214209
+  ],
+  [
+   -1.309516,
+   0.038557
+  ],
+  [
+   2.140472,
+   -0.02787
+  ],
+  [
+   1.840367,
+   -0.126279
+  ],
+  [
+   0.912648,
+   -0.064386
+  ],
+  [
+   1.360313,
+   -0.091173
+  ],
+  [
+   0.32891,
+   -0.056753
+  ],
+  [
+   0.579236,
+   -0.027011
+  ],
+  [
+   0.859538,
+   -0.041827
+  ],
+  [
+   0.194562,
+   -0.011632
+  ],
+  [
+   0.045901,
+   -0.00736
+  ],
+  [
+   0.348712,
+   -0.006201
+  ],
+  [
+   0.248629,
+   -0.015316
+  ],
+  [
+   -0.056753,
+   0.000406
+  ],
+  [
+   0.030259,
+   -0.001286
+  ],
+  [
+   -1.012264,
+   0.031216
+  ],
+  [
+   1.173195,
+   -0.181916
+  ],
+  [
+   1.084419,
+   -0.197711
+  ],
+  [
+   0.38508,
+   -0.016082
+  ],
+  [
+   0.636394,
+   -0.023601
+  ],
+  [
+   -0.081445,
+   0.01367
+  ],
+  [
+   0.314311,
+   -0.132739
+  ],
+  [
+   -0.056753,
+   0.012539
+  ],
+  [
+   -0.257424,
+   0.009448
+  ],
+  [
+   -0.056753,
+   0.000202
+  ],
+  [
+   0.482244,
+   -0.033938
+  ],
+  [
+   0.125569,
+   -0.00249
+  ]
+ ],
+ "flags": [
+  "unextracted coordinate row",
+  "answer point not on table",
+  "side-by-side coordinate blocks",
+  "banner rows (group blocks)",
+  "spanned label cells",
+  "null marker row",
+  "cluster N rows",
+  "hemisphere column",
+  "MNI and Talairach both named",
+  "space missing though named",
+  "stat column but no stat values",
+  "size column but no sizes",
+  "ambiguous stat header (max/peak/value)",
+  "no coordinates parsed from table",
+  "answer has empty analyses",
+  "printed stat missing",
+  "stat not on its row",
+  "printed size missing",
+  "size not on its row",
+  "fewer analyses than table blocks",
+  "more analyses than table blocks",
+  "fewer analyses than label-column values"
+ ],
+ "fit_on": {
+  "eval.jsonl": "7264202702dcb7ce",
+  "eval_v2.jsonl": "a30304dceb8c8f12"
+ },
+ "items": 560,
+ "errors": 288
+}

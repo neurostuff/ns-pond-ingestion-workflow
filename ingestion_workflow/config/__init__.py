@@ -364,6 +364,34 @@ class Settings(BaseSettings):
         description="Server of the prose model, which runs apart from the table model. Defaults to llm_api_base",
     )
 
+    # ===== The tables' second reading =====
+    audit_model: Optional[str] = Field(
+        default=None,
+        description=(
+            "Served name of the model that audits the extractor's smelly tables (Qwen4); "
+            "setting it runs the audit stage after analyses and has resolve (or roles, "
+            "without prose) read its corrected tables. Unset, nothing changes"
+        ),
+    )
+    audit_api_base: Optional[str] = Field(
+        default=None,
+        description=("OpenAI-compatible server of the audit model, e.g. "
+                     "http://localhost:8460/v1; several, comma-separated, are asked in turn"),
+    )
+    audit_min_score: Optional[float] = Field(
+        default=None,
+        description=(
+            "Audit only tables whose selector score is at least this; unset, every table with a "
+            "smell is audited"
+        ),
+    )
+    audit_workers: int = Field(default=24, description="Articles audited at once")
+    audit_max_tokens: int = Field(default=12000, description="Most tokens an audit reply may use")
+    audit_max_model_len: int = Field(
+        default=20480,
+        description="The audit server's context length; a long prompt shrinks the reply budget")
+    audit_timeout: float = Field(default=3600.0, description="Seconds an audit request may take")
+
     # ===== What each coordinate set is for =====
     role_model: Optional[RoleModel] = Field(
         default=None,

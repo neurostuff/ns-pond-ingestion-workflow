@@ -138,6 +138,7 @@ include = ["ingestion_workflow*"]
 "ingestion_workflow.data_sources" = ["curated.tsv"]
 "ingestion_workflow.normalization" = ["data/*.json", "data/*.txt"]
 "ingestion_workflow.services.offload" = ["record_text_ranges.json"]
+"ingestion_workflow.services.table_audit" = ["selector.json"]
 
 [tool.ruff]
 target-version = "py39"
@@ -152,6 +153,9 @@ select = ["E", "F", "I"]
 # the code it came from line by line.
 "ingestion_workflow/normalization/**" = ["E501", "E701", "E702", "E731", "E741"]
 "experiments/normalization_v2/**" = ["E501", "E402"]
+# Ported unchanged from the auditor bake-off, whose results the selector and prompt were measured with.
+"ingestion_workflow/services/table_audit/flags.py" = ["E501", "E701", "E741"]
+"ingestion_workflow/services/table_audit/prompt.py" = ["E501", "E741"]
 
 [tool.coverage.run]
 branch = true

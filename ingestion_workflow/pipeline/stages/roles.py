@@ -346,10 +346,13 @@ class RolesStage:
 
     @classmethod
     def upstream_for(cls, settings):
-        """Read `resolve` when prose is on: it holds the tables' sets and the prose's."""
+        """Read `resolve` when prose is on: it holds the tables' sets and the prose's. Without
+        prose, the tables' analyses as audited when the audit is on (`audit.tables_stage`)."""
         if getattr(settings, "prose_model", None):
             return "resolve", "tables"
-        return cls.requires, cls.requires_flag
+        from .audit import tables_stage
+
+        return tables_stage(settings), cls.requires_flag
 
     def origins(self) -> Tuple[str, ...]:
         """The origins this run's sets can have: prose sets only when prose is on."""
@@ -422,7 +425,7 @@ class RolesStage:
         # Where resolve added nothing from the prose, it names the analyses
         # artifact it passed through, and the article has table sets only: it
         # stays fresh when prose is switched on, and the prose model is not its input.
-        basis = (upstream.summary or {}).get("basis") if upstream.stage == "resolve" else None
+        basis = _basis(upstream)
         if basis:
             models = {o: fp for o, fp in models.items() if o == "table"}
         parts = ("roles", ROLES_VERSION, sorted(models.items())) + ((read,) if read else ())
@@ -480,11 +483,19 @@ class RolesStage:
         passages = ctx.catalog.artifacts(ids, "passages")
         downloads = ctx.catalog.artifacts(ids, "download")
         extracted = ctx.catalog.artifacts(ids, "extract")
+        analysed = ctx.catalog.artifacts(ids, "analyses") if self.requires == "audit" else {}
         for ref in refs:
             parent = upstream.get(ref.id, {}).get("")
             if parent is None or parent.status is not Status.OK:
                 take_back_or_block(plan, ref, parent, artifacts.get(ref.id, {}).get(""))
                 continue
+            if self.requires == "audit":
+                from .audit import current_audit
+
+                stale = current_audit(analysed.get(ref.id, {}).get(""), parent)
+                if stale:
+                    plan.block(ref, stale)
+                    continue
             if "text" in self.needs(parent) and read_from_bad_page(
                     prose.get(ref.id, {}).get(""), downloads.get(ref.id, {}),
                     extracted.get(ref.id, {})):
@@ -616,7 +627,7 @@ class RolesStage:
         assigned, summary = done
         # What the roles were decided on, for upload's freshness (`space.upload_basis`).
         parent = work.upstream
-        basis = (parent.summary or {}).get("basis") if parent.stage == "resolve" else None
+        basis = _basis(parent)
         summary["input"] = fingerprint("roles-input", ROLES_VERSION,
                                        upstream=basis or parent.fingerprint)
         return Outcome(
@@ -628,6 +639,19 @@ class RolesStage:
             payload=assigned,
             summary=summary,
         )
+
+
+def _basis(parent: Artifact) -> Optional[str]:
+    """What `parent` stands for when it passed another artifact through unchanged: resolve
+    that added nothing from the prose names its tables' reading, and an audit that changed
+    nothing names its analyses. None when it is its own."""
+    if parent.stage == "resolve":
+        return (parent.summary or {}).get("basis") or None
+    if parent.stage == "audit":
+        from .audit import basis
+
+        return basis(parent)
+    return None
 
 
 def _assign(inputs) -> Tuple[Dict[str, Any], Dict[str, Any]]:
