@@ -214,3 +214,112 @@ def test_the_stage_keeps_what_the_gate_allows_of_real_qwen4_replies(tmp_path, ev
         (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
         assert (second.summary["asked"], second.summary["reused"]) == (0, len(records))
         assert second.payload == outcome.payload
+
+
+# --- A reply cut off at its limit: asked again with more room, then the fallback ----------
+
+class _Auditor:
+    """Stands in for the Qwen4 client: replies cut off until `room` tokens are allowed."""
+
+    def __init__(self, client, room):
+        self.real, self.room, self.budgets = client, room, []
+
+    def request(self, system, user, max_tokens=None):
+        return self.real.request(system, user, max_tokens)
+
+    def budget(self, system, user, max_tokens=None):
+        return self.real.budget(system, user, max_tokens)
+
+    def ask(self, system, user, max_tokens=None):
+        from ingestion_workflow.services.table_audit.client import Reply
+
+        budget = self.real.budget(system, user, max_tokens)
+        self.budgets.append(budget)
+        if budget < self.room:
+            return Reply(content="STEP 1 - ROWS ...", finish="length",
+                         completion_tokens=budget, seconds=1.0)
+        return Reply(content='{"verdict": "unchanged", "confidence": "high", "doubts": [], '
+                             '"changes": [], "target_json": {"space": null, "analyses": []}}',
+                     finish="stop", completion_tokens=900, seconds=1.0)
+
+
+class _Fallback:
+    def __init__(self, error=None):
+        self.error, self.asked = error, 0
+
+    def ask(self, system, user):
+        from ingestion_workflow.services.table_audit.client import FallbackUnavailable, Reply
+
+        self.asked += 1
+        if self.error:
+            raise FallbackUnavailable(self.error)
+        return Reply(content='{"verdict": "unchanged", "confidence": "low", "doubts": [], '
+                             '"changes": [], "target_json": {"space": null, "analyses": []}}',
+                     finish="stop", completion_tokens=5000, seconds=2.0)
+
+
+def _cut_off_run(tmp_path, evidence, room, fallback, **kw):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1, **kw)
+    catalog = Catalog.open(settings.catalog_root)
+    ref, manifest = _seed(catalog, evidence, tmp_path)
+    stage = AuditStage(settings)
+    stage._client = _Auditor(stage.client(), room)
+    stage._fallback = fallback
+    ctx = Context(settings, catalog)
+    (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    catalog.record([outcome])
+    return settings, catalog, ref, stage, outcome
+
+
+def test_a_reply_cut_off_is_asked_again_with_the_retry_s_budget(tmp_path, evidence):
+    _, catalog, _, stage, outcome = _cut_off_run(tmp_path, evidence, 20000, None)
+    records = catalog.blobs.get(outcome.summary["records"])
+    assert {r["outcome"] for r in records.values()} == {"unchanged"}
+    assert outcome.summary["retried"] == len(records)
+    assert stage._client.budgets == [12000, 24000] * len(records)
+    (record, *_) = records.values()
+    assert [(t["reader"], t["max_tokens"], t["finish"]) for t in record["tries"]] == [
+        ("qwen4-audit", 12000, "length"), ("qwen4-audit", 24000, "stop")]
+    catalog.close()
+
+
+def test_a_retry_cut_off_too_goes_to_the_fallback_and_waits_for_it_while_it_is_refused(
+        tmp_path, evidence):
+    refused = _Fallback("@psyc-aid338-ope-333f18/gpt-6-luna: AuthenticationError: 401")
+    settings, catalog, ref, stage, outcome = _cut_off_run(
+        tmp_path, evidence, 10 ** 9, refused,
+        audit_fallback_model="@psyc-aid338-ope-333f18/gpt-6-luna")
+    records = catalog.blobs.get(outcome.summary["records"])
+    assert {r["outcome"] for r in records.values()} == {"cut off"}
+    assert all("AuthenticationError" in r["fallback_error"] for r in records.values())
+    assert outcome.summary["fallback_unavailable"] == refused.asked == len(records)
+    assert outcome.payload == json.loads((ARTICLE / "manifest.json").read_text())["analyses"]
+    # Next run, the key works: only the fallback is asked; the auditor's two tries are kept.
+    working = _Fallback()
+    stage._fallback = working
+    asked_before = len(stage._client.budgets)
+    ctx = Context(settings, catalog, refresh=["audit"])
+    (again,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    assert len(stage._client.budgets) == asked_before and working.asked == len(records)
+    records = catalog.blobs.get(again.summary["records"])
+    assert {r["outcome"] for r in records.values()} == {"unchanged"}
+    assert [t["reader"] for t in next(iter(records.values()))["tries"]] == [
+        "qwen4-audit", "qwen4-audit", "@psyc-aid338-ope-333f18/gpt-6-luna"]
+    catalog.close()
+
+
+@pytest.mark.vcr(match_on=["method", "scheme", "host", "path"], allow_playback_repeats=False)
+def test_a_key_the_gateway_refuses_is_asked_once_per_run():
+    """Portkey's answer to the key in beast's pondie .env on 2026-12-08: 401, invalid key."""
+    import os
+
+    from ingestion_workflow.services.table_audit.client import FallbackClient, FallbackUnavailable
+
+    settings = Settings(audit_fallback_model="@psyc-aid338-ope-333f18/gpt-6-luna",
+                        audit_fallback_api_base="https://api.portkey.ai/v1",
+                        audit_fallback_api_key=os.environ.get("AUDIT_FALLBACK_API_KEY", "replay"))
+    client = FallbackClient(settings)
+    for _ in range(2):  # the cassette holds one answer: the second table asks nothing
+        with pytest.raises(FallbackUnavailable, match="AuthenticationError"):
+            client.ask("You audit coordinate tables.", "table_serialised:\n#x | #y | #z")

@@ -56,8 +56,8 @@ REJECTED = "rejected"            # "fixed", refused by the gate (`gate` holds wh
 #: The server failed on this table (`error` holds why); it is asked again on the next run.
 ERROR = "error"
 
-#: Tables serialised longer than this are not read: with the prompt they leave the reply too
-#: little room in a 20k context (the bake-off pilot's limit).
+#: Tables serialised longer than this are not read (the bake-off pilot's limit): with the
+#: prompt they leave the reply, and its retry, too little room in the context.
 MAX_TABLE_CHARS = 30_000
 
 #: Why the plan waits.
@@ -123,6 +123,7 @@ class AuditStage:
     def __init__(self, settings) -> None:
         self.settings = settings
         self._client = None
+        self._fallback = None
         self._builder = None
 
     def client(self):
@@ -131,6 +132,13 @@ class AuditStage:
 
             self._client = AuditClient(self.settings)
         return self._client
+
+    def fallback(self):
+        if self._fallback is None:
+            from ingestion_workflow.services.table_audit.client import FallbackClient
+
+            self._fallback = FallbackClient(self.settings)
+        return self._fallback
 
     def builder(self):
         if self._builder is None:
@@ -152,6 +160,9 @@ class AuditStage:
             "audit", AUDIT_VERSION, PROMPT_VERSION, GATE_VERSION, selector_version(),
             s.audit_min_score, s.audit_model, json.dumps(SAMPLING, sort_keys=True),
             s.audit_max_tokens, s.audit_max_model_len, MAX_TABLE_CHARS,
+            s.audit_retry_max_tokens, s.audit_fallback_model,
+            s.audit_fallback_max_tokens if s.audit_fallback_model else None,
+            s.audit_fallback_reasoning_effort if s.audit_fallback_model else None,
             upstream=analyses.fingerprint,
         )
 
@@ -297,13 +308,24 @@ class AuditStage:
             },
         )
 
+    @staticmethod
+    def _took(record: Dict[str, Any], reader: str, budget: int, reply) -> None:
+        """Note one reply in `record`, and make it the table's reply."""
+        from ingestion_workflow.services.table_audit.reply import final_object
+
+        record.setdefault("tries", []).append({
+            "reader": reader, "max_tokens": budget, "finish": reply.finish,
+            "completion_tokens": reply.completion_tokens, "seconds": reply.seconds})
+        record.update(reply=final_object(reply.content) if reply.finish != "length" else None,
+                      finish=reply.finish, reader=reader)
+
     def _table(self, job: _Article, t: _Table, counts: Dict[str, int]) -> Optional[Dict[str, Any]]:
         """One table's record when it was chosen; None when it was not, or cannot be read.
         `counts` is the table's own, filled with what happened to it."""
         from ingestion_workflow.services.create_analyses import CreateAnalysesService
         from ingestion_workflow.services.table_audit import answer, prompt, selector
         from ingestion_workflow.services.table_audit.gate import gate
-        from ingestion_workflow.services.table_audit.reply import as_target, canon, final_object
+        from ingestion_workflow.services.table_audit.reply import as_target, canon
 
         if t.table is None or not t.table.raw_content_path:
             return None
@@ -330,27 +352,52 @@ class AuditStage:
         system, modules = prompt.system_prompt(item)
         user = prompt.user_message(item)
         client = self.client()
-        request = client.request(system, user)
-        key = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        st = self.settings
+        # The first request, and what is asked after it: a different retry or fallback is a
+        # different reading, never reused for this one.
+        asked = {"request": client.request(system, user), "retry": st.audit_retry_max_tokens,
+                 "fallback": st.audit_fallback_model}
+        key = hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()
         record: Dict[str, Any] = {"key": key, "score": round(selector.score(found), 3),
                                   "smells": smells, "modules": modules}
         before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1
-            for name in ("reply", "finish", "completion_tokens", "seconds"):
-                record[name] = before.get(name)
+            for name in ("reply", "finish", "reader", "tries", "fallback_error"):
+                if name in before:
+                    record[name] = before[name]
         else:
             counts["asked"] = 1
+            record["tries"] = []
+            budgets = [None] + ([st.audit_retry_max_tokens] if st.audit_retry_max_tokens else [])
+            for budget in budgets:
+                if budget:
+                    counts["retried"] = 1
+                try:
+                    reply = client.ask(system, user, max_tokens=budget)
+                except ModelUnavailable:
+                    raise
+                except Exception as exc:  # noqa: BLE001 - this table's answer stands; asked again next run
+                    record.update(outcome=ERROR, error=f"{type(exc).__name__}: {exc}"[:300])
+                    return record
+                self._took(record, st.audit_model, client.budget(system, user, budget), reply)
+                if reply.finish != "length":
+                    break
+        if record["finish"] == "length" and st.audit_fallback_model and (
+                "fallback_error" in record or record.get("reader") == st.audit_model):
+            # Cut off at every budget the auditor has: the hosted model reads it. A fallback
+            # that cannot be asked leaves the table cut off, and is asked on the next run.
+            record.pop("fallback_error", None)
+            from ingestion_workflow.services.table_audit.client import FallbackUnavailable
+
             try:
-                reply = client.ask(system, user)
-            except ModelUnavailable:
-                raise
-            except Exception as exc:  # noqa: BLE001 - this table's answer stands; asked again next run
-                record.update(outcome=ERROR, error=f"{type(exc).__name__}: {exc}"[:300])
-                return record
-            obj = final_object(reply.content) if reply.finish != "length" else None
-            record.update(reply=obj, finish=reply.finish,
-                          completion_tokens=reply.completion_tokens, seconds=reply.seconds)
+                reply = self.fallback().ask(system, user)
+            except FallbackUnavailable as exc:
+                record["fallback_error"] = str(exc)[:300]
+                counts["fallback_unavailable"] = 1
+            else:
+                counts["fallback"] = 1
+                self._took(record, st.audit_fallback_model, st.audit_fallback_max_tokens, reply)
         obj = record["reply"]
         if record["finish"] == "length":
             record["outcome"] = CUT_OFF

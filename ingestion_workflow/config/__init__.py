@@ -385,12 +385,29 @@ class Settings(BaseSettings):
             "smell is audited"
         ),
     )
-    audit_workers: int = Field(default=24, description="Articles audited at once")
+    audit_workers: int = Field(
+        default=48, description="Tables audited at once: 16 per engine of the LS6 serve script")
     audit_max_tokens: int = Field(default=12000, description="Most tokens an audit reply may use")
     audit_max_model_len: int = Field(
-        default=20480,
+        default=32768,
         description="The audit server's context length; a long prompt shrinks the reply budget")
     audit_timeout: float = Field(default=3600.0, description="Seconds an audit request may take")
+    audit_retry_max_tokens: Optional[int] = Field(
+        default=24000,
+        description=("A reply cut off at audit_max_tokens is asked again with this many, within "
+                     "audit_max_model_len; unset, it is not asked again"))
+    audit_fallback_model: Optional[str] = Field(
+        default=None,
+        description=("Hosted model for a table whose retry is cut off too: a fully namespaced "
+                     "Portkey id, e.g. @psyc-aid338-ope-333f18/gpt-6-luna; unset, none is asked"))
+    audit_fallback_api_base: Optional[str] = Field(
+        default=None, description="The fallback model's gateway, e.g. https://api.portkey.ai/v1")
+    audit_fallback_api_key: Optional[str] = Field(
+        default=None, description="The fallback gateway's key (env AUDIT_FALLBACK_API_KEY)")
+    audit_fallback_max_tokens: int = Field(
+        default=32000, description="Most tokens a fallback reply, its reasoning included, may use")
+    audit_fallback_reasoning_effort: str = Field(
+        default="medium", description="Reasoning effort sent to the fallback model")
 
     # ===== What each coordinate set is for =====
     role_model: Optional[RoleModel] = Field(
