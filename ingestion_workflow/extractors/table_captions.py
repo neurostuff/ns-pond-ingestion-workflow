@@ -13,7 +13,8 @@ from typing import Callable, List, Optional, Sequence, Tuple
 #: (also "S1 Table 3").
 LABEL = re.compile(
     r"\b(?:(?P<plos>S)(?P<plos_number>\d+)\s+(?P<plos_word>Table)(?:\s*\d+)?"
-    r"|(?:(?:Supplementa(?:ry|l)|Suppl\.?|Supporting|Additional|Online|(?-i:SI))\s+)?(?P<word>e?Table)\s*"
+    r"|(?:(?P<lead>Supplementa(?:ry|l)|Suppl\.?|Supporting|Additional|Online|(?-i:SI))\s+)?"
+    r"(?P<word>e?Table)\s*"
     r"(?P<prefix>(?-i:S[A-Z])(?=\s*\d)|S\.?)?\s*"
     r"(?P<number>\d+|(?-i:[IVXLC]+)|(?-i:[ivxlc]{1,4})(?![a-z]))(?P<suffix>[a-z]?))\b", re.I)
 

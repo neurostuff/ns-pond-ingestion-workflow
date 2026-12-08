@@ -717,9 +717,9 @@ READ_VERSION = 3
 
 def table_label(caption: str, file_index: int, table_index: int, own_numbers: bool = True) -> str:
     """How the paper cites a supplementary table: "Table S3" ("Table ST3", "eTable 3", "S3 Table")
-    when its caption says so, or when it says "Table 3" and `own_numbers` (the only file that
-    numbers its tables, whose 3 is the paper's S3). Otherwise by file and position, in words no
-    "Table N" citation matches."""
+    when its caption says so ("Supplementary Table 3" too), or when it says "Table 3" and
+    `own_numbers` (the only file that numbers its tables, whose 3 is the paper's S3). Otherwise
+    by file and position, in words no "Table N" citation matches."""
     match = LABEL.search(caption or "")
     if match:
         word, prefix, number = label_parts(match)
@@ -728,7 +728,7 @@ def table_label(caption: str, file_index: int, table_index: int, own_numbers: bo
             return f"S{number} Table"
         if word[0] in "eE":
             return f"eTable {prefix}{number}"
-        if prefix or own_numbers:
+        if prefix or match["lead"] or own_numbers:
             return f"Table {prefix if len(prefix) == 2 else 'S'}{number}"
     return f"Supplementary file {file_index}, table #{table_index}"
 

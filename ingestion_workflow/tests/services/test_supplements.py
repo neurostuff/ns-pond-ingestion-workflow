@@ -397,6 +397,20 @@ def test_two_files_that_each_number_a_table_1_are_not_both_the_paper_s_table_s1(
     assert all(citing_sentences("As Table 1 shows, patients differed.", label) == [] for label in labels)
 
 
+def test_a_supplementary_table_keeps_its_number_beside_other_numbering_files(tmp_path):
+    # m3asnp6tptc5: one Word file per table; the others are PLOS's "S3 Table", "S4 Table".
+    content = _content(tmp_path)
+    items = [_numbered(tmp_path, "s2.docx", "Supplemental Table 2. Genotype distribution"),
+             _numbered(tmp_path, "s3.docx", "S3 Table Genotype frequencies of CYP1A1"),
+             # 5xnahvm5gozi: a protocol's own "Table 1" is not the paper's S1 Table.
+             _numbered(tmp_path, "s4.docx", "Table 1. Description of the intervention.")]
+
+    joined = sp.append(content, items, tmp_path / "joined")
+
+    labels = [t.metadata["table_label"] for t in joined.tables[1:]]
+    assert labels == ["Table S2", "S3 Table", "Supplementary file 3, table #1"]
+
+
 def test_one_file_numbering_its_tables_names_them_as_the_paper_s_s_tables(tmp_path):
     joined = sp.append(_content(tmp_path), [_numbered(tmp_path, "s1.docx", "Table 3. Peaks")], tmp_path / "joined")
 
