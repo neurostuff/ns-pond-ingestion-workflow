@@ -35,6 +35,10 @@ Rules:
 - One label may stand for several atoms (e.g. "HD" = human dynamic images: `stimulus:bodies` is wrong if they are
   photographs of people moving; give `content:human`, `motion:moving`). Give each level on the side it belongs to:
   "hits" are correct trials only.
+- A label is one condition; its atoms hold together. Never give one factor two levels in a label unless they
+  belong to two events of the condition: then use the specific factor if one exists (stimulus side vs response
+  side, sample vs target modality) or name the event, `emotion[target]:fear`, `emotion[distractor]:happy`.
+  A factor applied to one event is the plain factor with that event's phase (`valence:negative` and `phase:cue`).
 - Name each factor's level, not a compound ("past counterfactual" is `content:past` and `thought:counterfactual`).
   Never use the factor `level`.
 - Evidence: sentence ids of this paper whose text contains the label (or its long form), where the paper defines
@@ -133,8 +137,16 @@ def item(art, xs, args, factors):
             at, ev = x.get("atoms") or [], x.get("evidence") or []
             if not at and not x.get("unresolved"):
                 errs.append(f"{x.get('label')}: give atoms or `unresolved`")
+            fl = collections.defaultdict(set)
             for t in at:
-                parts = str(t).split(":")
+                f0, _, v0 = str(t).replace("new:", "", 1).partition(":")
+                fl[f0].add(v0)
+            for f0, vs in fl.items():
+                if len(vs) > 1 and "[" not in f0:
+                    errs.append(f"{x.get('label')}: {f0} has two levels {sorted(vs)} in one condition; name each level's event "
+                                f"({f0}[target]:..., {f0}[distractor]:...) or use specific factors")
+            for t in at:
+                parts = re.sub(r"\[[a-z_]+\]", "", str(t)).split(":")
                 if parts[0] == "new" and len(parts) == 3:
                     continue
                 if len(parts) != 2 or parts[0] not in factors and parts[0] != "kind":
@@ -149,7 +161,10 @@ def item(art, xs, args, factors):
                     errs.append(f"{x.get('label')}: no cited sentence contains the label; cite where the paper defines it, or set `unresolved`")
         return errs
     ans, finish, trace = P.run(SYSTEM.format(max_calls=args.max_calls), user, tools, handlers, check, args, args.max_calls, fixes=3)
-    return {"article": art, "ids": sorted(xs), "labels": list(labels), "finish": finish, "answer": ans}
+    out = {"article": art, "ids": sorted(xs), "labels": list(labels), "items": items, "finish": finish, "answer": ans}
+    if isinstance(ans, dict) and isinstance(ans.get("labels"), list):
+        out["sides"] = {it["id"]: sides(it, ans["labels"]) for it in items}
+    return out
 
 
 def run(args):
@@ -164,6 +179,18 @@ def run(args):
         for r in pool.map(safe, by.items()):
             f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
             print(r["article"], len(r["ids"]), r["finish"], flush=True)
+
+
+def sides(item, labels):
+    """An analysis's sides as condition lists (PRD D11): one condition per cell label, carrying that label's atoms;
+    held cells' atoms join every condition; unresolved labels stay as `label:` atoms."""
+    atoms = {x.get("label"): x.get("atoms") or [f"label:{x.get('label')}"] for x in labels}
+    held = sorted({a for c in item["cells"] if c["direction"] not in ("positive", "negative") for a in atoms.get(c["level"], [])})
+    out = {}
+    for d in ("positive", "negative"):
+        out[d] = [sorted(set(atoms.get(c["level"], [f"label:{c['level']}"])) | set(held)) for c in item["cells"] if c["direction"] == d]
+    out["held"] = held
+    return out
 
 
 def show(args):

@@ -34,6 +34,10 @@ definitions and level definitions. For each tail factor, judge from its examples
   factor's name is kept as an alias of the defined factor, so every one of its levels needs a mapping.
 - `independent`: no defined factor means this. Give a one-sentence definition and a definition per level.
 - `misfiled`: the examples are not one factor at all (a stimulus name, a group, a statistic); say what they are.
+A factor that is a defined factor applied to one event of the trial (`cue_valence`, `feedback_valence`,
+`target_emotion`) maps to that factor: the event is recorded by `phase`, so `cue_valence:negative` is `valence:negative`.
+Two events of one condition that systematically differ on a factor (stimulus side vs response side, sample vs
+target modality) are two specific factors: keep such a factor independent rather than mapping it to the general one.
 A factor whose name matches but whose definition does not is not a match ("match" for eye movements to the
 matching face is not stimulus correspondence). Use factor_lookup to find defined factors not among the candidates.
 At most {max_calls} tool calls. Submit {{"factors": [{{"factor": "...", "decision": "maps_to|independent|misfiled",
