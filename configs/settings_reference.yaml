@@ -86,7 +86,7 @@ prose_api_base: null  # Its server, apart from the table model's; defaults to ll
 #     gpus_per_node: 1
 #     serve_python: /work/07723/jdk3232/vista/astra-distill/envs-aarch64/serve/bin/python
 #     train_python: /work/07723/jdk3232/vista/astra-distill/envs-aarch64/train/bin/python
-#     infer_group: infer-vista  # the optional-dependency group each environment must match
+#     infer_group: infer-vista  # the nspond-offload optional-dependency group each environment must match
 #     merge_group: merge-vista
 #     hf_home: /work/07723/jdk3232/vista/astra-distill/hf
 #     environment:  # the machine's traps, exported in every job

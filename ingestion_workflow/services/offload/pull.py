@@ -18,13 +18,14 @@ import copy
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Mapping, Optional
 
+from nspond_offload.contract import BundleDir, ResultRow, read_rows
+from nspond_offload.remote import Remote, elapsed_s, job_states
+
 from ingestion_workflow.catalog import Catalog, Run, RunKind
 from ingestion_workflow.pipeline.stage import recorded_path
 from ingestion_workflow.pipeline.stages.offloaded import NO_ANSWER
 
-from .contract import BundleDir, ResultRow, read_rows
 from .importer import import_run
-from .remote import Remote, elapsed_s, job_states
 
 REQUEST_FAILED = "request failed: {}"
 RESTORE_FAILED = "restore failed: {}"

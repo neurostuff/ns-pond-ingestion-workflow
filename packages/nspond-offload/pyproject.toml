@@ -1,0 +1,31 @@
+[project]
+name = "nspond-offload"
+version = "0.1.0"
+description = "Offloaded runs for ns-pond: a bundle's format, the cluster it is pushed to and watched on, and the job its shards run"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "pydantic>=2.5",
+  # `fetch_adapter`: an adapter's files at its commit, read from the Hub.
+  "huggingface_hub>=0.20",
+  # `group_pins`: an environment group's pins.
+  "packaging>=23",
+]
+
+[project.optional-dependencies]
+# The environments an offloaded job runs in on each machine, which `ingest offload setup`
+# checks: vLLM to serve (infer-*), and torch, peft and transformers to merge an adapter
+# (merge-*). They are built on the machine, not here; these pin what was built.
+infer-vista = ["vllm==0.28.0", "torch==2.13.0", "transformers==5.16.1"]
+merge-vista = ["torch==2.13.0", "transformers==5.17.0", "peft==0.21.0", "accelerate==1.15.0"]
+infer-ls6 = ["vllm==0.28.0", "torch==2.13.0", "transformers==5.16.1"]
+merge-ls6 = ["torch==2.11.0", "transformers==5.17.0", "peft==0.21.0", "accelerate==1.15.0"]
+
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+# `cluster` has no __init__: its two scripts run on the cluster as files, not as a package.
+where = ["src"]

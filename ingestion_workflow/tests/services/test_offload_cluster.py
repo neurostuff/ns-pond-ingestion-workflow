@@ -17,17 +17,18 @@ from pathlib import Path
 
 import pytest
 from ingestion_workflow.catalog import Catalog, Outcome, Status
-from ingestion_workflow.config import Machine, Settings
+from ingestion_workflow.config import Settings
 from ingestion_workflow.pipeline import Context
-from ingestion_workflow.services.offload import remote as R
-from ingestion_workflow.services.offload.contract import (
+from ingestion_workflow.services.offload.export import export
+from ingestion_workflow.services.offload.pull import NO_ANSWER, REQUEST_FAILED, pull
+from nspond_offload import remote as R
+from nspond_offload.contract import (
     BundleDir,
     load_spec,
     read_rows,
     write_rows,
 )
-from ingestion_workflow.services.offload.export import export
-from ingestion_workflow.services.offload.pull import NO_ANSWER, REQUEST_FAILED, pull
+from nspond_offload.machine import Machine
 from pondie_astra import prompt
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "offload"
@@ -326,7 +327,7 @@ def test_the_job_id_is_read_past_tacc_s_banner():
 
 
 def test_the_job_asks_greedily_unless_the_spec_samples(world):
-    from ingestion_workflow.services.offload.cluster.job import request_body
+    from nspond_offload.cluster.job import request_body
 
     bundle = BundleDir(world["bundle"])
     (shard,) = bundle.bundle().shards
@@ -347,8 +348,7 @@ def test_a_guided_spec_decodes_against_the_compact_shape_of_the_papers_keys(worl
     those of the paper. Guided by extraction-record (r3), the model wrote the expanded
     form, which pull then wrapped a second time: 132 of 160 answers refused."""
     import jsonschema
-
-    from ingestion_workflow.services.offload.cluster.job import request_body
+    from nspond_offload.cluster.job import request_body
 
     spec = load_spec(SPEC_FILE.with_name("ns-27b-e-r4.json")).model_copy(
         update={"adapter_sha256": hashlib.sha256(b"weights").hexdigest()})
@@ -437,71 +437,6 @@ def test_evidence_of_a_record_replaced_since_export_is_refused(world):
     assert world["catalog"].artifact(ARTICLE, "evidence", "ns-27b").error == RECORD_MOVED
 
 
-#: A stand-in for `vllm serve`: it records the caches it was given and that they started
-#: empty, dies on its first start as the 11-26 shards did, and on the next one serves
-#: /v1/models from `serve_dir` on the port it is given.
-FLAKY_SERVER = """#!/bin/sh
-for var in VLLM_CACHE_ROOT TRITON_CACHE_DIR TORCHINDUCTOR_CACHE_DIR FLASHINFER_WORKSPACE_BASE; do
-  eval dir=\\$$var
-  echo "$var=$dir $(ls -A "$dir" | wc -l)" >> "$CALLS"
-  touch "$dir/written"
-done
-echo start >> "$CALLS"
-if [ ! -e "$CALLS.failed" ] || [ -n "$ALWAYS_FAIL" ]; then
-  touch "$CALLS.failed"; echo "OSError: [Errno 116] Stale file handle"; exit 1
-fi
-exec python3 -m http.server "$1" --bind 127.0.0.1 --directory "$SERVE_DIR"
-"""
-
-
-@pytest.fixture
-def flaky_server(tmp_path, monkeypatch):
-    import socket
-    import time
-
-    from ingestion_workflow.services.offload.cluster import job
-
-    script = tmp_path / "vllm"
-    script.write_text(FLAKY_SERVER)
-    script.chmod(0o755)
-    (tmp_path / "serve" / "v1").mkdir(parents=True)
-    (tmp_path / "serve" / "v1" / "models").write_text("{}")
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    sleep = time.sleep
-    monkeypatch.setattr(job.time, "sleep", lambda _s: sleep(0.2))
-    env = {"PATH": "/usr/bin:/bin", "CALLS": str(tmp_path / "calls"),
-           "SERVE_DIR": str(tmp_path / "serve")}
-    return job, [str(script), str(port)], env, port, tmp_path
-
-
-def test_a_server_that_fails_to_start_is_started_again_from_empty_caches(flaky_server):
-    job, cmd, env, port, tmp = flaky_server
-    srv = job.start_with_retry(cmd, env, port, tmp / "logs-vllm-s011-1172207", tmp / "cache")
-    try:
-        assert srv is not None and srv.poll() is None
-    finally:
-        job.stop(srv)
-    assert srv.poll() is not None
-    calls = (tmp / "calls").read_text().split("start\n")[:-1]
-    assert len(calls) == 2
-    for call in calls:   # every cache under the job's own directory, and empty at each start
-        given = dict(line.split("=") for line in call.splitlines())
-        assert set(given) == set(job.CACHE_DIRS)
-        assert all(v == f"{tmp / 'cache' / job.CACHE_DIRS[k]} 0" for k, v in given.items())
-    assert "Stale file handle" in (tmp / "logs-vllm-s011-1172207.log").read_text()
-    assert (tmp / "logs-vllm-s011-1172207-try2.log").exists()
-
-
-def test_a_server_that_never_starts_gives_up_after_its_attempts(flaky_server, capsys):
-    job, cmd, env, port, tmp = flaky_server
-    env["ALWAYS_FAIL"] = "1"
-    assert job.start_with_retry(cmd, env, port, tmp / "vllm-s000-1", tmp / "cache") is None
-    assert (tmp / "calls").read_text().count("start\n") == job.SERVE_ATTEMPTS
-    assert "vllm did not start (attempt 2 of 2)" in capsys.readouterr().out
-
-
 def _evidence_row(world):
     held = BundleDir(_evidence_export(world))
     (shard,) = held.bundle().shards
@@ -544,7 +479,7 @@ def test_the_job_asks_again_against_the_retry_schema_while_an_answer_is_not_json
     import threading
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-    from ingestion_workflow.services.offload.cluster import job
+    from nspond_offload.cluster import job
 
     row = _evidence_row(world)
     answer = json.dumps(EV1_PRED["prediction"], separators=(",", ":"))
@@ -588,7 +523,7 @@ def test_the_job_asks_again_against_the_retry_schema_while_an_answer_is_not_json
 
 
 def test_a_row_is_asked_at_most_once_per_distinct_request(world):
-    from ingestion_workflow.services.offload.cluster.job import RETRIES, bodies
+    from nspond_offload.cluster.job import RETRIES, bodies
 
     row = _evidence_row(world)
     serve = load_spec(SPEC_FILE.with_name("ns-ev1.json")).serve.model_dump()

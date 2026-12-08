@@ -28,6 +28,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, List, Optional, Sequence, Tuple
 
+from nspond_offload.contract import Bundle, BundleDir, InputRow, RunSpec, Shard, write_rows
+
 from ingestion_workflow.catalog import Catalog, Run, RunKind, Status
 from ingestion_workflow.pipeline.stage import Context, recorded_path
 from ingestion_workflow.pipeline.stages.offloaded import (
@@ -39,7 +41,6 @@ from ingestion_workflow.pipeline.stages.offloaded import (
     record_digest,
 )
 
-from .contract import Bundle, BundleDir, InputRow, RunSpec, Shard, write_rows
 from .record_text import (
     RECORD_TEXT,
     RECORD_TEXT_FIT,

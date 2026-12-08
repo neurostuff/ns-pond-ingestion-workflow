@@ -16,16 +16,17 @@ from pathlib import Path
 
 import pytest
 from ingestion_workflow.catalog import Catalog, Outcome, Run, RunKind, Status
-from ingestion_workflow.config import Machine, Settings, TaskDesignModel
+from ingestion_workflow.config import Settings, TaskDesignModel
 from ingestion_workflow.normalization import api, design
 from ingestion_workflow.pipeline import Context
 from ingestion_workflow.pipeline.stages.offloaded import NormalizeStage
 from ingestion_workflow.services import normalize_assign
 from ingestion_workflow.services.offload import normalize as N
-from ingestion_workflow.services.offload import remote as R
-from ingestion_workflow.services.offload.contract import BundleDir, RunSpec, load_spec
 from ingestion_workflow.services.offload.importer import import_run
 from ingestion_workflow.services.offload.pull import pull
+from nspond_offload import remote as R
+from nspond_offload.contract import BundleDir, RunSpec, load_spec
+from nspond_offload.machine import Machine
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "offload"
 SPEC_FILE = Path(__file__).resolve().parents[3] / "configs" / "offload" / "td-v4.json"
@@ -159,7 +160,7 @@ def test_export_refuses_a_spec_of_another_model(world):
 
 
 def test_the_job_asks_as_the_model_was_trained(world):
-    from ingestion_workflow.services.offload.cluster.job import request_body
+    from nspond_offload.cluster.job import request_body
 
     row = _rows(_export(world).bundle)[0]
     body = request_body(row, world["spec"].serve.model_dump())
