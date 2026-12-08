@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 from ingestion_workflow.catalog import Catalog, Outcome
 from ingestion_workflow.config import Settings
@@ -135,3 +138,79 @@ def test_the_audit_plans_only_analyses_that_hold_tables_and_needs_its_server(tmp
                            audit_api_base="http://localhost:8460/v1")
         (work,) = _plan(AuditStage(served), Context(served, catalog), catalog, ref).pending
         assert work.upstream.fingerprint == "an-4"
+
+
+# --- The stage against real Qwen4 replies -------------------------------------------------
+#
+# `table_audit/article/` is one pilot article from the 2026-12-08 catalog copy: its triage
+# verdict, the tables of the extraction triage judged (their raw files beside the manifest),
+# its title and nu-v24's analyses. The cassette holds Qwen4's replies to the stage's requests
+# for it (LS6 job 3656422, served by scripts/audit/ls6-serve-qwen4.sbatch), matched by body.
+
+ARTICLE = Path(__file__).parents[1] / "data" / "table_audit" / "article"
+
+
+def _qwen4_vcr_config():
+    # The recorded server was reached through a tunnel on loopback, which the suite's
+    # default config leaves out of cassettes.
+    return {"match_on": ["method", "path", "body"], "ignore_hosts": [],
+            "allow_playback_repeats": False}
+
+
+def _seed(catalog, evidence, tmp_path):
+    import shutil
+
+    manifest = json.loads((ARTICLE / "manifest.json").read_text())
+    ref = catalog.register(Identifier(neurostore="audit0000009"), evidence)
+    tables = tmp_path / "tables"
+    shutil.copytree(ARTICLE / "tables", tables)
+    extraction = manifest["extraction"]
+    for t in extraction["tables"]:
+        t["raw_content_path"] = str(tables / t["raw_content_path"])
+    source = manifest["triage"]["source"]
+    catalog.record([
+        Outcome(article_id=ref.id, stage="extract", source=source, fingerprint="ex-1",
+                payload=extraction, summary={}),
+        Outcome(article_id=ref.id, stage="triage", source="", fingerprint="tr-1",
+                payload={}, summary=manifest["triage"]),
+        Outcome(article_id=ref.id, stage="metadata", source="", fingerprint="md-1",
+                payload={"title": manifest["title"]}, summary={}),
+        Outcome(article_id=ref.id, stage="analyses", source="", fingerprint="an-9",
+                payload=manifest["analyses"],
+                summary={"tables": len(manifest["analyses"])}),
+    ])
+    return ref, manifest
+
+
+@pytest.mark.vcr(**_qwen4_vcr_config())
+def test_the_stage_keeps_what_the_gate_allows_of_real_qwen4_replies(tmp_path, evidence):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1)
+    with Catalog.open(settings.catalog_root) as catalog:
+        ref, manifest = _seed(catalog, evidence, tmp_path)
+        ctx = Context(settings, catalog)
+        stage = AuditStage(settings)
+        (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+        catalog.record([outcome])
+        expect = manifest["expect"]
+        summary = outcome.summary
+        records = catalog.blobs.get(summary["records"])
+        assert {t: r["outcome"] for t, r in records.items()} == expect["outcomes"]
+        assert summary["asked"] == len(records) and summary["reused"] == 0
+        accepted = [t for t, o in expect["outcomes"].items() if o == "accepted"]
+        assert summary["accepted"] == sorted(accepted)
+        for table in manifest["analyses"]:
+            if table in accepted:
+                assert outcome.payload[table] != manifest["analyses"][table]
+                assert json.loads(records[table]["after"]) == json.loads(
+                    json.dumps(records[table]["reply"]["target_json"]))
+            else:
+                assert outcome.payload[table] == manifest["analyses"][table]
+        assert summary["analyses_read"] == "an-9"
+        assert summary["basis"] == (outcome.fingerprint if accepted else "an-9")
+        # Asked again with the analyses unchanged and a new gate or cut: no model call
+        # (the cassette allows each reply once), every reply reused.
+        again = Context(settings, catalog, refresh=["audit"])
+        (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
+        assert (second.summary["asked"], second.summary["reused"]) == (0, len(records))
+        assert second.payload == outcome.payload

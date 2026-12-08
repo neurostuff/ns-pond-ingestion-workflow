@@ -39,7 +39,12 @@ from .analyses import AnalysesStage, metadata_read
 logger = logging.getLogger(__name__)
 
 #: Bump when what is kept of a reply changes: which verdicts are accepted, and how.
-AUDIT_VERSION = "2026-12-08"
+AUDIT_VERSION = "2026-12-08.no-emptying"
+
+#: Why a fix the gate passed is still refused: it leaves the table no point. An article whose
+#: tables all end up empty is taken back downstream, which a second reading alone must not do
+#: (the pilot's two: a table of group means read as peaks, a table of coordinate ranges).
+EMPTIES = "would empty the table"
 
 #: What a table the auditor read came to (`records[table]["outcome"]`).
 ACCEPTED = "accepted"
@@ -205,11 +210,13 @@ class AuditStage:
                 jobs.append(prepared)
         if not jobs:
             return
+        # One job per table, not per article: a batch then waits on its longest table, not
+        # its article with the most tables read one after another.
         with ThreadPoolExecutor(max_workers=max(1, self.settings.audit_workers)) as pool:
-            futures = [pool.submit(alone, self.name, job.work, partial(self._audit, job))
-                       for job in jobs]
-            for future in futures:
-                outcome = future.result()
+            reads = [(job, [(t, pool.submit(self._read, job, t)) for t in job.tables])
+                     for job in jobs]
+            for job, tables in reads:
+                outcome = alone(self.name, job.work, partial(self._audit, job, tables))
                 if outcome.status is Status.OK:
                     records = outcome.summary.pop("_records")
                     outcome.summary["records"] = ctx.catalog.blobs.put(records)
@@ -246,14 +253,22 @@ class AuditStage:
             job.tables.append(_Table(key=key, stored=stored, table=table, source=kind))
         return job
 
-    def _audit(self, job: _Article) -> Outcome:
-        """Read the article's chosen tables with the auditor and keep what the gate allows."""
+    def _read(self, job: _Article, t: _Table):
+        """(`_table`'s record, its counts) for one table, on the pool."""
+        counts: Dict[str, int] = {}
+        return self._table(job, t, counts), counts
+
+    def _audit(self, job: _Article, tables) -> Outcome:
+        """The article's outcome from its tables' reads (`_read` futures): what the gate allowed
+        in place. A table's `ModelUnavailable` or error is raised here, for the article."""
         out = dict(job.payload)
         records: Dict[str, Any] = {}
         counts = {"tables_seen": 0, "smelly": 0, "chosen": 0, "asked": 0, "reused": 0}
         outcomes: Dict[str, int] = {}
-        for t in job.tables:
-            record = self._table(job, t, counts)
+        for t, future in tables:
+            record, seen = future.result()
+            for k, v in seen.items():
+                counts[k] = counts.get(k, 0) + v
             if record is None:
                 continue
             records[t.key] = record
@@ -283,7 +298,8 @@ class AuditStage:
         )
 
     def _table(self, job: _Article, t: _Table, counts: Dict[str, int]) -> Optional[Dict[str, Any]]:
-        """One table's record when it was chosen; None when it was not, or cannot be read."""
+        """One table's record when it was chosen; None when it was not, or cannot be read.
+        `counts` is the table's own, filled with what happened to it."""
         from ingestion_workflow.services.create_analyses import CreateAnalysesService
         from ingestion_workflow.services.table_audit import answer, prompt, selector
         from ingestion_workflow.services.table_audit.gate import gate
@@ -295,10 +311,10 @@ class AuditStage:
             markup = self.builder()._read_table_content(t.table)
         except (FileNotFoundError, OSError):
             return None
-        counts["tables_seen"] += 1
+        counts["tables_seen"] = 1
         serialised = CreateAnalysesService._serialise(markup, t.key)
         if len(serialised) > MAX_TABLE_CHARS:
-            counts["too_long"] = counts.get("too_long", 0) + 1
+            counts["too_long"] = 1
             return None
         cand = answer.candidate(t.stored)
         item = {"title": job.title, "caption": t.table.caption or "",
@@ -307,10 +323,10 @@ class AuditStage:
                 "table_id": t.key}
         found = selector.features(item)
         smells = selector.smelly(found)
-        counts["smelly"] += bool(smells)
+        counts["smelly"] = int(bool(smells))
         if not selector.chosen(found, self.settings.audit_min_score):
             return None
-        counts["chosen"] += 1
+        counts["chosen"] = 1
         system, modules = prompt.system_prompt(item)
         user = prompt.user_message(item)
         client = self.client()
@@ -320,11 +336,11 @@ class AuditStage:
                                   "smells": smells, "modules": modules}
         before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
-            counts["reused"] += 1
+            counts["reused"] = 1
             for name in ("reply", "finish", "completion_tokens", "seconds"):
                 record[name] = before.get(name)
         else:
-            counts["asked"] += 1
+            counts["asked"] = 1
             try:
                 reply = client.ask(system, user)
             except ModelUnavailable:
@@ -351,7 +367,9 @@ class AuditStage:
             if canon(fixed) == canon(cand):
                 record["outcome"] = UNCHANGED
                 return record
-            why = gate(serialised, cand, fixed)
+            why = gate(serialised, cand, fixed) or (
+                EMPTIES if not any(a.get("points") for a in json.loads(fixed)["analyses"])
+                else None)
             if why:
                 record.update(outcome=REJECTED, gate=why)
                 return record

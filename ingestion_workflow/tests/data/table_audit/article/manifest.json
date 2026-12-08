@@ -1,0 +1,1042 @@
+{
+ "article_id": "awcnftwzj5jf",
+ "triage": {
+  "source": "ace",
+  "passed_tables": [
+   "3",
+   "4",
+   "5"
+  ]
+ },
+ "title": "Neuregulin 1 ICE-single nucleotide polymorphism in first episode schizophrenia correlates with cerebral activation in fronto-temporal areas",
+ "extraction": {
+  "slug": "18806920-10-1007-s00406-008-0837-4",
+  "source": "ace",
+  "extracted_at": "2026-10-02T06:28:42.847345",
+  "has_coordinates": true,
+  "identifier": {
+   "doi": "10.1007/s00406-008-0837-4",
+   "neurostore": null,
+   "other_ids": {
+    "corpusid": "8614796",
+    "doi": "10.1007/s00406-008-0837-4",
+    "mag": "1977425897",
+    "mag_id": "1977425897",
+    "openalex": "https://openalex.org/W1977425897",
+    "pubmed": "18806920",
+    "semantic_scholar_corpus_id": "8614796",
+    "semantic_scholar_paper_id": "8281f2064f010fe8649ec17c29bff9b9f2e9d7b2"
+   },
+   "pmcid": null,
+   "pmid": "18806920"
+  },
+  "tables": [
+   {
+    "caption": "Brain activation (one sample t test) in patients without genetic risk (FDR corrected, P = 0.05, extent threshold k > 10 voxels)",
+    "contains_coordinates": true,
+    "coordinates": [
+     {
+      "cluster_measure": null,
+      "cluster_size": 75,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.68,
+      "x": 36.0,
+      "y": 54.0,
+      "z": 2.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 797,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.62,
+      "x": -42.0,
+      "y": 4.0,
+      "z": 24.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 228,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.39,
+      "x": -30.0,
+      "y": 22.0,
+      "z": -8.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 342,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.36,
+      "x": 22.0,
+      "y": -70.0,
+      "z": 56.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 167,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.27,
+      "x": 42.0,
+      "y": -46.0,
+      "z": 34.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 119,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.2,
+      "x": 32.0,
+      "y": 26.0,
+      "z": -6.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 160,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.05,
+      "x": 46.0,
+      "y": 14.0,
+      "z": 28.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 229,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.01,
+      "x": -42.0,
+      "y": -66.0,
+      "z": -20.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 397,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.92,
+      "x": -18.0,
+      "y": -64.0,
+      "z": 48.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 268,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.91,
+      "x": -36.0,
+      "y": 10.0,
+      "z": 52.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 94,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.82,
+      "x": 0.0,
+      "y": 24.0,
+      "z": 42.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 18,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.69,
+      "x": -26.0,
+      "y": 50.0,
+      "z": -2.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 63,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.69,
+      "x": 46.0,
+      "y": 32.0,
+      "z": 26.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 15,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.67,
+      "x": 32.0,
+      "y": -94.0,
+      "z": -6.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 123,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.64,
+      "x": -52.0,
+      "y": -48.0,
+      "z": 44.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 18,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.38,
+      "x": -40.0,
+      "y": -40.0,
+      "z": 38.0
+     }
+    ],
+    "footer": "\n aAnatomical region according to the Anatomical Automatic Labeling (AAL) for SPM2: http://​www.​cyceron.​fr/​freeware/​\n",
+    "metadata": {
+     "label": "Table 3",
+     "n_activations": 16,
+     "notes": "\n aAnatomical region according to the Anatomical Automatic Labeling (AAL) for SPM2: http://​www.​cyceron.​fr/​freeware/​\n",
+     "position": 3
+    },
+    "raw_content_path": "3.html",
+    "space": "MNI",
+    "table_id": "3",
+    "table_number": 3
+   },
+   {
+    "caption": "Brain activation (one sample t test) in patients with genetic risk (FDR corrected, P = 0.05, extent threshold k > 10 voxels)",
+    "contains_coordinates": true,
+    "coordinates": [
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 5.1,
+      "x": 38.0,
+      "y": -52.0,
+      "z": 44.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 5.02,
+      "x": 46.0,
+      "y": 8.0,
+      "z": 50.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.98,
+      "x": -42.0,
+      "y": -42.0,
+      "z": 48.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 244,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 4.06,
+      "x": 36.0,
+      "y": 56.0,
+      "z": -4.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 115,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.82,
+      "x": 36.0,
+      "y": 26.0,
+      "z": 48.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 186,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.4,
+      "x": -34.0,
+      "y": 60.0,
+      "z": 12.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 29,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.39,
+      "x": 56.0,
+      "y": -56.0,
+      "z": -16.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 40,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.36,
+      "x": -38.0,
+      "y": -78.0,
+      "z": -18.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 29,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.3,
+      "x": 18.0,
+      "y": 2.0,
+      "z": 20.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 14,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.2,
+      "x": -10.0,
+      "y": -14.0,
+      "z": 68.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 28,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.11,
+      "x": 42.0,
+      "y": -80.0,
+      "z": -14.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 25,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 3.01,
+      "x": -42.0,
+      "y": 18.0,
+      "z": -8.0
+     }
+    ],
+    "footer": "\n aAnatomical region according to the Anatomical Automatic Labeling (AAL) for SPM2: http://​www.​cyceron.​fr/​freeware/​\n",
+    "metadata": {
+     "label": "Table 4",
+     "n_activations": 12,
+     "notes": "\n aAnatomical region according to the Anatomical Automatic Labeling (AAL) for SPM2: http://​www.​cyceron.​fr/​freeware/​\n",
+     "position": 4
+    },
+    "raw_content_path": "4.html",
+    "space": "MNI",
+    "table_id": "4",
+    "table_number": 4
+   },
+   {
+    "caption": "Difference of cerebral signal changes measured with fMRI in 14 patients without risk allele (C) versus 14 patients with this genetic risk contrasting 2-back minus 0-back conditions (uncorrected height threshold, P = 0.05; extent threshold, k > 59 voxels)",
+    "contains_coordinates": true,
+    "coordinates": [
+     {
+      "cluster_measure": null,
+      "cluster_size": 163,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 2.91,
+      "x": -16.0,
+      "y": -70.0,
+      "z": 40.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 91,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 2.8,
+      "x": 12.0,
+      "y": 32.0,
+      "z": -2.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 102,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 2.29,
+      "x": 4.0,
+      "y": -72.0,
+      "z": -2.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 119,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 2.24,
+      "x": -40.0,
+      "y": -6.0,
+      "z": -20.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": 61,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": 1.89,
+      "x": -16.0,
+      "y": -24.0,
+      "z": -26.0
+     }
+    ],
+    "footer": "The opposite contrast showed no activated voxels",
+    "metadata": {
+     "label": "Table 5",
+     "n_activations": 5,
+     "notes": "The opposite contrast showed no activated voxels",
+     "position": 5
+    },
+    "raw_content_path": "5.html",
+    "space": "MNI",
+    "table_id": "5",
+    "table_number": 5
+   }
+  ],
+  "full_text_path": null
+ },
+ "analyses": {
+  "3": {
+   "analyses": [
+    {
+     "contrasts": [],
+     "coordinates": [
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 75,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.68,
+       "x": 36.0,
+       "y": 54.0,
+       "z": 2.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 797,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.62,
+       "x": -42.0,
+       "y": 4.0,
+       "z": 24.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 228,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.39,
+       "x": -30.0,
+       "y": 22.0,
+       "z": -8.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 342,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.36,
+       "x": 22.0,
+       "y": -70.0,
+       "z": 56.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 167,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.27,
+       "x": 42.0,
+       "y": -46.0,
+       "z": 34.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 119,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.2,
+       "x": 32.0,
+       "y": 26.0,
+       "z": -6.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 160,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.05,
+       "x": 46.0,
+       "y": 14.0,
+       "z": 28.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 229,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.01,
+       "x": -42.0,
+       "y": -66.0,
+       "z": -20.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 397,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.92,
+       "x": -18.0,
+       "y": -64.0,
+       "z": 48.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 268,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.91,
+       "x": -36.0,
+       "y": 10.0,
+       "z": 52.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 94,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.82,
+       "x": 0.0,
+       "y": 24.0,
+       "z": 42.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 18,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.69,
+       "x": -26.0,
+       "y": 50.0,
+       "z": -2.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 63,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.69,
+       "x": 46.0,
+       "y": 32.0,
+       "z": 26.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 15,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.67,
+       "x": 32.0,
+       "y": -94.0,
+       "z": -6.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 123,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.64,
+       "x": -52.0,
+       "y": -48.0,
+       "z": 44.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 18,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.38,
+       "x": -40.0,
+       "y": -40.0,
+       "z": 38.0
+      }
+     ],
+     "description": null,
+     "images": [],
+     "metadata": {
+      "sanitized_table_id": "3",
+      "table_metadata": {
+       "label": "Table 3",
+       "n_activations": 16,
+       "notes": "\n aAnatomical region according to the Anatomical Automatic Labeling (AAL) for SPM2: http://​www.​cyceron.​fr/​freeware/​\n",
+       "position": 3
+      }
+     },
+     "name": "Brain activation (one sample t test) in patients without genetic risk (FDR corrected, P = 0.05, extent threshold k > 10 voxels)",
+     "table_caption": "Brain activation (one sample t test) in patients without genetic risk (FDR corrected, P = 0.05, extent threshold k > 10 voxels)",
+     "table_footer": "\n aAnatomical region according to the Anatomical Automatic Labeling (AAL) for SPM2: http://​www.​cyceron.​fr/​freeware/​\n",
+     "table_id": "3",
+     "table_number": 3
+    }
+   ],
+   "coordinate_space": "MNI",
+   "identifier": {
+    "alternative_dois": [],
+    "alternative_pmcids": [],
+    "alternative_pmids": [],
+    "doi": "10.1007/s00406-008-0837-4",
+    "neurostore": "3LJCeN3CmgGL",
+    "other_ids": null,
+    "pmcid": null,
+    "pmid": "18806920",
+    "preprint_dois": [],
+    "preprint_pmcids": [],
+    "preprint_pmids": []
+   },
+   "slug": "18806920-10-1007-s00406-008-0837-4::3"
+  },
+  "4": {
+   "analyses": [
+    {
+     "contrasts": [],
+     "coordinates": [
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 2548,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 5.1,
+       "x": 38.0,
+       "y": -52.0,
+       "z": 44.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 7054,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 5.02,
+       "x": 46.0,
+       "y": 8.0,
+       "z": 50.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 2119,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.98,
+       "x": -42.0,
+       "y": -42.0,
+       "z": 48.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 244,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 4.06,
+       "x": 36.0,
+       "y": 56.0,
+       "z": -4.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 115,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.82,
+       "x": 36.0,
+       "y": 26.0,
+       "z": 48.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 186,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.4,
+       "x": -34.0,
+       "y": 60.0,
+       "z": 12.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 29,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.39,
+       "x": 56.0,
+       "y": -56.0,
+       "z": -16.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 40,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.36,
+       "x": -38.0,
+       "y": -78.0,
+       "z": -18.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 29,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.3,
+       "x": 18.0,
+       "y": 2.0,
+       "z": 20.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 14,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.2,
+       "x": -10.0,
+       "y": -14.0,
+       "z": 68.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 28,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.11,
+       "x": 42.0,
+       "y": -80.0,
+       "z": -14.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 25,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 3.01,
+       "x": -42.0,
+       "y": 18.0,
+       "z": -8.0
+      }
+     ],
+     "description": null,
+     "images": [],
+     "metadata": {
+      "sanitized_table_id": "4",
+      "table_metadata": {
+       "label": "Table 4",
+       "n_activations": 12,
+       "notes": "\n aAnatomical region according to the Anatomical Automatic Labeling (AAL) for SPM2: http://​www.​cyceron.​fr/​freeware/​\n",
+       "position": 4
+      }
+     },
+     "name": "Brain activation (one sample t test) in patients with genetic risk",
+     "table_caption": "Brain activation (one sample t test) in patients with genetic risk (FDR corrected, P = 0.05, extent threshold k > 10 voxels)",
+     "table_footer": "\n aAnatomical region according to the Anatomical Automatic Labeling (AAL) for SPM2: http://​www.​cyceron.​fr/​freeware/​\n",
+     "table_id": "4",
+     "table_number": 4
+    }
+   ],
+   "coordinate_space": "MNI",
+   "identifier": {
+    "alternative_dois": [],
+    "alternative_pmcids": [],
+    "alternative_pmids": [],
+    "doi": "10.1007/s00406-008-0837-4",
+    "neurostore": "3LJCeN3CmgGL",
+    "other_ids": null,
+    "pmcid": null,
+    "pmid": "18806920",
+    "preprint_dois": [],
+    "preprint_pmcids": [],
+    "preprint_pmids": []
+   },
+   "slug": "18806920-10-1007-s00406-008-0837-4::4"
+  },
+  "5": {
+   "analyses": [
+    {
+     "contrasts": [],
+     "coordinates": [
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 163,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 2.91,
+       "x": -16.0,
+       "y": -70.0,
+       "z": 40.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 91,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 2.8,
+       "x": 12.0,
+       "y": 32.0,
+       "z": -2.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 102,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 2.29,
+       "x": 4.0,
+       "y": -72.0,
+       "z": -2.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 119,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 2.24,
+       "x": -40.0,
+       "y": -6.0,
+       "z": -20.0
+      },
+      {
+       "cluster_measure": "voxels",
+       "cluster_size": 61,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "Z",
+       "statistic_value": 1.89,
+       "x": -16.0,
+       "y": -24.0,
+       "z": -26.0
+      }
+     ],
+     "description": null,
+     "images": [],
+     "metadata": {
+      "sanitized_table_id": "5",
+      "table_metadata": {
+       "label": "Table 5",
+       "n_activations": 5,
+       "notes": "The opposite contrast showed no activated voxels",
+       "position": 5
+      }
+     },
+     "name": "Difference of cerebral signal changes measured with fMRI in 14 patients without risk allele (C) versus 14 patients with this genetic risk contrasting 2-back minus 0-back conditions",
+     "table_caption": "Difference of cerebral signal changes measured with fMRI in 14 patients without risk allele (C) versus 14 patients with this genetic risk contrasting 2-back minus 0-back conditions (uncorrected height threshold, P = 0.05; extent threshold, k > 59 voxels)",
+     "table_footer": "The opposite contrast showed no activated voxels",
+     "table_id": "5",
+     "table_number": 5
+    }
+   ],
+   "coordinate_space": "MNI",
+   "identifier": {
+    "alternative_dois": [],
+    "alternative_pmcids": [],
+    "alternative_pmids": [],
+    "doi": "10.1007/s00406-008-0837-4",
+    "neurostore": "3LJCeN3CmgGL",
+    "other_ids": null,
+    "pmcid": null,
+    "pmid": "18806920",
+    "preprint_dois": [],
+    "preprint_pmcids": [],
+    "preprint_pmids": []
+   },
+   "slug": "18806920-10-1007-s00406-008-0837-4::5"
+  }
+ },
+ "expect": {
+  "outcomes": {
+   "3": "unchanged",
+   "4": "unchanged",
+   "5": "accepted"
+  }
+ }
+}
