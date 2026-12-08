@@ -4,6 +4,8 @@
     python -I factor_map.py merges OUT.jsonl                          # the `same_as` pairs factor_defs proposed
     python -I factor_map.py show OUT.jsonl
 
+splits: the factors factor_defs split off an existing name (e.g. `cue_valence` from `cue`) go through the same
+decision as the tail, before it, against every other defined factor.
 tail: one Qwen call per batch of factors. Each comes with its levels and example conditions (task, name,
 description). Code proposes candidates from the defined factors (runs/factor-defs.jsonl, one per sense) by shared
 words in names, levels and definitions; Qwen may look up more. For each factor Qwen decides `maps_to` (a defined
@@ -81,6 +83,8 @@ def neighbours(factor, D, k):
         _emb["defined"] = [(n, i) for i, (n, t) in enumerate(zip(names, kinds)) if t == "defined" and n in D]
     i = _emb["census"].get(factor)
     if i is None:
+        i = next((j for n, j in _emb["defined"] if n == factor), None)
+    if i is None:
         return []
     E = _emb["E"]; sims = [(float(E[i] @ E[j]), n) for n, j in _emb["defined"] if n != factor]
     return [n for _, n in sorted(sims, reverse=True)[:k]]
@@ -148,7 +152,23 @@ def run(args):
     if Path(args.out).exists():
         for r in map(json.loads, open(args.out)):
             done.update(r.get("factors") or ["|".join(r.get("pair") or [])])
-    if args.mode == "tail":
+    if args.mode == "splits":
+        # every factor split off by factor_defs is a new factor like any other: map it onto an existing one or keep it
+        census = json.load(open("runs/factor-census.json"))
+        splits = []
+        for r in map(json.loads, open("runs/factor-defs.jsonl")):
+            for sn in ((r.get("answer") or {}).get("senses") or [])[1:]:
+                if sn["factor"] not in done: splits.append(sn["factor"])
+        for f in splits:  # give each split the census shape the tail prompt reads: its levels and its own examples
+            census[f] = {"levels": [[l, 0] for l in D[f]["levels"]], "n": 0}
+        index = {"examples": {}}
+        for f in splits:
+            for e in D[f]["examples"]:
+                index["examples"].setdefault(f"{f}:{e['level']}", []).append({"task": e["task"], "name": e["condition"], "description": e["description"]})
+        others = {k: v for k, v in D.items()}
+        jobs = [splits[i:i + args.batch] for i in range(0, len(splits), args.batch)]
+        fn = lambda b: tail_item(b, census, index, {k: v for k, v in others.items() if k not in b}, args)
+    elif args.mode == "tail":
         census = json.load(open("runs/factor-census.json")); index = json.load(open("runs/atom-index.json"))
         ranked = [f for f, _ in sorted(census.items(), key=lambda kv: -kv[1]["n"]) if f != "level"]
         tail = [f for f in ranked[args.skip:] if f not in D and f not in done]
@@ -209,7 +229,7 @@ def show(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["tail", "merges", "aliases", "show"]); ap.add_argument("out")
+    ap.add_argument("mode", choices=["splits", "tail", "merges", "aliases", "show"]); ap.add_argument("out")
     ap.add_argument("--skip", type=int, default=400); ap.add_argument("--batch", type=int, default=5)
     ap.add_argument("--url", default="http://localhost:8460/v1"); ap.add_argument("--model", default="qwen38-27b-agent")
     ap.add_argument("--max-calls", type=int, default=6); ap.add_argument("--max-tokens", type=int, default=12000)
