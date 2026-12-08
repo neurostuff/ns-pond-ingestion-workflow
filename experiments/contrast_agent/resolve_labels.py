@@ -18,6 +18,7 @@ import atlas_vocab as AV  # noqa: E402
 
 V = lambda x: x.get("value") if isinstance(x, dict) else x
 CENSUS = Path("runs/factor-census.json")
+QUALIFIERS = {k: v for k, v in json.loads((Path(__file__).resolve().parent / "qualifiers.json").read_text()).items() if not k.startswith("_")}
 
 SYSTEM = """You resolve the condition labels of neuroimaging analyses to condition atoms, from the paper itself.
 Each analysis compares conditions; its sides are written with the paper's own labels (codes such as "INC", "DPM",
@@ -39,7 +40,8 @@ Rules:
   belong to two events of the condition: then use the specific factor if one exists (stimulus side vs response
   side, sample vs target modality) or name the event or channel, `emotion[target]:fear`, `emotion[distractor]:happy`;
   a movie whose spoken word is positive and whose face and voice are negative is `valence[verbal]:positive`,
-  `valence[nonverbal]:negative`.
+  `valence[nonverbal]:negative`. Take the qualifier from `qualifiers`; if none fits, write your own and define it
+  under `new_qualifiers` ({"name": "definition"}).
   A factor applied to one event is the plain factor with that event's phase (`valence:negative` and `phase:cue`).
 - Name each factor's level, not a compound ("past counterfactual" is `content:past` and `thought:counterfactual`).
   Never use the factor `level`.
@@ -49,7 +51,7 @@ Rules:
 `factor_names` lists every shared factor; `factor_definitions` defines those this paper's record already uses;
 look up any other with factor_lookup before using it. Tools: grep_paper (regex over the paper), read_paper (a
 sentence with its neighbours), factor_lookup. At most {max_calls} calls.
-Submit {{"labels": [{{"label": "...", "atoms": ["factor:level", ...], "evidence": ["sid", ...],
+Submit {{"new_qualifiers": {{}}, "labels": [{{"label": "...", "atoms": ["factor:level", ...], "evidence": ["sid", ...],
   "record_condition": "cond_..." or null, "unresolved": null}}]}}"""
 
 
@@ -112,7 +114,7 @@ def item(art, xs, args, factors):
     used = {a.split(":")[0] for c in conds for a in c["atoms"]} | {a.split(":")[0] for x in xs.values()
             for slot in ("positive", "negative", "held", "material") for a in x["identity"].get(slot) or []}
     shown = {f: factors[f] for f in used if f in factors}
-    user = json.dumps({"factor_names": sorted(factors), "factor_definitions": shown, "record_conditions": conds, "analyses": items,
+    user = json.dumps({"qualifiers": {k: v["definition"] for k, v in QUALIFIERS.items()}, "factor_names": sorted(factors), "factor_definitions": shown, "record_conditions": conds, "analyses": items,
                        "labels": [{"label": l, "candidate_sentences": c} for l, c in labels.items()]}, ensure_ascii=False)[:40000]
     def lookup(a):
         q = [w for w in re.findall(r"[a-z0-9]+", str(a.get("query", "")).lower()) if len(w) > 2]
@@ -143,12 +145,17 @@ def item(art, xs, args, factors):
             for t in at:
                 f0, _, v0 = str(t).replace("new:", "", 1).partition(":")
                 fl[f0].add(v0)
+            newq = (ans or {}).get("new_qualifiers") or {}
+            for f0 in fl:
+                for q in re.findall(r"\[([^\]]+)\]", f0):
+                    if q not in QUALIFIERS and not (isinstance(newq, dict) and newq.get(q)):
+                        errs.append(f"{x.get('label')}: qualifier [{q}] is not listed; use a listed one or define it in new_qualifiers")
             for f0, vs in fl.items():
                 if len(vs) > 1 and "[" not in f0:
                     errs.append(f"{x.get('label')}: {f0} has two levels {sorted(vs)} in one condition; name each level's event "
                                 f"({f0}[target]:..., {f0}[distractor]:...) or use specific factors")
             for t in at:
-                parts = re.sub(r"\[[a-z_]+\]", "", str(t)).split(":")
+                parts = re.sub(r"\[[^\]]+\]", "", str(t)).split(":")
                 if parts[0] == "new" and len(parts) == 3:
                     continue
                 if len(parts) != 2 or parts[0] not in factors and parts[0] != "kind":
