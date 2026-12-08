@@ -185,7 +185,8 @@ def as_point(point: Any) -> Dict[str, Any]:
 
 
 def citing_sentences(text: Optional[str], label: Optional[str], limit: int = 3) -> List[str]:
-    """Sentences of the article that cite a table by its label ("Table 2", "Table S1", "Table ST1")."""
+    """Sentences of the article that cite a table by its label ("Table 2", "Table S1",
+    "Table ST1", "S1 Table")."""
     if not text or not label:
         return []
     match = LABEL.search(label)

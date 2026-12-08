@@ -4,12 +4,10 @@ Each `data/table_captions/ace/<name>.html` is 2,500 characters of a stored ACE p
 table cut to three rows, and 1,500 after; the json beside it names the article. Every one of these
 tables reached nu-v23 with an empty caption."""
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 from ingestion_workflow.extractors.ace_extractor import (
     _HTML_TABLE,
     _caption_and_footer,

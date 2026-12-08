@@ -600,7 +600,8 @@ def titled_by_position(paragraph: str) -> str:
 def word_captions(document) -> List[str]:
     """Each Word table's caption: its labelled paragraph (`word_caption_candidates`), else the
     paragraph directly before it when that can be a title (`titled_by_position`)."""
-    return [labelled or titled_by_position(near) for labelled, near in word_caption_candidates(document)]
+    return [labelled or titled_by_position(near)
+            for labelled, near in word_caption_candidates(document)]
 
 
 def read_docx(item: Supplement, out_dir: Path, path: Optional[Path] = None) -> None:
@@ -715,10 +716,10 @@ READ_VERSION = 3
 
 
 def table_label(caption: str, file_index: int, table_index: int, own_numbers: bool = True) -> str:
-    """How the paper cites a supplementary table: "Table S3" ("Table ST3", "eTable 3", "S3 Table") when its
-    caption says so, or when it says "Table 3" and `own_numbers` (the only file that numbers its
-    tables, whose 3 is the paper's S3). Otherwise by file and position, in words no "Table N"
-    citation matches."""
+    """How the paper cites a supplementary table: "Table S3" ("Table ST3", "eTable 3", "S3 Table")
+    when its caption says so, or when it says "Table 3" and `own_numbers` (the only file that
+    numbers its tables, whose 3 is the paper's S3). Otherwise by file and position, in words no
+    "Table N" citation matches."""
     match = LABEL.search(caption or "")
     if match:
         word, prefix, number = label_parts(match)
@@ -801,7 +802,8 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
         text += "\n\n" + body
         table_ids = []
         tables = [ExtractedTable.from_dict(payload) for payload in item.tables]
-        captions = captions_from_text(own_text, [(t.caption, partial(_table_html, t)) for t in tables])
+        captions = captions_from_text(own_text,
+                                      [(t.caption, partial(_table_html, t)) for t in tables])
         for n, (table, caption) in enumerate(zip(tables, captions), start=1):
             table.caption = caption
             table.table_id = f"s{k}-{table.table_id}"

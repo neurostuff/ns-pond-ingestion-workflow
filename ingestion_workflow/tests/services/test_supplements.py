@@ -12,10 +12,9 @@ from pathlib import Path
 
 import pytest
 import requests
-from lxml import etree
-
 from ingestion_workflow.models import DownloadSource, ExtractedContent, ExtractedTable, Identifier
 from ingestion_workflow.services import supplements as sp
+from lxml import etree
 
 JATS = b"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><body><p>Body.</p></body><back>
 <supplementary-material id="d32e18" content-type="local-data"><caption><title>Supplementary

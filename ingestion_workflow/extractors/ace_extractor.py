@@ -264,7 +264,8 @@ _FOOTER_ATTRS = re.compile(r"(?:class|id)=\"[^\"]*(?:foot|note|legend|tblFn)", r
 _FIGURE_LEGEND = re.compile(r"(?:Supplementa(?:ry|l)\s+)?(?:Fig\b|Figure\b)", re.I)
 
 
-def _elements(html: str, attrs: re.Pattern, tags: Sequence[str] = ()) -> List[tuple[int, int, str]]:
+def _elements(html: str, attrs: re.Pattern,
+              tags: Sequence[str] = ()) -> List[tuple[int, int, str]]:
     """Each outermost element of `html` that is one of `tags` or whose attributes match
     `attrs`, as (start, end, its text), whole: a caption nests its label and title ("<div
     class=Caption><span class=CaptionNumber>Table 2</span><p>title</p></div>"), and
@@ -369,7 +370,8 @@ def _fill_from_markup(html_text: str, tables: Sequence[ExtractedTable]) -> None:
         match = found.get(_table_fingerprint(raw))
         if match is None:
             continue
-        caption, footer = _caption_and_footer(html_text, match.start(), match.end(), match.group(0))
+        caption, footer = _caption_and_footer(html_text, match.start(), match.end(),
+                                              match.group(0))
         table.caption = table.caption or caption
         table.footer = table.footer or footer
 

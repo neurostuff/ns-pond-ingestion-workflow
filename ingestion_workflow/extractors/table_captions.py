@@ -30,7 +30,8 @@ def label_parts(match: re.Match) -> Tuple[str, str, str]:
 LABEL_LINE = re.compile(r"\W*" + LABEL.pattern, re.I)
 #: A paragraph that opens as a caption: the label, then "." or ":", a dash, a capitalised title,
 #: or nothing. "Table S1 for more information." and "Table 2) found in" cite a table.
-CAPTION_START = re.compile(LABEL_LINE.pattern + r"(?=\s*[.:\uff1a\u2013\u2014-]|\s*$|\s+(?-i:[A-Z\[(]))", re.I)
+CAPTION_START = re.compile(
+    LABEL_LINE.pattern + r"(?=\s*[.:\uff1a\u2013\u2014-]|\s*$|\s+(?-i:[A-Z\[(]))", re.I)
 #: A caption that is only its label: "Table S6", "Supplementary Table 2.".
 LABEL_ONLY = re.compile(LABEL_LINE.pattern + r"\s*[.:]?\s*", re.I)
 _CELL_SPLIT = re.compile(r"\s*[|\t]\s*")
@@ -56,7 +57,8 @@ def table_rows(html: str) -> List[Tuple[str, ...]]:
 
 def _line_cells(line: str) -> Tuple[str, ...]:
     """A text line read as a table row: its cells, split at "|" or tabs, empty ones dropped."""
-    return tuple(" ".join(c.split()) for c in _CELL_SPLIT.split(line.strip().strip("|")) if c.strip())
+    cells = _CELL_SPLIT.split(line.strip().strip("|"))
+    return tuple(" ".join(c.split()) for c in cells if c.strip())
 
 
 class PrintedText:
@@ -73,7 +75,8 @@ class PrintedText:
         The table is found by its first data rows of two or more cells, each matched to a line
         from `start` on. Above it, past its own header lines, the paragraph before is the caption
         when it opens with a table label ("Table S3 ..."); anything else, the end of another
-        table (a piece cut at a page break) or prose, gives "". Returns ("", None) when the table is not found."""
+        table (a piece cut at a page break) or prose, gives "". Returns ("", None) when the table
+        is not found."""
         every = [r for r in table_rows(html) if r]
         rows = [r for r in every if len(r) >= 2]
         if not rows:
@@ -141,7 +144,8 @@ def recovered(caption: str, found: str, others: Sequence[str] = ()) -> str:
         return caption
     if not caption.strip():
         return found
-    if LABEL_ONLY.fullmatch(caption) and _label(found) == _label(caption) and len(found) > len(caption):
+    if (LABEL_ONLY.fullmatch(caption) and _label(found) == _label(caption)
+            and len(found) > len(caption)):
         return found
     return caption
 
@@ -151,5 +155,7 @@ def _label(text: str) -> str:
     return re.sub(r"\W+", "", match.group(0)).lower() if match else ""
 
 
-__all__ = ["CAPTION_START", "LABEL", "LABEL_LINE", "LABEL_ONLY", "PrintedText", "caption_before", "label_parts",
-           "captions_from_text", "recovered", "table_rows", "wants_caption"]
+__all__ = [
+    "CAPTION_START", "LABEL", "LABEL_LINE", "LABEL_ONLY", "PrintedText", "caption_before",
+    "captions_from_text", "label_parts", "recovered", "table_rows", "wants_caption",
+]
