@@ -36,6 +36,8 @@ definitions and level definitions. For each tail factor, judge from its examples
 - `misfiled`: the examples are not one factor at all (a stimulus name, a group, a statistic); say what they are.
 A factor that is a defined factor applied to one event of the trial (`cue_valence`, `feedback_valence`,
 `target_emotion`) maps to that factor: the event is recorded by `phase`, so `cue_valence:negative` is `valence:negative`.
+A factor that is a defined factor applied to one channel or part of a stimulus (`verbal_valence`, `nonverbal_valence`,
+`distractor_emotion`) also maps to that factor; the channel becomes a qualifier, `valence[verbal]`, so give it in `why`.
 Two events of one condition that systematically differ on a factor (stimulus side vs response side, sample vs
 target modality) are two specific factors: keep such a factor independent rather than mapping it to the general one.
 A factor whose name matches but whose definition does not is not a match ("match" for eye movements to the

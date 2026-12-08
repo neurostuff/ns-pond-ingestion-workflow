@@ -37,7 +37,9 @@ Rules:
   "hits" are correct trials only.
 - A label is one condition; its atoms hold together. Never give one factor two levels in a label unless they
   belong to two events of the condition: then use the specific factor if one exists (stimulus side vs response
-  side, sample vs target modality) or name the event, `emotion[target]:fear`, `emotion[distractor]:happy`.
+  side, sample vs target modality) or name the event or channel, `emotion[target]:fear`, `emotion[distractor]:happy`;
+  a movie whose spoken word is positive and whose face and voice are negative is `valence[verbal]:positive`,
+  `valence[nonverbal]:negative`.
   A factor applied to one event is the plain factor with that event's phase (`valence:negative` and `phase:cue`).
 - Name each factor's level, not a compound ("past counterfactual" is `content:past` and `thought:counterfactual`).
   Never use the factor `level`.
