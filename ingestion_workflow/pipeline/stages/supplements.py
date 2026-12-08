@@ -66,8 +66,12 @@ class SupplementsStage:
     #: 9 minutes to start on the production run, against ~150 articles with PDFs in 500.
     batch_size = 10_000
 
-    def __init__(self, settings) -> None:
+    def __init__(self, settings, pdf_reader=None) -> None:
+        """`pdf_reader` reads a batch's PDFs (`extract(downloads)`, one content or None per
+        download). None reads them here with `PdfExtractor`; `scripts/pdf_rerun.py
+        import-supplements` hands in what another machine read."""
         self.settings = settings
+        self.pdf_reader = pdf_reader
 
     def fingerprint_for(self, routes: Sequence[str], pmcid: Optional[str], hand=()) -> str:
         """The routes asked, and any files attached by hand (name and sha256): attaching one
@@ -283,27 +287,47 @@ class SupplementsStage:
 
     def _read_pdfs(self, root: Path, pdfs) -> None:
         from ingestion_workflow.extractors.pdf_extractor import PdfExtractor
-        from ingestion_workflow.extractors.utils import build_downloaded_file
-        from ingestion_workflow.models import FileType, Identifier
         from ingestion_workflow.services import supplements as sp
 
-        settings = self.settings.model_copy(update={"data_root": root})
-        results = []
-        for article_id, index, item in pdfs:
-            # Named so each PDF is read into its own directory (`safe_hash_stem` of the slug).
-            identifier = Identifier(doi=f"10.0000/supplement.{article_id}.{index:02d}")
-            results.append(DownloadResult(
-                identifier=identifier, source=DownloadSource.PDF, success=True,
-                files=[build_downloaded_file(Path(item.path), FileType.PDF, source=DownloadSource.PDF)]))
+        reader = self.pdf_reader or PdfExtractor(
+            self.settings.model_copy(update={"data_root": root}))
+        results = [supplement_pdf_download(article_id, index, Path(item.path))
+                   for article_id, index, item in pdfs]
         try:
-            contents = PdfExtractor(settings).extract(results)
+            contents = reader.extract(results)
         except Exception as exc:  # noqa: BLE001 - no engine could run: read on the retry
             logger.error("supplements: PDF engines could not run: %s", exc)
             for _, _, item in pdfs:
                 item.reason = f"{sp.TRANSIENT}: PDF engines could not run: {type(exc).__name__}: {str(exc)[:200]}"
             return
         for (_, _, item), content in zip(pdfs, contents):
+            if content is None:
+                item.reason = f"{sp.TRANSIENT}: {NO_READ_HANDED_IN}"
+                continue
             sp.from_pdf_content(item, content)
+
+
+#: Why a PDF stays unread when its reads were made elsewhere and none is of this file.
+NO_READ_HANDED_IN = "no read of this file was handed in"
+
+
+def supplement_pdf_identifier(article_id: str, index: int):
+    """The name the article's `index`-th listed item is read under, wherever it is read: each
+    PDF is read into its own directory (`safe_hash_stem` of its slug)."""
+    from ingestion_workflow.models import Identifier
+
+    return Identifier(doi=f"10.0000/supplement.{article_id}.{index:02d}")
+
+
+def supplement_pdf_download(article_id: str, index: int, path: Path) -> DownloadResult:
+    """A supplementary PDF as the PDF engines read it."""
+    from ingestion_workflow.extractors.utils import build_downloaded_file
+    from ingestion_workflow.models import FileType
+
+    return DownloadResult(
+        identifier=supplement_pdf_identifier(article_id, index),
+        source=DownloadSource.PDF, success=True,
+        files=[build_downloaded_file(path, FileType.PDF, source=DownloadSource.PDF)])
 
 
 def _with_hand(hand: list, items: list) -> list:
