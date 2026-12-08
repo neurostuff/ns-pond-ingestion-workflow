@@ -12,10 +12,9 @@ from pathlib import Path
 
 import pytest
 import requests
-from lxml import etree
-
 from ingestion_workflow.models import DownloadSource, ExtractedContent, ExtractedTable, Identifier
 from ingestion_workflow.services import supplements as sp
+from lxml import etree
 
 JATS = b"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><body><p>Body.</p></body><back>
 <supplementary-material id="d32e18" content-type="local-data"><caption><title>Supplementary
@@ -398,6 +397,20 @@ def test_two_files_that_each_number_a_table_1_are_not_both_the_paper_s_table_s1(
     assert all(citing_sentences("As Table 1 shows, patients differed.", label) == [] for label in labels)
 
 
+def test_a_supplementary_table_keeps_its_number_beside_other_numbering_files(tmp_path):
+    # m3asnp6tptc5: one Word file per table; the others are PLOS's "S3 Table", "S4 Table".
+    content = _content(tmp_path)
+    items = [_numbered(tmp_path, "s2.docx", "Supplemental Table 2. Genotype distribution"),
+             _numbered(tmp_path, "s3.docx", "S3 Table Genotype frequencies of CYP1A1"),
+             # 5xnahvm5gozi: a protocol's own "Table 1" is not the paper's S1 Table.
+             _numbered(tmp_path, "s4.docx", "Table 1. Description of the intervention.")]
+
+    joined = sp.append(content, items, tmp_path / "joined")
+
+    labels = [t.metadata["table_label"] for t in joined.tables[1:]]
+    assert labels == ["Table S2", "S3 Table", "Supplementary file 3, table #1"]
+
+
 def test_one_file_numbering_its_tables_names_them_as_the_paper_s_s_tables(tmp_path):
     joined = sp.append(_content(tmp_path), [_numbered(tmp_path, "s1.docx", "Table 3. Peaks")], tmp_path / "joined")
 
@@ -582,3 +595,159 @@ def test_a_delimited_file_is_one_table(tmp_path, name, body):
     [table] = item.tables
     assert item.read_by == "sheet"
     assert Path(table["raw_content_path"]).read_text().splitlines() == ["Region,x,y,z", "L insula,-34,16,-6"]
+
+
+def test_a_supplementary_table_read_without_its_caption_takes_the_one_printed_before_its_rows(tmp_path):
+    """MinerU left the caption of hoidbabgvac6's supplementary tables 4 and 5 (42003_2022_3147_MOESM2_ESM.pdf)
+    as text above their rows: nu-v23 got only "Supplementary file 1 (….pdf)" and split them by region."""
+    out = tmp_path / "read"
+    (out / "tables").mkdir(parents=True)
+    rows = {"table-1": [["Brain region", "Side", "x", "y", "z", "T"], ["Precuneus", "R", "3", "-61", "28", "6.09"]],
+            "table-2": [["Brain region", "Side", "x", "y", "z", "T"], ["Fusiform Gyrus", "L", "-39", "-46", "-20", "5.47"]]}
+    tables = []
+    for n, (tid, cells) in enumerate(rows.items(), start=1):
+        path = out / "tables" / f"{tid}.html"
+        path.write_text("<table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cells)
+                        + "</table>")
+        tables.append(ExtractedTable(table_id=tid, raw_content_path=path, table_number=n,
+                                     caption="Supplementary Table 4: Perspective effect in LEFT hippocampus "
+                                     "connectivity" if n == 1 else "").to_dict())
+    (out / "text.txt").write_text(
+        "Supplementary Table 4: Perspective effect in LEFT hippocampus connectivity\n\n"
+        "Brain region | Side | x | y | z | T\nPrecuneus | R | 3 | -61 | 28 | 6.09\n\n"
+        "Supplementary Table 5: Perspective effect in RIGHT hippocampus connectivity\n\n"
+        "Brain region | Side | x | y | z | T\nFusiform Gyrus | L | -39 | -46 | -20 | 5.47\n")
+    item = sp.Supplement("pmc", "https://x/MOESM2_ESM.pdf", "MOESM2_ESM.pdf", path=str(tmp_path / "s.pdf"),
+                         text_path=str(out / "text.txt"), tables=tables, read_by="mineru")
+
+    joined = sp.append(_content(tmp_path), [item], tmp_path / "joined")
+
+    first, second = joined.tables[-2:]
+    assert first.caption == ("Supplementary file 1 (MOESM2_ESM.pdf): Supplementary Table 4: Perspective effect "
+                             "in LEFT hippocampus connectivity")
+    assert second.caption == ("Supplementary file 1 (MOESM2_ESM.pdf): Supplementary Table 5: Perspective effect "
+                              "in RIGHT hippocampus connectivity")
+    assert second.metadata["table_label"] == "Table S5"
+
+
+# dtmaqepuixep's supplement (doi:10.1016/j.neulet.2023.137057, 1-s2.0-S0304394023000113-mmc1.docx) labels
+# its tables "Table ST1" to "Table ST6". Every pattern read "Table S" then a digit, so each table came
+# out uncaptioned and Neurostore named it "Supplementary file 1, table #4".
+ST4 = "Table ST4 Significant difference of gray matter volume between three groups"
+
+
+@pytest.mark.parametrize("paragraphs, caption", [
+    (["（I-J）", ST4], ST4),
+    (["Table ST5", "Significant difference of gray matter volume between HSTA group and HC group"],
+     "Table ST5 Significant difference of gray matter volume between HSTA group and HC group"),
+])
+def test_a_word_caption_labelled_st_is_read(tmp_path, paragraphs, caption):
+    import docx
+
+    document = docx.Document()
+    for text in paragraphs:
+        document.add_paragraph(text)
+    table = document.add_table(rows=2, cols=4)
+    for r, row in enumerate([["Brain region (AAL)", "X", "Y", "Z"], ["Cerebelum_Crus1 R", "54", "-66", "-35"]]):
+        for c, cell in enumerate(row):
+            table.cell(r, c).text = cell
+    path = tmp_path / "1-s2.0-S0304394023000113-mmc1.docx"
+    document.save(path)
+    item = sp.Supplement("elsevier", "https://x/mmc1.docx", path.name, path=str(path))
+
+    sp.read(item, tmp_path / "read")
+
+    assert (item.tables[0].get("caption") or "") == caption
+
+
+def test_a_table_labelled_st_is_cited_as_its_label():
+    from ingestion_workflow.services.set_roles.common import citing_sentences
+
+    assert sp.table_label(ST4, 1, 4) == "Table ST4"
+    assert sp.table_label("Table SM1. Demographics", 1, 1, own_numbers=False) == "Table SM1"
+    assert sp.table_label("Table states the peaks", 1, 4, own_numbers=False) == "Supplementary file 1, table #4"
+    text = "Gray matter volume differed between the three groups (Table ST4). Thickness did not (Table ST3)."
+    assert citing_sentences(text, "Table ST4") == ["Gray matter volume differed between the three groups (Table ST4)."]
+
+
+def test_reading_st_captions_changes_what_an_extraction_names_of_the_file():
+    assert sp.READ_VERSION == 3
+
+
+def _word_file(tmp_path, paragraphs, picture=False):
+    """A Word file of `paragraphs`, then (after a picture, with `picture`) one table."""
+    import docx
+
+    document = docx.Document()
+    for text in paragraphs:
+        document.add_paragraph(text)
+    if picture:
+        from PIL import Image
+
+        Image.new("RGB", (8, 8)).save(tmp_path / "dot.png")
+        document.add_picture(str(tmp_path / "dot.png"))
+    table = document.add_table(rows=2, cols=4)
+    for r, row in enumerate([["Region", "x", "y", "z"], ["Insula", "-38", "4", "2"]]):
+        for c, cell in enumerate(row):
+            table.cell(r, c).text = cell
+    path = tmp_path / "s1.docx"
+    document.save(path)
+    return sp.Supplement("pmc", "https://x/s1.docx", path.name, path=str(path))
+
+
+@pytest.mark.parametrize("paragraphs, caption", [
+    # Paragraphs printed directly before a table in cached supplements, read by Docling.
+    (["S1 Table. Mean Neuropsychological Test Scores for Individual Tests"],  # 5d3gir5r4lvz, PLOS
+     "S1 Table. Mean Neuropsychological Test Scores for Individual Tests"),
+    (["Quality ratings of included papers."], "Quality ratings of included papers."),  # f2zhbuntgxxi
+    (["Table S.3: Approximate memory usage during the FOM and ROM calibrations"],  # au3vuue6stit
+     "Table S.3: Approximate memory usage during the FOM and ROM calibrations"),
+    (["SI Table 9: Comparison of included and excluded participants."],  # n4jpfnzlkp2d
+     "SI Table 9: Comparison of included and excluded participants."),
+    # A labelled caption wins over a paragraph between it and the table (3bmreqojldwp-like order).
+    (["Table S3 Bivariate Correlations and 95% Confidence Intervals", "Contrast: patients > controls"],
+     "Table S3 Bivariate Correlations and 95% Confidence Intervals"),
+    # Not titles.
+    (["2 Materials and Methods"], ""),  # fuhmxr22yydp, a heading
+    (["Supporting information"], ""),  # pfd2o6dvy5j3
+    (["IVQ = Internal validity related question; EVQ = External validity related question"], ""),  # g2vhn7j4wyf3
+    (["The Dice coefficient is calculated as:"], ""),  # sfy4mtrlp3y6
+    ([": a 3.0 T (MAGNETOM Verio, Siemens Healthcare, Erlangen, Germany) scanner with a 32-channel coil"], ""),
+    (["Reconstruction and analysis results from the main text were confirmed by another measurement."], ""),
+    (["Kurtosis fits on LR data of additional volunteer 2. Same tendencies as in Figure S7."], ""),
+    (["Details of the sample are given in Table S1 for more information."], ""),
+    (["Table states the peaks of each cluster."], "Table states the peaks of each cluster."),  # a title, not a label
+])
+def test_the_paragraph_directly_before_a_word_table_is_its_title_when_it_can_be(tmp_path, paragraphs, caption):
+    item = _word_file(tmp_path, paragraphs)
+
+    sp.read(item, tmp_path / "read")
+
+    assert (item.tables[0].get("caption") or "") == caption
+
+
+def test_a_picture_between_a_paragraph_and_a_table_parts_them(tmp_path):
+    item = _word_file(tmp_path, ["Quality ratings of included papers."], picture=True)
+
+    sp.read(item, tmp_path / "read")
+
+    assert (item.tables[0].get("caption") or "") == ""
+
+
+@pytest.mark.parametrize("caption, label", [
+    ("eTable 3. Peaks", "eTable 3"),
+    ("S2 Table. Correlations", "S2 Table"),
+    ("Table SIII. Peaks", "Table SIII"),
+    ("Supplemental Table S9A: Regions", "Table S9a"),
+    ("Supplementary Table ii: Demographics", "Table Sii"),
+])
+def test_every_label_form_is_cited_as_printed(caption, label):
+    assert sp.table_label(caption, 1, 1) == label
+
+
+def test_a_plos_label_finds_the_sentences_citing_either_order():
+    from ingestion_workflow.services.set_roles.common import citing_sentences
+
+    text = "Scores differed (S2 Table). Thickness did not (Table S3)."
+    assert citing_sentences(text, "S2 Table") == ["Scores differed (S2 Table)."]
+    assert citing_sentences(text, "Table S3") == ["Thickness did not (Table S3)."]

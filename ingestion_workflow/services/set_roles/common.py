@@ -12,6 +12,8 @@ import math
 import re
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
+from ingestion_workflow.extractors.table_captions import LABEL, label_parts
+
 #: Characters, not tokens, so the builder needs no tokenizer. About 512
 #: tokens of English.
 MAX_CHARS = 2400
@@ -48,7 +50,8 @@ SENTENCE = re.compile(
 
 
 #: A caption's leading label, which the sentence pattern would split off.
-_LABEL_ONLY = re.compile(r"^(?:supplementa\w*\s+)?(?:table|fig\.?|figure)\s*s?\d+[a-z]?\.$", re.I)
+_LABEL_ONLY = re.compile(
+    r"^(?:" + LABEL.pattern + r"|(?:supplementa\w*\s+)?(?:fig\.?|figure)\s*s?\d+[a-z]?)\.$", re.I)
 
 
 def clip(text: Optional[str], limit: int) -> str:
@@ -182,13 +185,18 @@ def as_point(point: Any) -> Dict[str, Any]:
 
 
 def citing_sentences(text: Optional[str], label: Optional[str], limit: int = 3) -> List[str]:
-    """Sentences of the article that cite a table by its label ("Table 2", "Table S1")."""
+    """Sentences of the article that cite a table by its label ("Table 2", "Table S1",
+    "Table ST1", "S1 Table")."""
     if not text or not label:
         return []
-    match = re.search(r"(?:supplementa\w*\s+)?table\s*(s?\d+[a-z]?)", label, re.I)
+    match = LABEL.search(label)
     if not match:
         return []
-    pattern = re.compile(rf"\btables?\s*{re.escape(match.group(1))}\b", re.I)
+    word, prefix, number = label_parts(match)
+    cited = rf"\b{word}s?\s*{re.escape(prefix)}\.?\s*{re.escape(number)}\b"
+    if prefix.upper() == "S":  # "Table S1" and PLOS's "S1 Table" are one label
+        cited += rf"|\bS{re.escape(number)}\s+Tables?\b"
+    pattern = re.compile(cited, re.I)
     out = []
     for sentence in SENTENCE.split(re.sub(r"\s+", " ", text)):
         if pattern.search(sentence):

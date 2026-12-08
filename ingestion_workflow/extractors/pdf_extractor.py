@@ -45,6 +45,7 @@ from ingestion_workflow.config import Settings, load_settings
 from ingestion_workflow.extractors.base import BaseExtractor
 from ingestion_workflow.extractors.bounded import Limits
 from ingestion_workflow.extractors.docling_convert import usable_cuda_devices
+from ingestion_workflow.extractors.table_captions import LABEL
 from ingestion_workflow.extractors.utils import safe_hash_stem, sanitize_table_id
 from ingestion_workflow.models import (
     DownloadedFile,
@@ -1405,9 +1406,6 @@ def _extracted_table(
     )
 
 
-_TABLE_LABEL = re.compile(r"\b(table\s*[0-9ivx]+)", re.IGNORECASE)
-
-
 def pdf_text_and_captions(document: Any, normalize: Callable[[str], str]):
     """The document's text without its pictures, the pictures' captions under "Figure
     legends" at the end, and each caption's `{"ids", "span"}` in the text.
@@ -1437,9 +1435,12 @@ def pdf_text_and_captions(document: Any, normalize: Callable[[str], str]):
 
 
 def _table_label(caption: str) -> Optional[str]:
-    """Pull a 'Table 3'-style label out of a caption, for use as a filename."""
-    match = _TABLE_LABEL.search(caption)
-    return match.group(1) if match else None
+    """A caption's first "Table 3" label, for a filename. A prefixed one ("Table S3", "eTable 3")
+    is passed over, so each table keeps the id it has always had."""
+    for match in LABEL.finditer(caption):
+        if not match["plos"] and not match["prefix"] and match["word"][0] not in "eE":
+            return caption[match.start("word"):match.end("number")]
+    return None
 
 
 def _footnote_texts(table: Any, document: Any) -> List[str]:
