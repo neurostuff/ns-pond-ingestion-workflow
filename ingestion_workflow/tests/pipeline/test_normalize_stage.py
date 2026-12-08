@@ -242,17 +242,19 @@ def test_the_answers_are_written_as_sidecars(ctx, library, server, monkeypatch):
     for task in design.tasks_of(record):
         answer = design.read(ANSWERS["answers"][task["local_id"]]["content"])
         got = _entries(task["name"])
-        assert got["astra canonical task"].get("value") == answer["task"]
-        assert got["astra task family"].get("value") == answer["family"]
-        assert got["ns-pond task confidence"]["value"] == answer["task_confidence"]
-        assert got["astra canonical task"]["mapping_tool"] == \
+        assert got["canonical_task"].get("value") == answer["task"]
+        assert got["task_family"].get("value") == answer["family"]
+        assert got["task_confidence"]["value"] == answer["task_confidence"]
+        assert got["canonical_task"]["mapping_tool"] == \
             f"ingestion_workflow.normalization.design {library.version}"
+        # a task's context atoms are told from its conditions' by the slot they sit on
+        context = {e["value"] for e in task["name"]["normalized"] if e["vocabulary"] == "condition_atom"}
+        assert context == {f"{x['axis']}:{x['value']}" for x in answer["context"]}
         for cond in task["conditions"]:
             mine = next(c for c in answer["conditions"] if c["id"] == cond["local_id"])
-            atoms = {(e["vocabulary"].split(": ", 1)[1], e["value"]) for e in cond["name"]["normalized"]
-                     if e["vocabulary"].startswith("condition atom: ")}
-            assert atoms == {(a["axis"], a["value"]) for a in mine["atoms"]}
-    keys = [_entries(a["name"]).get("ns-pond contrast key v2") for a in record["analyses"]]
+            atoms = {e["value"] for e in cond["name"]["normalized"] if e["vocabulary"] == "condition_atom"}
+            assert atoms == {f"{a['axis']}:{a['value']}" for a in mine["atoms"]}
+    keys = [_entries(a["name"]).get("contrast_identity") for a in record["analyses"]]
     assert all(k and k["value"].startswith("v2|") and k["label"] for k in keys)
 
 

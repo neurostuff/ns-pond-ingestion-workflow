@@ -68,32 +68,32 @@ def test_task_entries_say_what_the_model_answered():
     r = written("ya2RC6UYbibC")
     (task,) = design.tasks_of(r)
     got = entries(task["name"])
-    assert got["astra canonical task"]["value"] == "hedtsk_n_back"
-    assert got["astra canonical task"]["label"] == design.inventory()["hedtsk_n_back"]["name"]
-    assert got["astra canonical task"]["method"] == MODEL
-    assert got["astra canonical task"]["also_read"] == ["description", "conditions"]
-    assert got["astra canonical task"]["mapping_tool"] == f"ingestion_workflow.normalization.design {VERSION}"
-    assert got["astra task family"]["value"] == "working_memory_span"
-    assert got["ns-pond task confidence"]["value"] == "high"
-    assert got["ns-pond task factor"]["value"] == "load"
+    assert got["canonical_task"]["value"] == "hedtsk_n_back"
+    assert got["canonical_task"]["label"] == design.inventory()["hedtsk_n_back"]["name"]
+    assert got["canonical_task"]["method"] == MODEL
+    assert got["canonical_task"]["also_read"] == ["description", "conditions"]
+    assert got["canonical_task"]["mapping_tool"] == f"ingestion_workflow.normalization.design {VERSION}"
+    assert got["task_family"]["value"] == "working_memory_span"
+    assert got["task_confidence"]["value"] == "high"
+    assert got["condition_axis"]["value"] == "load"
     conditions = {c["local_id"]: entries(c["name"]) for c in task["conditions"]}
-    assert conditions["cond_2back"]["condition atom: load"]["value"] == "2"
-    assert conditions["cond_0back"]["condition atom: load"]["value"] == "0"
-    assert conditions["cond_fixation"]["ns-pond condition kind"]["value"] == "fixation"
-    assert conditions["cond_fixation"]["ns-pond condition kind"]["label"] == "fixation"
+    assert conditions["cond_2back"]["condition_atom"]["value"] == "load:2"
+    assert conditions["cond_0back"]["condition_atom"]["value"] == "load:0"
+    assert conditions["cond_fixation"]["condition_kind"]["value"] == "fixation"
+    assert conditions["cond_fixation"]["condition_kind"]["label"] == "fixation"
 
 
 def test_contrast_entries_hold_the_assembled_identity():
     r = written("ya2RC6UYbibC")
     a = next(a for a in r["analyses"] if a["local_id"] == "a_prose_1")
     got = entries(a["name"])
-    assert got["ns-pond contrast key v2"]["value"] == \
+    assert got["contrast_identity"]["value"] == \
         "v2|group_by_condition|activation|hedtsk_n_back|active_condition"
-    assert got["ns-pond contrast key v2"]["label"].startswith("hedtsk_n_back: (")
-    assert got["ns-pond contrast key v2"]["label"].endswith("x (load=2 > load=0)")
-    assert got["ns-pond contrast manipulated"]["value"] == "load"
-    assert got["ns-pond contrast kind"]["value"] == "group_by_condition"
-    assert got["ns-pond contrast key v2"]["also_read"] == ["effect", "tasks"]
+    assert got["contrast_identity"]["label"].startswith("hedtsk_n_back: (")
+    assert got["contrast_identity"]["label"].endswith("x (load=2 > load=0)")
+    assert got["condition_axis"]["value"] == "load"
+    assert got["contrast_kind"]["value"] == "group_by_condition"
+    assert got["contrast_identity"]["also_read"] == ["effect", "tasks"]
 
 
 def test_a_task_with_no_answer_says_why():
@@ -103,7 +103,7 @@ def test_a_task_with_no_answer_says_why():
     assert (entry["status"], entry["method"]) == ("unmapped", "no answer: cut at the length limit")
     assert all("normalized" not in c["name"] for c in task["conditions"])
     a = next(a for a in r["analyses"] if a["local_id"] == "a_prose_1")
-    assert entries(a["name"])["ns-pond contrast key v2"]["value"] == \
+    assert entries(a["name"])["contrast_identity"]["value"] == \
         "v2|group_by_condition|activation|none|active_condition"
 
 
@@ -136,9 +136,9 @@ def test_a_task_without_conditions_is_asked_and_labelled():
     (task,) = design.tasks_of(r)
     assert not task.get("conditions")
     got = entries(task["name"])
-    assert got["astra canonical task"]["status"] == "mapped"
-    assert got["astra canonical task"]["value"] == "hedtsk_rest"
-    assert got["ns-pond task confidence"]["value"] == "high"
+    assert got["canonical_task"]["status"] == "mapped"
+    assert got["canonical_task"]["value"] == "hedtsk_rest"
+    assert got["task_confidence"]["value"] == "high"
 
 
 def test_the_conditions_an_answer_gives_a_task_without_them_are_written_to_none():
@@ -167,12 +167,12 @@ def test_a_task_whose_analyses_name_an_undefined_condition_is_flagged():
     r = copy.deepcopy(DATA[MISSED]["record"])
     tally = api.finish(r, answers(MISSED), None, MODEL, VERSION)
     (task,) = r["tasks"]
-    flag = entries(task["name"])["ns-pond conditions missing"]
+    flag = entries(task["name"])["conditions_missing"]
     assert flag["value"] == "likely" and flag["method"].endswith(": cond_empathy")
     assert flag["mapping_tool"] == f"ingestion_workflow.normalization.conditions_check {VERSION}"
     assert tally["tasks:conditions_missing"] == 1
     # the task's label is still written beside the flag
-    assert entries(task["name"])["astra canonical task"]["value"] == "tct_empathy_pain_observation"
+    assert entries(task["name"])["canonical_task"]["value"] == "tct_empathy_pain_observation"
 
 
 def test_only_the_task_the_analyses_name_is_flagged():
@@ -183,7 +183,7 @@ def test_only_the_task_the_analyses_name_is_flagged():
     r["tasks"].append(rest)
     tally = api.finish(r, answers(MISSED), None, MODEL, VERSION)
     assert tally["tasks:conditions_missing"] == 1
-    flagged = ["ns-pond conditions missing" in entries(t["name"]) for t in r["tasks"]]
+    flagged = ["conditions_missing" in entries(t["name"]) for t in r["tasks"]]
     assert flagged == [True, False]
 
 
@@ -194,4 +194,4 @@ def test_no_flag_when_every_condition_an_analysis_names_is_defined(study):
     rest, whose sides name the two tasks' ids (s55x4rmdfijn)."""
     r = copy.deepcopy(DATA[study]["record"])
     assert api.finish(r, answers(study), None, MODEL, VERSION)["tasks:conditions_missing"] == 0
-    assert all("ns-pond conditions missing" not in entries(t["name"]) for t in r["tasks"])
+    assert all("conditions_missing" not in entries(t["name"]) for t in r["tasks"])
