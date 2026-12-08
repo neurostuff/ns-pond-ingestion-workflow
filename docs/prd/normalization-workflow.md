@@ -143,11 +143,22 @@ merged into one pass.
 - **Output per paper:**
   - `labels`: for each paper label, its atoms (`factor:level`, or `new:factor:level` with a definition), the sentence ids defining it, the record condition it is, or `unresolved` with the reason;
   - `analyses`: for each analysis, up to 3 constructs, each with the side that has more of it, the evidence sentence ids (one or several read together) and evidence kind, or `none_reason`.
-  Code builds each analysis's sides as condition lists (D11): each cell's label is one condition carrying that label's atoms; cells of one direction form the side's pooled conditions; held cells add their atoms to every condition.
+  - `facets`: for each task instance, read from the methods, with the sentence ids that state each one:
+    - stimulus modality;
+    - stimulus type;
+    - response type (button press, speech, saccade, none);
+    - effector (right index finger, both hands, foot);
+    - response laterality;
+    - stimulus laterality, where the design uses it;
+    - instruction (BrainMap's list).
+    Each value is a facet atom from the factor vocabulary, with its BrainMap/CogPO and HED terms. A facet the paper does not state is `not_reported`; a task with no response is `response_type:none`. Both are explicit, never left blank.
+    Where conditions differ on a facet (left-hand vs right-hand blocks, auditory vs visual runs), the label's atoms carry the condition's own value.
+  Code builds each analysis's sides as condition lists (D11): each cell's label is one condition carrying that label's atoms; cells of one direction form the side's pooled conditions; held cells add their atoms to every condition. Every condition also gets its task instance's facets, unless its label's atoms set that facet, so each analysis carries stimulus, response, effector and laterality on both sides with the sentence behind each value (James, 2026-12-07: wanted for each contrast). Coverage today, for comparison: stimulus modality 91% of analyses, stimulus type 77%, effector 8%, side 4%; the record's response field is coarse (`button_press`, `none` for 29% of tasks) and names no hand or finger.
 - **Mechanical checks** (failures go back to Qwen, up to 3 rounds):
   - one entry per label and per analysis;
   - a cited sentence contains the label;
   - every atom's factor is defined or `new:`, and the factor `level` is never used;
+  - every task instance has a value for each facet, `not_reported` included, and each stated value cites a sentence;
   - no condition carries two levels of one factor unless they belong to two events, and then each atom names its event (`emotion[target]:fear`), or a specific factor is used (stimulus vs response side);
   - construct ids are `ca:`, `c:` or `new:`;
   - sentence ids exist.
