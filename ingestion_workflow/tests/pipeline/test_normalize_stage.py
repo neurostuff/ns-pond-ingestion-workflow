@@ -270,7 +270,7 @@ def test_the_answers_are_written_as_sidecars(ctx, library, server, monkeypatch):
             atoms = {e["value"] for e in cond["name"]["normalized"] if e["vocabulary"] == "condition_atom"}
             assert atoms == {f"{a['axis']}:{a['value']}" for a in mine["atoms"]}
     keys = [_entries(a["name"]).get("contrast_identity") for a in record["analyses"]]
-    assert all(k and k["value"].startswith("v2|") and k["label"] for k in keys)
+    assert all(k and k["value"].startswith("v3|") and k["label"] for k in keys)
 
 
 def test_a_record_kept_in_the_earlier_form_is_normalized_onto_sets(ctx, library, server):
