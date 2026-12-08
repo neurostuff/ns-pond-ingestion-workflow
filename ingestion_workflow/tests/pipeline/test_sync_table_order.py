@@ -181,3 +181,21 @@ def test_ace_tables_go_by_their_printed_labels(tmp_path, article_id, listed, rea
         t: [(f"Table {t}", [0] if t == "prose" else None)] for t in read},
         passages=[[100, 200]])
     assert list(per_table) == read
+
+
+def test_prose_goes_in_the_order_the_text_reaches_its_passages(tmp_path):
+    """`kwakyxeeskpa` (base study uzLjo4VrCd2a): the prose stage numbered a passage in
+    the appended supplement first. The analysis read from it and from the main text's
+    last passage is the main text's, placed at that passage."""
+    per_table = _assembled(
+        tmp_path, "kwakyxeeskpa", "elsevier",
+        [("tbl0001", 1, None), ("tbl0002", 2, None)],
+        {"prose": [("sleep > awake", [0, 4]), ("figure display", [1]),
+                   ("sleep > awake", [2]), ("(not stated)", [3])]},
+        supplements=[([61837, 62248], [])],
+        passages=[[61862, 62248], [57516, 57921], [59836, 60058], [60498, 60771],
+                  [61277, 61745]])
+    assert list(per_table) == ["prose"]
+    assert [(a.name, a.metadata["passages"]) for a in per_table["prose"].analyses] == [
+        ("figure display", [1]), ("sleep > awake", [2]), ("(not stated)", [3]),
+        ("sleep > awake", [0, 4])]

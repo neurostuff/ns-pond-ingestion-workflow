@@ -652,9 +652,9 @@ def in_paper_order(per_table: Dict[str, AnalysisCollection], content: ExtractedC
     except ACE's main-text tables: ACE names each by its printed label (`2`, `2a`,
     `html-table-1` for those it found no label for) and lists them out of the paper's
     order, so they go by label.
-    `prose` is the prose stage's payload, whose passages place each prose analysis: one
-    read only from passages in the supplements appended to the text
-    (`content.supplements`) goes under SUPPLEMENT_PROSE.
+    `prose` is the prose stage's payload, whose passages place each prose analysis in the
+    text (`_prose_by_part`): one read only from passages in the supplements appended to
+    the text (`content.supplements`) goes under SUPPLEMENT_PROSE.
 
     The blob store keeps a payload's keys sorted, so the analyses come back with a
     supplement's `s1-table-004` before the paper's `t0015`, and neurostore numbers a
@@ -683,22 +683,28 @@ def _by_label(table_id: str) -> tuple:
 def _prose_by_part(collection: AnalysisCollection, content: ExtractedContent,
                    prose: Optional[dict]) -> Tuple[AnalysisCollection, AnalysisCollection]:
     """`collection`'s analyses read from the main text, and those read only from passages
-    in the supplements appended to it."""
-    starts = [entry["span"][0] for entry in content.supplements or () if entry.get("span")]
+    in the supplements appended to it, each in the order the text reaches them: by where
+    the first passage each was read from starts. The prose stage numbers its passages in
+    another order, and analyses of one passage keep the order the stage gave them; one
+    with no passage placed goes last.
+    """
+    supplement = min((e["span"][0] for e in content.supplements or () if e.get("span")),
+                     default=None)
     passages = (prose or {}).get("passages") or []
 
-    def in_supplements(analysis) -> bool:
-        spans = [passages[i].get("span") for i in (analysis.metadata or {}).get("passages") or ()
-                 if isinstance(i, int) and 0 <= i < len(passages)]
-        spans = [span for span in spans if span]
-        return bool(starts and spans) and all(span[0] >= min(starts) for span in spans)
+    def spans(analysis) -> List[int]:
+        return [passages[i]["span"][0] for i in (analysis.metadata or {}).get("passages") or ()
+                if isinstance(i, int) and 0 <= i < len(passages) and passages[i].get("span")]
 
-    split = [in_supplements(a) for a in collection.analyses]
+    placed = sorted(((spans(a), a) for a in collection.analyses),
+                    key=lambda item: (not item[0], min(item[0], default=0)))
+    in_supplement = [bool(starts) and supplement is not None
+                     and all(start >= supplement for start in starts) for starts, _ in placed]
     return (
         dataclasses.replace(collection, analyses=[
-            a for a, s in zip(collection.analyses, split) if not s]),
+            a for (_, a), s in zip(placed, in_supplement) if not s]),
         dataclasses.replace(collection, analyses=[
-            a for a, s in zip(collection.analyses, split) if s]),
+            a for (_, a), s in zip(placed, in_supplement) if s]),
     )
 
 
