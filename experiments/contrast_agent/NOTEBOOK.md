@@ -978,6 +978,14 @@ Rerun of judge_quotes.py on the same 104 S8a v3 links, with two changes:
   - The shared-facet link "social power", which I graded wrong, became supported.
   A one-run verdict is noisy: about 1 in 6 flips between runs. Either judge at temperature 0 or take the majority of 3 runs before using verdicts as a filter.
 - **Against my grades of pilot 2 (44 links; two links regraded under tier 4):** the judge passed 26 of the 42 links I graded right, and 1 of the 2 I graded wrong (the "social power" facet).
+## 2026-12-07: S5b status, and one option held back
+
+- **Running overnight:**
+  - `factor_defs.py --top 400` (195 of 400 done at 19:00), then `scratch/s5b_chain.sh`: re-embed with Qwen3-Embedding-0.6B on CPU, centred; split-off factors mapped or kept; merge pairs checked; 1,430 tail factors mapped or kept.
+  - The queue job `s5b-hold` keeps the runner and the server up until the chain ends. `verify-types-nback` timed out at 240 min with most types done and is requeued as `verify-types-nback-2` (it resumes).
+- **Where the factors come from:** the inventory is corpus-wide (1,842 factors, 255,955 atom uses, all 15,216 papers). Each definition is written from a random sample of the record's generated condition descriptions: up to 6 per level for the defined factors, 4 per level for the tail. A meaning used in a small share of a factor's conditions can be missed; `switch` was not split into task and response switching.
+- **Option, not run (James, 2026-12-07: keep it in case normalization goes poorly):** redefine the top 100 factors from examples spread across tasks. The full index (`runs/atom-conditions.jsonl`) allows one example per distinct task up to the same count. About 100 calls. Trigger: the combined pass's definition judge rejects many label-to-atom matches for a factor, or hand checks find senses merged under one name.
+- **Combined pass prerequisite:** build the frozen vocabulary file (`factor-vocab-v1`: defined and split-off factors, aliases from merges and the tail, independent tail factors, the qualifier list) and point the pass at it. Each resolution records the vocabulary version. New factors proposed during the run go through map-or-keep afterwards.
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
