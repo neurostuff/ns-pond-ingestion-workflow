@@ -85,7 +85,12 @@ def neighbours(factor, D, k):
     if not _emb:
         import numpy as np
         z = np.load(EMB); names, kinds = list(z["names"]), list(z["kinds"])
-        _emb["E"], _emb["census"] = z["E"], {n: i for i, (n, t) in enumerate(zip(names, kinds)) if t == "census"}
+        E = z["E"].copy()  # centre each group on its own mean: removes the hub entries near every query
+        for t in ("defined", "census"):
+            ix = [i for i, k in enumerate(kinds) if k == t]
+            E[ix] -= E[ix].mean(0)
+        E /= np.linalg.norm(E, axis=1, keepdims=True)
+        _emb["E"], _emb["census"] = E, {n: i for i, (n, t) in enumerate(zip(names, kinds)) if t == "census"}
         _emb["defined"] = [(n, i) for i, (n, t) in enumerate(zip(names, kinds)) if t == "defined" and n in D]
     i = _emb["census"].get(factor)
     if i is None:
