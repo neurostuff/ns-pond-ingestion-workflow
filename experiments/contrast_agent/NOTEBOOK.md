@@ -1000,6 +1000,28 @@ responses, effectors, stimulus delivery or laterality.
 - **`not_reported` used correctly:** the MSIT paper names the three fingers but not the hand, and the social decision task gives only "button press".
 - **The passive localizer** is `response_type: none` with `effector: not_applicable`, not left blank.
 - **Miss, 2 papers:** stimulus laterality was `not_applicable` where stimuli appear left or right of fixation. That is the Simon task (kkay5a4jjrfe s62), where stimulus side drives the effect, and the temporal-order task, where response hand follows stimulus side. The prompt said "only when stimulus side is part of the design". Now it asks for the stimulus position whenever the paper gives one, by condition when trials differ.
+## 2026-12-07: LS6 throughput pilot (gpu-a100-dev, James approved)
+
+The setup was a vLLM server on an LS6 A100 node, reached from beast's agent scripts through an SSH tunnel with an
+API key. All data stayed on beast; only the weights (19 GB, to `$SCRATCH`) moved. It reused the
+`$WORK/astra-distill/envs/serve` venv, which has beast's versions (vLLM 0.28.0+cu129, torch 2.13.0+cu129,
+transformers 5.16.1). The job script is `$WORK/contrast-agent/serve3.sbatch`, and `agent.chat` sends the key from
+`QWEN_API_KEY_FILE`.
+
+- **Startup failures:**
+  1. FlashInfer attention JIT-compiles with nvcc, which compute nodes don't have. Job 3652847, 11 min.
+  2. Triton attention can't use the FP8 KV cache the model's recipe sets on an A100 (SM80). Job 3652904, 3 min.
+  3. With `module load cuda/12.8`, FlashInfer + FP8 servers stayed at "Profiling CUDA graph memory" for 35 min and never started.
+
+  **What works on LS6 A100: `--attention-backend TRITON_ATTN --kv-cache-dtype bfloat16`.** KV cache is 243,677 tokens per A100 (beast: 165,081 across four 3070s).
+- **Result (job 3652924):** 150 random atlas papers, 508 analyses, 153 own_constructs calls on one A100, 15 concurrent requests.
+  - Finished in 1,481 s (24.7 min). All 153 submitted, and 483 of 508 analyses got constructs.
+  - That is about **372 calls per hour per A100**, including the drain at the end.
+  - Generation ran 250–480 tokens/s while all 15 slots were busy. KV use peaked at 68%, so about 20 concurrent requests would fit.
+  - Beast at the same time: 4 running (the `--max-num-seqs 4` cap), 7–8 waiting, KV 15–20% used, 75–180 tokens/s.
+- **Estimate for the full run (15,789 calls of this size):** about 42 A100-hours, or about 14 hours on one 3-GPU `gpu-a100` node with Triton on all three. The combined pass makes bigger calls (labels, facets, constructs); at 1.5–2× that is about 21–28 node-hours, under a day when split over 2–4 nodes.
+  - Dev time used: 55.6 node-minutes over three jobs. The balance read 1,207 SUs afterwards (1,209 before; it may lag).
+- **On beast:** the 4-request cap, not memory, limits throughput. Raising `--max-num-seqs` to 8–12 should help without new hardware.
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
