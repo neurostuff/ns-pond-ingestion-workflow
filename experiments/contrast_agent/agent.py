@@ -9,7 +9,7 @@ gate scoring reads as pred.jsonl. The model reaches the paper and the literature
 """
 import argparse
 import collections
-import json
+import json, os
 import re
 import sqlite3
 import sys
@@ -365,8 +365,10 @@ def chat(url, model, messages, tools, max_tokens, temperature):
             "chat_template_kwargs": {"enable_thinking": True}}  # the bake-off's Qwen3.8 recipe
     if tools:
         body["tools"] = [{"type": "function", "function": t} for t in tools]
-    req = urllib.request.Request(f"{url}/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if os.environ.get("QWEN_API_KEY_FILE"):  # a remote server (LS6) started with --api-key
+        headers["Authorization"] = "Bearer " + Path(os.environ["QWEN_API_KEY_FILE"]).expanduser().read_text().strip()
+    req = urllib.request.Request(f"{url}/chat/completions", data=json.dumps(body).encode(), headers=headers)
     with urllib.request.urlopen(req, timeout=900) as r:
         return json.load(r)
 

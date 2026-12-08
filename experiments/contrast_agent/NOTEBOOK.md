@@ -986,6 +986,20 @@ Rerun of judge_quotes.py on the same 104 S8a v3 links, with two changes:
 - **Where the factors come from:** the inventory is corpus-wide (1,842 factors, 255,955 atom uses, all 15,216 papers). Each definition is written from a random sample of the record's generated condition descriptions: up to 6 per level for the defined factors, 4 per level for the tail. A meaning used in a small share of a factor's conditions can be missed; `switch` was not split into task and response switching.
 - **Option, not run (James, 2026-12-07: keep it in case normalization goes poorly):** redefine the top 100 factors from examples spread across tasks. The full index (`runs/atom-conditions.jsonl`) allows one example per distinct task up to the same count. About 100 calls. Trigger: the combined pass's definition judge rejects many label-to-atom matches for a factor, or hand checks find senses merged under one name.
 - **Combined pass prerequisite:** build the frozen vocabulary file (`factor-vocab-v1`: defined and split-off factors, aliases from merges and the tail, independent tail factors, the qualifier list) and point the pass at it. Each resolution records the vocabulary version. New factors proposed during the run go through map-or-keep afterwards.
+## 2026-12-07: Facets per task instance from the methods (`facet_read.py`), pilot on the 12 pilot 2 papers
+
+One Qwen call per paper. For each task instance it returns stimulus modality, stimulus type, response type,
+effector, response laterality, stimulus laterality and instruction, each citing the sentences that state it, or
+`not_reported`. The values can also be given per condition. Code supplies the methods sentences that mention
+responses, effectors, stimulus delivery or laterality.
+
+- **All 12 papers done.** 7 were clean on the first run. 5 answered in another shape the check rejected, and all 5 passed once the check accepted that shape.
+- **Effector:** stated for 10 of 13 task instances, against 8% of analyses with an effector atom today and a record response field that says only `button_press`.
+  - Quotes checked: "right index finger button press" (6hhfouvdot3j s55); "button box in the participant's right hand" (jxwlylapqre3 s98); "ring (key 1), middle (key 2), or index (key 3) finger of their left hand" (6ksflxwcdjt5 s50); "the corresponding button ... with the left and right index finger, respectively" (kkay5a4jjrfe s63).
+  - Laterality by condition is recorded: left middle and index fingers for left and centre stimuli, right index finger for right stimuli (3hg5p4opscew s150–151).
+- **`not_reported` used correctly:** the MSIT paper names the three fingers but not the hand, and the social decision task gives only "button press".
+- **The passive localizer** is `response_type: none` with `effector: not_applicable`, not left blank.
+- **Miss, 2 papers:** stimulus laterality was `not_applicable` where stimuli appear left or right of fixation. That is the Simon task (kkay5a4jjrfe s62), where stimulus side drives the effect, and the temporal-order task, where response hand follows stimulus side. The prompt said "only when stimulus side is part of the design". Now it asks for the stimulus position whenever the paper gives one, by condition when trials differ.
 ## Queue (Qwen does the bulk)
 
 Running: dossier pilot (8 tasks). Then runner: pool constructs (resume), inverse scrutiny, verifier calibration,
