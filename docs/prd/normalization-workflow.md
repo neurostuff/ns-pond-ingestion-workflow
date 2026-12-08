@@ -107,7 +107,7 @@ atlas audit sample (130 analyses, H26), checked by hand.
 | S1 | Repair and link | record | repaired record, MONDO/ONVOC groups | A0–A2, kept as is | PR #259 precision | run |
 | S2 | First-pass task and condition atoms | record | task id per task instance, condition kinds and atoms | A3 `task-design-v4` kept as the cheap first pass; A4 kept | G3 task ≥ 85% (v4: 71%, so S2b is needed) | run |
 | S2b | Task and atom read-through | record, paper | corrected task, implementation facets, atoms | Qwen agent reading the paper (PR #290 `agent.py`; `relabel_task.py` for the paradigm and implementation); where S2 confidence is low and for every atlas paper | G3 task ≥ 85% (Qwen: 87%), axes ≥ 80% (Qwen: 54.8%, not met) | pilot |
-| S3 | Reconcile record and parse | record, parse, paper | analyses: rows, sets, record analyses, sides **in condition atoms, each label's resolution with the paper's defining sentence (D12)**, design, scope, quotes | `reconcile.py` (Qwen), replacing the adjudicator, re-link judge, verifier and group judge as separate stages; quoted-point re-link (`relink.py`) as candidate input | G1 label agreement ≥ 90% (reading: about 28/30), G2 grouping ≥ the separate adjudicator (36/59 vs 33/60), G4 | pilot; sides in atoms planned |
+| S3 | Reconcile record and parse | record, parse, paper | analyses: rows, sets, record analyses, sides **in condition atoms, each label's resolution with the paper's defining sentence (D12)**, design, scope, quotes | `reconcile.py` (Qwen), replacing the adjudicator, re-link judge, verifier and group judge as separate stages; quoted-point re-link (`relink.py`) as candidate input | G1 label agreement ≥ 90% (reading: about 28/30), G2 grouping ≥ the separate adjudicator (36/59 vs 33/60), G4 | pilot; sides in atoms with label quotes: `resolve_labels.py` piloted (22/26), merged with S8a into the combined per-paper pass |
 | S4 | Structure | reconciled analyses | kind, baseline type, group design | A5 kept for kind and baseline; group design from cells (`pool_agent.between_group`) with S3's reading when undecided | H24 sample agreement; kind decided once (drop B1's frame override and #279's retyping as separate deciders) | run + pilot |
 | S5 | Per-task condition vocabulary and contrast types | each task's analyses (atoms, phrases, identities) | axes with roles, aliases, simple contrast types, rejections naming another task | `atlas_vocab.py` (Qwen) with `problems` checks; repair on failure; replaces B2's frequency rules as the source of aliases and roles | every identity reported by 3+ papers typed or rejected; hand review of each task's vocabulary | pilot (13 tasks queued) |
 | S5b | Factor vocabulary across tasks | factor census (`runs/factor-census.json`), per-task axes, definitions | one factor set with definitions; merges and kept-apart pairs with reasons; facet values mapped to CogPO and HED | census by code; Qwen proposes merges per family of factor names from their definitions and levels in context; mapping to CogPO/HED terms by lexical candidates then Qwen | hand review of merges for the top 100 factors | planned |
@@ -126,6 +126,48 @@ which analyses the atlas may pool; S5–S7 give each task one vocabulary and eac
 facets; S8a links each analysis to constructs from its own paper, S8b aggregates them onto types, S9–S10 relate
 types across tasks and to the Cognitive Atlas; S12 measures the whole and S13 publishes it.
 A stage's output is used downstream only when its gate passes on the gold sets; until then it is a proposal file.
+
+### Combined per-paper pass: sides in atoms and own-paper constructs (planned)
+
+S3's label resolution (D12) and S8a's construct links (D8 tiers 1–2) read the same paper for the same analyses,
+so they run as one Qwen call per paper, 10 analyses per call. Code: `resolve_labels.py` and `own_constructs.py`
+merged into one pass.
+
+- **Input per paper:**
+  - its atlas analyses: record cells (paper labels with direction), name, definition;
+  - the record's conditions with their current atoms;
+  - the factor vocabulary: every factor name, definitions for the factors the record already uses, and `factor_lookup` for the rest;
+  - code-found candidate sentences per label (the label as a token, `(LABEL)`, `LABEL =`, the paper's abbreviation expansions) and per analysis (label words, claim verbs);
+  - the opening sentences of the abstract and the discussion.
+  Tools: `grep_paper`, `read_paper`, `factor_lookup`, `construct_lookup`.
+- **Output per paper:**
+  - `labels`: for each paper label, its atoms (`factor:level`, or `new:factor:level` with a definition), the sentence ids defining it, the record condition it is, or `unresolved` with the reason;
+  - `analyses`: for each analysis, up to 3 constructs, each with the side that has more of it, the evidence sentence ids (one or several read together) and evidence kind, or `none_reason`.
+  Code derives each analysis's positive, negative and held atoms from its cells' directions and the labels' atoms.
+- **Mechanical checks** (failures go back to Qwen, up to 3 rounds):
+  - one entry per label and per analysis;
+  - a cited sentence contains the label;
+  - every atom's factor is defined or `new:`, and the factor `level` is never used;
+  - construct ids are `ca:`, `c:` or `new:`;
+  - sentence ids exist.
+- **After the pass, by code and short Qwen calls:**
+  - tier-2 mirroring;
+  - the quote judge on every own link: majority of 3 runs, told the frame, sentences read together;
+  - a definition judge on every label: the paper's defining sentence against the atom's factor and level definitions, majority of 3; a disagreement makes a new level, never a forced match;
+  - tiers 3–5 in S8b per grouping strategy.
+- **Prerequisites:**
+  - S5b finished: top 400 factors defined, merge pairs checked, the tail mapped or kept independent;
+  - the factor vocabulary frozen as a version for the run, with every resolution recording that version.
+- **Gates before scale:**
+  - the 26 sampled code labels: at least 22 right (resolve_labels alone: 22, with definitions DPM fixed);
+  - S8a pilots 1 and 2: 7/7 hand cases and at least 28/31;
+  - G1 (30 Stroop analyses): sides agree with the hand reading;
+  - judge agreement with hand grades, measured per tier.
+- **Scale:** 15,216 papers and 15,789 calls, each larger than an S8a call. Estimate 6 to 12 days on beast at 4 workers; throughput at 8 workers to be measured first. The judges add about 3 short calls per link and per label. The run is resumable by analysis id.
+- **Outputs:**
+  - the atom resolution table (paper label → atoms → defining sentence → judge verdict), which supplies every factor's verbatim quotes;
+  - structured analyses v1 (D11);
+  - own and mirrored construct links with quotes and verdicts.
 
 ## 5. What is kept, changed, swapped, dropped
 
