@@ -181,27 +181,40 @@ def continued(previous: MineruTable, html: str) -> Optional[str]:
     rows still had no contrast: the lone-cell rows that label them ("Cortical
     thickness", "SD<HC") were on the page before, and the extractor named an analysis
     after each region (doi:10.4103/NRR.NRR-D-23-01651, Additional Table 2, seven pages).
-    So a captionless piece with no header of its own, on the page after a table of the
-    same width, joins that table.
+    So a captionless piece on the page after a table joins it when:
+
+    - it has no header of its own, or its header is `previous`'s printed again (dropped,
+      with a "(Continued)" title above it), or differs from it only in its first cell, a
+      section of the same table ("Choice Period | Peak Z" under "Price Period | Peak Z");
+      leading rows with no bare number read as a header unless their cells hold what
+      `previous`'s columns hold, a number column among them;
+    - `previous` has a header or a caption to give it;
+    - it has `previous`'s width.
 
     Equal width is not enough: a table with an empty leading column has the width of
     one shifted by a column, and its header over the other would name the wrong numbers.
     Where the previous table has rows of its own, each column must hold the same kind of
     cell, number or text, in both. A previous table that is only a header -- MinerU often
     leaves the header at the foot of one page and every row on the next -- has nothing
-    to compare, and width decides."""
-    if _header_rows(html, after_titles=True) or not _header_rows(previous.html):
-        return None
-    width = _width(html)
-    if width != _width(previous.html):
-        return None
-    head_kinds = _column_kinds(_rows(previous.html)[len(_header_rows(previous.html)):], width)
-    if any(head_kinds) and not _same_columns(head_kinds, _column_kinds(_rows(html), width)):
-        return None
+    to compare, and width decides. A piece of another width is left alone: where MinerU
+    dropped an empty cell inside a row, no padding at either end puts its numbers back
+    under their columns, and number columns cannot tell the shift."""
     import lxml.html
 
     rows, own = _rows(html), _rows(previous.html)
     if not rows or not own:
+        return None
+    head = _header_rows(previous.html)
+    if not head and not previous.caption.strip():
+        return None
+    width = _width(previous.html)
+    head_kinds = _column_kinds(own[len(head):], width)
+    rows = _past_repeated_header(rows, head, head_kinds)
+    if not rows:
+        return None
+    if _row_width(rows) != width:
+        return None
+    if any(head_kinds) and not _same_columns(head_kinds, _column_kinds(rows, width)):
         return None
     body = own[-1].getparent()
     for row in rows:
@@ -212,6 +225,79 @@ def continued(previous: MineruTable, html: str) -> Optional[str]:
     if table is None:
         return None
     return lxml.html.tostring(table, encoding="unicode")
+
+
+def _norm(cell: str) -> str:
+    return "".join(cell.split()).lower().replace("\u2212", "-")
+
+
+def _filled_cells(row: Any) -> List[str]:
+    return [_norm(c) for c in _cells(row) if c.strip()]
+
+
+#: A lone-cell row over a repeated header that only says the table goes on.
+_CONTINUED_TITLE = re.compile(r"contin|^table", re.IGNORECASE)
+
+
+def _past_repeated_header(rows: List[Any], head: List[Any],
+                          kinds: List[Optional[str]]) -> Optional[List[Any]]:
+    """The piece's rows from its body on, or None when it opens a table of its own.
+
+    A header printed again is dropped, with any "(Continued)" title over it. A first
+    row that is `head`'s first but for its first cell names a section and is kept.
+    Other leading rows that read as a header open another table, unless their cells
+    hold what the head's columns hold."""
+    start = 0
+    while start < len(rows) and not _numbered(rows[start]) and _filled(rows[start]) <= 1 \
+            and _CONTINUED_TITLE.search(" ".join(_cells(rows[start])).strip()):
+        start += 1
+    if head:
+        k = 0
+        while (k < len(head) and start + k < len(rows)
+               and _filled_cells(rows[start + k]) == _filled_cells(head[k])
+               and _filled(head[k]) > 1):
+            k += 1
+        if k:
+            return rows[start + k:]
+    piece_head = _leading_header(rows[start:], after_titles=True)
+    if not piece_head:
+        return rows
+    if head and _section_of(piece_head[0], head[0]):
+        return rows
+    return rows if all(_reads_as_body(row, kinds) for row in piece_head) else None
+
+
+def _section_of(row: Any, head: Any) -> bool:
+    """Whether `row` is `head` with another first cell, and two or more others the same."""
+    a, b = [_norm(c) for c in _cells(row)], [_norm(c) for c in _cells(head)]
+    if len(a) != len(b) or a[0] == b[0]:
+        return False
+    rest = [(x, y) for x, y in zip(a[1:], b[1:]) if x or y]
+    return len(rest) >= 2 and all(x == y for x, y in rest)
+
+
+def _reads_as_body(row: Any, kinds: List[Optional[str]]) -> bool:
+    """Whether a row that reads as a header is data: each filled cell's kind is its
+    column's in the previous table's body, two or more compared, a number column among
+    them. A header names a number column in words."""
+    cells = [" ".join(cell.split()) for cell in _cells(row)]
+    if len(cells) != len(kinds):
+        return False
+    both = [("number" if _NUMERIC.match(c) else "text", k) for c, k in zip(cells, kinds) if c and k]
+    return len(both) >= 2 and all(a == b for a, b in both) and any(b == "number" for _, b in both)
+
+
+def _row_width(rows: List[Any]) -> int:
+    return max((_span_width(row) for row in rows), default=0)
+
+
+def _span_width(row: Any) -> int:
+    def span(cell: Any) -> int:
+        try:
+            return max(1, int(cell.get("colspan") or 1))
+        except ValueError:
+            return 1
+    return sum(span(c) for c in row if c.tag in ("td", "th"))
 
 
 #: A cell that is nothing but a number: data, never a column name. A digit alone is not
@@ -225,7 +311,10 @@ def _header_rows(html: str, after_titles: bool = False) -> List[Any]:
 
     With `after_titles`, lone-cell rows at the top are passed over first: a piece that
     opens "Table 1. (Continued)" and then names its columns has a header of its own."""
-    rows = _rows(html)
+    return _leading_header(_rows(html), after_titles)
+
+
+def _leading_header(rows: List[Any], after_titles: bool = False) -> List[Any]:
     if after_titles:
         while rows and not _numbered(rows[0]) and _filled(rows[0]) <= 1:
             rows = rows[1:]
@@ -272,13 +361,7 @@ def _same_columns(head: List[Optional[str]], piece: List[Optional[str]]) -> bool
 
 def _width(html: str) -> int:
     """The table's width in columns: its widest row, spans counted."""
-    def span(cell: Any) -> int:
-        try:
-            return max(1, int(cell.get("colspan") or 1))
-        except ValueError:
-            return 1
-    return max((sum(span(c) for c in row if c.tag in ("td", "th")) for row in _rows(html)),
-               default=0)
+    return _row_width(_rows(html))
 
 
 def _parts_of(block: Mapping[str, Any]) -> List[Mapping[str, Any]]:
