@@ -36,11 +36,23 @@ DATA = Path(__file__).resolve().parents[1] / "data" / "offload"
 RECORD = json.loads((DATA / "26klegjq7mhi.extraction.json").read_text())
 
 def as_kept(record):
-    """`record` as import keeps it: without the legacy siblings the schema refuses."""
+    """`record` as import keeps it: without the legacy siblings the schema refuses, and with its
+    links on `CoordinateSet.analyses`."""
     from ingestion_workflow.pipeline.stages.offloaded import drop_siblings
 
     record = json.loads(json.dumps(record))
     drop_siblings(record)
+    return as_linked(record)
+
+
+def as_linked(record):
+    """`record` with its links on `CoordinateSet.analyses`, as import keeps it (pondie's
+    `record_links.convert` over the keys the record names)."""
+    from pondie.formats import record_links, values
+
+    named = {values.read(a.get(record_links.OLD_LINK)) for a in record.get("analyses") or []}
+    named |= {c.get("local_id") for c in record.get("coordinate_sets") or []}
+    record_links.convert(record, [{"key": k} for k in named if isinstance(k, str) and k])
     return record
 
 TEXT_SHA256 = "067a69b2021e98a832a2f32080848e5e58b7337dffed66dc3ac895cca3f5d680"
@@ -108,9 +120,13 @@ def test_a_record_is_kept_with_its_run_in_place_of_the_placeholder(ctx):
         "extractor_model": "Qwen/Qwen3.8-27B", "extractor_version": "ns-27b-e-20261031",
         "source_text_hash": TEXT_SHA256, "extraction_date": "2026-10-31"}
     assert _plan(ctx, RecordStage(ctx.settings)).fresh == 1
-    # a record the schema accepts is kept as the model wrote it
+    # a record the schema accepts is kept as the model wrote it, but for its links, which move
+    # onto `CoordinateSet.analyses`
     assert "repaired" not in kept.summary
     assert kept.summary["record_digest"] == record_digest(as_kept(RECORD))
+    payload = ctx.catalog.payload(kept)
+    assert payload["coordinate_sets"][0]["analyses"] == ["a_prose_1"]
+    assert not any("source_table_analysis" in a for a in payload["analyses"])
 
 
 def test_a_record_pondie_s_fixes_make_valid_is_kept_repaired(ctx, tmp_path):

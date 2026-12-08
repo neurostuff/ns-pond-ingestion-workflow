@@ -59,9 +59,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#689fe72343fd3345"
      }
     }
    ],
@@ -157,7 +154,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#689fe72343fd3345",
+     "analyses": [
+      "a_analysis_689fe72343fd3345"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -271,9 +276,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#2c27f2c6994ec7f3"
      }
     }
    ],
@@ -349,7 +351,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#2c27f2c6994ec7f3",
+     "analyses": [
+      "a_analysis_2c27f2c6994ec7f3"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -487,9 +497,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#ba3e7a419f6a240f"
      }
     }
    ],
@@ -643,7 +650,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#ba3e7a419f6a240f",
+     "analyses": [
+      "a_analysis_ba3e7a419f6a240f"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -790,9 +805,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#6ad3e17340bd325a"
      }
     }
    ],
@@ -1059,7 +1071,15 @@
      }
     }
    ],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#6ad3e17340bd325a",
+     "analyses": [
+      "a_analysis_6ad3e17340bd325a"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -1160,9 +1180,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#168a89ed28803866"
      }
     }
    ],
@@ -1336,7 +1353,15 @@
      }
     }
    ],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#168a89ed28803866",
+     "analyses": [
+      "a_analysis_168a89ed28803866"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -1471,9 +1496,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#a75bce95d0924169"
      }
     }
    ],
@@ -1695,7 +1717,15 @@
      }
     }
    ],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#a75bce95d0924169",
+     "analyses": [
+      "a_analysis_a75bce95d0924169"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -1786,9 +1816,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#a877af4d90334b1f"
      }
     }
    ],
@@ -1956,7 +1983,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#a877af4d90334b1f",
+     "analyses": [
+      "a_analysis_a877af4d90334b1f"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -2102,9 +2137,6 @@
       "seed_regions": [
        "reg_dlpfc"
       ]
-     },
-     "source_table_analysis": {
-      "value": "analysis#25cbe6a81b7c07a4"
      }
     }
    ],
@@ -2320,6 +2352,14 @@
       "value": "left DLPFC"
      }
     }
+   ],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#25cbe6a81b7c07a4",
+     "analyses": [
+      "a_analysis_25cbe6a81b7c07a4"
+     ]
+    }
    ]
   },
   "parse": {
@@ -2435,9 +2475,6 @@
       "seed_regions": [
        "reg_amygdala_l"
       ]
-     },
-     "source_table_analysis": {
-      "value": "analysis#bf45c6f7a7988d48"
      }
     }
    ],
@@ -2604,6 +2641,14 @@
       "value": "left amygdala"
      }
     }
+   ],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#bf45c6f7a7988d48",
+     "analyses": [
+      "a_analysis_bf45c6f7a7988d48_2"
+     ]
+    }
    ]
   },
   "parse": {
@@ -2723,9 +2768,6 @@
       "details_type": "ConjunctionDetails",
       "implementation": {},
       "null_hypothesis": {}
-     },
-     "source_table_analysis": {
-      "value": "analysis#395fd8b40e2c62db"
      }
     }
    ],
@@ -2801,7 +2843,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#395fd8b40e2c62db",
+     "analyses": [
+      "a_analysis_395fd8b40e2c62db"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -2906,9 +2956,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#195c77874e2acf02"
      }
     }
    ],
@@ -3030,7 +3077,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#195c77874e2acf02",
+     "analyses": [
+      "a_analysis_195c77874e2acf02"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -3127,9 +3182,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#0b20c0934929191e"
      }
     }
    ],
@@ -3264,7 +3316,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#0b20c0934929191e",
+     "analyses": [
+      "a_analysis_0b20c0934929191e"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -3346,9 +3406,6 @@
       "structured_details": {
        "value": "{\"studies\":30,\"experiments\":32,\"foci\":568,\"test\":\"spatial convergence of positive activation coordinates\"}"
       }
-     },
-     "source_table_analysis": {
-      "value": "analysis#a53dbb1eb651f70d"
      }
     }
    ],
@@ -3422,7 +3479,15 @@
      }
     }
    ],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#a53dbb1eb651f70d",
+     "analyses": [
+      "a_analysis_a53dbb1eb651f70d"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -3530,9 +3595,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#d161675974023f2d"
      }
     }
    ],
@@ -3608,7 +3670,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#d161675974023f2d",
+     "analyses": [
+      "a_analysis_d161675974023f2d"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [

@@ -36,11 +36,16 @@ PRED = json.loads((DATA / "26klegjq7mhi.pred.json").read_text())
 RECORD = json.loads((DATA / "26klegjq7mhi.extraction.json").read_text())
 
 def as_kept(record):
-    """`record` as import keeps it: without the legacy siblings the schema refuses."""
+    """`record` as import keeps it: without the legacy siblings the schema refuses, and with its
+    links on `CoordinateSet.analyses` (pondie's `record_links.convert`)."""
     from ingestion_workflow.pipeline.stages.offloaded import drop_siblings
+    from pondie.formats import record_links, values
 
     record = json.loads(json.dumps(record))
     drop_siblings(record)
+    named = {values.read(a.get(record_links.OLD_LINK)) for a in record.get("analyses") or []}
+    named |= {c.get("local_id") for c in record.get("coordinate_sets") or []}
+    record_links.convert(record, [{"key": k} for k in named if isinstance(k, str) and k])
     return record
 
 ARTICLE = "26klegjq7mhi"
@@ -517,14 +522,19 @@ def test_an_evidence_retry_is_decoded_against_the_records_evidence_shape(world):
     assert row["response_schema"] is None   # ns-ev1 is not guided: only its retries are
     schema = row["retry_schema"]
     check = jsonschema.validators.validator_for(schema)(schema)
-    assert check.is_valid(EV1_PRED["prediction"]), \
-        next(check.iter_errors(EV1_PRED["prediction"])).message
-    assert not check.is_valid(_looped(EV1_PRED["prediction"]))
+    # ns-ev1's answer for the record as it now is: its links on `CoordinateSet.analyses`, so
+    # with no `source_table_analysis` to cite evidence for.
+    prediction = json.loads(json.dumps(EV1_PRED["prediction"]))
+    for analysis in prediction["analyses"]:
+        analysis.pop("source_table_analysis", None)
+    assert check.is_valid(prediction), \
+        next(check.iter_errors(prediction)).message
+    assert not check.is_valid(_looped(prediction))
     n_units = schema["$defs"]["units"]["items"]["maximum"]
-    past = json.loads(json.dumps(EV1_PRED["prediction"]))
+    past = json.loads(json.dumps(prediction))
     past["description"] = [n_units + 1]
     assert not check.is_valid(past)
-    renamed = json.loads(json.dumps(EV1_PRED["prediction"]))
+    renamed = json.loads(json.dumps(prediction))
     next(a for a in renamed["analyses"] if a.get("local_id"))["local_id"] = "a_not_in_the_record"
     assert not check.is_valid(renamed)
 

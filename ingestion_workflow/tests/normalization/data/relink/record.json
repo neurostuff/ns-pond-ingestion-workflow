@@ -1,0 +1,217 @@
+{
+ "parse_keys": [
+  "analysis#447f366b3641b891",
+  "analysis#4caaec9386c50f76",
+  "analysis#765817b75919197c",
+  "analysis#9d396d236a9f28ed",
+  "analysis#a4cca602fd750d3d",
+  "analysis#b1101962307f8d96",
+  "analysis#d6fc05606605d4a1",
+  "analysis#e07c6f3198091325",
+  "analysis#e4ce3f32e20e471a"
+ ],
+ "record": {
+  "analyses": [
+   {
+    "local_id": "a_tbl1_1",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Thumb",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#e07c6f3198091325",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "a_tbl1_2",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Middle finger",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#b1101962307f8d96",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "a_tbl1_3",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Little finger",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#d6fc05606605d4a1",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "a_tbl2_1",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Thumb",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#4caaec9386c50f76",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "a_tbl2_2",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Middle finger",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#447f366b3641b891",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "a_tbl2_3",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Little finger",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#e4ce3f32e20e471a",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "a_tbl3_1",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Thumb",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#765817b75919197c",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "a_tbl3_2",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Middle finger",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#9d396d236a9f28ed",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "a_tbl3_3",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "Little finger",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#a4cca602fd750d3d",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "coordinate_sets": [
+   {
+    "local_id": "analysis#e07c6f3198091325",
+    "analysis": "a_tbl1_1",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "analysis#b1101962307f8d96",
+    "analysis": "a_tbl1_2",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "analysis#d6fc05606605d4a1",
+    "analysis": "a_tbl1_3",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "analysis#4caaec9386c50f76",
+    "analysis": "a_tbl2_1",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "analysis#447f366b3641b891",
+    "analysis": "a_tbl2_2",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "analysis#e4ce3f32e20e471a",
+    "analysis": "a_tbl2_3",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "analysis#765817b75919197c",
+    "analysis": "a_tbl3_1",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "analysis#9d396d236a9f28ed",
+    "analysis": "a_tbl3_2",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "local_id": "analysis#a4cca602fd750d3d",
+    "analysis": "a_tbl3_3",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   }
+  ]
+ }
+}

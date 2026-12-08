@@ -1,0 +1,90 @@
+{
+ "case": "two_result_sets_opposite_signs",
+ "study": "2ksx5a7zmlt4",
+ "record": {
+  "analyses": [
+   {
+    "local_id": "a_analysis_4eac8c6c3d0c3f6f",
+    "name": {
+     "extraction_status": "extracted",
+     "value": "NSSI < Controls",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "coordinate_sets": [
+   {
+    "local_id": "analysis#4eac8c6c3d0c3f6f",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    },
+    "analyses": [
+     "a_analysis_4eac8c6c3d0c3f6f"
+    ]
+   },
+   {
+    "local_id": "analysis#9208d7ed1b36a782",
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    },
+    "analyses": [
+     "a_analysis_4eac8c6c3d0c3f6f"
+    ]
+   }
+  ]
+ },
+ "parse": {
+  "analyses": [
+   {
+    "key": "analysis#9208d7ed1b36a782",
+    "table_id": "s1-table-008",
+    "name": "Controls vs. NSSI",
+    "points": [
+     {
+      "coordinates": [
+       54.0,
+       28.0,
+       10.0
+      ],
+      "values": [
+       {
+        "kind": "z",
+        "kind_as_printed": null,
+        "value": 3.587,
+        "level": null,
+        "correction": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "analysis#4eac8c6c3d0c3f6f",
+    "table_id": "t1",
+    "name": "NSSI < Controls",
+    "points": [
+     {
+      "coordinates": [
+       54.0,
+       28.0,
+       10.0
+      ],
+      "values": [
+       {
+        "kind": "z",
+        "kind_as_printed": null,
+        "value": -3.587,
+        "level": null,
+        "correction": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

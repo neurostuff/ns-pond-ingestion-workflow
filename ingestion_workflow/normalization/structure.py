@@ -4,7 +4,8 @@ Per analysis: its `kind`, its `measure` (activation, or connectivity with its me
 the record's cells state them, the groups on each side, the baseline type, the conditions held fixed, the
 covariates and a correlation's sign. Nothing is inferred from wording, and the
 sides are never turned round: the extraction already orders them by the sign of the reported statistics.
-`statistics` reports that sign (the parse's t/z values) for consumers that check it.
+`statistics` reports that sign (the parse's t/z values) for consumers that check it, per coordinate set that
+lists the analysis (`{parse key: sign}`), so each Neurostore analysis made from one set has its own.
 
     assemble(record, parse=None, kinds=None) -> [structure, ...], one per analysis
 
@@ -14,6 +15,8 @@ read again.
 Cells are resolved cell -> ModelTerm -> FactorLevel (by level label) -> the entities the level carries.
 """
 import re
+
+from pondie.formats import record_links
 
 KINDS = ("conjunction", "correlation", "parametric", "main_effect", "group_by_condition", "condition_interaction",
          "group_difference", "condition_vs_baseline", "condition_vs_condition", "no_contrast")
@@ -167,7 +170,7 @@ def connectivity_of(details, regions):
             "modulatory_input": v(details.get("modulatory_input"))}
 
 
-def analysis_structure(analysis, terms, conditions, groups, parse=None, regions=None):
+def analysis_structure(analysis, terms, conditions, groups, signs, regions=None):
     cells = read_cells(analysis, terms)
     eff = analysis.get("effect") or {}
     effect_kind = v(eff.get("kind"))
@@ -199,7 +202,7 @@ def analysis_structure(analysis, terms, conditions, groups, parse=None, regions=
             "held": held, "restricted_to": restricted,
             "baseline_type": _baseline_type(kind, baseline, conditions),
             "covariates": sorted({c["assessment"] or c["term_name"] for c in continuous}), "sign": sign,
-            "statistics": statistics_sign(parse, v(analysis.get("source_table_analysis")))}
+            "statistics": signs}
 
 
 def assemble(record, parse=None, kinds=None):
@@ -212,5 +215,7 @@ def assemble(record, parse=None, kinds=None):
             conditions[cid] = {**conditions[cid], "condition_kind": kind}
     groups = {g.get("local_id"): g for g in record.get("groups") or [] if isinstance(g, dict)}
     regions = {r.get("local_id"): r for r in record.get("regions") or [] if isinstance(r, dict)}
-    return [analysis_structure(a, terms, conditions, groups, parse, regions)
+    return [analysis_structure(a, terms, conditions, groups,
+                               {k: statistics_sign(parse, k) for k in record_links.analysis_keys(a, record)},
+                               regions)
             for a in record.get("analyses") or [] if isinstance(a, dict)]
