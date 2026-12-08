@@ -1,0 +1,878 @@
+{
+ "article_id": "oeroqxciz36w",
+ "labels": {
+  "cond_cue": [
+   "anticipation",
+   "classifier"
+  ],
+  "cond_target": [
+   "none",
+   "claude routed"
+  ]
+ },
+ "normalize_summary": {
+  "asked": 0,
+  "contrasts:keys": 1,
+  "model": "task-design-v4",
+  "read": "evidence",
+  "record_digest": "4ae51626685b26c5517ecd7709f70035c5ff57f172169c16f9ea3825f3c182f0",
+  "tasks": 1,
+  "tasks:conditions": 3,
+  "tasks:tasks": 1,
+  "version": "design-f9ce6b6cab4a",
+  "vocabulary": {
+   "abbreviation_miner": "builtin",
+   "condition_vocabulary": "3.1.0",
+   "mondo": "http://purl.obolibrary.org/obo/mondo/releases/2026-09-01/mondo.owl",
+   "negation_parser": true
+  }
+ },
+ "parse": {
+  "analyses": [
+   {
+    "key": "analysis#8f3a1cb74129e16a",
+    "role": "result"
+   }
+  ]
+ },
+ "read_summary": {
+  "parse_keys": [
+   "analysis#8f3a1cb74129e16a"
+  ]
+ },
+ "record": {
+  "analyses": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "not_reported"
+    },
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "The fastest trials displayed a greater hemodynamic response to the task cue relative to the slowest trials, whereas the slowest trials displayed a greater hemodynamic response to the target stimulus relative to the faster trials, resulting in a significant response speed \u00d7 period interaction.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "extracted",
+        "value": "fastest trials",
+        "value_source": "generated"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "fastest",
+        "value_source": "generated"
+       },
+       "term": "trm_speed"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "extracted",
+        "value": "slowest trials",
+        "value_source": "generated"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "slowest",
+        "value_source": "generated"
+       },
+       "term": "trm_speed"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "extracted",
+        "value": "task cue",
+        "value_source": "generated"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "task cue",
+        "value_source": "generated"
+       },
+       "term": "trm_period"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "extracted",
+        "value": "target stimulus",
+        "value_source": "generated"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "target stimulus",
+        "value_source": "generated"
+       },
+       "term": "trm_period"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "interaction",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "extracted",
+       "value": 12,
+       "value_source": "generated"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "extracted",
+       "value": 1,
+       "value_source": "generated"
+      },
+      "family": {
+       "extraction_status": "extracted",
+       "value": "f",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_participants",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 13,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_pfc",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "The imaging study confirmed the predicted pattern of responses in lateral PFC."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_8f3a1cb74129e16a",
+    "measure": "mea_bold",
+    "model_estimation": "mod_speed",
+    "model_representation_notes": {
+     "extraction_status": "extracted",
+     "value": "The imaging results are reported in this paper but attributed to a previous study [3]. The source does not specify the imaging model's design matrix, preprocessing, or whether the PFC region was selected before or after the imaging analysis.",
+     "value_source": "generated"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "hedtsk_task_switching: phase=cue > phase=decision",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|hedtsk_task_switching|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "phase",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "double dissociation between fastest and slowest trials",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.prespecification unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "planned",
+       "vocabulary": "Prespecification"
+      }
+     ],
+     "value": "planned",
+     "value_source": "generated"
+    },
+    "regions": [
+     "reg_pfc"
+    ],
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#8f3a1cb74129e16a",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "roi",
+     "value_source": "generated"
+    },
+    "tasks": [
+     "tsk_switching"
+    ]
+   }
+  ],
+  "coordinate_sets": [
+   {
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Center of mass of the lateral PFC region in which the double dissociation was demonstrated.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#8f3a1cb74129e16a",
+    "regions": [
+     "reg_pfc"
+    ],
+    "result_kind": {
+     "extraction_status": "not_reported"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "localization",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "groups": [
+   {
+    "acquired_count": {
+     "extraction_status": "extracted",
+     "value": 13,
+     "value_source": "generated"
+    },
+    "age_maximum": {
+     "extraction_status": "not_reported"
+    },
+    "age_mean": {
+     "extraction_status": "not_reported"
+    },
+    "age_median": {
+     "extraction_status": "not_reported"
+    },
+    "age_minimum": {
+     "extraction_status": "not_reported"
+    },
+    "age_standard_deviation": {
+     "extraction_status": "not_reported"
+    },
+    "age_unit": {
+     "extraction_status": "not_reported"
+    },
+    "approached_count": {
+     "extraction_status": "not_reported"
+    },
+    "clinical_characteristics": {
+     "extraction_status": "not_reported"
+    },
+    "consented_count": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Thirteen participants whose brain activity was measured with fMRI while performing a random-cueing task-switching paradigm.",
+     "value_source": "generated"
+    },
+    "diagnostic_system": {
+     "extraction_status": "not_reported"
+    },
+    "education_summary": {
+     "extraction_status": "not_reported"
+    },
+    "enrolled_count": {
+     "extraction_status": "not_reported"
+    },
+    "excluded_count": {
+     "extraction_status": "not_reported"
+    },
+    "exclusion_criteria": {
+     "extraction_status": "not_reported"
+    },
+    "inclusion_criteria": {
+     "extraction_status": "not_reported"
+    },
+    "local_id": "grp_participants",
+    "medical_condition": {
+     "extraction_status": "not_reported"
+    },
+    "medication_status": {
+     "extraction_status": "not_reported"
+    },
+    "medications": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "value": "participants",
+     "value_source": "generated"
+    },
+    "population_characteristics": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_dates": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_method": {
+     "extraction_status": "not_reported"
+    },
+    "sample_overlap_count": {
+     "extraction_status": "extracted",
+     "value": 13,
+     "value_source": "generated"
+    },
+    "sample_source": {
+     "extraction_status": "extracted",
+     "value": "previously_reported",
+     "value_source": "generated"
+    },
+    "sample_source_reference": {
+     "extraction_status": "extracted",
+     "value": "[3]",
+     "value_source": "generated"
+    },
+    "socioeconomic_status_summary": {
+     "extraction_status": "not_reported"
+    },
+    "species": {
+     "extraction_status": "extracted",
+     "value": "human",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "model_estimations": [
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "local_id": "mod_speed",
+    "model_family": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "model_settings": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "model_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "response speed \u00d7 period interaction",
+     "value_source": "generated"
+    },
+    "software": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "roi",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "group",
+     "value_source": "generated"
+    },
+    "terms": [
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "fastest",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 1,
+         "value_source": "generated"
+        }
+       },
+       {
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "slowest",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 2,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "local_id": "trm_speed",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "response speed",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Fastest and slowest trials; the text does not specify the percentile cutoff used in the imaging analysis.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_cue"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "task cue",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_target"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "target stimulus",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_period",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "period",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Task cue and target stimulus periods.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     }
+    ]
+   }
+  ],
+  "tasks": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "conditions": [
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Task cue period preceding the delay and target periods.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_cue",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "task cue",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "cue",
+         "vocabulary": "condition atom: phase"
+        }
+       ],
+       "value": "task cue",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Delay interval between task cue and target presentation.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_delay",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "delay",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        }
+       ],
+       "value": "delay",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Target presentation following the delay period.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_target",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "target decision",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "decision",
+         "vocabulary": "condition atom: phase"
+        }
+       ],
+       "value": "target stimulus",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Participants performed a task-switching paradigm with task cues, a delay period, and target stimuli. Trials were classified by response speed for the imaging analysis.",
+     "value_source": "generated"
+    },
+    "design_type": {
+     "extraction_status": "not_reported"
+    },
+    "instructions": {
+     "extraction_status": "not_reported"
+    },
+    "local_id": "tsk_switching",
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "label": "Task Switching Task",
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "hedtsk_task_switching",
+       "vocabulary": "astra canonical task"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "executive_and_reasoning",
+       "vocabulary": "astra task family"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "high",
+       "vocabulary": "ns-pond task confidence"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0; from model term 'period'",
+       "status": "mapped",
+       "value": "phase",
+       "vocabulary": "ns-pond task factor"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "visual",
+       "vocabulary": "condition context: modality"
+      }
+     ],
+     "value": "random-cueing task-switching paradigm",
+     "value_source": "generated"
+    },
+    "performance_measures": {
+     "extraction_status": "extracted",
+     "value": [
+      "response time",
+      "error rate"
+     ],
+     "value_source": "generated"
+    },
+    "presentation_software": {
+     "extraction_status": "not_reported"
+    },
+    "references": {
+     "extraction_status": "extracted",
+     "value": [
+      "[3]"
+     ],
+     "value_source": "generated"
+    },
+    "response_modality": {
+     "extraction_status": "not_reported"
+    },
+    "stimuli": {
+     "extraction_status": "not_reported"
+    },
+    "stimulus_content": {
+     "extraction_status": "not_reported"
+    },
+    "stimulus_modality": {
+     "extraction_status": "not_reported"
+    }
+   }
+  ]
+ },
+ "revisions": [
+  {
+   "added": [
+    "analysis#8f3a1cb74129e16a"
+   ],
+   "carries_all": false,
+   "map": {
+    "analysis#13a845cec7432219": [],
+    "analysis#f2ec63e2d7a1c93f": []
+   },
+   "parse_id": "d11c68a46b922d6777fc33b9fc1aea2cccd36ae94031c0cd6d33a48b5b44ff63",
+   "revised_text_sha256": "deb56809555c3da882ad47a5ee91f348a06e3a0e469092228a7a299869ff21e9",
+   "revision_of": "5899e85fba6285a8c87aaf5c93957523c4aa5d5f0da3c6d0565c1ac13263057e",
+   "text": "same",
+   "verdicts": {
+    "add": 1,
+    "omit": 2
+   }
+  }
+ ],
+ "upload_status": "ok"
+}

@@ -1,0 +1,2782 @@
+{
+ "article_id": "afdnu4vlstaj",
+ "labels": {},
+ "normalize_summary": {
+  "asked": 0,
+  "contrasts:keys": 3,
+  "model": "task-design-v4",
+  "read": "record",
+  "record_digest": "f7f3570d73143d007eb8c89148309692ba7db34242e179994724ca56cca5f0fa",
+  "tasks": 1,
+  "tasks:conditions": 7,
+  "tasks:tasks": 1,
+  "version": "design-f9ce6b6cab4a",
+  "vocabulary": {
+   "abbreviation_miner": "builtin",
+   "condition_vocabulary": "3.1.0",
+   "mondo": "http://purl.obolibrary.org/obo/mondo/releases/2026-09-01/mondo.owl",
+   "negation_parser": true
+  }
+ },
+ "parse": {
+  "analyses": [
+   {
+    "anchor_kind": null,
+    "cells": [
+     {
+      "column_group": 0,
+      "row": 0
+     }
+    ],
+    "coordinate_space": "MNI",
+    "derived_from": null,
+    "description": null,
+    "from_prior_study": false,
+    "key": "analysis#cec9e36fbcda6cab",
+    "name": "Positive",
+    "name_is_printed": null,
+    "origin": "table",
+    "points": [
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 30340.0,
+      "column_group": 0,
+      "coordinates": [
+       32.0,
+       -72.0,
+       -16.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 0,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 13.628
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 2264.0,
+      "column_group": 0,
+      "coordinates": [
+       -36.0,
+       -52.0,
+       -18.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 0,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 10.151
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 2264.0,
+      "column_group": 0,
+      "coordinates": [
+       28.0,
+       -44.0,
+       -12.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 0,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 3.849
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 1974.0,
+      "column_group": 0,
+      "coordinates": [
+       44.0,
+       26.0,
+       22.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 0,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 8.704
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 398.0,
+      "column_group": 0,
+      "coordinates": [
+       2.0,
+       -34.0,
+       30.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 0,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 7.999
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 349.0,
+      "column_group": null,
+      "coordinates": [
+       4.0,
+       -40.0,
+       14.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": null,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.253
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 1974.0,
+      "column_group": null,
+      "coordinates": [
+       26.0,
+       -46.0,
+       36.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": null,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.642
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 1974.0,
+      "column_group": null,
+      "coordinates": [
+       10.0,
+       2.0,
+       -34.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": null,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.253
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 349.0,
+      "column_group": null,
+      "coordinates": [
+       30.0,
+       48.0,
+       4.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": null,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.642
+       }
+      ]
+     }
+    ],
+    "prior_study_evidence": null,
+    "role": "result",
+    "role_confidence": 0.9999454021453857,
+    "role_source": "role-decision@v1+eb7ad21cbdab",
+    "space_as_printed": null,
+    "space_basis": null,
+    "split": null,
+    "statistic": "t",
+    "statistic_df": null,
+    "table_id": "s1-table-005",
+    "text_spans": null,
+    "thresholds": null
+   },
+   {
+    "anchor_kind": null,
+    "cells": [
+     {
+      "column_group": 0,
+      "row": 1
+     }
+    ],
+    "coordinate_space": "MNI",
+    "derived_from": null,
+    "description": null,
+    "from_prior_study": false,
+    "key": "analysis#f0e313579a0d569f",
+    "name": "Negative",
+    "name_is_printed": null,
+    "origin": "table",
+    "points": [
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 283.0,
+      "column_group": 0,
+      "coordinates": [
+       32.0,
+       36.0,
+       -14.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 1,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 5.096
+       }
+      ]
+     }
+    ],
+    "prior_study_evidence": null,
+    "role": "result",
+    "role_confidence": 0.9999312162399292,
+    "role_source": "role-decision@v1+eb7ad21cbdab",
+    "space_as_printed": null,
+    "space_basis": null,
+    "split": {
+     "half": "original",
+     "original_analysis": null,
+     "rule": "sign_of_directional_statistic"
+    },
+    "statistic": "t",
+    "statistic_df": null,
+    "table_id": "s1-table-005",
+    "text_spans": null,
+    "thresholds": null
+   },
+   {
+    "anchor_kind": null,
+    "cells": [
+     {
+      "column_group": 0,
+      "row": 1
+     }
+    ],
+    "coordinate_space": "MNI",
+    "derived_from": null,
+    "description": null,
+    "from_prior_study": false,
+    "key": "analysis#509a62d88727c9ba",
+    "name": "Negative (inverse)",
+    "name_is_printed": false,
+    "origin": "table",
+    "points": [
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 390.0,
+      "column_group": 0,
+      "coordinates": [
+       68.0,
+       -20.0,
+       6.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 1,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.091
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 390.0,
+      "column_group": 0,
+      "coordinates": [
+       42.0,
+       -22.0,
+       10.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 1,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 4.032
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 345.0,
+      "column_group": 0,
+      "coordinates": [
+       -38.0,
+       -34.0,
+       22.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 1,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 6.072
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 504.0,
+      "column_group": 0,
+      "coordinates": [
+       -20.0,
+       -28.0,
+       52.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": 1,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 4.838
+       }
+      ]
+     },
+     {
+      "cluster_measure": "voxels",
+      "cluster_size": 504.0,
+      "column_group": null,
+      "coordinates": [
+       64.0,
+       -10.0,
+       0.0
+      ],
+      "is_subpeak": false,
+      "label": null,
+      "row": null,
+      "space": null,
+      "text_span": null,
+      "values": [
+       {
+        "correction": null,
+        "kind": "t",
+        "kind_as_printed": null,
+        "level": null,
+        "value": 3.679
+       }
+      ]
+     }
+    ],
+    "prior_study_evidence": null,
+    "role": "result",
+    "role_confidence": 0.9999351501464844,
+    "role_source": "role-decision@v1+eb7ad21cbdab",
+    "space_as_printed": null,
+    "space_basis": null,
+    "split": {
+     "half": "inverse",
+     "original_analysis": "analysis#f0e313579a0d569f",
+     "rule": "sign_of_directional_statistic"
+    },
+    "statistic": "t",
+    "statistic_df": null,
+    "table_id": "s1-table-005",
+    "text_spans": null,
+    "thresholds": null
+   }
+  ]
+ },
+ "read_summary": {
+  "analyses": 3,
+  "coordinate_sets": 3,
+  "parse_keys": [
+   "analysis#509a62d88727c9ba",
+   "analysis#cec9e36fbcda6cab",
+   "analysis#f0e313579a0d569f"
+  ],
+  "record_digest": "f7f3570d73143d007eb8c89148309692ba7db34242e179994724ca56cca5f0fa",
+  "text_sha256": "85db865609331fd7da0d109bb060a6217885b5911d08863d64da501a7c3ac513"
+ },
+ "record": {
+  "analyses": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "MNI",
+     "value_source": "generated"
+    },
+    "defines_regions": [
+     "reg_update"
+    ],
+    "definition": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Group-level contrast for theory updating, testing positive theory-update beta estimates against zero.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "evidence": {
+         "status": "not_applicable"
+        },
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "theory updates",
+        "value_source": "generated"
+       },
+       "term": "trm_update"
+      }
+     ],
+     "kind": {
+      "evidence": {
+       "status": "not_found"
+      },
+      "extraction_status": "extracted",
+      "value": "simple_effect",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_healthy",
+      "n": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 32,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_fwe",
+    "interpretations": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "The group-level contrast for theory updating revealed a distributed bilateral network of regions that largely overlapped with the regions from our theory representation analysis."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_cec9e36fbcda6cab",
+    "measure": "mea_bold",
+    "model_estimation": "mod_update_group",
+    "model_representation_notes": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_bm_video_game: component=theory > implicit",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_baseline|activation|tct_bm_video_game|implicit",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "condition_vs_baseline",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "implicit",
+       "vocabulary": "ns-pond contrast baseline type"
+      }
+     ],
+     "value": "Positive",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.prespecification unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "planned",
+       "vocabulary": "Prespecification"
+      }
+     ],
+     "value": "planned",
+     "value_source": "generated"
+    },
+    "source_table_analysis": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "analysis#cec9e36fbcda6cab",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl3"
+    ],
+    "tasks": [
+     "tsk_atari"
+    ]
+   },
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "MNI",
+     "value_source": "generated"
+    },
+    "definition": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Negative theory-update effect in Table S3, related to Figure 4.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "evidence": {
+         "status": "not_applicable"
+        },
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "theory updates",
+        "value_source": "generated"
+       },
+       "term": "trm_update"
+      }
+     ],
+     "kind": {
+      "evidence": {
+       "status": "not_found"
+      },
+      "extraction_status": "extracted",
+      "value": "simple_effect",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_healthy",
+      "n": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 32,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_fwe",
+    "interpretations": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "The negative cluster is reported in Table S3; the supplied table text does not identify its anatomical label or explain its direction."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_f0e313579a0d569f",
+    "measure": "mea_bold",
+    "model_estimation": "mod_update_group",
+    "model_representation_notes": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_bm_video_game: task > active_condition",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_bm_video_game|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      }
+     ],
+     "value": "Negative",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "source_table_analysis": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "analysis#f0e313579a0d569f",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl3"
+    ],
+    "tasks": [
+     "tsk_atari"
+    ]
+   },
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "MNI",
+     "value_source": "generated"
+    },
+    "definition": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Negative theory-update effect in Table S3, related to Figure 4.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "evidence": {
+         "status": "not_applicable"
+        },
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "evidence": {
+         "status": "not_found"
+        },
+        "extraction_status": "extracted",
+        "value": "theory updates",
+        "value_source": "generated"
+       },
+       "term": "trm_update"
+      }
+     ],
+     "kind": {
+      "evidence": {
+       "status": "not_found"
+      },
+      "extraction_status": "extracted",
+      "value": "simple_effect",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_healthy",
+      "n": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 32,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_fwe",
+    "interpretations": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "The negative clusters are reported in Table S3; the supplied table text does not identify their anatomical labels or explain their direction."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_509a62d88727c9ba",
+    "measure": "mea_bold",
+    "model_estimation": "mod_update_group",
+    "model_representation_notes": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "tct_bm_video_game: task > active_condition",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|condition_vs_condition|activation|tct_bm_video_game|active_condition",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "condition_vs_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "active_condition",
+       "vocabulary": "ns-pond contrast baseline type"
+      }
+     ],
+     "value": "Negative (inverse)",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "source_table_analysis": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "analysis#509a62d88727c9ba",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tables": [
+     "tbl3"
+    ],
+    "tasks": [
+     "tsk_atari"
+    ]
+   }
+  ],
+  "coordinate_sets": [
+   {
+    "analysis": "a_analysis_cec9e36fbcda6cab",
+    "anchor_kind": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Positive theory-updating clusters from GLM t-map.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#cec9e36fbcda6cab",
+    "result_kind": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_analysis_f0e313579a0d569f",
+    "anchor_kind": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Negative theory-updating cluster from GLM t-map.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#f0e313579a0d569f",
+    "result_kind": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_analysis_509a62d88727c9ba",
+    "anchor_kind": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Negative theory-updating clusters from GLM t-map.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#509a62d88727c9ba",
+    "result_kind": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "groups": [
+   {
+    "acquired_count": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": 32,
+     "value_source": "generated"
+    },
+    "age_maximum": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": 36,
+     "value_source": "generated"
+    },
+    "age_mean": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": 24,
+     "value_source": "generated"
+    },
+    "age_median": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "age_minimum": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": 19,
+     "value_source": "generated"
+    },
+    "age_standard_deviation": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": 4,
+     "value_source": "generated"
+    },
+    "age_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.age_unit unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "years",
+       "vocabulary": "AgeUnit"
+      }
+     ],
+     "value": "years",
+     "value_source": "generated"
+    },
+    "approached_count": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "clinical_characteristics": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "consented_count": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": 32,
+     "value_source": "generated"
+    },
+    "description": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Thirty-two healthy participants recruited from the Cambridge, MA community; all were included in analysis.",
+     "value_source": "generated"
+    },
+    "diagnostic_system": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "education_summary": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "enrolled_count": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": 32,
+     "value_source": "generated"
+    },
+    "excluded_count": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": 0,
+     "value_source": "generated"
+    },
+    "exclusion_criteria": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "Scanner runs with excessive motion (>3 mm translation or >3\u00b0 rotation) were excluded from analysis."
+     ],
+     "value_source": "generated"
+    },
+    "handedness_distribution": [
+     {
+      "category": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.handedness_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "RIGHT",
+         "vocabulary": "HandednessCategory"
+        }
+       ],
+       "value": "right-handed",
+       "value_source": "generated"
+      },
+      "count": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 32,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 32,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 100,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "inclusion_criteria": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "Healthy",
+      "Right-handed",
+      "Normal or corrected-to-normal vision"
+     ],
+     "value_source": "generated"
+    },
+    "is_healthy": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": true,
+     "value_source": "generated"
+    },
+    "local_id": "grp_healthy",
+    "medical_condition": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "item": 0,
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "method": "absent by string",
+       "status": "absent",
+       "vocabulary": "MONDO"
+      },
+      {
+       "item": 0,
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "none",
+       "vocabulary": "astra medical role"
+      }
+     ],
+     "value": [
+      "Healthy"
+     ],
+     "value_source": "generated"
+    },
+    "medication_status": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "medications": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "healthy participants",
+     "value_source": "generated"
+    },
+    "population_characteristics": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "recruitment_dates": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "recruitment_method": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Recruited from the Cambridge, MA community",
+     "value_source": "generated"
+    },
+    "sample_overlap_count": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "sample_source": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "recruited",
+     "value_source": "generated"
+    },
+    "sample_source_reference": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "sex_distribution": [
+     {
+      "category": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "FEMALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "female",
+       "value_source": "generated"
+      },
+      "count": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 15,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 32,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 46.875,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "category": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "MALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "male",
+       "value_source": "generated"
+      },
+      "count": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 17,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 32,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": 53.125,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "socioeconomic_status_summary": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "species": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "human",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "model_estimations": [
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "canonical hemodynamic response function",
+     "value_source": "generated"
+    },
+    "local_id": "mod_update",
+    "model_family": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "glm",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Impulse regressors at frames when EMPA switched most likely theories; nuisance regressors for visual and motor confounds, theory-related events, realignment motion estimates and run-specific intercepts.",
+     "value_source": "generated"
+    },
+    "model_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "GLM with impulse regressors at theory update events",
+     "value_source": "generated"
+    },
+    "preprocessing": [
+     "prp_spm12"
+    ],
+    "software": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "SPM12",
+     "value_source": "generated"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "subject",
+     "value_source": "generated"
+    },
+    "terms": [
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_update"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "theory updates",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_update",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "theory update events",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Impulse regressors at frames at which EMPA switched from one most likely theory to another based on the participant's gameplay.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_visual"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "visual changes",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_visual",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "visual changes",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Nuisance regressors for visual changes.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_key"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "key presses",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_key",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "key presses",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Nuisance regressors for key presses.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_game"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "game events relevant for theory updating",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_game",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "game events relevant for theory updating",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Nuisance regressors for game events relevant for theory updating; individual event types are in Table S2.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "local_id": "trm_motion",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "motion estimates",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Motion estimates derived from realignment.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "continuous",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "run 1",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 1,
+         "value_source": "generated"
+        }
+       },
+       {
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "run 2",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 2,
+         "value_source": "generated"
+        }
+       },
+       {
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "run 3",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 3,
+         "value_source": "generated"
+        }
+       },
+       {
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "run 4",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 4,
+         "value_source": "generated"
+        }
+       },
+       {
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "run 5",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 5,
+         "value_source": "generated"
+        }
+       },
+       {
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "run 6",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": 6,
+         "value_source": "generated"
+        }
+       }
+      ],
+      "local_id": "trm_intercept",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "run-specific intercepts",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Run-specific intercepts included in the GLM.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     }
+    ]
+   },
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "inputs_from": [
+     "mod_update"
+    ],
+    "local_id": "mod_update_group",
+    "model_family": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "glm",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "model_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Group-level two-sided t-tests of theory update beta estimates",
+     "value_source": "generated"
+    },
+    "software": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "group",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "tasks": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "conditions": [
+     {
+      "condition_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Frames at which EMPA switched from one most likely theory to another based on the participant's gameplay.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_update",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "theory component update",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "theory",
+         "vocabulary": "condition atom: component"
+        }
+       ],
+       "value": "theory updates",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Updates to the object component of the EMPA theory.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_object",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "object component update",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "object",
+         "vocabulary": "condition atom: component"
+        }
+       ],
+       "value": "object updates",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Updates to the relation component of the EMPA theory.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_relation",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "relation component update",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "relation",
+         "vocabulary": "condition atom: component"
+        }
+       ],
+       "value": "relation updates",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Updates to the goal component of the EMPA theory.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_goal",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "goal component update",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "goal",
+         "vocabulary": "condition atom: component"
+        }
+       ],
+       "value": "goal updates",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Visual-change events of non-interest included as nuisance regressors.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_visual",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "visual change event",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        }
+       ],
+       "value": "visual changes",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Key-press events of non-interest included as nuisance regressors.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_key",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "key press event",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        }
+       ],
+       "value": "key presses",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Game events relevant for theory updating included as nuisance regressors.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_game",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "game event",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "game",
+         "vocabulary": "condition atom: component"
+        }
+       ],
+       "value": "game events relevant for theory updating",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "description": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Six games across six runs in one session. Each run contained three blocks, each block three levels of one game, and each level lasted one minute. Games were interleaved and balanced across runs. Participants 1\u201311 played Chase, Helper, Bait, Zelda, Lemmings and Plaque Attack; participants 12\u201332 played the same games except Avoid George replaced Plaque Attack. Objects were colored squares with symbols, with assignments randomized across games and participants.",
+     "value_source": "generated"
+    },
+    "design_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "event_related",
+     "value_source": "generated"
+    },
+    "instructions": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Learn each game's rules from experience; maximize score and win each level within one minute. Colors, symbols and game names convey no information about rules except that objects of the same kind look the same within a game.",
+     "value_source": "generated"
+    },
+    "local_id": "tsk_atari",
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "label": "Video Game Play",
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "tct_bm_video_game",
+       "vocabulary": "astra canonical task"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "motor_performance",
+       "vocabulary": "astra task family"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "high",
+       "vocabulary": "ns-pond task confidence"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0; from model term 'theory update events'",
+       "status": "mapped",
+       "value": "component",
+       "vocabulary": "ns-pond task factor"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0; from model term 'game events relevant for theory updating'",
+       "status": "mapped",
+       "value": "component",
+       "vocabulary": "ns-pond task factor"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "visual",
+       "vocabulary": "condition context: modality"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "computer",
+       "vocabulary": "condition context: agent"
+      }
+     ],
+     "value": "Atari-style games",
+     "value_source": "generated"
+    },
+    "performance_measures": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "Maximum per-level winning score",
+      "Expected bonus payout",
+      "Learning curve"
+     ],
+     "value_source": "generated"
+    },
+    "presentation_software": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "references": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "Tsividis et al."
+     ],
+     "value_source": "generated"
+    },
+    "response_modality": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "button_press"
+     ],
+     "value_source": "generated"
+    },
+    "stimuli": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "Atari-style games rendered in color-only mode with colored squares and symbols",
+      "Game names, scores, win/loss outcomes and fixation cross"
+     ],
+     "value_source": "generated"
+    },
+    "stimulus_content": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "stimulus_modality": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": [
+      "visual"
+     ],
+     "value_source": "generated"
+    }
+   }
+  ]
+ },
+ "revisions": [],
+ "upload_status": "ok"
+}
