@@ -69,8 +69,12 @@ def main():
     args = ap.parse_args()
     jobs = [(x, c) for x in map(json.loads, open(args.constructs)) if isinstance(x.get("answer"), dict)
             for c in x["answer"].get("constructs") or [] if c.get("quotes")]
+    done = set()
+    if Path(args.out).exists():  # resume: skip links already judged
+        done = {(r["type"], r["construct"]) for r in map(json.loads, open(args.out))}
+    jobs = [(x, c) for x, c in jobs if (x["type"], c["construct"]) not in done]
     print(len(jobs), "construct assignments to judge", flush=True)
-    with open(args.out, "w") as f, ThreadPoolExecutor(args.workers) as pool:
+    with open(args.out, "a") as f, ThreadPoolExecutor(args.workers) as pool:
         for r in pool.map(lambda j: majority([item(*j, args) for _ in range(args.runs)]), jobs):
             f.write(json.dumps(r, ensure_ascii=False) + "\n"); f.flush()
             print(r["task"], r["type"], r["construct"], (r["answer"] or {}).get("overall"), flush=True)

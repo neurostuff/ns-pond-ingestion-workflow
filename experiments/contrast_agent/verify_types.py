@@ -13,6 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 task, paradigm, words = sys.argv[1], sys.argv[2].replace("_", " "), "|".join(sys.argv[3].split(","))
+URL = sys.argv[4] if len(sys.argv) > 4 else "http://localhost:8460/v1"  # another server (LS6 through a tunnel)
 vocab = json.load(open(f"runs/atlas-vocab/vocab-{task}.json"))["vocabulary"]
 used = collections.Counter(x.get("type") for x in map(json.loads, open(f"runs/atlas-vocab/assigned-{task}.jsonl")))
 out = Path("runs/verify-types") / task
@@ -28,4 +29,4 @@ for t in sorted(vocab["types"], key=lambda t: -used[t["id"]]):
         continue
     pool = f"{paradigm}, any implementation: {t['label']}"
     print(t["id"], lines(pk), "analyses; pool:", pool, flush=True)
-    subprocess.run([sys.executable, "-I", str(HERE / "verify_contrast.py"), str(pk), str(res), pool], check=True)
+    subprocess.run([sys.executable, "-I", str(HERE / "verify_contrast.py"), str(pk), str(res), pool, "--url", URL], check=True)
