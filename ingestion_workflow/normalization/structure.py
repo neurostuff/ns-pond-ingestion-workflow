@@ -1,10 +1,11 @@
 """The structure of each analysis in an extraction record, read from the record alone.
 
 Per analysis: its `kind`, its `measure` (activation, or connectivity with its method and seeds), its two sides as
-the record's cells state them, the groups on each side, the baseline type, the conditions held fixed, the
-covariates and a correlation's sign. Nothing is inferred from wording, and the
+the record's cells state them, the groups on each side, its `direction` (`_direction`), the baseline type, the
+conditions held fixed, the covariates and a correlation's sign. Nothing is inferred from wording, and the
 sides are never turned round: the extraction already orders them by the sign of the reported statistics.
-`statistics` reports that sign (the parse's t/z values) for consumers that check it.
+`statistics` reports that sign (the parse's t/z values) for consumers that check it, per coordinate set that
+lists the analysis (`{parse key: sign}`), so each Neurostore analysis made from one set has its own.
 
     assemble(record, parse=None, kinds=None) -> [structure, ...], one per analysis
 
@@ -15,6 +16,8 @@ Cells are resolved cell -> ModelTerm -> FactorLevel (by level label) -> the enti
 """
 import re
 
+from pondie.formats import record_links
+
 KINDS = ("conjunction", "correlation", "parametric", "main_effect", "group_by_condition", "condition_interaction",
          "group_difference", "condition_vs_baseline", "condition_vs_condition", "no_contrast")
 MEASURES = ("activation", "connectivity")
@@ -22,6 +25,12 @@ CARRIED = ("conditions", "groups", "arms", "timepoints", "regions")
 SIDE_ENTITIES = ("conditions", "arms", "timepoints")
 BASELINE_TYPE = {"rest": "rest", "fixation": "fixation", "control_state": "low_level_control",
                  "implicit_baseline": "implicit"}
+#: Condition kinds that make a side a baseline in `_kind`.
+BASELINE_KINDS = ("rest", "fixation", "implicit_baseline")
+#: Each direction and its inverse, the direction of a sign split's other half.
+DIRECTIONS = {"task>baseline": "baseline>task", "baseline>task": "task>baseline",
+              "patients>controls": "controls>patients", "controls>patients": "patients>controls",
+              "positive": "negative", "negative": "positive", "none": "none"}
 
 
 def v(x):
@@ -107,9 +116,8 @@ def group_cells(cells):
 
 def _kind(effect_kind, details_type, cells, conditions):
     """The comparison, whatever is measured: a connectivity contrast takes the kind its cells give."""
-    directed = [c for c in cells if c["direction"] in ("positive", "negative")]
     group = [c for c in group_cells(cells)[0] if c["direction"] in ("positive", "negative")]
-    within = [c for c in directed if any(c["carries"].get(k) for k in SIDE_ENTITIES)]
+    within = _within(cells)
     continuous = [c for c in cells if c["term_type"] == "continuous"]
     if "conjunction" in details_type:
         return "conjunction"
@@ -127,11 +135,50 @@ def _kind(effect_kind, details_type, cells, conditions):
         return "condition_interaction"
     if not within:
         return "no_contrast"
-    base = [i for c in within if c["direction"] == "negative" for i in c["carries"].get("conditions", [])]
-    kinds = [v((conditions.get(i) or {}).get("condition_kind")) for i in base]
-    if not base or all(k in ("rest", "fixation", "implicit_baseline") for k in kinds):
+    base = _conditions_on(within, "negative")
+    if not base or _is_baseline(base, conditions) or _baseline_above(within, conditions):
         return "condition_vs_baseline"
     return "condition_vs_condition"
+
+
+def _within(cells):
+    """The directed cells that carry a condition, arm or timepoint: the sides of a within-task comparison."""
+    return [c for c in cells if c["direction"] in ("positive", "negative")
+            and any(c["carries"].get(k) for k in SIDE_ENTITIES)]
+
+
+def _conditions_on(within, direction):
+    return [i for c in within if c["direction"] == direction for i in c["carries"].get("conditions", [])]
+
+
+def _is_baseline(ids, conditions):
+    return bool(ids) and all(v((conditions.get(i) or {}).get("condition_kind")) in BASELINE_KINDS for i in ids)
+
+
+def _baseline_above(within, conditions):
+    """Whether the higher side is the baseline: a baseline over a condition (rest > a), or a condition with no
+    higher side, below an implicit baseline (a < 0). Asked only of a comparison with an active condition."""
+    above, below = _conditions_on(within, "positive"), _conditions_on(within, "negative")
+    return _is_baseline(above, conditions) or (bool(below) and not any(c["direction"] == "positive" for c in within))
+
+
+def _direction(kind, within, conditions, groups, sign):
+    """The contrast's direction against its kind's reference (`DIRECTIONS`): the task against its baseline, patients
+    against controls, a correlation's sign. `none` where the kind has no reference (two active conditions, two
+    baselines, two patient groups, an interaction): those take their direction from their sides."""
+    if kind == "condition_vs_baseline":
+        if _is_baseline(_conditions_on(within, "positive") + _conditions_on(within, "negative"), conditions):
+            return "none"     # no task side: two baselines (eyes open > eyes closed), or a baseline alone
+        return "baseline>task" if _baseline_above(within, conditions) else "task>baseline"
+    if kind in ("group_difference", "group_by_condition"):
+        if groups["target"] == ["healthy_controls"]:
+            return "controls>patients"
+        if groups["baseline"] == ["healthy_controls"]:
+            return "patients>controls"
+        return "none"
+    if kind == "correlation" and sign:
+        return sign
+    return "none"
 
 
 def _side(cells, direction):
@@ -167,7 +214,7 @@ def connectivity_of(details, regions):
             "modulatory_input": v(details.get("modulatory_input"))}
 
 
-def analysis_structure(analysis, terms, conditions, groups, parse=None, regions=None):
+def analysis_structure(analysis, terms, conditions, groups, signs, regions=None):
     cells = read_cells(analysis, terms)
     eff = analysis.get("effect") or {}
     effect_kind = v(eff.get("kind"))
@@ -193,13 +240,15 @@ def analysis_structure(analysis, terms, conditions, groups, parse=None, regions=
     if kind == "correlation" and continuous and continuous[0]["direction"] in ("positive", "negative"):
         sign = continuous[0]["direction"]
     connectivity = connectivity_of(details, regions or {})
+    direction = _direction(kind, _within(cells), conditions, {"target": gt, "baseline": gb}, sign)
     return {"analysis": analysis.get("local_id"), "kind": kind, "effect_kind": effect_kind,
             "measure": "connectivity" if connectivity else "activation", "connectivity": connectivity,
             "target": target, "baseline": baseline, "groups": {"target": gt, "baseline": gb},
             "held": held, "restricted_to": restricted,
-            "baseline_type": _baseline_type(kind, baseline, conditions),
+            "direction": direction,
+            "baseline_type": _baseline_type(kind, target if direction == "baseline>task" else baseline, conditions),
             "covariates": sorted({c["assessment"] or c["term_name"] for c in continuous}), "sign": sign,
-            "statistics": statistics_sign(parse, v(analysis.get("source_table_analysis")))}
+            "statistics": signs}
 
 
 def assemble(record, parse=None, kinds=None):
@@ -212,5 +261,7 @@ def assemble(record, parse=None, kinds=None):
             conditions[cid] = {**conditions[cid], "condition_kind": kind}
     groups = {g.get("local_id"): g for g in record.get("groups") or [] if isinstance(g, dict)}
     regions = {r.get("local_id"): r for r in record.get("regions") or [] if isinstance(r, dict)}
-    return [analysis_structure(a, terms, conditions, groups, parse, regions)
+    return [analysis_structure(a, terms, conditions, groups,
+                               {k: statistics_sign(parse, k) for k in record_links.analysis_keys(a, record)},
+                               regions)
             for a in record.get("analyses") or [] if isinstance(a, dict)]

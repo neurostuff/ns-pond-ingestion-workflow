@@ -7,7 +7,7 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = [
   # study_schema's Section, which `sections` returns. The same commit ingestion-workflow pins.
-  "study-schema @ git+https://github.com/neurostuff/study_schema.git@abf53f5192dc088e29c4e4cc0b82400cf9b6f8f7",
+  "study-schema @ git+https://github.com/neurostuff/study_schema.git@dcf6071a6c8b1b65867026d841578d5266825cee",
 ]
 
 [build-system]

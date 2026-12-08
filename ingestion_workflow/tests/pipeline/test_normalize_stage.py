@@ -174,10 +174,25 @@ def _recorded(ctx, evidence="ok"):
                [{"article_id": ARTICLE, "text_sha256": PARSE["text_sha256"], **row}])
 
 
+def as_linked(record):
+    """`record` with its links on `CoordinateSet.analyses`, as import keeps it (pondie's
+    `record_links.convert` over the keys the record names, a created set taking the role the
+    parse gives its key)."""
+    from pondie.formats import record_links, values
+
+    roles = {a["key"]: a.get("role") for a in PARSE.get("analyses") or []}
+    named = {values.read(a.get(record_links.OLD_LINK)) for a in record.get("analyses") or []}
+    named |= {c.get("local_id") for c in record.get("coordinate_sets") or []}
+    record_links.convert(record, [{"key": k, "role": roles.get(k)} for k in named
+                                  if isinstance(k, str) and k])
+    return record
+
+
 def _renormalized(record):
     """`record` as the stage asks about it: its old normalizations made again (by the stand-ins)."""
     record = copy.deepcopy(record)
     normalize_assign.drop_siblings(record)
+    as_linked(record)
     for group in record.get("groups") or []:
         group["is_healthy"] = {"value": True}
         group.setdefault("age_unit", {}).setdefault("normalized", [{"term": "years"}])
@@ -255,7 +270,24 @@ def test_the_answers_are_written_as_sidecars(ctx, library, server, monkeypatch):
             atoms = {e["value"] for e in cond["name"]["normalized"] if e["vocabulary"] == "condition_atom"}
             assert atoms == {f"{a['axis']}:{a['value']}" for a in mine["atoms"]}
     keys = [_entries(a["name"]).get("contrast_identity") for a in record["analyses"]]
-    assert all(k and k["value"].startswith("v2|") and k["label"] for k in keys)
+    assert all(k and k["value"].startswith("v3|") and k["label"] for k in keys)
+
+
+def test_a_record_kept_in_the_earlier_form_is_normalized_onto_sets(ctx, library, server):
+    """A record the catalog kept before import moved links onto `CoordinateSet.analyses` holds
+    `source_table_analysis` and a set's single `analysis`; normalize moves them once."""
+    _recorded(ctx, evidence="skipped")
+    kept = ctx.catalog.artifact(ARTICLE, "record", "ns-27b")
+    earlier = copy.deepcopy(RECORD)
+    normalize_assign.drop_siblings(earlier)
+    ctx.catalog.record([Outcome(ARTICLE, "record", "ns-27b", Status.OK,
+                                fingerprint=kept.fingerprint, payload=earlier,
+                                summary=kept.summary, run_id=kept.run_id)])
+    _normalize(ctx)
+    (linked,) = library.linked
+    assert not any("source_table_analysis" in a for a in linked["record"]["analyses"])
+    assert not any("analysis" in c for c in linked["record"]["coordinate_sets"])
+    assert record_digest(linked["record"]) == record_digest(_renormalized(RECORD))
 
 
 def test_a_skipped_evidence_run_s_article_is_normalized_from_its_record(ctx, library, server):
@@ -362,7 +394,7 @@ def test_a_server_serving_another_model_stops_the_stage(ctx, library, server):
 
 
 def test_workers_answer_in_order_and_the_first_job_runs_here(library):
-    jobs = [(k, None if k == "b" else ({"local_id": k}, "text", k, None, MODEL, "v"))
+    jobs = [(k, None if k == "b" else ({"local_id": k}, "text", k, None, MODEL, "v", [], {}))
             for k in ("a", "b", "c", "d", "e")]
     out = list(normalize_assign.prepare_all(jobs, 2, "no parse"))
     assert [k for k, _ in out] == ["a", "b", "c", "d", "e"]
@@ -398,7 +430,7 @@ def test_the_fixes_read_the_paper_s_own_parse_and_text(ctx, library, server):
 def test_pondie_s_fixes_run_on_the_record_but_the_two_that_change_what_it_says():
     """`unreachable` would delete a scanner no analysis points at; the stage keeps it."""
     pytest.importorskip("pondie.extraction.record.fix")
-    record = copy.deepcopy(OLD_EVIDENCED)
+    record = as_linked(copy.deepcopy(OLD_EVIDENCED))
     normalize_assign.drop_siblings(record)
     record.setdefault("devices", []).append({"local_id": "dev_unused"})
     fired = normalize_assign.repair(

@@ -320,6 +320,8 @@ def test_evidence_of_a_carried_record_still_names_only_the_records_keys(ctx, neu
     _synced(ctx, renamed)
     _upload(ctx)
     stray = copy.deepcopy(EVIDENCED)
+    # On the set: import lets an analysis's own set win over its `source_table_analysis`.
+    stray["coordinate_sets"][0]["local_id"] = renamed["analyses"][0]["key"]
     stray["analyses"][0]["source_table_analysis"]["value"] = renamed["analyses"][0]["key"]
     record = ctx.catalog.artifact(ARTICLE, "record", "ns-27b")
     import_run(ctx.catalog, EVIDENCE_RUN, [

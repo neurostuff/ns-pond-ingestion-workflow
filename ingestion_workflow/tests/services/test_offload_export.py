@@ -250,14 +250,17 @@ def test_the_evidence_request_is_the_one_the_ev1_run_sent(ctx, tmp_path, fake_to
     _recorded(ctx)
     report = export(ctx, EV1_SPEC, "ls6", workers=1, now=NOW)
     (row,) = _rows(report.bundle)
-    # The catalog keeps records with their keys sorted (blobs are content-addressed) and
-    # without the legacy siblings (import drops them), so the record ev1 is shown is the one
-    # it was sent, so kept; the text is unchanged.
+    # The catalog keeps records with their keys sorted (blobs are content-addressed), without
+    # the legacy siblings and with their links on `CoordinateSet.analyses` (import makes both
+    # changes), so the record ev1 is shown is the one it was sent, so kept; the text is
+    # unchanged.
     from ingestion_workflow.pipeline.stages.offloaded import drop_siblings
+    from pondie.formats import record_links
 
     head, sent_record = EV1_SENT["prompt"].split("\n\nRecord:\n")
     shown = json.loads(sent_record)
     drop_siblings(shown)
+    record_links.convert(shown, [{"key": c["local_id"]} for c in shown["coordinate_sets"]])
     assert row["content"] == head + "\n\nRecord:\n" + json.dumps(
         shown, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     assert row["chat_template_kwargs"] == {"enable_thinking": False,

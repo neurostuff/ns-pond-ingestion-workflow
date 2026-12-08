@@ -59,9 +59,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#689fe72343fd3345"
      }
     }
    ],
@@ -157,7 +154,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#689fe72343fd3345",
+     "analyses": [
+      "a_analysis_689fe72343fd3345"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -271,9 +276,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#2c27f2c6994ec7f3"
      }
     }
    ],
@@ -349,7 +351,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#2c27f2c6994ec7f3",
+     "analyses": [
+      "a_analysis_2c27f2c6994ec7f3"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -487,9 +497,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#ba3e7a419f6a240f"
      }
     }
    ],
@@ -643,7 +650,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#ba3e7a419f6a240f",
+     "analyses": [
+      "a_analysis_ba3e7a419f6a240f"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -790,9 +805,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#6ad3e17340bd325a"
      }
     }
    ],
@@ -1059,7 +1071,15 @@
      }
     }
    ],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#6ad3e17340bd325a",
+     "analyses": [
+      "a_analysis_6ad3e17340bd325a"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -1160,9 +1180,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#168a89ed28803866"
      }
     }
    ],
@@ -1336,7 +1353,15 @@
      }
     }
    ],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#168a89ed28803866",
+     "analyses": [
+      "a_analysis_168a89ed28803866"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -1471,9 +1496,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#a75bce95d0924169"
      }
     }
    ],
@@ -1695,7 +1717,15 @@
      }
     }
    ],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#a75bce95d0924169",
+     "analyses": [
+      "a_analysis_a75bce95d0924169"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -1786,9 +1816,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#a877af4d90334b1f"
      }
     }
    ],
@@ -1956,7 +1983,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#a877af4d90334b1f",
+     "analyses": [
+      "a_analysis_a877af4d90334b1f"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -2102,9 +2137,6 @@
       "seed_regions": [
        "reg_dlpfc"
       ]
-     },
-     "source_table_analysis": {
-      "value": "analysis#25cbe6a81b7c07a4"
      }
     }
    ],
@@ -2320,6 +2352,14 @@
       "value": "left DLPFC"
      }
     }
+   ],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#25cbe6a81b7c07a4",
+     "analyses": [
+      "a_analysis_25cbe6a81b7c07a4"
+     ]
+    }
    ]
   },
   "parse": {
@@ -2435,9 +2475,6 @@
       "seed_regions": [
        "reg_amygdala_l"
       ]
-     },
-     "source_table_analysis": {
-      "value": "analysis#bf45c6f7a7988d48"
      }
     }
    ],
@@ -2604,6 +2641,14 @@
       "value": "left amygdala"
      }
     }
+   ],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#bf45c6f7a7988d48",
+     "analyses": [
+      "a_analysis_bf45c6f7a7988d48_2"
+     ]
+    }
    ]
   },
   "parse": {
@@ -2723,9 +2768,6 @@
       "details_type": "ConjunctionDetails",
       "implementation": {},
       "null_hypothesis": {}
-     },
-     "source_table_analysis": {
-      "value": "analysis#395fd8b40e2c62db"
      }
     }
    ],
@@ -2801,7 +2843,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#395fd8b40e2c62db",
+     "analyses": [
+      "a_analysis_395fd8b40e2c62db"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -2906,9 +2956,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#195c77874e2acf02"
      }
     }
    ],
@@ -3030,7 +3077,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#195c77874e2acf02",
+     "analyses": [
+      "a_analysis_195c77874e2acf02"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -3127,9 +3182,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#0b20c0934929191e"
      }
     }
    ],
@@ -3264,7 +3316,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#0b20c0934929191e",
+     "analyses": [
+      "a_analysis_0b20c0934929191e"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -3346,9 +3406,6 @@
       "structured_details": {
        "value": "{\"studies\":30,\"experiments\":32,\"foci\":568,\"test\":\"spatial convergence of positive activation coordinates\"}"
       }
-     },
-     "source_table_analysis": {
-      "value": "analysis#a53dbb1eb651f70d"
      }
     }
    ],
@@ -3422,7 +3479,15 @@
      }
     }
    ],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#a53dbb1eb651f70d",
+     "analyses": [
+      "a_analysis_a53dbb1eb651f70d"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -3530,9 +3595,6 @@
      },
      "details": {
       "details_type": "MassUnivariateDetails"
-     },
-     "source_table_analysis": {
-      "value": "analysis#d161675974023f2d"
      }
     }
    ],
@@ -3608,7 +3670,15 @@
     }
    ],
    "groups": [],
-   "regions": []
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#d161675974023f2d",
+     "analyses": [
+      "a_analysis_d161675974023f2d"
+     ]
+    }
+   ]
   },
   "parse": {
    "analyses": [
@@ -3684,6 +3754,845 @@
      ]
     }
    ]
+  }
+ },
+ {
+  "case": "baseline_over_task",
+  "study": "oz3r7o66iygj",
+  "claude": null,
+  "evidence_vs_record": null,
+  "record": {
+   "analyses": [
+    {
+     "local_id": "a_analysis_1d0735667d488283",
+     "name": {
+      "value": "Deactivations"
+     },
+     "definition": {
+      "value": "rCBF decreases: rest scans minus stimulation scans."
+     },
+     "effect": {
+      "cells": [
+       {
+        "direction": {
+         "value": "positive"
+        },
+        "level": {
+         "value": "passive rest"
+        },
+        "term": "trm_condition"
+       },
+       {
+        "direction": {
+         "value": "negative"
+        },
+        "level": {
+         "value": "stimulation of the erect penis"
+        },
+        "term": "trm_condition"
+       }
+      ],
+      "kind": {
+       "value": "contrast"
+      }
+     },
+     "details": {
+      "details_type": "MassUnivariateDetails"
+     }
+    }
+   ],
+   "model_estimations": [
+    {
+     "terms": [
+      {
+       "local_id": "trm_condition",
+       "name": {
+        "value": "experimental condition"
+       },
+       "type": {
+        "value": "categorical"
+       },
+       "variation_level": {
+        "value": "within_subject"
+       },
+       "levels": [
+        {
+         "level": {
+          "value": "passive rest"
+         },
+         "conditions": [
+          "cond_rest"
+         ]
+        },
+        {
+         "level": {
+          "value": "penile erection"
+         },
+         "conditions": [
+          "cond_erection"
+         ]
+        },
+        {
+         "level": {
+          "value": "stimulation of the erect penis"
+         },
+         "conditions": [
+          "cond_stimulation"
+         ]
+        },
+        {
+         "level": {
+          "value": "ejaculation"
+         },
+         "conditions": [
+          "cond_ejaculation"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "local_id": "tsk_sexual",
+     "name": {
+      "value": "Sexual stimulation of the penis"
+     },
+     "conditions": [
+      {
+       "local_id": "cond_rest",
+       "name": {
+        "value": "passive rest"
+       },
+       "condition_kind": {
+        "value": "rest"
+       }
+      },
+      {
+       "local_id": "cond_erection",
+       "name": {
+        "value": "penile erection"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      },
+      {
+       "local_id": "cond_stimulation",
+       "name": {
+        "value": "stimulation of the erect penis"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      },
+      {
+       "local_id": "cond_ejaculation",
+       "name": {
+        "value": "ejaculation"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      }
+     ]
+    }
+   ],
+   "groups": [],
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#1d0735667d488283",
+     "analyses": [
+      "a_analysis_1d0735667d488283"
+     ]
+    }
+   ]
+  },
+  "parse": {
+   "analyses": [
+    {
+     "key": "analysis#1d0735667d488283",
+     "points": [
+      {
+       "values": []
+      },
+      {
+       "values": []
+      },
+      {
+       "values": []
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "case": "task_below_fixation",
+  "study": "pumpjc6ch6sf",
+  "claude": null,
+  "evidence_vs_record": null,
+  "record": {
+   "analyses": [
+    {
+     "local_id": "a_analysis_f8247fd479e708d1",
+     "name": {
+      "value": "Total errors < baseline (whole brain)"
+     },
+     "definition": {
+      "value": "Total errors < baseline (fixation cross), whole-brain corrected."
+     },
+     "effect": {
+      "cells": [
+       {
+        "direction": {
+         "value": "negative"
+        },
+        "level": {
+         "value": "Total errors"
+        },
+        "term": "trm_total"
+       },
+       {
+        "direction": {
+         "value": "positive"
+        },
+        "level": {
+         "value": "baseline (fixation cross)"
+        },
+        "term": "trm_total"
+       }
+      ],
+      "kind": {
+       "value": "contrast"
+      }
+     },
+     "details": {
+      "details_type": "MassUnivariateDetails"
+     }
+    }
+   ],
+   "model_estimations": [
+    {
+     "terms": [
+      {
+       "local_id": "trm_total",
+       "name": {
+        "value": "total-error event type"
+       },
+       "type": {
+        "value": "categorical"
+       },
+       "variation_level": {
+        "value": "within_subject"
+       },
+       "levels": [
+        {
+         "level": {
+          "value": "Total errors"
+         },
+         "conditions": [
+          "cond_total"
+         ]
+        },
+        {
+         "level": {
+          "value": "matched correct trials"
+         },
+         "conditions": [
+          "cond_total_matched"
+         ]
+        },
+        {
+         "level": {
+          "value": "remaining correct items"
+         },
+         "conditions": [
+          "cond_remaining"
+         ]
+        },
+        {
+         "level": {
+          "value": "baseline (fixation cross)"
+         },
+         "conditions": [
+          "cond_fixation"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "local_id": "tsk_naming",
+     "name": {
+      "value": "picture naming"
+     },
+     "conditions": [
+      {
+       "local_id": "cond_total",
+       "name": {
+        "value": "Total errors"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      },
+      {
+       "local_id": "cond_total_matched",
+       "name": {
+        "value": "matched correct trials"
+       },
+       "condition_kind": {
+        "value": "control_state"
+       }
+      },
+      {
+       "local_id": "cond_remaining",
+       "name": {
+        "value": "remaining correct items"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      },
+      {
+       "local_id": "cond_fixation",
+       "name": {
+        "value": "baseline (fixation cross)"
+       },
+       "condition_kind": {
+        "value": "fixation"
+       }
+      }
+     ]
+    }
+   ],
+   "groups": [],
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#f8247fd479e708d1",
+     "analyses": [
+      "a_analysis_f8247fd479e708d1"
+     ]
+    }
+   ]
+  },
+  "parse": {
+   "analyses": [
+    {
+     "key": "analysis#f8247fd479e708d1",
+     "points": [
+      {
+       "values": [
+        {
+         "kind": "z",
+         "kind_as_printed": null,
+         "value": 4.38,
+         "level": null,
+         "correction": null
+        }
+       ]
+      },
+      {
+       "values": [
+        {
+         "kind": "z",
+         "kind_as_printed": null,
+         "value": 4.11,
+         "level": null,
+         "correction": null
+        }
+       ]
+      },
+      {
+       "values": [
+        {
+         "kind": "z",
+         "kind_as_printed": null,
+         "value": 4.03,
+         "level": null,
+         "correction": null
+        }
+       ]
+      },
+      {
+       "values": [
+        {
+         "kind": "z",
+         "kind_as_printed": null,
+         "value": 3.69,
+         "level": null,
+         "correction": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "case": "sign_split_against_implicit",
+  "study": "wr6jaaths3gf",
+  "claude": null,
+  "evidence_vs_record": null,
+  "record": {
+   "analyses": [
+    {
+     "local_id": "a_analysis_828b52d43cb9fa73",
+     "name": {
+      "value": "Pain-Activated (positive)"
+     },
+     "definition": {
+      "value": "Positive nociceptive-evoked fMRI activation at the group level, identified using a random-effects one-sample t-test."
+     },
+     "effect": {
+      "cells": [
+       {
+        "direction": {
+         "value": "positive"
+        },
+        "level": {
+         "value": "nociceptive pain stimuli"
+        },
+        "term": "trm_stimulus"
+       }
+      ],
+      "kind": {
+       "value": "simple_effect"
+      }
+     },
+     "details": {
+      "details_type": "MassUnivariateDetails"
+     }
+    },
+    {
+     "local_id": "a_analysis_828b52d43cb9fa73_2",
+     "name": {
+      "value": "Pain-Activated (negative)"
+     },
+     "definition": {
+      "value": "Negative nociceptive-evoked fMRI activation at the group level."
+     },
+     "effect": {
+      "cells": [
+       {
+        "direction": {
+         "value": "negative"
+        },
+        "level": {
+         "value": "nociceptive pain stimuli"
+        },
+        "term": "trm_stimulus"
+       }
+      ],
+      "kind": {
+       "value": "simple_effect"
+      }
+     },
+     "details": {
+      "details_type": "MassUnivariateDetails"
+     }
+    }
+   ],
+   "model_estimations": [
+    {
+     "terms": [
+      {
+       "local_id": "trm_stimulus",
+       "name": {
+        "value": "stimulus"
+       },
+       "type": {
+        "value": "categorical"
+       },
+       "variation_level": {
+        "value": "within_subject"
+       },
+       "levels": [
+        {
+         "level": {
+          "value": "nociceptive pain stimuli"
+         },
+         "conditions": [
+          "cond_e1",
+          "cond_e2",
+          "cond_e3",
+          "cond_e4"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "local_id": "tsk_pain_i",
+     "name": {
+      "value": "Nociceptive-pain-evoked fMRI"
+     },
+     "conditions": [
+      {
+       "local_id": "cond_e1",
+       "name": {
+        "value": "E1"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      },
+      {
+       "local_id": "cond_e2",
+       "name": {
+        "value": "E2"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      },
+      {
+       "local_id": "cond_e3",
+       "name": {
+        "value": "E3"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      },
+      {
+       "local_id": "cond_e4",
+       "name": {
+        "value": "E4"
+       },
+       "condition_kind": {
+        "value": "task_state"
+       }
+      }
+     ]
+    }
+   ],
+   "groups": [],
+   "regions": [],
+   "coordinate_sets": [
+    {
+     "local_id": "analysis#828b52d43cb9fa73",
+     "analyses": [
+      "a_analysis_828b52d43cb9fa73",
+      "a_analysis_828b52d43cb9fa73_2"
+     ]
+    }
+   ]
+  },
+  "parse": {
+   "analyses": [
+    {
+     "key": "analysis#828b52d43cb9fa73",
+     "points": [
+      {
+       "values": []
+      },
+      {
+       "values": []
+      },
+      {
+       "values": []
+      },
+      {
+       "values": []
+      },
+      {
+       "values": []
+      },
+      {
+       "values": []
+      },
+      {
+       "values": []
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "case": "rest_over_rest",
+  "study": "nvb6yutuceon",
+  "claude": null,
+  "evidence_vs_record": null,
+  "record": {
+   "analyses": [
+    {
+     "local_id": "a_prose_1",
+     "name": {
+      "value": "EO>EC"
+     },
+     "definition": {
+      "value": "EO>EC"
+     },
+     "effect": {
+      "cells": [
+       {
+        "direction": {
+         "value": "positive"
+        },
+        "level": {
+         "value": "EO"
+        },
+        "term": "trm_eyes"
+       },
+       {
+        "direction": {
+         "value": "negative"
+        },
+        "level": {
+         "value": "EC"
+        },
+        "term": "trm_eyes"
+       }
+      ],
+      "kind": {
+       "value": "contrast"
+      }
+     },
+     "details": {
+      "details_type": "ConnectivityDetails"
+     }
+    }
+   ],
+   "model_estimations": [
+    {
+     "terms": [
+      {
+       "local_id": "trm_eyes",
+       "name": {
+        "value": "eyes condition"
+       },
+       "type": {
+        "value": "categorical"
+       },
+       "variation_level": {
+        "value": "within_subject"
+       },
+       "levels": [
+        {
+         "level": {
+          "value": "EO"
+         },
+         "conditions": [
+          "cond_eo"
+         ]
+        },
+        {
+         "level": {
+          "value": "EC"
+         },
+         "conditions": [
+          "cond_ec"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "local_id": "tsk_rest",
+     "name": {
+      "value": "Resting-state fMRI"
+     },
+     "conditions": [
+      {
+       "local_id": "cond_eo",
+       "name": {
+        "value": "EO"
+       },
+       "condition_kind": {
+        "value": "rest"
+       }
+      },
+      {
+       "local_id": "cond_ec",
+       "name": {
+        "value": "EC"
+       },
+       "condition_kind": {
+        "value": "rest"
+       }
+      }
+     ]
+    }
+   ],
+   "groups": [],
+   "regions": [],
+   "coordinate_sets": []
+  },
+  "parse": {
+   "analyses": []
+  }
+ },
+ {
+  "case": "controls_over_patients",
+  "study": "23rkcnirizs2",
+  "claude": null,
+  "evidence_vs_record": null,
+  "record": {
+   "analyses": [
+    {
+     "local_id": "a_tab2_2",
+     "name": {
+      "value": "HC > BDD (Medial premotor thalamus)"
+     },
+     "definition": {
+      "value": "HC > BDD for medial premotor thalamus connectivity with medial superior frontal cortex."
+     },
+     "effect": {
+      "cells": [
+       {
+        "direction": {
+         "value": "positive"
+        },
+        "level": {
+         "value": "HC"
+        },
+        "term": "trm_group_roi4"
+       },
+       {
+        "direction": {
+         "value": "negative"
+        },
+        "level": {
+         "value": "BDD"
+        },
+        "term": "trm_group_roi4"
+       }
+      ],
+      "kind": {
+       "value": "contrast"
+      }
+     },
+     "details": {
+      "details_type": "ConnectivityDetails"
+     }
+    }
+   ],
+   "model_estimations": [
+    {
+     "terms": [
+      {
+       "local_id": "trm_group_roi4",
+       "name": {
+        "value": "group"
+       },
+       "type": {
+        "value": "categorical"
+       },
+       "variation_level": {
+        "value": "between_subject"
+       },
+       "levels": [
+        {
+         "level": {
+          "value": "BDD"
+         },
+         "groups": [
+          "grp_bdd"
+         ]
+        },
+        {
+         "level": {
+          "value": "BDR"
+         },
+         "groups": [
+          "grp_bdr"
+         ]
+        },
+        {
+         "level": {
+          "value": "HC"
+         },
+         "groups": [
+          "grp_hc"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "tasks": [],
+   "groups": [
+    {
+     "local_id": "grp_bdd",
+     "name": {
+      "value": "BDD"
+     },
+     "is_healthy": {
+      "value": false
+     },
+     "medical_condition": {
+      "normalized": [
+       {
+        "confidence": 1.0,
+        "item": 0,
+        "label": "bipolar disorder",
+        "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+        "method": "lexical",
+        "status": "mapped",
+        "value": "MONDO:0004985",
+        "vocabulary": "mondo"
+       }
+      ]
+     }
+    },
+    {
+     "local_id": "grp_bdr",
+     "name": {
+      "value": "BDR"
+     },
+     "is_healthy": {
+      "value": false
+     },
+     "medical_condition": {
+      "normalized": [
+       {
+        "confidence": 1.0,
+        "item": 0,
+        "label": "bipolar disorder",
+        "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+        "method": "lexical",
+        "status": "mapped",
+        "value": "MONDO:0004985",
+        "vocabulary": "mondo"
+       }
+      ]
+     }
+    },
+    {
+     "local_id": "grp_hc",
+     "name": {
+      "value": "HC"
+     },
+     "is_healthy": {
+      "value": true
+     },
+     "medical_condition": {
+      "normalized": []
+     }
+    }
+   ],
+   "regions": [],
+   "coordinate_sets": []
+  },
+  "parse": {
+   "analyses": []
   }
  }
 ]

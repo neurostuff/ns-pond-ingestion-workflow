@@ -88,11 +88,12 @@ def test_contrast_entries_hold_the_assembled_identity():
     a = next(a for a in r["analyses"] if a["local_id"] == "a_prose_1")
     got = entries(a["name"])
     assert got["contrast_identity"]["value"] == \
-        "v2|group_by_condition|activation|hedtsk_n_back|active_condition"
+        "v3|group_by_condition|activation|hedtsk_n_back|active_condition|patients>controls"
     assert got["contrast_identity"]["label"].startswith("hedtsk_n_back: (")
     assert got["contrast_identity"]["label"].endswith("x (load=2 > load=0)")
     assert got["condition_axis"]["value"] == "load"
     assert got["contrast_kind"]["value"] == "group_by_condition"
+    assert got["contrast_direction"]["value"] == "patients>controls"
     assert got["contrast_identity"]["also_read"] == ["effect", "tasks"]
 
 
@@ -104,7 +105,7 @@ def test_a_task_with_no_answer_says_why():
     assert all("normalized" not in c["name"] for c in task["conditions"])
     a = next(a for a in r["analyses"] if a["local_id"] == "a_prose_1")
     assert entries(a["name"])["contrast_identity"]["value"] == \
-        "v2|group_by_condition|activation|none|active_condition"
+        "v3|group_by_condition|activation|none|active_condition|patients>controls"
 
 
 def test_an_answer_that_is_not_json_says_so():

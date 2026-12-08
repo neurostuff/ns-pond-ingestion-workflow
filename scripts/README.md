@@ -16,6 +16,7 @@ One-off tools that are not part of the `ingest` command.
 | `rewrite_license_ids.py` | respell the licence ids the metadata stored before study_schema 0.11.0 (`cc-by` → `cc_by`), in each metadata payload and summary; run once, before the pipeline runs with 0.11.0; a dry run unless `--apply --backup <path>` |
 | `remap_record_keys.py` | point the listed papers' 27B records, and the evidence made on them, at the current parse's keys where each set they name is the same set under a new key (renamed, or its statistics read again); refuses and lists any paper with a missing or ambiguous match; run once, after a catalog backup |
 | `repair_doi_collisions.py` | settle the DOIs two catalog articles hold in different case, by `doi_collisions.tsv`; run once, before the schema version 3 migration |
+| `migrate_normalized_records.py` | write a copy of the catalog's current task-design-v4 normalize records in the format the construct atlas reads (manifest vocabulary names, links on `CoordinateSet.analyses`, phase atoms from a `phases.jsonl`, the tasks' atoms moved onto their conditions, each contrast's identity and direction written again by the normalizer), in the blob layout of a new `--out` directory with an `index.jsonl`; the catalog is opened read-only and never written; run once |
 | `data_sources/discover.py` | candidate data sources named in `ns-pond` text but missing from the curated dictionary |
 
 The other `data_sources/` scripts help curate `ingestion_workflow/data_sources/curated.tsv`:

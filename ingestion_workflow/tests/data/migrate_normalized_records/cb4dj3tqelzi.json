@@ -1,0 +1,1651 @@
+{
+ "article_id": "cb4dj3tqelzi",
+ "labels": {},
+ "normalize_summary": {
+  "asked": 0,
+  "contrasts:keys": 1,
+  "model": "task-design-v4",
+  "read": "evidence",
+  "record_digest": "965089a141ef119593429f87c51d38b7cee1cdcaff81f460d675a8a562468380",
+  "tasks": 1,
+  "tasks:conditions": 5,
+  "tasks:tasks": 1,
+  "version": "design-f9ce6b6cab4a",
+  "vocabulary": {
+   "abbreviation_miner": "builtin",
+   "condition_vocabulary": "3.1.0",
+   "mondo": "http://purl.obolibrary.org/obo/mondo/releases/2026-09-01/mondo.owl",
+   "negation_parser": true
+  }
+ },
+ "parse": {
+  "analyses": [
+   {
+    "key": "analysis#4e3a952864f3371c",
+    "role": "result"
+   },
+   {
+    "key": "analysis#2151592501f7bbc5",
+    "role": "result"
+   }
+  ]
+ },
+ "read_summary": {
+  "parse_keys": [
+   "analysis#2151592501f7bbc5",
+   "analysis#4e3a952864f3371c"
+  ]
+ },
+ "record": {
+  "analyses": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "coordinate_space": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.coordinate_space unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "MNI",
+       "vocabulary": "CoordinateSpace"
+      }
+     ],
+     "value": "Montreal Neurological Institute space",
+     "value_source": "generated"
+    },
+    "defines_regions": [
+     "reg_apfc"
+    ],
+    "definition": {
+     "extraction_status": "extracted",
+     "value": "Patients with CID had lower neural activation in the right anterior PFC than controls for negative emotional words versus neutral words.",
+     "value_source": "generated"
+    },
+    "details": {
+     "details_type": "MassUnivariateDetails"
+    },
+    "effect": {
+     "cells": [
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "patients with CID",
+        "value_source": "generated"
+       },
+       "term": "trm_group_negative"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "controls",
+        "value_source": "generated"
+       },
+       "term": "trm_group_negative"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "positive",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "negative emotional words",
+        "value_source": "generated"
+       },
+       "term": "trm_words"
+      },
+      {
+       "direction": {
+        "extraction_status": "extracted",
+        "value": "negative",
+        "value_source": "generated"
+       },
+       "label": {
+        "extraction_status": "not_reported"
+       },
+       "level": {
+        "extraction_status": "extracted",
+        "value": "neutral words",
+        "value_source": "generated"
+       },
+       "term": "trm_words"
+      }
+     ],
+     "kind": {
+      "extraction_status": "extracted",
+      "value": "interaction",
+      "value_source": "generated"
+     },
+     "statistic": {
+      "degrees_of_freedom_denominator": {
+       "extraction_status": "not_reported"
+      },
+      "degrees_of_freedom_numerator": {
+       "extraction_status": "not_reported"
+      },
+      "family": {
+       "extraction_status": "extracted",
+       "value": "t",
+       "value_source": "generated"
+      }
+     }
+    },
+    "groups": [
+     {
+      "group": "grp_cid",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 48,
+       "value_source": "generated"
+      }
+     },
+     {
+      "group": "grp_controls",
+      "n": {
+       "extraction_status": "extracted",
+       "value": 48,
+       "value_source": "generated"
+      }
+     }
+    ],
+    "inference_settings": "inf_negative",
+    "interpretations": {
+     "extraction_status": "extracted",
+     "value": [
+      "Lower activity in the right anterior PFC in the emotional Stroop task under the negative emotional words condition may indicate a failure of top-down inhibition of negative emotional stimuli."
+     ],
+     "value_source": "generated"
+    },
+    "local_id": "a_analysis_4e3a952864f3371c",
+    "measure": "mea_bold",
+    "model_estimation": "mod_group_negative",
+    "model_representation_notes": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "label": "hedtsk_stroop_color_word: (healthy_controls > patients_insomnia) x (content=negative > content=neutral)",
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "method": "assembled from the record and its task's design",
+       "status": "mapped",
+       "value": "v2|group_by_condition|activation|hedtsk_stroop_color_word|low_level_control",
+       "vocabulary": "ns-pond contrast key v2"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "group_by_condition",
+       "vocabulary": "ns-pond contrast kind"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "activation",
+       "vocabulary": "ns-pond contrast measure"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "low_level_control",
+       "vocabulary": "ns-pond contrast baseline type"
+      },
+      {
+       "also_read": [
+        "effect",
+        "tasks"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.contrasts design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "content",
+       "vocabulary": "ns-pond contrast manipulated"
+      }
+     ],
+     "value": "negative emotional words > neutral words in patients with CID < controls",
+     "value_source": "generated"
+    },
+    "outcome": {
+     "extraction_status": "extracted",
+     "value": "significant_effect",
+     "value_source": "generated"
+    },
+    "prespecification": {
+     "extraction_status": "not_reported"
+    },
+    "source_table_analysis": {
+     "extraction_status": "extracted",
+     "value": "analysis#4e3a952864f3371c",
+     "value_source": "generated"
+    },
+    "spatial_scope": {
+     "extraction_status": "extracted",
+     "value": "whole_brain",
+     "value_source": "generated"
+    },
+    "tasks": [
+     "tsk_stroop"
+    ]
+   }
+  ],
+  "coordinate_sets": [
+   {
+    "analysis": "a_analysis_4e3a952864f3371c",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Right anterior PFC peak for lower activation in CID than controls, negative emotional words versus neutral words.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#4e3a952864f3371c",
+    "result_kind": {
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   },
+   {
+    "analysis": "a_analysis_4e3a952864f3371c",
+    "anchor_kind": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Figure 1 caption repeats the same group comparison and peak as prose#1, with controls greater than patients with CID.",
+     "value_source": "generated"
+    },
+    "local_id": "analysis#2151592501f7bbc5",
+    "result_kind": {
+     "extraction_status": "extracted",
+     "value": "contrast",
+     "value_source": "generated"
+    },
+    "role": {
+     "extraction_status": "extracted",
+     "value": "result",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "groups": [
+   {
+    "acquired_count": {
+     "extraction_status": "not_reported"
+    },
+    "age_maximum": {
+     "extraction_status": "not_reported"
+    },
+    "age_mean": {
+     "extraction_status": "extracted",
+     "value": 45.48,
+     "value_source": "generated"
+    },
+    "age_median": {
+     "extraction_status": "not_reported"
+    },
+    "age_minimum": {
+     "extraction_status": "not_reported"
+    },
+    "age_standard_deviation": {
+     "extraction_status": "extracted",
+     "value": 13.86,
+     "value_source": "generated"
+    },
+    "age_unit": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.age_unit unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "years",
+       "vocabulary": "AgeUnit"
+      }
+     ],
+     "value": "years",
+     "value_source": "generated"
+    },
+    "approached_count": {
+     "extraction_status": "not_reported"
+    },
+    "clinical_characteristics": {
+     "extraction_status": "extracted",
+     "value": "Specifically characterized by hyperarousal; mild depressive and anxiety symptoms.",
+     "value_source": "generated"
+    },
+    "consented_count": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Patients with chronic insomnia disorder, specifically characterized by hyperarousal.",
+     "value_source": "generated"
+    },
+    "diagnostic_system": {
+     "extraction_status": "extracted",
+     "value": "International Classification of Sleep Disorders, version 3 (ICSD-3)",
+     "value_source": "generated"
+    },
+    "education_summary": {
+     "extraction_status": "not_reported"
+    },
+    "enrolled_count": {
+     "extraction_status": "extracted",
+     "value": 50,
+     "value_source": "generated"
+    },
+    "excluded_count": {
+     "extraction_status": "extracted",
+     "value": 2,
+     "value_source": "generated"
+    },
+    "exclusion_criteria": {
+     "extraction_status": "extracted",
+     "value": [
+      "Significant medical or neurological illness",
+      "Cardiovascular disease",
+      "Axis I psychiatric disorder other than primary insomnia",
+      "Sleep disorder other than CID",
+      "Apnea\u2013hypopnea index \u226515 or PLMI \u226515 on PSG",
+      "Shift work employment",
+      "Pregnancy",
+      "MRI contraindications",
+      "More than 20% of volumes with head motion >2 mm"
+     ],
+     "value_source": "generated"
+    },
+    "inclusion_criteria": {
+     "extraction_status": "extracted",
+     "value": [
+      "CID duration \u22656 months",
+      "Age 18\u201370 years"
+     ],
+     "value_source": "generated"
+    },
+    "is_healthy": {
+     "extraction_status": "extracted",
+     "value": false,
+     "value_source": "generated"
+    },
+    "local_id": "grp_cid",
+    "medical_condition": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "confidence": 0.9682,
+       "head": "insomnia disorder",
+       "item": 0,
+       "label": "insomnia",
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "method": "retrieval",
+       "qualifiers": [
+        "chronic"
+       ],
+       "status": "mapped",
+       "value": "MONDO:0013600",
+       "vocabulary": "MONDO"
+      },
+      {
+       "head": "insomnia disorder",
+       "item": 0,
+       "label": "Sleep Disturbances",
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "method": "MONDO MONDO:0013600 by ancestor",
+       "qualifiers": [
+        "chronic"
+       ],
+       "rollup": true,
+       "status": "mapped",
+       "value": "ONVOC:0000660",
+       "vocabulary": "ONVOC"
+      },
+      {
+       "item": 0,
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "primary",
+       "vocabulary": "astra medical role"
+      }
+     ],
+     "value": [
+      "chronic insomnia disorder"
+     ],
+     "value_source": "generated"
+    },
+    "medication_status": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.medication_status unknown",
+       "method": "affirmative mention",
+       "status": "mapped",
+       "value": "MEDICATED",
+       "vocabulary": "MedicationStatus"
+      }
+     ],
+     "value": "Participants taking medications affecting sleep were asked to abstain for \u22657 days before the study.",
+     "value_source": "generated"
+    },
+    "medications": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "value": "patients with CID",
+     "value_source": "generated"
+    },
+    "population_characteristics": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_dates": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_method": {
+     "extraction_status": "extracted",
+     "value": "Advertisements at the Center for Sleep and Chronobiology at Seoul National University",
+     "value_source": "generated"
+    },
+    "sample_overlap_count": {
+     "extraction_status": "not_reported"
+    },
+    "sample_source": {
+     "extraction_status": "extracted",
+     "value": "recruited",
+     "value_source": "generated"
+    },
+    "sample_source_reference": {
+     "extraction_status": "not_reported"
+    },
+    "sex_distribution": [
+     {
+      "category": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "FEMALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "women",
+       "value_source": "generated"
+      },
+      "count": {
+       "extraction_status": "extracted",
+       "value": 36,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "extraction_status": "extracted",
+       "value": 48,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "extraction_status": "extracted",
+       "value": 75,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "socioeconomic_status_summary": {
+     "extraction_status": "not_reported"
+    },
+    "species": {
+     "extraction_status": "extracted",
+     "value": "human",
+     "value_source": "generated"
+    }
+   },
+   {
+    "acquired_count": {
+     "extraction_status": "not_reported"
+    },
+    "age_maximum": {
+     "extraction_status": "not_reported"
+    },
+    "age_mean": {
+     "extraction_status": "extracted",
+     "value": 43.33,
+     "value_source": "generated"
+    },
+    "age_median": {
+     "extraction_status": "not_reported"
+    },
+    "age_minimum": {
+     "extraction_status": "not_reported"
+    },
+    "age_standard_deviation": {
+     "extraction_status": "extracted",
+     "value": 12.3,
+     "value_source": "generated"
+    },
+    "age_unit": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.age_unit unknown",
+       "method": "lexical",
+       "status": "mapped",
+       "value": "years",
+       "vocabulary": "AgeUnit"
+      }
+     ],
+     "value": "years",
+     "value_source": "generated"
+    },
+    "approached_count": {
+     "extraction_status": "not_reported"
+    },
+    "clinical_characteristics": {
+     "extraction_status": "extracted",
+     "value": "No history of sleep disturbance or sleep disorders; no significant medical or neurological illness, cardiovascular disease, or axis I psychiatric disorder. Mean BDI 7.15 \u00b1 7.47 and BAI 5.71 \u00b1 6.77.",
+     "value_source": "generated"
+    },
+    "consented_count": {
+     "extraction_status": "not_reported"
+    },
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Controls matched to patients with CID for age, sex and BMI.",
+     "value_source": "generated"
+    },
+    "diagnostic_system": {
+     "extraction_status": "not_reported"
+    },
+    "education_summary": {
+     "extraction_status": "not_reported"
+    },
+    "enrolled_count": {
+     "extraction_status": "extracted",
+     "value": 60,
+     "value_source": "generated"
+    },
+    "excluded_count": {
+     "extraction_status": "extracted",
+     "value": 12,
+     "value_source": "generated"
+    },
+    "exclusion_criteria": {
+     "extraction_status": "extracted",
+     "value": [
+      "Significant medical or neurological illness",
+      "Cardiovascular disease",
+      "Axis I psychiatric disorder",
+      "Sleep disorder",
+      "Apnea\u2013hypopnea index \u226515 or PLMI \u226515 on PSG",
+      "Shift work employment",
+      "Pregnancy",
+      "MRI contraindications",
+      "More than 20% of volumes with head motion >2 mm"
+     ],
+     "value_source": "generated"
+    },
+    "inclusion_criteria": {
+     "extraction_status": "extracted",
+     "value": [
+      "No history of sleep disturbance or sleep disorders",
+      "Age 18\u201370 years"
+     ],
+     "value_source": "generated"
+    },
+    "is_healthy": {
+     "extraction_status": "extracted",
+     "value": true,
+     "value_source": "generated"
+    },
+    "local_id": "grp_controls",
+    "medical_condition": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "item": 0,
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "method": "absent by string",
+       "status": "absent",
+       "vocabulary": "MONDO"
+      },
+      {
+       "item": 0,
+       "mapping_tool": "ingestion_workflow.normalization.medical design-f9ce6b6cab4a",
+       "status": "mapped",
+       "value": "none",
+       "vocabulary": "astra medical role"
+      }
+     ],
+     "value": [
+      "No history of sleep disturbance or sleep disorders"
+     ],
+     "value_source": "generated"
+    },
+    "medication_status": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "mapping_tool": "pondie.normalization.medication_status unknown",
+       "method": "affirmative mention",
+       "status": "mapped",
+       "value": "MEDICATED",
+       "vocabulary": "MedicationStatus"
+      }
+     ],
+     "value": "Participants taking medications affecting sleep were asked to abstain for \u22657 days before the study.",
+     "value_source": "generated"
+    },
+    "medications": {
+     "extraction_status": "not_reported"
+    },
+    "name": {
+     "extraction_status": "extracted",
+     "value": "controls",
+     "value_source": "generated"
+    },
+    "population_characteristics": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_dates": {
+     "extraction_status": "not_reported"
+    },
+    "recruitment_method": {
+     "extraction_status": "extracted",
+     "value": "Advertisements at the Center for Sleep and Chronobiology at Seoul National University",
+     "value_source": "generated"
+    },
+    "sample_overlap_count": {
+     "extraction_status": "not_reported"
+    },
+    "sample_source": {
+     "extraction_status": "extracted",
+     "value": "recruited",
+     "value_source": "generated"
+    },
+    "sample_source_reference": {
+     "extraction_status": "not_reported"
+    },
+    "sex_distribution": [
+     {
+      "category": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "mapping_tool": "pondie.normalization.sex_distribution unknown",
+         "method": "lexical",
+         "status": "mapped",
+         "value": "FEMALE",
+         "vocabulary": "SexCategory"
+        }
+       ],
+       "value": "women",
+       "value_source": "generated"
+      },
+      "count": {
+       "extraction_status": "extracted",
+       "value": 34,
+       "value_source": "generated"
+      },
+      "denominator": {
+       "extraction_status": "extracted",
+       "value": 48,
+       "value_source": "generated"
+      },
+      "percentage": {
+       "extraction_status": "extracted",
+       "value": 70.83,
+       "value_source": "generated"
+      },
+      "reporting_framework": {
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "socioeconomic_status_summary": {
+     "extraction_status": "not_reported"
+    },
+    "species": {
+     "extraction_status": "extracted",
+     "value": "human",
+     "value_source": "generated"
+    }
+   }
+  ],
+  "model_estimations": [
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Boxcar functions convolved with the canonical haemodynamic response function",
+     "value_source": "generated"
+    },
+    "local_id": "mod_first",
+    "model_family": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "glm",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "High-pass filtering to eliminate low-frequency drifts; two contrast images per participant: negative emotional words versus neutral words and sleep-related words versus neutral words.",
+     "value_source": "generated"
+    },
+    "model_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "First-level general linear model",
+     "value_source": "generated"
+    },
+    "preprocessing": [
+     "prp_spm12"
+    ],
+    "software": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "First-level",
+     "value_source": "generated"
+    },
+    "terms": [
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_negative"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "negative emotional words",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_sleep"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "sleep-related words",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_neutral"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "neutral words",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_words",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "word condition",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Three regressors corresponding to the presentation of negative emotional words, sleep-related words, and neutral words.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "conditions": [
+         "cond_cross"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "fixation cross",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "conditions": [
+         "cond_dot"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "fixation dot",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_fixation",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "fixation",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Additional regressors for the fixation cross and fixation dot, of no interest.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "local_id": "trm_motion",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Six head-motion parameters",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Six head-motion parameters incorporated to account for motion effects.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "continuous",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     },
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "local_id": "trm_outliers",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "outlier volumes",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Outlier volumes identified by composite motion >2 mm or global mean intensity difference >3 SD, included as nuisance regressors.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "continuous",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "within_subject",
+       "value_source": "generated"
+      }
+     }
+    ]
+   },
+   {
+    "estimator": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "hrf_model": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "inputs_from": [
+     "mod_first"
+    ],
+    "local_id": "mod_group_negative",
+    "model_family": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "glm",
+     "value_source": "generated"
+    },
+    "model_settings": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Group comparison of negative emotional words > neutral words contrast images.",
+     "value_source": "generated"
+    },
+    "model_type": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "two-sample t-tests",
+     "value_source": "generated"
+    },
+    "preprocessing": [
+     "prp_spm12"
+    ],
+    "software": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    },
+    "spatial_unit": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "voxel",
+     "value_source": "generated"
+    },
+    "stage": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Second-level group analysis",
+     "value_source": "generated"
+    },
+    "terms": [
+     {
+      "functional_form": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "levels": [
+       {
+        "groups": [
+         "grp_cid"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "patients with CID",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       },
+       {
+        "groups": [
+         "grp_controls"
+        ],
+        "level": {
+         "evidence": {
+          "status": "not_found"
+         },
+         "extraction_status": "extracted",
+         "value": "controls",
+         "value_source": "generated"
+        },
+        "order": {
+         "evidence": {
+          "status": "not_applicable"
+         },
+         "extraction_status": "not_reported"
+        }
+       }
+      ],
+      "local_id": "trm_group_negative",
+      "name": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "group",
+       "value_source": "generated"
+      },
+      "source_definition": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "Patients with CID versus healthy controls.",
+       "value_source": "generated"
+      },
+      "type": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "categorical",
+       "value_source": "generated"
+      },
+      "unit": {
+       "evidence": {
+        "status": "not_applicable"
+       },
+       "extraction_status": "not_reported"
+      },
+      "variation_level": {
+       "evidence": {
+        "status": "not_found"
+       },
+       "extraction_status": "extracted",
+       "value": "between_subject",
+       "value_source": "generated"
+      }
+     }
+    ]
+   }
+  ],
+  "tasks": [
+   {
+    "acquisitions": [
+     "acq_fmri"
+    ],
+    "conditions": [
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Identify the ink colour of negative emotional words.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_negative",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "negative emotional words",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "negative",
+         "vocabulary": "condition atom: content"
+        }
+       ],
+       "value": "negative emotional words",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "extracted",
+       "value": [
+        "negative emotional words"
+       ],
+       "value_source": "generated"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "task_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Identify the ink colour of sleep-related words.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_sleep",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "sleep related words",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "task_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "sleep",
+         "vocabulary": "condition atom: content"
+        }
+       ],
+       "value": "sleep-related words",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "extracted",
+       "value": [
+        "sleep-related words"
+       ],
+       "value_source": "generated"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "control_state",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Identify the ink colour of neutral words.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_neutral",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "neutral words",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "control_state",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "neutral",
+         "vocabulary": "condition atom: content"
+        }
+       ],
+       "value": "neutral words",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "extracted",
+       "value": [
+        "neutral words"
+       ],
+       "value_source": "generated"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "fixation",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Fixation cross at the onset of each block for 2 seconds; modelled but of no interest.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_cross",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "fixation cross",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "fixation",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "shapes",
+         "vocabulary": "condition atom: stimulus"
+        }
+       ],
+       "value": "fixation cross",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "not_reported"
+      }
+     },
+     {
+      "condition_kind": {
+       "extraction_status": "extracted",
+       "value": "fixation",
+       "value_source": "generated"
+      },
+      "description": {
+       "extraction_status": "extracted",
+       "value": "Jittered fixation-dot intervals of 14\u201320 seconds after each block; modelled but of no interest.",
+       "value_source": "generated"
+      },
+      "local_id": "cond_dot",
+      "name": {
+       "extraction_status": "extracted",
+       "normalized": [
+        {
+         "label": "fixation dot",
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4",
+         "status": "mapped",
+         "value": "fixation",
+         "vocabulary": "ns-pond condition kind"
+        },
+        {
+         "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+         "method": "task-design-v4, condition vocabulary 3.1.0",
+         "status": "mapped",
+         "value": "shapes",
+         "vocabulary": "condition atom: stimulus"
+        }
+       ],
+       "value": "fixation dot",
+       "value_source": "generated"
+      },
+      "stimulus_content": {
+       "extraction_status": "not_reported"
+      }
+     }
+    ],
+    "description": {
+     "extraction_status": "extracted",
+     "value": "Three negative emotional, three sleep-related and three neutral blocks. Each block began with a 2-second fixation cross, presented nine words for 1.5 seconds each with 0.5-second interstimulus intervals, lasted 20 seconds, and was followed by 14\u201320-second jittered fixation-dot intervals. Words were randomized within blocks.",
+     "value_source": "generated"
+    },
+    "design_type": {
+     "extraction_status": "extracted",
+     "value": "block",
+     "value_source": "generated"
+    },
+    "instructions": {
+     "extraction_status": "extracted",
+     "value": "Identify the ink colour of each word by pressing one of four buttons: 1 = blue, 2 = yellow, 3 = green, 4 = red.",
+     "value_source": "generated"
+    },
+    "local_id": "tsk_stroop",
+    "name": {
+     "extraction_status": "extracted",
+     "normalized": [
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "label": "Stroop Color-Word Task",
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "hedtsk_stroop_color_word",
+       "vocabulary": "astra canonical task"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "conflict_and_interference",
+       "vocabulary": "astra task family"
+      },
+      {
+       "also_read": [
+        "description",
+        "conditions"
+       ],
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4",
+       "status": "mapped",
+       "value": "high",
+       "vocabulary": "ns-pond task confidence"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0; from model term 'word condition'",
+       "status": "mapped",
+       "value": "content",
+       "vocabulary": "ns-pond task factor"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0; from model term 'fixation'",
+       "status": "mapped",
+       "value": "stimulus",
+       "vocabulary": "ns-pond task factor"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "words",
+       "vocabulary": "condition context: stimulus"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "visual",
+       "vocabulary": "condition context: modality"
+      },
+      {
+       "mapping_tool": "ingestion_workflow.normalization.design design-f9ce6b6cab4a",
+       "method": "task-design-v4, condition vocabulary 3.1.0",
+       "status": "mapped",
+       "value": "reading",
+       "vocabulary": "condition context: language_process"
+      }
+     ],
+     "value": "emotional Stroop task",
+     "value_source": "generated"
+    },
+    "performance_measures": {
+     "extraction_status": "extracted",
+     "value": [
+      "Reaction time",
+      "Accuracy"
+     ],
+     "value_source": "generated"
+    },
+    "presentation_software": {
+     "extraction_status": "not_reported"
+    },
+    "references": {
+     "extraction_status": "extracted",
+     "value": [
+      "Stroop, 1935",
+      "Song et al., 2017",
+      "Barclay & Ellis, 2013",
+      "Spiegelhalder et al., 2010",
+      "Kim et al., 2019",
+      "Kim et al., 2010",
+      "Kim & Kang, 1999"
+     ],
+     "value_source": "generated"
+    },
+    "response_modality": {
+     "extraction_status": "extracted",
+     "value": [
+      "button_press"
+     ],
+     "value_source": "generated"
+    },
+    "stimuli": {
+     "extraction_status": "extracted",
+     "value": [
+      "27 negative emotional words",
+      "27 sleep-related words",
+      "27 neutral words",
+      "Fixation cross and fixation dot"
+     ],
+     "value_source": "generated"
+    },
+    "stimulus_content": {
+     "extraction_status": "not_reported"
+    },
+    "stimulus_modality": {
+     "extraction_status": "extracted",
+     "value": [
+      "visual"
+     ],
+     "value_source": "generated"
+    }
+   }
+  ]
+ },
+ "revisions": [
+  {
+   "added": [
+    "analysis#4e3a952864f3371c",
+    "analysis#2151592501f7bbc5"
+   ],
+   "carries_all": false,
+   "map": {
+    "analysis#bc2e97ebb5e8edae": [],
+    "analysis#d7a8758a032cec38": []
+   },
+   "parse_id": "745629e222a19f7c2a67870914f437791618ef75e29ec99b220fa93fad421796",
+   "revised_text_sha256": "eba360b970fba3686d9c245772f39ffb5e99fd3e17421a716fedc0ada4595963",
+   "revision_of": "5fda14bcdc04a80bed297fb494aa9c7040cba52fbad7a6c1fe63579f18efde20",
+   "text": "extended",
+   "verdicts": {
+    "add": 2,
+    "omit": 2
+   }
+  }
+ ],
+ "upload_status": "ok"
+}
