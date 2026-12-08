@@ -18,13 +18,16 @@ SYSTEM = """You check evidence for a claim. A pooled neuroimaging contrast (targ
 cognitive construct, citing sentences from papers. For each sentence decide:
 - claims_this_direction: it says this comparison, in this direction, reflects, indexes, isolates or engages the
   construct (or an obvious synonym);
-- claims_comparison_only: it is about this comparison but not this direction, or about the reverse;
+- claims_comparison_only: it is about this comparison but not this direction, or about the reverse. Exception: when
+  the link's polarity is `decreases_with` (the construct is on the negative side), a sentence saying the reverse
+  comparison reflects the construct is claims_this_direction;
 - claims_other_comparison: it is about a different comparison: another baseline (failed > correct is not
   failed > baseline), a group difference or group x condition effect when the contrast is within-subject (or
   the reverse), another condition, phase or task;
 - topic_only: it is about the task, the conditions or the construct in general, not what this comparison shows.
-  Exception: when the contrast's frame is `condition_vs_baseline` (the task against rest, fixation or a low-level
-  baseline), a sentence saying what the task measures is about this comparison: class it claims_this_direction;
+  Exception: when the contrast is the task against rest, fixation or a low-level control task (frame
+  `condition_vs_baseline`, or the negative side marked rest, fixation or control_state), a sentence saying what the
+  task measures is about this comparison: class it claims_this_direction;
 - unrelated.
 Then read the sentences together: evidence may take several sentences, e.g. one defines the paper's condition
 codes ("response switching (RS) and response repetition (RR) blocks") and another says the coded comparison
@@ -36,7 +39,7 @@ Overall: "supported" if any sentence is claims_this_direction or `joint` is non-
 
 
 def item(x, c, args):
-    user = (f"Contrast: {x['canonical']} (task {x['task']}; frame {x.get('frame') or 'unknown'})\nConstruct: {c['construct']} ({P.NODES.get(c['construct'], '')})\n"
+    user = (f"Contrast: {x['canonical']} (task {x['task']}; frame {x.get('frame') or 'unknown'}; negative side {x.get('negative_kind') or 'condition'})\nConstruct: {c['construct']}; polarity {c.get('polarity') or 'engages'} ({P.NODES.get(c['construct'], '')})\n"
             "Sentences:\n" + "\n".join(f"[{r}] {q}" for r, q in (c.get("quotes") or {}).items()))
     tools = [P.tool("submit", "Submit the classes.", {"answer": {"type": "object"}}, ["answer"])]
 
