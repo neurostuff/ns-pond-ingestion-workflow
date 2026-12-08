@@ -7,6 +7,12 @@ the PDFs are copied to, and records the result in a catalog afterwards:
     python scripts/pdf_rerun.py run <inputs.jsonl> <out dir> [--remap OLD=NEW] [--chunk N]
     python scripts/pdf_rerun.py import <out dir> <catalog root> [--remap OLD=NEW] [--ids FILE]
 
+The supplements stage's PDFs go the same way, `run` reading them unchanged:
+
+    python scripts/pdf_rerun.py export-supplements <catalog root> <article ids file> <inputs.jsonl>
+    python scripts/pdf_rerun.py import-supplements <out dir> <catalog root> \
+        [--remap OLD=NEW] [--ids FILE]
+
 An ids file's lines start with an article id; a header line `article_id ...` is skipped.
 
 `export` writes each article's pdf download (the one the extract stage would read,
@@ -34,6 +40,15 @@ download payload is then compared instead. The results name files in the out dir
 them where the catalog's data lives first, never over another extraction's, and `--remap`
 to there. Run import where the extract stage runs, which is where relative download paths
 resolve.
+
+`export-supplements` writes one row per supplementary PDF the article's supplements record
+lists (fetched, not passed over), named as the stage names it (`supplement_pdf_download`)
+with the file's sha256. `import-supplements` runs the supplements stage on those articles,
+listing and fetching as it does (the fetched files are reused), handed the stored reads in
+place of `PdfExtractor`: a PDF is given its read only when its file still has the sha256
+read, and one without a read is left transient, to be read on the article's retry. Copy
+the out dir's `extractions/` into the supplements cache (`<cache_root>/supplements/`) and
+`--remap` the out dir to there.
 """
 
 from __future__ import annotations
@@ -61,6 +76,9 @@ UNPINNED = "names no download it read (an older run: pass its --inputs)"
 DOWNLOAD_MISSING = "its download's files are missing here"
 FILES_MISSING = "its text or table files are missing"
 REPEATED_IDS = "repeats a table id (read before 7e3ac063)"
+NO_SUPPLEMENTS = "no OK supplements record now"
+#: What a supplementary PDF's input row adds, and `run` carries into its result.
+SUPPLEMENT_KEYS = ("key", "supplement", "name", "sha256")
 
 
 def _remap(value, pairs: List[Tuple[str, str]]):
@@ -138,14 +156,14 @@ def run(args) -> None:
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     results = out_dir / "results.jsonl"
-    done = {row["article_id"] for path in [out_dir, *map(Path, args.done_in)]
+    done = {_key(row) for path in [out_dir, *map(Path, args.done_in)]
             for row in _read_jsonl(path / "results.jsonl")}
     pairs = _pairs(args.remap)
     todo = list(_read_jsonl(Path(args.inputs)))
     if args.shard:
         index, count = map(int, args.shard.split("/"))
         todo = todo[index::count]
-    todo = [row for row in todo if row["article_id"] not in done]
+    todo = [row for row in todo if _key(row) not in done]
     print(f"{len(done)} done, {len(todo)} to read", flush=True)
 
     settings = load_settings(args.settings, {"data_root": out_dir,
@@ -155,10 +173,9 @@ def run(args) -> None:
     with results.open("a") as fh:
         for start in range(0, len(todo), args.chunk):
             workers = _workers(args)
-            done = {row["article_id"] for path in map(Path, args.done_in)
+            done = {_key(row) for path in map(Path, args.done_in)
                     for row in _read_jsonl(path / "results.jsonl")}
-            chunk = [row for row in todo[start:start + args.chunk]
-                     if row["article_id"] not in done]
+            chunk = [row for row in todo[start:start + args.chunk] if _key(row) not in done]
             if not chunk:
                 continue
             extractor = PdfExtractor(settings.model_copy(
@@ -169,6 +186,7 @@ def run(args) -> None:
             seconds = round(time.monotonic() - began, 1)
             for row, content in zip(chunk, contents):
                 fh.write(json.dumps({"article_id": row["article_id"],
+                                     **{k: row[k] for k in SUPPLEMENT_KEYS if k in row},
                                      "download_source": row["download_source"],
                                      "download_fingerprint": row.get("download_fingerprint"),
                                      "read_by": commit,
@@ -178,6 +196,11 @@ def run(args) -> None:
             fh.flush()
             print(f"{start + args.chunk}/{len(todo)}: {len(chunk)} in {seconds}s"
                   f" on {workers or 'all'} workers", flush=True)
+
+
+def _key(row: Dict) -> str:
+    """What one input reads: its article's pdf, or one of its supplementary PDFs."""
+    return row.get("key") or row["article_id"]
 
 
 def _workers(args) -> int:
@@ -304,6 +327,136 @@ def import_(args) -> None:
         print(f"  read by {commit}: {n:,}")
 
 
+def export_supplements(args) -> None:
+    from ingestion_workflow.catalog import Catalog, Status
+    from ingestion_workflow.pipeline.stages.supplements import supplement_pdf_download
+    from ingestion_workflow.services import supplements as sp
+    from ingestion_workflow.services.offload.export import ns_pond_commit
+
+    root = Path(args.catalog).resolve()
+    conn = sqlite3.connect((root / "catalog.sqlite").as_uri() + "?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    catalog = Catalog(conn, root)
+    commit = ns_pond_commit()
+    asked = _ids(args.ids)
+    ids = list(dict.fromkeys(catalog.current_id(i) for i in asked))
+    records = catalog.artifacts(ids, "supplements")
+    written, articles = 0, 0
+    with Path(args.inputs).open("w") as out:
+        for article_id in ids:
+            record = records.get(article_id, {}).get("")
+            if record is None or record.status is not Status.OK:
+                logger.warning("%s: %s", article_id, NO_SUPPLEMENTS)
+                continue
+            listed = catalog.payload(record).get("supplements") or []
+            items = [sp.Supplement.from_dict(d) for d in listed]
+            pdfs = [(index, item) for index, item in enumerate(items, start=1)
+                    if item.extension == "pdf" and item.path and sp.passed_over(item) is None]
+            articles += bool(pdfs)
+            for index, item in pdfs:
+                download = supplement_pdf_download(article_id, index, Path(item.path))
+                row = {"article_id": article_id, "key": f"{article_id}/{index:02d}",
+                       "supplement": index, "name": item.name, "sha256": item.sha256,
+                       "download_source": download.source.value, "exported_by": commit,
+                       "download": download.to_dict()}
+                out.write(json.dumps(row) + "\n")
+                written += 1
+    print(f"wrote {written} PDFs of {articles} of {len(asked)} articles to {args.inputs}")
+
+
+def _sha256(path: Path) -> Optional[str]:
+    import hashlib
+
+    try:
+        with path.open("rb") as fh:
+            return hashlib.file_digest(fh, "sha256").hexdigest()
+    except OSError:
+        return None
+
+
+class SupplementReplay:
+    """A PDF reader that hands back what another machine read from each supplementary PDF,
+    by the name the stage reads it under, and only for a file that still holds the bytes
+    read; None for any other, which the stage leaves transient."""
+
+    def __init__(self, reads: Dict[str, Tuple[Optional[str], object]]) -> None:
+        self.reads = reads
+        self.asked = self.handed = 0
+
+    def extract(self, downloads) -> List[object]:
+        out = []
+        for download in downloads:
+            sha256, content = self.reads.get(download.identifier.slug, (None, None))
+            if content is not None and _sha256(Path(download.files[0].file_path)) != sha256:
+                content = None
+            self.asked += 1
+            self.handed += content is not None
+            out.append(content)
+        return out
+
+
+def import_supplements(args) -> None:
+    from ingestion_workflow.catalog import Catalog
+    from ingestion_workflow.config import load_settings
+    from ingestion_workflow.models import ExtractedContent
+    from ingestion_workflow.pipeline import Context
+    from ingestion_workflow.pipeline.stages.supplements import (
+        SupplementsStage,
+        supplement_pdf_identifier,
+    )
+
+    out_dir = Path(args.out)
+    pairs = _pairs(args.remap)
+    rows = list(_read_jsonl(out_dir / "results.jsonl"))
+    if args.ids:
+        wanted = set(_ids(args.ids))
+        rows = [row for row in rows if row["article_id"] in wanted]
+    refused: List[Tuple[str, str]] = []
+    reads: Dict[str, Tuple[Optional[str], object]] = {}
+    for row in rows:
+        content = ExtractedContent.from_dict(_remap(row["content"], pairs))
+        paths = [content.full_text_path] + [t.raw_content_path for t in content.tables or []]
+        if any(path and not Path(path).exists() for path in paths):
+            refused.append((_key(row), FILES_MISSING))
+            continue
+        slug = supplement_pdf_identifier(row["article_id"], row["supplement"]).slug
+        reads[slug] = (row["sha256"], content)
+    settings = load_settings(args.settings)
+    replay = SupplementReplay(reads)
+    stage = SupplementsStage(settings, pdf_reader=replay)
+    recorded: Counter = Counter()
+    ids = list(dict.fromkeys(row["article_id"] for row in rows))
+    with Catalog.open(args.catalog) as catalog:
+        # Planned as `--refresh supplements` would, so each article is asked again, but run
+        # without it, so the files fetched before are reused rather than fetched again.
+        planning = Context(settings, catalog, refresh=[stage.name])
+        ctx = Context(settings, catalog)
+        for start in range(0, len(ids), BATCH):
+            batch = []
+            for article_id in ids[start:start + BATCH]:
+                if catalog.live(article_id):
+                    batch.append(article_id)
+                else:
+                    merged = catalog.current_id(article_id) != article_id
+                    refused.append((article_id, MERGED if merged else UNKNOWN))
+            plan = stage.plan(planning, [catalog.ref(i) for i in batch],
+                              catalog.artifacts(batch, stage.name),
+                              catalog.artifacts(batch, stage.requires))
+            outcomes = list(stage.execute(ctx, plan.pending))
+            for outcome in outcomes:
+                recorded[outcome.status.value] += 1
+            catalog.record(outcomes)
+    with (out_dir / "import-supplements-refused.tsv").open("w") as fh:
+        fh.writelines(f"{key}\t{why}\n" for key, why in refused)
+    print(f"{len(rows):,} PDF reads in {out_dir} for {len(ids):,} articles;"
+          f" recorded in {args.catalog}: "
+          + ", ".join(f"{n:,} {s}" for s, n in sorted(recorded.items())))
+    print(f"  PDFs the stage read: {replay.asked:,}; handed a read: {replay.handed:,}; "
+          f"left transient: {replay.asked - replay.handed:,}")
+    for why, n in Counter(why for _, why in refused).most_common():
+        print(f"  refused {n:,}: {why}")
+
+
 def main(argv=None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -337,6 +490,18 @@ def main(argv=None) -> int:
                    help="the export an older run read, which names no download fingerprint")
     p.add_argument("--remap", action="append", default=[])
     p.set_defaults(func=import_)
+    p = sub.add_parser("export-supplements")
+    p.add_argument("catalog")
+    p.add_argument("ids")
+    p.add_argument("inputs")
+    p.set_defaults(func=export_supplements)
+    p = sub.add_parser("import-supplements")
+    p.add_argument("out")
+    p.add_argument("catalog")
+    p.add_argument("--settings")
+    p.add_argument("--ids", help="file whose lines start with the article ids to import")
+    p.add_argument("--remap", action="append", default=[])
+    p.set_defaults(func=import_supplements)
     args = parser.parse_args(argv)
     args.func(args)
     return 0
