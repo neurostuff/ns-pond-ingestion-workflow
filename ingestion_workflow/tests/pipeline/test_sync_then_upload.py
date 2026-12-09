@@ -1648,6 +1648,26 @@ def test_a_parse_with_no_analysis_never_uploaded_is_skipped_once(tmp_path, monke
         upload = UploadStage(settings)
         _, (done,) = _run(upload, ctx, catalog, ref)
         assert (done.status, done.summary["reason"]) == (Status.SKIPPED, "no analyses to upload")
+        assert done.summary["mark"] == "unlikely brain coordinates"
+        plan, outcomes = _run(upload, ctx, catalog, ref)
+        assert (plan.skipped, outcomes) == (1, [])
+
+
+@pytest.mark.vcr
+def test_a_parse_with_no_analysis_of_a_paper_uploaded_before_is_held_and_marked(
+        tmp_path, monkeypatch, icafz5_env, evidence):
+    """Its legacy upload sent 12 analyses; nu-v24's sets were all dropped. Sent, the empty
+    parse would supersede them (44 of the 5,000-article dry run, 2026-12-09): it is held,
+    marked, and Neurostore keeps what it holds."""
+    with Catalog.open(tmp_path / "k") as catalog:
+        settings, ctx, ref = _icafz5(tmp_path, monkeypatch, catalog, analyses_fresh=True,
+                                     evidence=evidence)
+        upload = UploadStage(settings)
+        _, (done,) = _run(upload, ctx, catalog, ref)
+        assert (done.status, done.summary["reason"], done.summary["mark"]) == (
+            Status.SKIPPED, "no analyses to upload", "unlikely brain coordinates")
+        assert "ingester" not in done.summary
+        assert done.summary["last_upload"]["analyses"] == 12
         plan, outcomes = _run(upload, ctx, catalog, ref)
         assert (plan.skipped, outcomes) == (1, [])
 
