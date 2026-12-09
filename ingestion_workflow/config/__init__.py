@@ -400,9 +400,14 @@ class Settings(BaseSettings):
     )
     audit_prose: bool = Field(
         default=False,
-        description=("With audit_model and prose_model set, also audit every prose passage's "
+        description=("With audit_model and prose_model set, also audit the prose passages' "
                      "analyses (the prose_audit stage, after prose), and have resolve read its "
                      "corrected passages"),
+    )
+    audit_prose_select: Literal["smelly", "all"] = Field(
+        default="smelly",
+        description=("Which prose passages holding an analysis the auditor reads: those with a "
+                     "selecting smell (prose_audit.smells.SELECTING), or all"),
     )
     audit_prose_record: bool = Field(
         default=True,

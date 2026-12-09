@@ -36,8 +36,10 @@ PASSAGES = [p["text"] for p in ARTICLE["prose"]["passages"]]
 
 
 def _settings(tmp_path, **kw):
+    # Every passage read, but where a test is of the selection (`audit_prose_select`).
     on = dict(audit_model="qwen4-audit", prose_model="nu-prose", audit_prose=True,
-              audit_api_base="http://localhost:8460/v1", audit_workers=1)
+              audit_api_base="http://localhost:8460/v1", audit_workers=1,
+              audit_prose_select="all")
     on.update(kw)
     return Settings(data_root=tmp_path / "d", cache_root=tmp_path / "c",
                     catalog_root=tmp_path / "k", **on)
@@ -167,6 +169,49 @@ def test_every_passage_is_read_longest_first_with_the_text_around_it(tmp_path, e
         # Nothing accepted: the prose as it was, and what was made from it stays fresh.
         assert outcome.payload == ARTICLE["prose"]
         assert outcome.summary["basis"] == "pr-1" and outcome.summary["prose_read"] == "pr-1"
+
+
+def test_by_default_only_a_smelly_passage_is_read_and_every_passage_s_smells_are_kept(
+        tmp_path, evidence):
+    from ingestion_workflow.services.prose_audit import smells
+
+    settings = _settings(tmp_path, audit_prose_select="smelly")
+    assert Settings(data_root=tmp_path).audit_prose_select == "smelly"
+    with Catalog.open(settings.catalog_root) as catalog:
+        ref = _seed(catalog, evidence, tmp_path)
+        stage, outcome = _run(settings, catalog, ref)
+        assert [_passage_of(user) for _, user in stage._client.asked] == [2]
+        records = catalog.blobs.get(outcome.summary["records"])
+        # Passage 0's only smell is one that does not choose; passage 1 has none.
+        assert {k: (r["smells"], r["outcome"]) for k, r in records.items()} == {
+            "0": ([smells.METHODS_PASSAGE], "not chosen"),
+            "1": ([], "not chosen"),
+            "2": ([smells.RESULTS_MERGED], "unchanged")}
+        assert "key" not in records["0"]
+        assert {k: outcome.summary[k] for k in ("passages_seen", "smelly", "chosen", "asked")} == {
+            "passages_seen": 3, "smelly": 1, "chosen": 1, "asked": 1}
+        assert outcome.summary["smells"] == {smells.METHODS_PASSAGE: 1, smells.RESULTS_MERGED: 1}
+        assert outcome.summary["outcomes"] == {"not chosen": 2, "unchanged": 1}
+        assert outcome.payload == ARTICLE["prose"] and outcome.summary["basis"] == "pr-1"
+        # What is chosen is part of the fingerprint: reading every passage is another run.
+        prose = catalog.artifacts([ref.id], "prose")[ref.id][""]
+        assert stage.fingerprint_for(prose) != ProseAuditStage(
+            _settings(tmp_path)).fingerprint_for(prose)
+
+
+def test_a_passage_missing_a_printed_peak_smells_and_its_fix_is_kept(tmp_path, evidence):
+    from ingestion_workflow.services.prose_audit import smells
+
+    settings = _settings(tmp_path, audit_prose_select="smelly")
+    with Catalog.open(settings.catalog_root) as catalog:
+        ref = _seed(catalog, evidence, tmp_path, prose=_missed_ipl())
+        stage, outcome = _run(settings, catalog, ref,
+                              _Auditor(ProseAuditStage(settings).client(), _fix_passage_0))
+        assert sorted(_passage_of(user) for _, user in stage._client.asked) == [0, 2]
+        records = catalog.blobs.get(outcome.summary["records"])
+        assert smells.PRINTED_POINT_UNREAD in records["0"]["smells"]
+        assert outcome.summary["accepted"] == [0]
+        assert len(outcome.payload["passages"][0]["analyses"][0]["points"]) == 2
 
 
 def _record_lines(user):

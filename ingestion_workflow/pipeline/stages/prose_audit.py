@@ -1,7 +1,8 @@
-"""A second reading of every prose passage's analyses by the auditor, kept where a gate agrees.
+"""A second reading of the smelly prose passages' analyses by the auditor, kept where a gate agrees.
 
 The prose analogue of `audit`: `prose` reads each passage with the fine-tuned prose model; this
-stage has the auditor (`audit_model`, Qwen4) check every passage that holds an analysis against
+stage has the auditor (`audit_model`, Qwen4) check each passage that holds an analysis and has a
+selecting smell (`prose_audit.smells`; with `audit_prose_select: all`, any) against
 its text and correct it, and keeps a correction only when it says "fixed" and passes
 `prose_audit.gate`: every point printed in the passage with its signs, no printed point dropped
 (but sizes), no printed value nulled, the passage not emptied. Everything else stands as `prose`
@@ -16,8 +17,8 @@ Its payload is the prose payload with the accepted corrections in place; resolve
 of the prose (`ResolveStage.prose_reading`). Spans, text and passage order are the prose's, so
 roles and sync, which read the prose only for those, read `prose` as before. An article where
 nothing was accepted has the same payload and the same `basis` (prose's fingerprint), so what was
-made from it stays fresh. What the auditor said of each passage is in a second blob, `records`; a
-later run reuses a reply whose prompt is unchanged.
+made from it stays fresh. Each passage's smells, and what the auditor said of it, are in a second
+blob, `records`; a later run reuses a reply whose prompt is unchanged.
 
 Runs only when `audit_model`, `prose_model` and `audit_prose` are set; otherwise nothing changes.
 """
@@ -87,11 +88,18 @@ def current_prose_audit(prose: Optional[Artifact], audit: Optional[Artifact]) ->
     return None
 
 
+#: The outcome of a passage the auditor does not read (`audit_prose_select`).
+NOT_CHOSEN = "not chosen"
+
+
 @dataclass
 class _Passage:
     index: int
     stored: Dict[str, Any]
     item: Dict[str, Any]
+    #: Its smells (`smells.smells`), and whether the auditor reads it.
+    smells: List[str] = field(default_factory=list)
+    chosen: bool = True
 
 
 @dataclass
@@ -124,14 +132,16 @@ class ProseAuditStage:
         from ingestion_workflow.services.prose_audit.context import CONTEXT_VERSION
         from ingestion_workflow.services.prose_audit.gate import GATE_VERSION
         from ingestion_workflow.services.prose_audit.prompt import PROMPT_VERSION
+        from ingestion_workflow.services.prose_audit.smells import SELECTOR_VERSION
         from ingestion_workflow.services.table_audit.client import SAMPLING
         from ingestion_workflow.services.table_audit.prompt import PROMPT_VERSION as MODULES
 
         s = self.settings
         return fingerprint(
             NAME, PROSE_AUDIT_VERSION, PROMPT_VERSION, MODULES, GATE_VERSION, CONTEXT_VERSION,
-            s.audit_prose_record, s.audit_model, json.dumps(SAMPLING, sort_keys=True),
-            s.audit_reply_budget, s.audit_max_model_len, s.audit_retry_reply_budget,
+            SELECTOR_VERSION, s.audit_prose_select, s.audit_prose_record, s.audit_model,
+            json.dumps(SAMPLING, sort_keys=True), s.audit_reply_budget, s.audit_max_model_len,
+            s.audit_retry_reply_budget,
             upstream=prose.fingerprint,
         )
 
@@ -190,13 +200,13 @@ class ProseAuditStage:
                 jobs.append(prepared)
         if not jobs:
             return
-        # One job per passage, the longest first (as the table audit orders its tables).
+        # One job per chosen passage, the longest first (as the table audit orders its tables).
         with ThreadPoolExecutor(max_workers=max(1, self.settings.audit_workers)) as pool:
-            pairs = sorted(((job, p) for job in jobs for p in job.passages),
+            pairs = sorted(((job, p) for job in jobs for p in job.passages if p.chosen),
                            key=lambda pair: -len(pair[1].item["passage"]))
             futures = {(id(job), p.index): pool.submit(self._passage, job, p) for job, p in pairs}
             for job in jobs:
-                reads = [(p, futures[(id(job), p.index)]) for p in job.passages]
+                reads = [(p, futures.get((id(job), p.index))) for p in job.passages]
                 outcome = alone(self.name, job.work, partial(self._audit, job, reads))
                 if outcome.status is Status.OK:
                     records = outcome.summary.pop("_records")
@@ -208,7 +218,7 @@ class ProseAuditStage:
                  recorded: Dict[str, Artifact]):
         """The article's passages and what the auditor reads beside them, read on this
         thread; or its failure."""
-        from ingestion_workflow.services.prose_audit import answer, context
+        from ingestion_workflow.services.prose_audit import answer, context, smells
         from ingestion_workflow.services.table_audit.context import methods
 
         from .passages import read_text
@@ -248,21 +258,35 @@ class ProseAuditStage:
                     "passage": stored.get("text") or "", "before": before, "after": after,
                     "candidate": answer.candidate(stored), "record": lines,
                     "context": context.user_context(before, after, method, lines)}
-            job.passages.append(_Passage(index=index, stored=stored, item=item))
+            found = smells.smells(item)
+            chosen = self.settings.audit_prose_select == "all" or smells.chosen(found)
+            job.passages.append(_Passage(index=index, stored=stored, item=item, smells=found,
+                                         chosen=chosen))
         return job
 
     def _audit(self, job: _Article, reads) -> Outcome:
-        """The article's outcome from its passages' reads: what the gate allowed in place. A
-        passage's `ModelUnavailable` is raised here, for the article."""
+        """The article's outcome from its passages' reads (None for a passage not chosen): what
+        the gate allowed in place. A passage's `ModelUnavailable` is raised here, for the
+        article."""
         from ingestion_workflow.services.prose_audit.prompt import PROMPT_VERSION
+        from ingestion_workflow.services.prose_audit.smells import chosen
 
         out = dict(job.payload)
         out["passages"] = list(job.payload.get("passages") or [])
         records: Dict[str, Any] = {}
-        counts = {"passages_seen": 0, "asked": 0, "reused": 0}
+        counts = {"passages_seen": 0, "smelly": 0, "chosen": 0, "asked": 0, "reused": 0}
         outcomes: Dict[str, int] = {}
+        smelt: Dict[str, int] = {}
         for p, future in reads:
-            record, seen = future.result()
+            if future is None:
+                record, seen = {"smells": p.smells, "outcome": NOT_CHOSEN}, {"passages_seen": 1}
+            else:
+                record, seen = future.result()
+                record = {"smells": p.smells, **record}
+                seen = {**seen, "chosen": 1}
+            seen["smelly"] = int(chosen(p.smells))
+            for name in p.smells:
+                smelt[name] = smelt.get(name, 0) + 1
             for k, v in seen.items():
                 counts[k] = counts.get(k, 0) + v
             records[str(p.index)] = record
@@ -286,6 +310,7 @@ class ProseAuditStage:
                 "prose_read": job.work.upstream.fingerprint,
                 "basis": job.work.fingerprint if changed else job.work.upstream.fingerprint,
                 **counts,
+                "smells": smelt,
                 "outcomes": outcomes,
                 "accepted": sorted(int(k) for k, r in records.items()
                                    if r["outcome"] == ACCEPTED),
