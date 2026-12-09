@@ -98,8 +98,11 @@ while :; do
   "$@" > "$LOG-$n.log" 2>&1 & P=$!
   while kill -0 $P 2>/dev/null; do sleep 60; refresh || say "could not read the queue; servers file kept"; done
   wait $P; rc=$?
-  if grep -aq "audit stopped" "$LOG-$n.log"; then
-    say "run $n stopped (rc $rc): $(grep -a "audit stopped" "$LOG-$n.log" | tail -1 | cut -c1-200)"; continue
+  # The stage logs "audit stopped: ..." and its report says "STOPPED: ...; N article(s) left
+  # pending" (only the report reaches a run whose logging is not set up): either is a stop.
+  if grep -aqE "audit stopped|STOPPED: .*left pending" "$LOG-$n.log"; then
+    say "run $n stopped (rc $rc): $(grep -aE "audit stopped|STOPPED: " "$LOG-$n.log" | tail -1 | cut -c1-200)"
+    continue
   fi
   say "run $n finished rc $rc"; break
 done
