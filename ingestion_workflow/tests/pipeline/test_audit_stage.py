@@ -259,6 +259,17 @@ class _Auditor:
                      finish="stop", completion_tokens=900, seconds=1.0)
 
 
+class _Mumbler(_Auditor):
+    """Stands in for the Qwen4 client: finishes every reply without a verdict to read."""
+
+    def ask(self, system, user, max_tokens=None):
+        from ingestion_workflow.services.table_audit.client import Reply
+
+        self.budgets.append(self.real.budget(system, user, max_tokens))
+        return Reply(content="STEP 1 - ROWS ... STEP 3 - the answer is as extracted.",
+                     finish="stop", completion_tokens=3000, seconds=1.0)
+
+
 class _Fallback:
     def __init__(self, error=None):
         self.error, self.asked = error, 0
@@ -425,4 +436,35 @@ def test_without_context_a_region_split_table_gets_the_bake_off_s_prompt(tmp_pat
     ((system, user),) = stage._client.users
     assert system.endswith(prompt.PROCEDURE) and "Article context" not in system
     assert "Sentences of the article" not in user
+    catalog.close()
+
+
+def test_a_reply_with_no_verdict_goes_to_the_fallback_without_a_retry(tmp_path, evidence):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1,
+                         audit_fallback_model="@psyc-aid338-ope-333f18/gpt-6-luna")
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path)
+    stage = AuditStage(settings)
+    stage._client = _Mumbler(stage.client(), 0)
+    refused = _Fallback("gpt-6-luna: codex exec: usage limit")
+    stage._fallback = refused
+    ctx = Context(settings, catalog)
+    (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    catalog.record([outcome])
+    records = catalog.blobs.get(outcome.summary["records"])
+    # A reply that finished is not asked again with more room; it waits for the fallback.
+    assert stage._client.budgets == [12000] * len(records)
+    assert {(r["outcome"], r["fallback_for"]) for r in records.values()} == {
+        ("no verdict", "no verdict")}
+    assert all("usage limit" in r["fallback_error"] for r in records.values())
+    # Next run, the fallback answers: only it is asked, and its verdict stands.
+    working = _Fallback()
+    stage._fallback = working
+    again = Context(settings, catalog, refresh=["audit"])
+    (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
+    assert len(stage._client.budgets) == len(records) and working.asked == len(records)
+    records = catalog.blobs.get(second.summary["records"])
+    assert {r["outcome"] for r in records.values()} == {"unchanged"}
+    assert all(r["reader"] == "@psyc-aid338-ope-333f18/gpt-6-luna" for r in records.values())
     catalog.close()

@@ -44,7 +44,7 @@ from .analyses import AnalysesStage, metadata_read
 logger = logging.getLogger(__name__)
 
 #: Bump when what is kept of a reply changes: which verdicts are accepted, and how.
-AUDIT_VERSION = "2026-12-08.region-split"
+AUDIT_VERSION = "2026-12-09.no-verdict-fallback"
 
 #: Why a fix the gate passed is still refused: it leaves the table no point. An article whose
 #: tables all end up empty is taken back downstream, which a second reading alone must not do
@@ -419,7 +419,7 @@ class AuditStage:
         before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1
-            for name in ("reply", "finish", "reader", "tries", "fallback_error"):
+            for name in ("reply", "finish", "reader", "tries", "fallback_error", "fallback_for"):
                 if name in before:
                     record[name] = before[name]
         else:
@@ -440,10 +440,12 @@ class AuditStage:
                 self._took(record, st.audit_model, client.budget(system, user, budget), reply)
                 if reply.finish != "length":
                     break
-        if record["finish"] == "length" and st.audit_fallback_model and (
+        if record["reply"] is None and st.audit_fallback_model and (
                 "fallback_error" in record or record.get("reader") == st.audit_model):
-            # Cut off at every budget the auditor has: the hosted model reads it. A fallback
-            # that cannot be asked leaves the table cut off, and is asked on the next run.
+            # Cut off at every budget the auditor has, or finished with no verdict to read:
+            # the hosted model reads it. A fallback that cannot be asked leaves the table as
+            # the auditor left it, and is asked on the next run.
+            record["fallback_for"] = CUT_OFF if record["finish"] == "length" else NO_VERDICT
             record.pop("fallback_error", None)
             from ingestion_workflow.services.table_audit.client import FallbackUnavailable
 
