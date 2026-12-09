@@ -1,13 +1,16 @@
 """The mechanical gate in front of the auditor's fixes.
 
 A "fixed" answer is accepted only if, against the serialised table the auditor read:
-  1. every point's x, y, z are three consecutive numbers of one table line, and its statistic
-     and cluster size (when not null) are numbers on that same line;
+  1. every point the fix adds or changes has its x, y, z as three consecutive numbers of one table
+     line, and its statistic and cluster size (when not null) on that same line; a point the
+     candidate gave exactly as the fix does is not the fix's to prove (a cluster size printed in a
+     banner row, or x, y, z packed in one cell, fails this check for the candidate too);
   2. no candidate point printed on the table is dropped;
   3. no value the candidate had (and the table prints on that point's line) is set to null.
 
-Ported unchanged from the auditor bake-off (beast /data2/james/auditor-bakeoff-20261205/gate.py).
-Bump `GATE_VERSION` with any change to what it accepts.
+Ported from the auditor bake-off (beast /data2/james/auditor-bakeoff-20261205/gate.py); rule 1
+checks only the points the fix adds or changes since 2026-12-09. Bump `GATE_VERSION` with any
+change to what it accepts.
 """
 
 from __future__ import annotations
@@ -17,7 +20,7 @@ import json
 import re
 from typing import List, Optional
 
-GATE_VERSION = "2026-12-05"
+GATE_VERSION = "2026-12-09.changed-points"
 
 # Every number on a line, in order: coordinates may share one cell ("-56, -64, 36", "[0,22,35]",
 # "(48; 38; 19)"), values may carry footnote letters ("4.32a") or thousands separators ("5,353"),
@@ -80,12 +83,25 @@ def _key(p):
     return tuple(round(float(v), 1) for v in p[:3])
 
 
+def _same(p):
+    """A point as compared with the candidate's: every field, numbers as floats."""
+    if not isinstance(p, (list, tuple)):
+        return (repr(p),)
+    return tuple(float(v) if _number(v) else v for v in p)
+
+
 def gate(table: str, candidate: str, fixed: str) -> Optional[str]:
     """None when `fixed` (an answer object's JSON) may replace `candidate`, else why not."""
     lines = table_lines(table)
     pred = [p for a in json.loads(fixed)["analyses"] for p in a.get("points") or []]
     cand = [p for a in json.loads(candidate)["analyses"] for p in a.get("points") or []]
+    # Rule 1 holds for the points the fix adds or changes; one the candidate gave as it is
+    # stands on what the candidate was read from.
+    given = collections.Counter(_same(p) for p in cand)
     for p in pred:
+        if given[_same(p)]:
+            given[_same(p)] -= 1
+            continue
         if point_line(lines, p) is None:
             return OFF_TABLE
     pred = [p for p in pred if isinstance(p, (list, tuple)) and len(p) >= 3]

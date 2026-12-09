@@ -4,7 +4,8 @@
 auditor-bakeoff-20261205/eval_v2_src.jsonl) with Qwen4's reply to each from the LS6 run of
 2026-12-08 (auditor-pilot/runs/qwen4-modular-v2.jsonl), chosen to cover every outcome. Each
 `expect` is what the bake-off's own code (gate.py, score.py, audit_select.py) made of it, so these
-tests hold the ported code to the code the pilot results were measured with.
+tests hold the ported code to the code the pilot results were measured with, but where the gate has
+changed since (an item's `expect.gate_changed` says how).
 """
 
 from __future__ import annotations
@@ -41,10 +42,11 @@ def test_each_reply_comes_to_what_the_bake_off_made_of_it(item):
 
 
 def test_the_items_cover_every_outcome():
+    # The eval's only "point not on the table" refusals were of unchanged points (tokwydr4ilqz,
+    # `expect.gate_changed`); that refusal is held by the tests built for it below.
     assert {i["expect"]["outcome"] for i in ITEMS} == {
         "accepted", "unchanged", "same answer", "cut off", "no verdict",
-        "rejected: point not on the table", "rejected: dropped a printed point",
-        "rejected: nulled a printed value"}
+        "rejected: dropped a printed point", "rejected: nulled a printed value"}
 
 
 @pytest.mark.parametrize("item", ITEMS, ids=[i["id"] for i in ITEMS])
@@ -59,8 +61,7 @@ def test_an_accepted_fix_that_matches_gold_and_one_the_gate_refused():
     accepted = [i for i in ITEMS if i["expect"]["outcome"] == "accepted"]
     assert any(i["expect"]["exact_after"] for i in accepted)
     refused = [i for i in ITEMS if i["expect"]["outcome"].startswith("rejected")]
-    assert {i["expect"]["outcome"].split(": ")[1] for i in refused} == {
-        gate.OFF_TABLE, gate.DROPPED, gate.NULLED}
+    assert {i["expect"]["outcome"].split(": ")[1] for i in refused} == {gate.DROPPED, gate.NULLED}
 
 
 def test_a_point_moved_to_another_row_s_statistic_is_off_the_table():
@@ -75,6 +76,29 @@ def test_a_point_moved_to_another_row_s_statistic_is_off_the_table():
         {"name": "b", "points": [[30, -60, 44, "T", 4.2, None]]}]})
     assert gate.gate(table, cand, split) is None
 
+
+
+def test_a_point_the_fix_keeps_as_the_candidate_gave_it_is_not_checked_again():
+    """4jlc6ofkkeku table I (2026-12-09): the cluster size is printed in the block's banner, not on
+    its peak's line, so the candidate's own first point is off the table by rule 1. A fix that
+    keeps every point and only clears the space was refused for it; a point it changes is still
+    held to the table."""
+    table = ("R100>R30 peak location | Side | x (mm) | y (mm) | z (mm) | t-Value\n"
+             "<6:Cluster # 1 (272 voxels)\n"
+             "^3:Inf. Par. Lobule (BA 40) | L | -43 | -43 | 40 | 6.81\n"
+             "~ | L | -55 | -31 | 31 | 6.62")
+    points = [[-43, -43, 40, "T", 6.81, 272], [-55, -31, 31, "T", 6.62, None]]
+    cand = json.dumps({"space": "MNI", "analyses": [{"name": "R100>R30", "points": points}]})
+    # The candidate's first point fails rule 1 itself: its size, 272, is on the banner line.
+    assert gate.point_line(gate.table_lines(table), points[0]) is None
+    space_only = json.dumps({"space": None, "analyses": [{"name": "R100>R30", "points": points}]})
+    assert gate.gate(table, cand, space_only) is None
+    moved = json.dumps({"space": None, "analyses": [{"name": "R100>R30", "points": [
+        points[0], [-55, -31, 31, "T", 6.81, None]]}]})
+    assert gate.gate(table, cand, moved) == gate.OFF_TABLE  # a changed point is checked
+    twice = json.dumps({"space": None, "analyses": [  # the given point once, not twice
+        {"name": "a", "points": points}, {"name": "b", "points": [points[0]]}]})
+    assert gate.gate(table, cand, twice) == gate.OFF_TABLE
 
 def test_json_drafted_in_the_reasoning_does_not_count_when_the_reply_was_cut_off():
     cut = next(i for i in ITEMS if i["expect"]["outcome"] == "cut off")
