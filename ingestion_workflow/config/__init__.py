@@ -398,6 +398,17 @@ class Settings(BaseSettings):
                      "sentences citing it, methods on seeds, ROIs or sides, the 27B record's "
                      "analyses"),
     )
+    audit_prose: bool = Field(
+        default=False,
+        description=("With audit_model and prose_model set, also audit every prose passage's "
+                     "analyses (the prose_audit stage, after prose), and have resolve read its "
+                     "corrected passages"),
+    )
+    audit_prose_record: bool = Field(
+        default=True,
+        description=("Give the prose auditor the 27B record's analyses named as the passage's, "
+                     "as another model's opinion"),
+    )
     audit_workers: int = Field(
         default=48, description="Tables audited at once: 16 per engine of the LS6 serve script")
     audit_reply_budget: int = Field(default=12000, description="Most tokens an audit reply may use")

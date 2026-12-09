@@ -38,12 +38,13 @@ PROSE_NOT_READ = "prose not read"
 GATED = "held back: upstream not fresh"
 
 #: The stages a parse is built from, in pipeline order; the prose ones run only with prose,
-#: and the audit only with its model.
-GATE_STAGES = ("analyses", "audit", "passages", "prose", "resolve", "roles", "space", "sync")
+#: the audit only with its model, and the prose audit only with both and `audit_prose`.
+GATE_STAGES = ("analyses", "audit", "passages", "prose", "prose_audit", "resolve", "roles",
+               "space", "sync")
 #: The readings a person can leave out of an upload as a whole, with an exclusion on the
 #: table id `source:<name>` (`ingest exclude <article> -t source:tables --reason ...`),
 #: and the stages each covers. The stages after them are never excused.
-SOURCE_STAGES = {"tables": ("analyses", "audit"), "prose": ("passages", "prose")}
+SOURCE_STAGES = {"tables": ("analyses", "audit"), "prose": ("passages", "prose", "prose_audit")}
 SOURCE_MARK = "source:"
 
 #: A table left unread for one of these is the same numbers as a table that was read.
@@ -271,12 +272,10 @@ class Assessor:
     def stages(self) -> List[Tuple[str, Any]]:
         """(name, stage) for the stages the parse is built from, as this run builds them."""
         if self._chain is None:
-            from .stages import AUDIT_STAGES, PROSE_STAGES, STAGE_TYPES
+            from .stages import STAGE_TYPES, configured
 
-            audited = bool(getattr(self.settings, "audit_model", None))
-            self._chain = [(name, STAGE_TYPES[name](self.settings)) for name in GATE_STAGES
-                           if (self.prose or name not in PROSE_STAGES)
-                           and (audited or name not in AUDIT_STAGES)]
+            self._chain = [(name, STAGE_TYPES[name](self.settings))
+                           for name in configured(self.settings, GATE_STAGES)]
         return self._chain
 
     def assess(self, ctx: Context, refs: Sequence[ArticleRef]) -> Dict[str, Assessment]:

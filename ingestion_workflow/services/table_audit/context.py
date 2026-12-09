@@ -190,8 +190,14 @@ def record_analyses(record: Optional[Dict[str, Any]], table_id: str,
         tables = {t.get("local_id") for t in record.get("tables") or []
                   if label(str(_value(t.get("table_number")) or ""), None, True) == found}
         mine = [a for a in analyses if tables & set(a.get("tables") or [])]
+    return record_lines(mine)
+
+
+def record_lines(analyses: Sequence[Dict[str, Any]]) -> List[str]:
+    """Record analyses one line each: name, definition and its note on how the rows map to
+    analyses; at most `MAX_RECORD`."""
     lines = []
-    for a in mine[:MAX_RECORD]:
+    for a in analyses[:MAX_RECORD]:
         parts = [str(_value(a.get(k)) or "").strip()
                  for k in ("name", "definition", "model_representation_notes")]
         lines.append(" | ".join(p for p in parts if p)[:MAX_SENTENCE_CHARS])

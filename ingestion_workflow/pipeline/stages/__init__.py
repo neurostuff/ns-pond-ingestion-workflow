@@ -13,6 +13,8 @@ from .notices import NoticesStage
 from .offloaded import OFFLOADED_STAGES, EvidenceStage, NormalizeStage, RecordStage
 from .passages import PassagesStage
 from .prose import ProseStage
+from .prose_audit import ProseAuditStage
+from .prose_audit import enabled as prose_audited
 from .references import ReferencesStage
 from .reflist import ReflistStage
 from .resolve import ResolveStage
@@ -55,7 +57,9 @@ from .upload import UploadStage
 #:
 #: `audit` runs only when `audit_model` is set: a second model reads the tables whose answer
 #: smells, and the corrections its gate accepts replace them. `resolve` (or `roles`, without
-#: prose) then reads `audit` in place of `analyses` (`audit.tables_stage`).
+#: prose) then reads `audit` in place of `analyses` (`audit.tables_stage`). `prose_audit` runs
+#: only when `audit_prose` is set too (and prose is on): the same model reads every prose
+#: passage that holds an analysis, and resolve reads its corrected passages in place of `prose`.
 #:
 #: `roles` always runs: it decides what each set of resolve's (or analyses',
 #: without prose) is for, and space, sync and upload read only what it passed.
@@ -75,14 +79,16 @@ from .upload import UploadStage
 #: normalized records', else its methods text's. It reads articles that never reach sync,
 #: so it requires triage; it is left out unless named, and `ingest modality export` writes it.
 STAGE_ORDER = ("download", "supplements", "extract", "reflist", "references", "links", "linkprobe", "passages",
-               "metadata", "notices", "triage", "analyses", "audit", "prose", "resolve", "roles",
-               "space", "sync", "record", "evidence", "normalize", "upload", "record_upload",
+               "metadata", "notices", "triage", "analyses", "audit", "prose", "prose_audit", "resolve",
+               "roles", "space", "sync", "record", "evidence", "normalize", "upload", "record_upload",
                "datasources", "modality")
 
 #: Stages that exist only when prose is switched on.
 PROSE_STAGES = ("passages", "prose", "resolve")
 #: ... and when the audit model is.
 AUDIT_STAGES = ("audit",)
+#: ... and when the audit model, prose and `audit_prose` are.
+PROSE_AUDIT_STAGES = ("prose_audit",)
 
 #: Stages a run without `--stage` leaves out.
 OPT_IN_STAGES = ("reflist", *OFFLOADED_STAGES, "record_upload", "modality")
@@ -104,6 +110,7 @@ STAGE_TYPES = {
     "datasources": DataSourcesStage,
     "passages": PassagesStage,
     "prose": ProseStage,
+    "prose_audit": ProseAuditStage,
     "references": ReferencesStage,
     "reflist": ReflistStage,
     "resolve": ResolveStage,
@@ -125,11 +132,12 @@ def upstream_of(stage_type, settings):
 
 def configured(settings, names=STAGE_ORDER):
     """`names` less the stages `settings` leave out: the prose stages without `prose_model`,
-    the audit without `audit_model`."""
+    the audit without `audit_model`, the prose audit without both and `audit_prose`."""
     enabled = bool(getattr(settings, "prose_model", None))
     audited = bool(getattr(settings, "audit_model", None))
     return [name for name in names
-            if (enabled or name not in PROSE_STAGES) and (audited or name not in AUDIT_STAGES)]
+            if (enabled or name not in PROSE_STAGES) and (audited or name not in AUDIT_STAGES)
+            and (prose_audited(settings) or name not in PROSE_AUDIT_STAGES)]
 
 
 def build(names, settings):
@@ -147,6 +155,9 @@ def build(names, settings):
     if wanted & set(AUDIT_STAGES) and not audited:
         raise ValueError("the audit stage needs audit_model: without it the stages after "
                          "analyses read analyses, so its output would go nowhere")
+    if wanted & set(PROSE_AUDIT_STAGES) and not prose_audited(settings):
+        raise ValueError("the prose_audit stage needs audit_model, prose_model and audit_prose: "
+                         "without them resolve reads prose, so its output would go nowhere")
     return [STAGE_TYPES[name](settings) for name in STAGE_ORDER if name in wanted]
 
 
@@ -166,7 +177,9 @@ __all__ = [
     "NormalizeStage",
     "OFFLOADED_STAGES",
     "OPT_IN_STAGES",
+    "PROSE_AUDIT_STAGES",
     "PROSE_STAGES",
+    "ProseAuditStage",
     "PassagesStage",
     "ProseStage",
     "RecordStage",
