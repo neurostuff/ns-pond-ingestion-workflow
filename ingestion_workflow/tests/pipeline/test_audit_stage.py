@@ -545,3 +545,48 @@ def test_a_fill_off_the_table_s_xyz_columns_is_refused(tmp_path, evidence):
                                                                "x/y/z columns")
     assert "tbl0003" not in outcome.payload and "filled" not in outcome.summary
     catalog.close()
+
+
+def _lost_run(tmp_path, evidence, monkeypatch, uploaded):
+    """`_empty_run` with `coordinate_table` refusing the table, as it does for most of the
+    tables nu-v24 read as holding no coordinates (17 of 2,718 on 2026-12-09)."""
+    from ingestion_workflow.services.table_audit import context
+
+    monkeypatch.setattr(context, "coordinate_table", lambda *a: False)
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1)
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path, EMPTY)
+    if uploaded:
+        catalog.record([Outcome(article_id=ref.id, stage="upload", source="", fingerprint="up-1",
+                                payload={}, summary={"analyses": 4})])
+    stage = AuditStage(settings)
+    stage._client = _Filler(stage.client(), lambda n: n[-4:-1])
+    ctx = Context(settings, catalog)
+    (work,) = _plan(stage, ctx, catalog, ref).pending
+    (outcome,) = stage.execute(ctx, [work])
+    return catalog, stage, work, outcome
+
+
+def test_an_uploaded_article_that_lost_its_coordinates_has_every_empty_table_read(
+        tmp_path, evidence, monkeypatch):
+    catalog, stage, work, outcome = _lost_run(tmp_path, evidence, monkeypatch, uploaded=True)
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["lost"]) == ("accepted", True)
+    assert outcome.summary["filled"] == {"tbl0003": "coordinates"}
+    assert outcome.summary["lost"] == 1 and outcome.summary["tables"] == 1
+    analyses = catalog.artifacts([work.article_id], "analyses")[work.article_id][""]
+    assert work.fingerprint == stage.fingerprint_for(analyses, lost=True)
+    assert work.fingerprint != stage.fingerprint_for(analyses)
+    catalog.close()
+
+
+def test_a_never_uploaded_article_keeps_the_coordinate_table_check(tmp_path, evidence,
+                                                                   monkeypatch):
+    # Its fingerprint is the one it had before lost articles were read: its audit stays fresh.
+    catalog, stage, work, outcome = _lost_run(tmp_path, evidence, monkeypatch, uploaded=False)
+    assert outcome.summary["outcomes"] == {} and "filled" not in outcome.summary
+    assert outcome.summary.get("lost", 0) == 0 and "tbl0003" not in outcome.payload
+    analyses = catalog.artifacts([work.article_id], "analyses")[work.article_id][""]
+    assert work.fingerprint == stage.fingerprint_for(analyses)
+    catalog.close()

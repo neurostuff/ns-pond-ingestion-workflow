@@ -26,6 +26,13 @@ from an empty answer. A fill is kept only when the gate passes and
 every point it gives is one those columns print (`OFF_COLUMNS`); the table then joins the payload,
 and `summary["filled"]` holds its new reading for the paper parse.
 
+An article uploaded before whose analyses now hold no table (nu lost all its table coordinates,
+`lost_coordinates`) has every table nu left empty read, whatever `coordinate_table` says: losing
+them takes the article's coordinates back from Neurostore, so each table is worth one more
+reading. The same gate and `OFF_COLUMNS` hold its fills. Only such articles' fingerprints carry
+`LOST_VERSION`, so turning this on leaves every other audit fresh. The stage selects articles whose
+analyses hold no table but left one empty (`also_selects`), which the `tables` flag alone drops.
+
 Runs only when `audit_model` is set; unset, nothing changes.
 """
 
@@ -62,6 +69,10 @@ EMPTIES = "would empty the table"
 #: not one the table's x/y/z columns (or packed cells) print. With no answer to hold a fill to,
 #: this is what keeps three numbers of a demographics row from becoming a peak.
 OFF_COLUMNS = "point not under the table's x/y/z columns"
+
+#: In the fingerprint of an article whose coordinates nu lost (`lost_coordinates`): bump when
+#: which of its tables are read, or how, changes.
+LOST_VERSION = "2026-12-09.lost-coordinates"
 
 #: The answer a table nu left empty is read from.
 EMPTY_ANSWER = '{"space": null, "analyses": []}'
@@ -119,6 +130,13 @@ def auditable(analyses: Optional[Artifact]) -> bool:
             and bool((analyses.summary or {}).get("tables") or empty_tables(analyses)))
 
 
+def lost_coordinates(analyses: Optional[Artifact], uploaded: bool) -> bool:
+    """An article uploaded before whose analyses hold no table, though nu left one empty: its
+    tables' coordinates are lost unless a reading here finds them."""
+    return (uploaded and analyses is not None and analyses.ok
+            and not (analyses.summary or {}).get("tables") and bool(empty_tables(analyses)))
+
+
 def current_audit(analyses: Optional[Artifact], audit: Optional[Artifact]) -> Optional[str]:
     """Why the audit of these analyses cannot be read in their place yet, or None when it can.
 
@@ -144,6 +162,9 @@ class _Table:
     region: bool = False
     #: Why nu left this table empty (`empty_tables`); None for a table with analyses.
     empty: Optional[str] = None
+    #: An empty table of an article whose coordinates nu lost: read whatever `coordinate_table`
+    #: says.
+    lost: bool = False
 
 
 @dataclass
@@ -180,6 +201,14 @@ class AuditStage:
         self._client = None
         self._fallback = None
         self._builder = None
+        #: The articles of the last plan whose coordinates nu lost (`lost_coordinates`).
+        self._lost: set = set()
+
+    @staticmethod
+    def also_selects(catalog) -> set:
+        """Articles whose analyses hold no table but left one empty: the `tables` flag drops
+        them, and they are the ones `lost_coordinates` and the empty-table reads are for."""
+        return catalog.article_ids_with_empty_tables("analyses")
 
     def client(self):
         if self._client is None:
@@ -207,9 +236,10 @@ class AuditStage:
             self._builder = CreateAnalysesService.without_client(self.settings)
         return self._builder
 
-    def fingerprint_for(self, analyses: Artifact) -> str:
+    def fingerprint_for(self, analyses: Artifact, lost: bool = False) -> str:
         """The analyses it read, and everything that decides which tables are read, how, by
-        whom, and what is kept of the replies."""
+        whom, and what is kept of the replies; `LOST_VERSION` for an article whose coordinates
+        nu lost (`lost_coordinates`), and only then."""
         from ingestion_workflow.services.table_audit.client import SAMPLING
         from ingestion_workflow.services.table_audit.context import CONTEXT_VERSION
         from ingestion_workflow.services.table_audit.gate import GATE_VERSION
@@ -226,6 +256,7 @@ class AuditStage:
             s.audit_fallback_reply_budget if s.audit_fallback_model else None,
             s.audit_fallback_reasoning_effort if s.audit_fallback_model else None,
             s.audit_fallback_route if s.audit_fallback_model else None,
+            *((LOST_VERSION,) if lost else ()),
             upstream=analyses.fingerprint,
         )
 
@@ -236,9 +267,13 @@ class AuditStage:
         artifacts: Dict[str, Dict[str, Artifact]],
         upstream: Dict[str, Dict[str, Artifact]],
     ) -> StagePlan:
+        from ..stage import NO_TEXT
+
         plan = StagePlan(stage=self.name)
         ids = [ref.id for ref in refs]
         attempts = ctx.catalog.attempt_counts(ids, self.name, "")
+        uploaded = ctx.catalog.article_ids_ever_uploaded(NO_TEXT) & set(ids)
+        self._lost = set()
         for ref in refs:
             parent = upstream.get(ref.id, {}).get("")
             existing = artifacts.get(ref.id, {}).get("")
@@ -253,7 +288,10 @@ class AuditStage:
             if not (self.settings.audit_api_base or self.settings.audit_servers_file):
                 plan.wait(ref, NO_SERVER)
                 continue
-            fp = self.fingerprint_for(parent)
+            lost = lost_coordinates(parent, ref.id in uploaded)
+            if lost:
+                self._lost.add(ref.id)
+            fp = self.fingerprint_for(parent, lost=lost)
             if ctx.is_fresh(existing, fp):
                 plan.add_fresh(ref)
                 continue
@@ -341,7 +379,8 @@ class AuditStage:
             kind = "supplement" if is_supplementary(table) else source
             slug = f"{content.slug}::{sanitize_table_id(table.table_id, order[key])}"
             job.tables.append(_Table(key=key, stored={"slug": slug, "analyses": []}, table=table,
-                                     source=kind, candidate=EMPTY_ANSWER, empty=why))
+                                     source=kind, candidate=EMPTY_ANSWER, empty=why,
+                                     lost=work.article_id in self._lost))
         if self.settings.audit_context and any(t.region for t in job.tables):
             text = self._text(ctx, content)
             job.sentences = context.sentences(text, [t.caption for t in tables.values()])
@@ -461,8 +500,10 @@ class AuditStage:
             from ingestion_workflow.services.table_audit.context import coordinate_table
 
             counts["empty_seen"] = 1
-            if not coordinate_table(serialised, t.table.caption or "", t.table.footer or ""):
+            if not (t.lost or coordinate_table(serialised, t.table.caption or "",
+                                               t.table.footer or "")):
                 return None
+            counts["lost"] = int(t.lost)
             _, _, _, cols, data, _ = flags.parse(serialised)
             printed = {tuple(p) for p in flags.table_points(cols, data, serialised)}
             counts["empty"] = 1
@@ -491,7 +532,8 @@ class AuditStage:
         record: Dict[str, Any] = {"key": key, "smells": smells, "modules": modules,
                                   "region": t.region,
                                   **({"empty": t.empty} if t.empty else
-                                     {"score": round(selector.score(found), 3)})}
+                                     {"score": round(selector.score(found), 3)}),
+                                  **({"lost": True} if t.lost else {})}
         before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1
