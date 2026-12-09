@@ -66,7 +66,8 @@ ERROR = "error"
 MAX_TABLE_CHARS = 30_000
 
 #: Why the plan waits.
-NO_SERVER = "audit_api_base is not set: the audit stage has no server to ask"
+NO_SERVER = ("neither audit_api_base nor audit_servers_file is set: the audit stage has no "
+             "server to ask")
 
 
 def enabled(settings) -> bool:
@@ -201,7 +202,7 @@ class AuditStage:
                 # stages after read the analyses as they are (`current_audit`).
                 plan.add_skipped(ref, "no tables")
                 continue
-            if not self.settings.audit_api_base:
+            if not (self.settings.audit_api_base or self.settings.audit_servers_file):
                 plan.wait(ref, NO_SERVER)
                 continue
             fp = self.fingerprint_for(parent)

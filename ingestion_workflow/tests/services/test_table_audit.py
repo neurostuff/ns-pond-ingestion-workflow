@@ -244,3 +244,100 @@ def test_only_an_item_with_context_gets_the_context_module():
     user = prompt.user_message(item)
     assert user.index("- See Table 2.") < user.index("table_serialised:")
     assert "(none found)" in user
+
+
+# --- The auditor's servers: several LS6 jobs, each dropped before it ends ----------------------
+
+class _Engine:
+    """Stands in for one vLLM engine's OpenAI client: answers, or has gone away."""
+
+    max_retries = 2
+
+    def __init__(self, base, up=True):
+        import types
+
+        self.base, self.up, self.asked = base, up, 0
+        self.chat = types.SimpleNamespace(completions=types.SimpleNamespace(create=self._create))
+        self.models = types.SimpleNamespace(list=self._list)
+
+    def with_options(self, **_):
+        return self
+
+    def _create(self, **request):
+        import types
+
+        import httpx
+        import openai
+
+        self.asked += 1
+        if not self.up:
+            raise openai.APIConnectionError(request=httpx.Request("POST", self.base))
+        message = types.SimpleNamespace(content='{"verdict": "unchanged"}')
+        return types.SimpleNamespace(
+            choices=[types.SimpleNamespace(message=message, finish_reason="stop")],
+            usage=types.SimpleNamespace(completion_tokens=10))
+
+    def _list(self):
+        import types
+
+        if not self.up:
+            raise ConnectionError(self.base)
+        return types.SimpleNamespace(data=[types.SimpleNamespace(id="qwen4-audit")])
+
+
+def _servers(tmp_path, rows, **kw):
+    import os
+    import time
+
+    from ingestion_workflow.config import Settings
+    from ingestion_workflow.services.table_audit.client import AuditClient
+
+    path = tmp_path / "servers.txt"
+
+    def write(rows):
+        path.write_text("".join(f"{base} {time.time() + minutes * 60:.0f}\n"
+                                for base, minutes in rows))
+        os.utime(path, ns=(time.time_ns(), time.time_ns()))
+
+    write(rows)
+    client = AuditClient(Settings(audit_model="qwen4-audit", audit_servers_file=path, **kw))
+    engines = {}
+    client._client = lambda base: engines.setdefault(base, _Engine(base))
+    return client, engines, write
+
+
+def test_an_engine_whose_job_ends_within_the_margin_gets_no_new_request(tmp_path):
+    client, engines, write = _servers(tmp_path, [("http://localhost:28500/v1", 10),
+                                                 ("http://localhost:28510/v1", 600)])
+    for _ in range(4):
+        client.ask("system", "user")
+    assert {b: e.asked for b, e in engines.items()} == {"http://localhost:28510/v1": 4}
+    # A job that starts mid-run joins it when the runner rewrites the file.
+    write([("http://localhost:28510/v1", 600), ("http://localhost:28520/v1", 1440)])
+    for _ in range(4):
+        client.ask("system", "user")
+    assert engines["http://localhost:28520/v1"].asked == 2
+
+
+def test_an_engine_that_stops_answering_is_dropped_and_the_next_takes_its_request(tmp_path):
+    from ingestion_workflow.clients.model_server import ModelUnavailable
+
+    client, engines, _ = _servers(tmp_path, [("http://localhost:28500/v1", 600),
+                                             ("http://localhost:28510/v1", 600)])
+    engines["http://localhost:28500/v1"] = _Engine("http://localhost:28500/v1", up=False)
+    for _ in range(3):
+        assert client.ask("system", "user").finish == "stop"
+    assert engines["http://localhost:28500/v1"].asked == 1
+    assert client.live() == ["http://localhost:28510/v1"]
+    engines["http://localhost:28510/v1"].up = False
+    with pytest.raises(ModelUnavailable, match="no qwen4-audit engine left with 15 minutes"):
+        client.ask("system", "user")
+
+
+def test_with_no_engine_left_to_run_the_stage_stops(tmp_path):
+    from ingestion_workflow.clients.model_server import ModelUnavailable
+
+    client, engines, _ = _servers(tmp_path, [("http://localhost:28500/v1", 14)])
+    with pytest.raises(ModelUnavailable, match="15 minutes"):
+        client.ask("system", "user")
+    assert not engines

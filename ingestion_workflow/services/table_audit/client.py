@@ -6,7 +6,8 @@ thinking settings at reasoning effort "high". `max_tokens` shrinks to fit a long
 stops answering is `ModelUnavailable`, so the stage stops and its articles stay pending; a server
 that answers but fails one input fails that table only. `audit_api_base` may name several
 servers, comma-separated (one engine per GPU, as `scripts/audit/ls6-serve-qwen4.sbatch` serves
-them): requests take them in turn.
+them): requests take them in turn. With several LS6 jobs, `audit_servers_file` lists the engines
+and when each job ends (`scripts/audit/audit-ls6.sh` keeps it).
 
 `ask(..., max_tokens=)` raises the reply's budget for a retry of a reply cut off at its limit,
 still within the context. `FallbackClient` asks a hosted model (Luna, gpt-*-luna on the Portkey
@@ -16,7 +17,7 @@ JSON schema for its final object.
 
 from __future__ import annotations
 
-import itertools
+import os
 import threading
 import time
 from dataclasses import dataclass
@@ -45,22 +46,81 @@ class Reply:
 
 
 class AuditClient:
+    """The auditor's servers, asked in turn: `audit_api_base` (fixed), or the engines listed in
+    `audit_servers_file`, which the runner rewrites as LS6 serving jobs start and end.
+
+    Each line of the servers file is `<base url> <job end, unix seconds>`. The file is read again
+    when it changes, so a job that starts mid-run joins it. An engine whose job ends within
+    `audit_stop_before_end_minutes` gets no new request; one that stops answering is dropped for
+    the run, and its request goes to the next engine. Only when no engine is left is the server
+    `ModelUnavailable`: the stage stops and its articles stay pending.
+    """
+
     def __init__(self, settings) -> None:
         self.model = settings.audit_model
         self.base_url = settings.audit_api_base
         self.max_tokens = settings.audit_reply_budget
         self.max_model_len = settings.audit_max_model_len
-        key = getattr(settings, "llm_api_key", None) or "none"
-        self.clients = [openai.OpenAI(base_url=base.strip(), api_key=key,
-                                      timeout=settings.audit_timeout, max_retries=2)
-                        for base in (self.base_url or "").split(",") if base.strip()]
-        self._turn = itertools.cycle(range(len(self.clients)))
-        self._down: Optional[str] = None
+        self.key = getattr(settings, "llm_api_key", None) or "none"
+        self.timeout = settings.audit_timeout
+        self.servers_file = getattr(settings, "audit_servers_file", None)
+        self.margin = 60 * getattr(settings, "audit_stop_before_end_minutes", 15)
+        self._clients: Dict[str, openai.OpenAI] = {}
+        self._ends: Dict[str, float] = {
+            base.strip(): float("inf") for base in (self.base_url or "").split(",")
+            if base.strip()}
+        self._read_at: Optional[float] = None
+        self._dead: Dict[str, str] = {}
+        self._turn = 0
         self._lock = threading.Lock()
 
-    def _next(self) -> openai.OpenAI:
+    def _client(self, base: str) -> openai.OpenAI:
+        if base not in self._clients:
+            self._clients[base] = openai.OpenAI(base_url=base, api_key=self.key,
+                                                timeout=self.timeout, max_retries=2)
+        return self._clients[base]
+
+    def _refresh(self) -> None:
+        """Read the servers file again if it changed (under the lock)."""
+        if not self.servers_file:
+            return
+        try:
+            stamp = os.stat(self.servers_file).st_mtime_ns
+        except OSError:
+            stamp = None
+        if stamp == self._read_at:
+            return
+        self._read_at, ends = stamp, {}
+        try:
+            for line in open(self.servers_file).read().splitlines():
+                parts = line.split()
+                if len(parts) == 2:
+                    ends[parts[0]] = float(parts[1])
+        except (OSError, ValueError):
+            pass
+        self._ends = ends
+
+    def live(self) -> list:
+        """The engines that may take a new request now, in turn order."""
         with self._lock:
-            return self.clients[next(self._turn)]
+            self._refresh()
+            now = time.time()
+            return [b for b, end in self._ends.items()
+                    if b not in self._dead and end - now > self.margin]
+
+    def _next(self) -> str:
+        with self._lock:
+            self._refresh()
+            now = time.time()
+            live = [b for b, end in self._ends.items()
+                    if b not in self._dead and end - now > self.margin]
+            if not live:
+                gone = "; ".join(f"{b}: {why}" for b, why in self._dead.items())
+                raise ModelUnavailable(
+                    f"no {self.model} engine left with {self.margin // 60} minutes to run"
+                    + (f" (stopped answering: {gone})" if gone else ""))
+            self._turn += 1
+            return live[self._turn % len(live)]
 
     def budget(self, system: str, user: str, max_tokens: Optional[int] = None) -> int:
         room = self.max_model_len - (len(system) + len(user)) // 3 - 512
@@ -73,35 +133,33 @@ class AuditClient:
                 **SAMPLING}
 
     def ask(self, system: str, user: str, max_tokens: Optional[int] = None) -> Reply:
-        if self._down:
-            raise ModelUnavailable(self._down)
-        started = time.monotonic()
-        client = self._next()
-        try:
-            response = client.chat.completions.create(
-                **self.request(system, user, max_tokens))
-        except (openai.APIConnectionError, openai.InternalServerError,
-                openai.RateLimitError) as exc:
-            last = f"{type(exc).__name__}: {exc}"
-        except openai.BadRequestError:
-            raise  # this input only (too long for the model, say)
-        except openai.APIStatusError as exc:
-            raise ModelUnavailable(
-                f"{client.base_url} answered HTTP {exc.status_code} for {self.model}: {exc}"
-            ) from exc
-        else:
-            choice = response.choices[0]
-            usage = response.usage
-            return Reply(content=choice.message.content or "", finish=choice.finish_reason,
-                         completion_tokens=usage.completion_tokens if usage else None,
-                         seconds=round(time.monotonic() - started, 1))
-        tries = client.max_retries + 1
-        if self._healthy(client):
-            raise RuntimeError(f"server error on this input after {tries} tries: {last}")
-        with self._lock:
-            self._down = self._down or (
-                f"{self.model} at {client.base_url} did not answer in {tries} tries: {last}")
-        raise ModelUnavailable(self._down)
+        while True:
+            base = self._next()
+            client = self._client(base)
+            started = time.monotonic()
+            try:
+                response = client.chat.completions.create(
+                    **self.request(system, user, max_tokens))
+            except (openai.APIConnectionError, openai.InternalServerError,
+                    openai.RateLimitError) as exc:
+                last = f"{type(exc).__name__}: {exc}"
+            except openai.BadRequestError:
+                raise  # this input only (too long for the model, say)
+            except openai.APIStatusError as exc:
+                raise ModelUnavailable(
+                    f"{base} answered HTTP {exc.status_code} for {self.model}: {exc}") from exc
+            else:
+                choice = response.choices[0]
+                usage = response.usage
+                return Reply(content=choice.message.content or "", finish=choice.finish_reason,
+                             completion_tokens=usage.completion_tokens if usage else None,
+                             seconds=round(time.monotonic() - started, 1))
+            tries = client.max_retries + 1
+            if self._healthy(client):
+                raise RuntimeError(f"server error on this input after {tries} tries: {last}")
+            with self._lock:
+                self._dead.setdefault(base, f"no answer in {tries} tries: {last}"[:200])
+            # The next engine takes it; with none left, `_next` stops the stage.
 
     def _healthy(self, client: openai.OpenAI) -> bool:
         try:

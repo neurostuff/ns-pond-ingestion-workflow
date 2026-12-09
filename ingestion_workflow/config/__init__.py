@@ -378,6 +378,13 @@ class Settings(BaseSettings):
         description=("OpenAI-compatible server of the audit model, e.g. "
                      "http://localhost:8460/v1; several, comma-separated, are asked in turn"),
     )
+    audit_servers_file: Optional[Path] = Field(
+        default=None,
+        description=("A file of `<base url> <job end, unix seconds>` lines, re-read as it changes, "
+                     "naming the audit engines in place of audit_api_base (audit-ls6.sh keeps it)"),
+    )
+    audit_stop_before_end_minutes: int = Field(
+        default=15, description="No new audit request goes to an engine whose job ends this soon")
     audit_min_score: Optional[float] = Field(
         default=None,
         description=(
