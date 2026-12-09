@@ -322,6 +322,7 @@ class _Engine:
         import openai
 
         self.asked += 1
+        self.models_asked = getattr(self, "models_asked", []) + [request.get("model")]
         if not self.up:
             raise openai.APIConnectionError(request=httpx.Request("POST", self.base))
         message = types.SimpleNamespace(content='{"verdict": "unchanged"}')
@@ -385,6 +386,69 @@ def test_an_engine_that_stops_answering_is_dropped_and_the_next_takes_its_reques
     with pytest.raises(ModelUnavailable, match="no qwen4-audit engine left with 15 minutes"):
         client.ask("system", "user")
 
+
+def test_a_guest_engine_is_asked_by_the_name_it_serves_with_its_own_key(tmp_path):
+    """The contrast agent's LS6 job serves the auditor's weights (Tech2wild W4A16 @ ee8dacf4) as
+    qwen4-agent behind an API key (2026-12-09): its line names both, and only its requests use
+    them."""
+    import time
+
+    from ingestion_workflow.config import Settings
+    from ingestion_workflow.services.table_audit.client import AuditClient
+
+    key = tmp_path / "guest.key"
+    key.write_text("s3cret\n")
+    path = tmp_path / "servers.txt"
+    end = time.time() + 600 * 60
+    path.write_text(f"http://localhost:28500/v1 {end:.0f}\n"
+                    f"http://localhost:28700/v1 {end:.0f} qwen4-agent {key}\n")
+    client = AuditClient(Settings(audit_model="qwen4-audit", audit_servers_file=path))
+    assert client.live() == ["http://localhost:28500/v1", "http://localhost:28700/v1"]
+    assert client._client("http://localhost:28700/v1").api_key == "s3cret"
+    assert client._client("http://localhost:28500/v1").api_key == "none"
+    engines = {}
+    client._client = lambda base: engines.setdefault(base, _Engine(base))
+    for _ in range(4):
+        client.ask("system", "user")
+    assert engines["http://localhost:28700/v1"].models_asked == ["qwen4-agent"] * 2
+    assert engines["http://localhost:28500/v1"].models_asked == ["qwen4-audit"] * 2
+    # What the reply is keyed and recorded under stays the auditor's name.
+    assert client.request("system", "user")["model"] == "qwen4-audit"
+
+
+def test_a_guest_s_cap_holds_this_process_to_its_requests_in_flight_there(tmp_path):
+    import threading
+    import time
+
+    from ingestion_workflow.config import Settings
+    from ingestion_workflow.services.table_audit.client import AuditClient
+
+    key = tmp_path / "guest.key"
+    key.write_text("s3cret")
+    path = tmp_path / "servers.txt"
+    path.write_text(f"http://localhost:28700/v1 {time.time() + 36000:.0f} qwen4-agent {key} 2\n")
+    client = AuditClient(Settings(audit_model="qwen4-audit", audit_servers_file=path))
+    engine = _Engine("http://localhost:28700/v1")
+    inside, most, lock = [0], [0], threading.Lock()
+    answer = engine._create
+
+    def slow(**request):
+        with lock:
+            inside[0] += 1
+            most[0] = max(most[0], inside[0])
+        time.sleep(0.05)
+        with lock:
+            inside[0] -= 1
+        return answer(**request)
+
+    engine.chat.completions.create = slow
+    client._client = lambda base: engine
+    workers = [threading.Thread(target=client.ask, args=("system", "user")) for _ in range(6)]
+    for w in workers:
+        w.start()
+    for w in workers:
+        w.join()
+    assert (engine.asked, most[0]) == (6, 2)
 
 def test_with_no_engine_left_to_run_the_stage_stops(tmp_path):
     from ingestion_workflow.clients.model_server import ModelUnavailable

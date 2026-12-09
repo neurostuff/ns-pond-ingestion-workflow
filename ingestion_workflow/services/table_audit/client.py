@@ -55,8 +55,11 @@ class AuditClient:
     """The auditor's servers, asked in turn: `audit_api_base` (fixed), or the engines listed in
     `audit_servers_file`, which the runner rewrites as LS6 serving jobs start and end.
 
-    Each line of the servers file is `<base url> <job end, unix seconds>`. The file is read again
-    when it changes, so a job that starts mid-run joins it. An engine whose job ends within
+    Each line of the servers file is `<base url> <job end, unix seconds>`, then, for an engine
+    another LS6 job serves (a guest: the same weights under another name), the name it serves
+    them as, a file holding its API key and, optionally, how many requests this process may have
+    in flight there (so the guest's own work keeps its share). The file is read again when it changes, so a job
+    that starts mid-run joins it. An engine whose job ends within
     `audit_stop_before_end_minutes` gets no new request; one that stops answering is dropped for
     the run, and its request goes to the next engine. Only when no engine is left is the server
     `ModelUnavailable`: the stage stops and its articles stay pending.
@@ -75,6 +78,10 @@ class AuditClient:
         self._ends: Dict[str, float] = {
             base.strip(): float("inf") for base in (self.base_url or "").split(",")
             if base.strip()}
+        #: base -> (the model name it serves, its API key file) for a guest engine.
+        self._guests: Dict[str, tuple] = {}
+        #: base -> the semaphore holding a guest to its requests in flight.
+        self._caps: Dict[str, threading.Semaphore] = {}
         self._read_at: Optional[float] = None
         self._dead: Dict[str, str] = {}
         self._turn = 0
@@ -82,9 +89,19 @@ class AuditClient:
 
     def _client(self, base: str) -> openai.OpenAI:
         if base not in self._clients:
-            self._clients[base] = openai.OpenAI(base_url=base, api_key=self.key,
+            key = self.key
+            guest = self._guests.get(base)
+            if guest and guest[1]:
+                with open(guest[1]) as fh:
+                    key = fh.read().strip()
+            self._clients[base] = openai.OpenAI(base_url=base, api_key=key,
                                                 timeout=self.timeout, max_retries=2)
         return self._clients[base]
+
+    def served(self, base: str) -> str:
+        """The model name `base` serves the auditor's weights as: `audit_model`, or a guest's."""
+        guest = self._guests.get(base)
+        return guest[0] if guest else self.model
 
     def _refresh(self) -> None:
         """Read the servers file again if it changed (under the lock)."""
@@ -96,15 +113,21 @@ class AuditClient:
             stamp = None
         if stamp == self._read_at:
             return
-        self._read_at, ends = stamp, {}
+        self._read_at, ends, guests = stamp, {}, {}
         try:
             for line in open(self.servers_file).read().splitlines():
                 parts = line.split()
-                if len(parts) == 2:
+                if len(parts) in (2, 4, 5):
                     ends[parts[0]] = float(parts[1])
+                if len(parts) in (4, 5):
+                    guests[parts[0]] = (parts[2], parts[3])
+                if len(parts) == 5 and parts[0] not in self._caps:
+                    self._caps[parts[0]] = threading.Semaphore(max(1, int(parts[4])))
         except (OSError, ValueError):
             pass
-        self._ends = ends
+        for base in set(self._clients) & {b for b in ends if guests.get(b) != self._guests.get(b)}:
+            del self._clients[base]  # its name or key changed
+        self._ends, self._guests = ends, guests
 
     def live(self) -> list:
         """The engines that may take a new request now, in turn order."""
@@ -142,10 +165,17 @@ class AuditClient:
         while True:
             base = self._next()
             client = self._client(base)
+            cap = self._caps.get(base)
             started = time.monotonic()
             try:
-                response = client.chat.completions.create(
-                    **self.request(system, user, max_tokens))
+                if cap is not None:
+                    cap.acquire()
+                try:
+                    response = client.chat.completions.create(
+                        **{**self.request(system, user, max_tokens), "model": self.served(base)})
+                finally:
+                    if cap is not None:
+                        cap.release()
             except (openai.APIConnectionError, openai.InternalServerError,
                     openai.RateLimitError) as exc:
                 last = f"{type(exc).__name__}: {exc}"
@@ -161,16 +191,16 @@ class AuditClient:
                              completion_tokens=usage.completion_tokens if usage else None,
                              seconds=round(time.monotonic() - started, 1))
             tries = client.max_retries + 1
-            if self._healthy(client):
+            if self._healthy(client, base):
                 raise RuntimeError(f"server error on this input after {tries} tries: {last}")
             with self._lock:
                 self._dead.setdefault(base, f"no answer in {tries} tries: {last}"[:200])
             # The next engine takes it; with none left, `_next` stops the stage.
 
-    def _healthy(self, client: openai.OpenAI) -> bool:
+    def _healthy(self, client: openai.OpenAI, base: str) -> bool:
         try:
             listed = client.with_options(max_retries=0).models.list()
-            return any(m.id == self.model for m in listed.data)
+            return any(m.id == self.served(base) for m in listed.data)
         except Exception:  # noqa: BLE001 - any failure to answer is an outage
             return False
 

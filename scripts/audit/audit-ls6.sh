@@ -18,9 +18,14 @@
 #   COMMAND        the stage run, e.g. `ingest run -s audit --config config.yaml` under the run's environment
 # LOCK=<path> takes that flock first (the production chain lock for a production run). PORT0 (28500) and MARGIN_MIN
 # (15, as audit_stop_before_end_minutes) can be set.
+# GUESTS=<file> adds engines another LS6 job serves with the same weights under another name (the contrast agent's
+# qwen4-agent, 2026-12-09), one line each: `<job> <served name> <API key file on beast> <node file on LS6> <cap> <port>...`
+# (cap: requests each stage process may have in flight there). They are forwarded from GUEST_PORT0 (28700),
+# health-checked with their key and listed with their name, key file and cap;
+# a guest job is never scancelled and does not keep the runner waiting.
 set -u
 JOBS=$1 D=$2 SERVERS=$3 LOG=$4; shift 4
-PORT0=${PORT0:-28500} MARGIN=$(( ${MARGIN_MIN:-15} * 60 ))
+PORT0=${PORT0:-28500} MARGIN=$(( ${MARGIN_MIN:-15} * 60 )) GUESTS=${GUESTS:-} GUEST_PORT0=${GUEST_PORT0:-28700}
 say() { echo "$(date -Is) $*"; }
 if [ -n "${LOCK:-}" ]; then exec 9>"$LOCK"; flock -w 43200 9 || { say "$LOCK busy"; exit 75; }; fi
 ssh -O check ls6 2>/dev/null || { say "no ls6 ssh master on beast: log in to ls6 once first"; exit 1; }
@@ -76,7 +81,40 @@ refresh() {  # sets LIVE (engines written) and QUEUED (jobs still in the queue);
     fi
     i=$((i + 1))
   done <<< "$info"
+  [ -n "$GUESTS" ] && [ -s "$GUESTS" ] && guests || true
   printf %s "$lines" > "$SERVERS.tmp" && mv "$SERVERS.tmp" "$SERVERS"
+}
+
+guests() {  # adds the guest engines to `lines` and LIVE (called from refresh, sharing its locals)
+  local g=0 gjob name key nodefile cap ports ginfo gst gleft gnode gp gk
+  while read -r gjob name key nodefile cap ports; do
+    [ -n "$gjob" ] && [ "${gjob:0:1}" != "#" ] || continue
+    ginfo=$(ssh -o BatchMode=yes ls6 "echo \"\$(squeue -h -j $gjob -o '%T %L' 2>/dev/null)|\$(cat $nodefile 2>/dev/null)\"" < /dev/null) || { g=$((g + 1)); continue; }
+    gst=${ginfo%%|*}; gnode=${ginfo#*|}
+    if [ "${gst%% *}" != RUNNING ] || [ -z "$gnode" ]; then
+      [ -n "${FWD[g$gjob]:-}" ] && unforward "g$gjob"
+      g=$((g + 1)); continue
+    fi
+    gleft=$(secs "${gst#* }") || gleft=0
+    if [ -z "${FWD[g$gjob]:-}" ]; then
+      gk=0; specs=""
+      for gp in $ports; do
+        spec="127.0.0.1:$((GUEST_PORT0 + 10 * g + gk)):$gnode:$gp"
+        ssh -O forward -L "$spec" ls6 2>/dev/null && specs="$specs $spec" || say "guest $gjob: forward $spec refused"
+        gk=$((gk + 1))
+      done
+      FWD[g$gjob]=$specs; say "guest job $gjob ($name) on $gnode: forwards$specs ($((gleft / 60)) min left)"
+    fi
+    if [ "$gleft" -gt "$MARGIN" ]; then
+      for spec in ${FWD[g$gjob]}; do
+        lp=${spec#127.0.0.1:}; lp=${lp%%:*}
+        if printf 'header = "Authorization: Bearer %s"\n' "$(cat "$key")" | curl -s -m 5 -K - "localhost:$lp/v1/models" | grep -q "$name"; then
+          lines="${lines}http://localhost:$lp/v1 $((now + gleft)) $name $key $cap"$'\n'; LIVE=$((LIVE + 1))
+        fi
+      done
+    fi
+    g=$((g + 1))
+  done < "$GUESTS"
 }
 
 finish() {
