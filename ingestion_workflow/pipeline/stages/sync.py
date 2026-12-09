@@ -424,6 +424,9 @@ class SyncStage:
         passages = ctx.catalog.artifacts(ids, "passages")
         # For the coordinate parse: table readings, prose passages, restatements.
         read = ctx.catalog.artifacts(ids, "analyses")
+        # The audit's fills of tables nu left empty change those tables' readings.
+        audited = (ctx.catalog.artifacts(ids, "audit")
+                   if getattr(self.settings, "audit_model", None) else {})
         prose = ctx.catalog.artifacts(ids, "prose")
         resolved = ctx.catalog.artifacts(ids, "resolve")
         noticed = ctx.catalog.artifacts(ids, "notices")
@@ -485,7 +488,8 @@ class SyncStage:
                     ("extract", extractions), ("metadata", metadata), ("space", analyses),
                     ("triage", triaged), ("analyses", read), ("prose", prose),
                     ("resolve", resolved), ("passages", passages), ("notices", noticed),
-                    ("links", linked), ("linkprobe", probed), ("references", listed))},
+                    ("links", linked), ("linkprobe", probed), ("references", listed),
+                    ("audit", audited))},
                 bundle.article_data.source.value,
             )
             if base_study_id:
@@ -749,20 +753,34 @@ def _answered(notices: Optional[Artifact]) -> Optional[Artifact]:
     return notices if notices is not None and notices.status is Status.OK else None
 
 
+def readings_with_fills(analyses: Optional[Artifact], audit: Optional[Artifact]):
+    """(readings, unread) of the tables as the parse records them: the analyses stage's, with
+    the tables nu left empty that the audit of these analyses filled read as the audit read
+    them (`summary["filled"]`)."""
+    summary = (analyses.summary or {}) if analyses is not None else {}
+    readings, unread = summary.get("readings"), summary.get("unread")
+    current = audit is not None and analyses is not None and (
+        (audit.summary or {}).get("analyses_read") == analyses.fingerprint)
+    filled = ((audit.summary or {}).get("filled") or {}) if current else {}
+    if filled:
+        readings = {**(readings or {}), **filled}
+        unread = {t: why for t, why in (unread or {}).items() if t not in filled} or None
+    return readings, unread
+
+
 def _parse_inputs(
     ctx: Context, work: Work, base_study_id, text_copy, excluded, found, source
 ) -> paper_parse.ParseInputs:
     """What the parse files need from the catalog beyond the bundle."""
     def ok(stage, key=""):
-        artifact = found[stage].get(key)
+        artifact = found.get(stage, {}).get(key)
         return artifact if artifact is not None and artifact.status is Status.OK else None
 
     def payload(stage, key=""):
         artifact = ok(stage, key)
         return ctx.payload(artifact) if artifact is not None else None
 
-    analyses = ok("analyses")
-    summary = analyses.summary if analyses is not None else {}
+    readings, unread = readings_with_fills(ok("analyses"), ok("audit"))
     passages = payload("passages")
     resolved = ok("resolve")
     links, probe = synced_links(found["links"].get(source), found["linkprobe"].get(""))
@@ -777,8 +795,8 @@ def _parse_inputs(
         base_study_id=base_study_id,
         triage=payload("triage"),
         excluded=excluded or {},
-        readings=summary.get("readings"),
-        unread=summary.get("unread"),
+        readings=readings,
+        unread=unread,
         prose=payload("prose"),
         passages_kept=len(passages.get("passages") or []) if passages else None,
         passages_omitted=len(passages["omitted"]) if passages and "omitted" in passages else None,

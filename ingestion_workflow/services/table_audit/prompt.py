@@ -9,7 +9,7 @@ import json
 import re
 
 #: Bump with any change to the text below, `modules` or `user_message`.
-PROMPT_VERSION = "2026-12-08.modular-context"
+PROMPT_VERSION = "2026-12-09.modular-context-empty"
 
 
 CORE = r"""You audit coordinate tables extracted from neuroimaging papers. You get one table as an
@@ -400,13 +400,16 @@ def modules(it):
 
 def system_prompt(it):
     """The prompt for `it`. An item with "context" (a region-split table, `context.py`) gets the
-    context module; any other prompt is the bake-off's, byte for byte."""
-    from .context import MODULE
+    context module, and one with "empty" (a table nu left empty) the empty-table module; any
+    other prompt is the bake-off's, byte for byte."""
+    from .context import EMPTY_MODULE, MODULE
 
     mods = modules(it)
     body = "".join(MODULES[k] + "\n" for k in mods)
     if it.get("context") is not None:
         mods, body = [*mods, "CONTEXT"], body + MODULE + "\n"
+    if it.get("empty"):
+        mods, body = [*mods, "EMPTY"], body + EMPTY_MODULE + "\n"
     head = "## Rules for this table's shape and source\n\n" if mods else ""
     return CORE + head + body + PROCEDURE, mods
 

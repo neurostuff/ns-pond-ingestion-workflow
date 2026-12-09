@@ -222,3 +222,39 @@ def user_context(cited: Sequence[str], method: Sequence[str], record: Sequence[s
         *section("Methods sentences on seeds, ROIs or the side of the task", method),
         *section("Analyses another model's reading of the paper lists for this table", record),
     ])
+
+
+#: Added to the system prompt of a table nu left empty (`audit.empty_tables`).
+EMPTY_MODULE = r"""### A table the extraction model left empty
+- The extraction model read no coordinates in this table, or its answer could not be read, so its
+  answer below is empty. The table looks as if it prints brain coordinates.
+- If it prints brain coordinates as the rules above count them, answer "fixed" with every one, in
+  analyses as the rules say. If its numbers are not brain coordinates (demographics, behaviour,
+  distances, sizes, sensor positions), answer "unchanged" with the empty answer."""
+
+
+#: What a caption, footer or header of a coordinate table says.
+COORDINATE_WORDS = re.compile(
+    r"\b(mni|talairach|tal|icbm|coordinat\w*|stereota\w*|peaks?|foci|focus|local maxim\w*|"
+    r"maxima)\b|\bx\s*,\s*y\s*,\s*z\b", re.I)
+
+
+def coordinate_table(serialised: str, caption: str, footer: str) -> bool:
+    """A table nu left empty that looks like a coordinate table: `flags.table_points` finds
+    points in it (rows under x/y/z columns; two or more packed "(x, y, z)" cells), at least half
+    of them in brain range with a value beyond 10 mm, some negative, and its caption, footer or
+    header names coordinates (MNI, Talairach, coordinates, peaks, foci, maxima). On nu-v24's
+    empty tables, points alone picked tonalness values, Brodmann area lists, head motion and
+    acceleration tables; words alone, meta-analysis study lists with Foci counts."""
+    from . import flags
+
+    try:
+        _, _, header, cols, data, _ = flags.parse(serialised)
+        points = flags.table_points(cols, data, serialised)
+    except (ValueError, IndexError):
+        return False
+    brain = [p for p in points if all(abs(v) <= 100 for v in p) and max(abs(v) for v in p) >= 10]
+    enough = len(brain) >= (1 if cols[0] else 2) and 2 * len(brain) >= len(points)
+    signed = any(v < 0 for p in brain for v in p)
+    return enough and signed and bool(
+        COORDINATE_WORDS.search(" ".join([caption, footer, header])))

@@ -417,3 +417,20 @@ def test_the_stage_takes_the_fallback_route_its_settings_name(tmp_path):
 
 class _Parent:
     fingerprint = "an-1"
+
+
+# Tables nu-v24 left empty (production catalog, 2026-12-09): four that print MNI or Talairach
+# peaks (one under packed "(x, y, z)" cells, one nu's answer to which could not be read), and six
+# whose numbers only look like coordinates: head motion and acceleration under x/y/z, a
+# meta-analysis's study list with Foci counts, Brodmann area lists, tonalness, correlations.
+EMPTY_TABLES = json.loads((Path(__file__).parents[1] / "data" / "table_audit"
+                           / "empty_tables.json").read_text())
+
+
+@pytest.mark.parametrize("row", EMPTY_TABLES, ids=[f"{r['article_id']}-{r['table_id']}"
+                                                   for r in EMPTY_TABLES])
+def test_an_empty_table_is_read_only_when_it_looks_like_a_coordinate_table(row):
+    from ingestion_workflow.services.table_audit import context
+
+    looks = context.coordinate_table(row["table_serialised"], row["caption"], row["footer"])
+    assert looks is row["coordinate_table"]

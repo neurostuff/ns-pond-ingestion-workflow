@@ -19,6 +19,13 @@ fingerprint), so what was made from it stays fresh. What the auditor said of eac
 is in a second blob, `records`; a later run reuses a reply whose prompt is unchanged, so a change
 to the gate or the selection costs no model call.
 
+A table nu read as holding no coordinates, or whose answer could not be read, is read too when
+it looks like a coordinate table (`table_audit.context.coordinate_table`: points under x/y/z
+columns or in packed "(x, y, z)" cells, and coordinates named in its caption, footer or header),
+from an empty answer. A fill is kept only when the gate passes and
+every point it gives is one those columns print (`OFF_COLUMNS`); the table then joins the payload,
+and `summary["filled"]` holds its new reading for the paper parse.
+
 Runs only when `audit_model` is set; unset, nothing changes.
 """
 
@@ -44,12 +51,20 @@ from .analyses import AnalysesStage, metadata_read
 logger = logging.getLogger(__name__)
 
 #: Bump when what is kept of a reply changes: which verdicts are accepted, and how.
-AUDIT_VERSION = "2026-12-09.no-verdict-fallback"
+AUDIT_VERSION = "2026-12-09.empty-tables"
 
 #: Why a fix the gate passed is still refused: it leaves the table no point. An article whose
 #: tables all end up empty is taken back downstream, which a second reading alone must not do
 #: (the pilot's two: a table of group means read as peaks, a table of coordinate ranges).
 EMPTIES = "would empty the table"
+
+#: Why a fill of a table nu left empty is refused although the gate passed it: a point that is
+#: not one the table's x/y/z columns (or packed cells) print. With no answer to hold a fill to,
+#: this is what keeps three numbers of a demographics row from becoming a peak.
+OFF_COLUMNS = "point not under the table's x/y/z columns"
+
+#: The answer a table nu left empty is read from.
+EMPTY_ANSWER = '{"space": null, "analyses": []}'
 
 #: What a table the auditor read came to (`records[table]["outcome"]`).
 ACCEPTED = "accepted"
@@ -87,11 +102,28 @@ def basis(tables: Artifact) -> str:
     return tables.fingerprint
 
 
+def empty_tables(analyses: Optional[Artifact]) -> Dict[str, str]:
+    """The tables of these analyses nu left empty, and why: read as no coordinates, or its
+    answer unreadable."""
+    summary = (analyses.summary or {}) if analyses is not None else {}
+    found = {t: "no coordinates" for t, r in (summary.get("readings") or {}).items()
+             if r == "no_coordinates"}
+    found.update({t: "unreadable answer" for t, why in (summary.get("unread") or {}).items()
+                  if str(why).startswith("unreadable answer")})
+    return found
+
+
+def auditable(analyses: Optional[Artifact]) -> bool:
+    """OK analyses with a table to audit: one with analyses, or one nu left empty."""
+    return (analyses is not None and analyses.ok
+            and bool((analyses.summary or {}).get("tables") or empty_tables(analyses)))
+
+
 def current_audit(analyses: Optional[Artifact], audit: Optional[Artifact]) -> Optional[str]:
     """Why the audit of these analyses cannot be read in their place yet, or None when it can.
 
-    None too when there is nothing to audit: no OK analyses, or analyses with no table."""
-    if analyses is None or not analyses.ok or not (analyses.summary or {}).get("tables"):
+    None too when there is nothing to audit (`auditable`)."""
+    if not auditable(analyses):
         return None
     if audit is None or not audit.ok:
         return "its tables wait for the audit stage"
@@ -110,6 +142,8 @@ class _Table:
     source: str
     candidate: str = ""
     region: bool = False
+    #: Why nu left this table empty (`empty_tables`); None for a table with analyses.
+    empty: Optional[str] = None
 
 
 @dataclass
@@ -125,6 +159,14 @@ class _Article:
     sentences: List[str] = field(default_factory=list)
     methods: List[str] = field(default_factory=list)
     record: Optional[Dict[str, Any]] = None
+
+
+def _xyz(point) -> Optional[tuple]:
+    """A point's x, y, z as `flags.table_points` keys them."""
+    try:
+        return tuple(round(float(v), 1) for v in point[:3])
+    except (TypeError, ValueError):
+        return None
 
 
 class AuditStage:
@@ -203,7 +245,7 @@ class AuditStage:
             if parent is not None and parent.status is Status.FAILED:
                 take_back_or_block(plan, ref, parent, existing)
                 continue
-            if parent is None or not parent.ok or not (parent.summary or {}).get("tables"):
+            if not auditable(parent):
                 # No tables read, or none that hold analyses (prose only, or nothing): the
                 # stages after read the analyses as they are (`current_audit`).
                 plan.add_skipped(ref, "no tables")
@@ -289,6 +331,17 @@ class AuditStage:
             region = table is not None and context.region_split(cand, table.caption, table.footer)
             job.tables.append(_Table(key=key, stored=stored, table=table, source=kind,
                                      candidate=cand, region=region))
+        from ingestion_workflow.services.naming import sanitize_table_id
+
+        order = {t.table_id: i for i, t in enumerate(content.tables if content else [])}
+        for key, why in empty_tables(work.upstream).items():
+            table = tables.get(key)
+            if key in payload or table is None:
+                continue
+            kind = "supplement" if is_supplementary(table) else source
+            slug = f"{content.slug}::{sanitize_table_id(table.table_id, order[key])}"
+            job.tables.append(_Table(key=key, stored={"slug": slug, "analyses": []}, table=table,
+                                     source=kind, candidate=EMPTY_ANSWER, empty=why))
         if self.settings.audit_context and any(t.region for t in job.tables):
             text = self._text(ctx, content)
             job.sentences = context.sentences(text, [t.caption for t in tables.values()])
@@ -326,6 +379,7 @@ class AuditStage:
         in place. A table's `ModelUnavailable` or error is raised here, for the article."""
         out = dict(job.payload)
         records: Dict[str, Any] = {}
+        filled: Dict[str, str] = {}
         counts = {"tables_seen": 0, "smelly": 0, "chosen": 0, "asked": 0, "reused": 0}
         outcomes: Dict[str, int] = {}
         for t, future in tables:
@@ -340,6 +394,10 @@ class AuditStage:
                 rebuilt = record.pop("_collection")
                 if rebuilt.analyses:
                     out[t.key] = rebuilt.to_dict()
+                    if t.empty:
+                        from ingestion_workflow.services.create_analyses import table_reading
+
+                        filled[t.key] = table_reading(rebuilt)
                 else:
                     out.pop(t.key, None)
         changed = out != job.payload
@@ -356,6 +414,7 @@ class AuditStage:
                 **counts,
                 "outcomes": outcomes,
                 "accepted": sorted(k for k, r in records.items() if r["outcome"] == ACCEPTED),
+                **({"filled": filled} if filled else {}),
                 "_records": records,
             },
         )
@@ -395,11 +454,26 @@ class AuditStage:
                 "footer": t.table.footer or "", "table_serialised": serialised,
                 "candidate": cand, "source": t.source,
                 "table_id": t.key}
-        found = selector.features(item)
-        smells = selector.smelly(found)
-        counts["smelly"] = int(bool(smells))
-        if not (t.region or selector.chosen(found, self.settings.audit_min_score)):
-            return None
+        printed = None
+        if t.empty:
+            from ingestion_workflow.services.table_audit import flags
+
+            from ingestion_workflow.services.table_audit.context import coordinate_table
+
+            counts["empty_seen"] = 1
+            if not coordinate_table(serialised, t.table.caption or "", t.table.footer or ""):
+                return None
+            _, _, _, cols, data, _ = flags.parse(serialised)
+            printed = {tuple(p) for p in flags.table_points(cols, data, serialised)}
+            counts["empty"] = 1
+            item["empty"] = t.empty
+            found, smells = {}, []
+        else:
+            found = selector.features(item)
+            smells = selector.smelly(found)
+            counts["smelly"] = int(bool(smells))
+            if not (t.region or selector.chosen(found, self.settings.audit_min_score)):
+                return None
         counts["chosen"] = 1
         if t.region:
             counts["region"] = 1
@@ -414,8 +488,10 @@ class AuditStage:
         asked = {"request": client.request(system, user), "retry": st.audit_retry_reply_budget,
                  "fallback": st.audit_fallback_model}
         key = hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()
-        record: Dict[str, Any] = {"key": key, "score": round(selector.score(found), 3),
-                                  "smells": smells, "modules": modules, "region": t.region}
+        record: Dict[str, Any] = {"key": key, "smells": smells, "modules": modules,
+                                  "region": t.region,
+                                  **({"empty": t.empty} if t.empty else
+                                     {"score": round(selector.score(found), 3)})}
         before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1
@@ -474,9 +550,10 @@ class AuditStage:
             if canon(fixed) == canon(cand):
                 record["outcome"] = UNCHANGED
                 return record
-            why = gate(serialised, cand, fixed) or (
-                EMPTIES if not any(a.get("points") for a in json.loads(fixed)["analyses"])
-                else None)
+            points = [p for a in json.loads(fixed)["analyses"] for p in a.get("points") or []]
+            why = gate(serialised, cand, fixed) or (EMPTIES if not points else None) or (
+                OFF_COLUMNS if printed is not None and not all(
+                    _xyz(p) in printed for p in points) else None)
             if why:
                 record.update(outcome=REJECTED, gate=why)
                 return record

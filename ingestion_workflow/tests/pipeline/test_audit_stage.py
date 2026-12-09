@@ -193,7 +193,8 @@ def _seed(catalog, evidence, tmp_path, article=ARTICLE):
                 payload={"title": manifest["title"]}, summary={}),
         Outcome(article_id=ref.id, stage="analyses", source="", fingerprint="an-9",
                 payload=manifest["analyses"],
-                summary={"tables": len(manifest["analyses"])}),
+                summary=manifest.get("analyses_summary")
+                or {"tables": len(manifest["analyses"])}),
     ])
     return ref, manifest
 
@@ -467,4 +468,80 @@ def test_a_reply_with_no_verdict_goes_to_the_fallback_without_a_retry(tmp_path, 
     records = catalog.blobs.get(second.summary["records"])
     assert {r["outcome"] for r in records.values()} == {"unchanged"}
     assert all(r["reader"] == "@psyc-aid338-ope-333f18/gpt-6-luna" for r in records.values())
+    catalog.close()
+
+
+# --- A table nu left empty: read from an empty answer when it looks like a coordinate table ---
+#
+# `table_audit/article_empty/` is lwtinmhrvqbr (production catalog, 2026-12-09): nu-v24 could not
+# read its Table 3 (MNI peaks under x/y/z columns; "no JSON object in 9917 characters"), and it
+# is the article's only table kept here, so its analyses hold no table at all.
+
+EMPTY = Path(__file__).parents[1] / "data" / "table_audit" / "article_empty"
+
+
+class _Filler(_Auditor):
+    """Stands in for the Qwen4 client: answers "fixed" with points of the table it is shown,
+    `pick` choosing three consecutive numbers of each coordinate row."""
+
+    def __init__(self, client, pick):
+        super().__init__(client, 0)
+        self.pick, self.systems = pick, []
+
+    def ask(self, system, user, max_tokens=None):
+        from ingestion_workflow.services.table_audit.client import Reply
+        from ingestion_workflow.services.table_audit.gate import line_numbers
+
+        self.systems.append(system)
+        table = user.split("table_serialised:\n", 1)[1].split("\n\nThe extraction model", 1)[0]
+        rows = [n for n in map(line_numbers, table.splitlines()) if len(n) >= 5][:3]
+        points = [self.pick(n) + ["Z", None, None] for n in rows]
+        answer = {"space": "MNI", "analyses": [{"name": "group x session", "measure": None,
+                                                "points": points}]}
+        return Reply(content=json.dumps({"verdict": "fixed", "confidence": "high", "doubts": [],
+                                         "changes": ["read the table"], "target_json": answer}),
+                     finish="stop", completion_tokens=2000, seconds=1.0)
+
+
+def _empty_run(tmp_path, evidence, pick):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1)
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path, EMPTY)
+    stage = AuditStage(settings)
+    stage._client = _Filler(stage.client(), pick)
+    ctx = Context(settings, catalog)
+    plan = _plan(stage, ctx, catalog, ref)
+    assert len(plan.pending) == 1  # an article whose analyses hold no table is still read
+    (outcome,) = stage.execute(ctx, plan.pending)
+    return catalog, stage, outcome
+
+
+def test_a_coordinate_table_nu_could_not_read_is_filled_from_an_empty_answer(tmp_path, evidence):
+    from ingestion_workflow.pipeline.stages.sync import readings_with_fills
+
+    # x, y, z are the three numbers after the cluster size: "L | 1128 | -28 | -74 | -34 | 5.37".
+    catalog, stage, outcome = _empty_run(tmp_path, evidence, lambda n: n[-4:-1])
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["empty"]) == ("accepted", "unreadable answer")
+    assert "EMPTY" in record["modules"] and "left empty" in stage._client.systems[0]
+    table = outcome.payload["tbl0003"]
+    assert [c["x"] for c in table["analyses"][0]["coordinates"]] == [-28.0, 18.0, -52.0]
+    assert outcome.summary["filled"] == {"tbl0003": "coordinates"}
+    assert outcome.summary["tables"] == 1 and outcome.summary["basis"] == outcome.fingerprint
+    # The paper parse reads the table as the audit filled it, not as unread.
+    analyses = catalog.artifacts([outcome.article_id], "analyses")[outcome.article_id][""]
+    catalog.record([outcome])
+    audit = catalog.artifacts([outcome.article_id], "audit")[outcome.article_id][""]
+    assert readings_with_fills(analyses, audit) == ({"tbl0003": "coordinates"}, None)
+    catalog.close()
+
+
+def test_a_fill_off_the_table_s_xyz_columns_is_refused(tmp_path, evidence):
+    # Cluster size, x, y: three consecutive numbers of a row, so the gate's own check passes.
+    catalog, _, outcome = _empty_run(tmp_path, evidence, lambda n: n[-5:-2])
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["gate"]) == ("rejected", "point not under the table's "
+                                                               "x/y/z columns")
+    assert "tbl0003" not in outcome.payload and "filled" not in outcome.summary
     catalog.close()

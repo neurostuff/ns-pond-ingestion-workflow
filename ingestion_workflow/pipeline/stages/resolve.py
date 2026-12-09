@@ -22,7 +22,7 @@ from ..stage import (
     taking_back,
 )
 from ..upstream import Verdict, decide, prose_reading, tables_reading
-from .audit import basis, current_audit, enabled
+from .audit import auditable, basis, current_audit, enabled
 from .extract import READ_FROM_BAD_PAGE, read_from_bad_page
 
 RESOLVE_VERSION = 10
@@ -320,7 +320,7 @@ class ResolveStage:
         why = current_audit(tables, audit)
         if why:
             return None, why
-        return (audit if (tables.summary or {}).get("tables") else tables), None
+        return (audit if auditable(tables) else tables), None
 
     def plan(
         self,
