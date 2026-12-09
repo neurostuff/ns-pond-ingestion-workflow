@@ -49,8 +49,8 @@ def _article(catalog, tmp_path, article_id="a1", tables=9, text_sha256=True) -> 
     if text_sha256:
         summary["text_sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
     payload = {"full_text_path": str(text_path),
-               "tables": [{"table_id": f"tab{n}", "caption": "", "table_number": n, "metadata": {}}
-                          for n in range(1, tables + 1)]}
+               "tables": [{"table_id": f"tab{n}", "caption": "", "table_number": n,
+                           "metadata": {"table_label": f"Table {n}"}} for n in range(1, tables + 1)]}
     catalog.record([Outcome(ref.id, "extract", "pubget", Status.OK,
                             extraction_fingerprint("pubget", catalog.artifact(ref.id, "download", "pubget")),
                             payload=payload, summary=summary)])
@@ -116,3 +116,14 @@ def test_an_extraction_without_tables_or_a_text_hash_is_not_read(env, tmp_path, 
     plan = _plan(TableCitationsStage(settings), ctx, catalog, ref)
     assert not plan.pending
     assert (plan.blocked if how == "blocked" else plan.waiting)
+
+
+def test_a_source_whose_markup_is_gone_fails_rather_than_read_labels_alone(env, tmp_path):
+    """Its links are its citations; an artifact made from the labels alone would stay fresh when
+    the file came back."""
+    settings, catalog, ctx = env
+    ref = _article(catalog, tmp_path)
+    (tmp_path / ref.id / "article.xml").unlink()
+    stage = TableCitationsStage(settings)
+    (outcome,) = list(stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending))
+    assert outcome.status is not Status.OK and "no file to read" in outcome.error

@@ -733,6 +733,20 @@ def table_label(caption: str, file_index: int, table_index: int, own_numbers: bo
     return f"Supplementary file {file_index}, table #{table_index}"
 
 
+def file_origin(index: int, name: str) -> str:
+    """How the joined text and a supplementary table's caption name the file it came from."""
+    return f"Supplementary file {index} ({name})"
+
+
+#: `file_origin` at the start of a table's caption, with the ": " before the table's own.
+_ORIGIN = re.compile(r"Supplementary file \d+ \(.*?\)(?::\s*|$)")
+
+
+def own_caption(caption: str) -> str:
+    """A supplementary table's caption without the file `append` names before it."""
+    return _ORIGIN.sub("", caption, count=1) if _ORIGIN.match(caption) else caption
+
+
 def read_digest(items: Sequence[Supplement]) -> Optional[str]:
     """What an extraction appends of `items`, as one value: each read file's route, name,
     bytes (sha256) and reader, and `READ_VERSION`. None when nothing was read."""
@@ -790,7 +804,7 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     text = base.rstrip() + ("\n\n" if base.strip() else "") + ("## " if atx else "") + SUPPLEMENT_HEADING
     entries = []
     for k, item in enumerate(read, start=1):
-        heading = f"Supplementary file {k} ({item.name})"
+        heading = file_origin(k, item.name)
         described = " ".join(filter(None, (item.label, item.caption)))
         text += "\n\n" + ("### " if atx else "") + heading + (f": {described}" if described else "")
         own_text = Path(item.text_path).read_text(encoding="utf-8")
@@ -810,7 +824,7 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
             table.table_number = None
             table.metadata = {**table.metadata, "supplement": k,
                               "table_label": table_label(table.caption, k, n, own_numbers=len(numbering) <= 1)}
-            origin = f"Supplementary file {k} ({item.name})"
+            origin = file_origin(k, item.name)
             table.caption = f"{origin}: {table.caption}" if table.caption else origin
             content.tables.append(table)
             table_ids.append(table.table_id)

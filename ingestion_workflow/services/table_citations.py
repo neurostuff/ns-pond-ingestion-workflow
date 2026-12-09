@@ -1,26 +1,9 @@
 """The sentences of an article that cite each of its tables, as offsets into its extracted text.
 
-What the text says of a table tells a design the table cannot: "Table 2 lists the regions
-whose connectivity with the left amygdala seed ..." against a table whose "Frontal lobe" and
-"Right" banners are only its layout. The table extractor and its audit see the table, its
-caption and its footer; this is what they can be given beside them.
-
-A citation is found two ways:
-
-- **by its link.** JATS marks a table citation `<xref ref-type="table" rid=...>` and Elsevier
-  `<ce:cross-ref refid=...>`, each naming the table's id. They are placed in the text as the
-  references stage places a bibliography citation (`citations.jats_spans`, `elsevier_spans`:
-  sentinels around the element, the extractor's text builder re-run). A publisher page's
-  `<a href="#tbl2">` is placed by its own text and the words before it (`citations.place_link`).
-- **by its label.** For a text with no markup (a PDF's, a supplement's tables) or a citation the
-  markup does not link ("Tables 2–4" links only its ends), the table's label ("Table 2",
-  "Table S3", "eTable 1") matched in the main text: lists and ranges included, the table's own
-  caption and the text's printed table rows left out.
-
-Each table's citations are the sentences holding one, with each marker's span and the ways it
-was found (`found_by`: `xref`, `link`, `label`). A sentence the text prints a table inside
-(Elsevier's text puts the table where it is cited) carries its part before or after the table
-(`begun`, `continued`).
+A citation is found by its link (JATS `xref`, Elsevier `ce:cross-ref`, a publisher page's
+`<a href="#tbl2">`), placed with `services.citations`' helpers, and by the table's label
+("Table 2", "Tables 3–7", "Table S3") in the main text. Why and how each rule was chosen, and
+what it finds, is in the wiki's `PR-299-Table-Citations`.
 """
 
 from __future__ import annotations
@@ -36,11 +19,15 @@ from lxml import etree
 from ingestion_workflow.extractors.table_captions import (
     CAPTION_START,
     LABEL,
+    LABEL_LEAD,
     LABEL_LINE,
+    LABEL_NUMBER,
     LABEL_ONLY,
+    LABEL_PREFIX,
     label_parts,
 )
 from ingestion_workflow.extractors.utils import sanitize_table_id
+from ingestion_workflow.services.supplements import own_caption
 
 #: A table, as citations are told it: (supplementary, number). "Table 2" and "Table 2b" are
 #: (False, "2"); "Table S3", "Supplementary Table 3", "eTable 3" and "S3 Table" are (True, "3").
@@ -52,28 +39,29 @@ MAX_SENTENCE = 1500
 MAX_RANGE = 20
 
 _ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100}
-_ITEM = (r"(?:(?-i:S[A-Z])(?=\s*\d)|S\.?)?\s*"
-         r"(?:\d+|(?-i:[IVXLC]+)(?![A-Za-z])|(?-i:[ivxlc]{1,4})(?![a-z]))(?-i:[a-z])?(?![\w])")
-_SEP = r"\s*(?:,|;|&|\band\b|\bor\b|\bto\b|\bthrough\b|[-–—/])\s*"
+_ITEM = rf"(?:{LABEL_PREFIX})?\s*(?:{LABEL_NUMBER})(?-i:[a-z])?(?!\w)"
+_SEP = r"\s*(?:,|&|\band\b|\bor\b|\bto\b|\bthrough\b|[-–—/])\s*"
 #: A citation of one or more tables: "Table 2", "Tables 2 and 3", "Tables 1–3", "Table S2",
 #: "Supplementary Tables 1, 4", "eTable 1", "Tab. 2". PLOS's "S1 Table" is `_PLOS`.
 MENTION = re.compile(
     r"\b(?:(?P<lead>(?:Supplementa(?:ry|l)|Supporting)\s+(?:Information|Materials?|Data|Files?)\s*[,:]?"
-    r"|Supplementa(?:ry|l)|Supp?l?\.?|Supporting|Additional|Online|(?-i:SI))\s+)?"
+    rf"|Supp?l?\.?|{LABEL_LEAD})\s+)?"
     r"(?P<word>e?Tables?|Tabs?\.)\s*"
     rf"(?P<items>{_ITEM}(?:{_SEP}{_ITEM})*)", re.I)
 _PLOS = re.compile(r"\bS(?P<number>\d+)\s+Tables?\b")
 _ITEM_PARTS = re.compile(
-    r"(?P<sep>" + _SEP + r")?(?P<prefix>(?-i:S[A-Z])(?=\s*\d)|S\.?)?\s*"
-    r"(?P<number>\d+|[IVXLC]+|[ivxlc]{1,4})(?P<suffix>[a-z])?", re.I)
+    rf"(?P<sep>{_SEP})?(?P<prefix>{LABEL_PREFIX})?\s*(?P<number>{LABEL_NUMBER})(?P<suffix>(?-i:[a-z]))?",
+    re.I)
 _RANGE = re.compile(r"[-–—]|\bto\b|\bthrough\b", re.I)
 #: A target id that names a table: "tbl1", "T2", "Tab3", "table-1", "jnr24723-tbl-0002".
 _TABLE_ID = re.compile(r"(?:^|[-_.:])(?:t|tab|tbl|table)[-_]?0*(\d+)$", re.I)
 _CE = "http://www.elsevier.com/xml/common/dtd"
 #: Words a link cites a table by: a number ("2", "1–3", "Table 2") or a roman one ("II").
 _NUMBERED = re.compile(r"\d|\b(?-i:[IVXLC]+)\b")
-#: What `supplements.append` puts before a supplement table's caption.
-_SUPPLEMENT_FILE = re.compile(r"^Supplementary file \d+ \([^)]*\)\s*:?\s*", re.I)
+#: A stored label that is one (ACE's `label` is sometimes the caption).
+_LABELLED = re.compile(r"\W*(?:\w+\s+)?e?Tab(?:le)?s?\b", re.I)
+#: A caption that sets its label off with a bar: "TABLE 1 | Regions ...".
+_PIPE_CAPTION = re.compile(LABEL_LINE.pattern + r"\s*\|", re.I)
 #: A caption for many tables at once ("Tables S8-S36: ..."): no one table's label.
 _RANGE_LABEL = re.compile(r"\W*(?:\w+\s+)?e?Tables\b", re.I)
 
@@ -99,36 +87,49 @@ class Mention:
     keys: List[Key]
 
 
+def _numeral(number: str) -> str:
+    return "arabic" if number.isdigit() else "ROMAN" if number.isupper() else "roman"
+
+
 def mentions(text: str, start: int = 0, end: Optional[int] = None) -> List[Mention]:
-    """Every table citation in `text[start:end]`, with the tables it names, ranges spelt out."""
+    """Every table citation in `text[start:end]`, with the tables it names, ranges spelt out.
+
+    A list goes on only in the numerals it began with, so "Table 3, i.e." and "Table 2 and I"
+    name one table; a spaced hyphen after a singular "Table" ("Table 2 - 5 participants") ends
+    it."""
     end = len(text) if end is None else end
     out = []
     for m in MENTION.finditer(text, start, end):
+        plural = m["word"].rstrip(".").lower().endswith("s")
         lead_supplement = bool(m["lead"]) or m["word"][0] in "eE"
         keys: List[Key] = []
         previous: Optional[Key] = None
+        numeral, last = None, 0
         for item in _ITEM_PARTS.finditer(m["items"]):
+            sep = item["sep"] or ""
+            if previous is not None and (_numeral(item["number"]) != numeral
+                                         or (not plural and sep.strip() == "-" and sep != "-")):
+                break
+            numeral = _numeral(item["number"])
             supplementary = lead_supplement or bool((item["prefix"] or "").strip())
             if previous is not None and previous[0] and not item["prefix"]:
                 supplementary = True  # "Tables S1–3"
             key = (supplementary, _arabic(item["number"]))
-            if (previous is not None and item["sep"] and _RANGE.search(item["sep"])
-                    and key[0] == previous[0] and previous[1].isdigit()):
+            if (previous is not None and sep and _RANGE.search(sep)
+                    and key[0] == previous[0] and previous[1].isdigit() and key[1].isdigit()):
                 a, b = int(previous[1]), int(key[1])
                 if 0 < b - a <= MAX_RANGE:
                     keys.extend((key[0], str(n)) for n in range(a + 1, b))
             keys.append(key)
-            previous = key
-        out.append(Mention(m.start(), m.end(), list(dict.fromkeys(keys))))
+            previous, last = key, item.end()
+        out.append(Mention(m.start(), m.start("items") + last, list(dict.fromkeys(keys))))
     for m in _PLOS.finditer(text, start, end):
         out.append(Mention(m.start(), m.end(), [(True, _arabic(m["number"]))]))
     return sorted(out, key=lambda x: x.start)
 
 
 def label_key(label: Optional[str], supplementary: bool = False) -> Optional[Key]:
-    """The table a label names, `supplementary` when the table is a supplement's: a supplement's
-    "Table 3" is the paper's S3 only when its file numbers it so (`supplements.table_label`
-    decides that), so it is given here already as "Table S3"."""
+    """The table `label` names; a supplement's (`supplementary`) whatever its prefix."""
     m = LABEL.search(label or "")
     if not m:
         return None
@@ -139,26 +140,32 @@ def label_key(label: Optional[str], supplementary: bool = False) -> Optional[Key
 
 
 def table_key(table: dict) -> Optional[Key]:
-    """How the paper cites a table, from its extraction: a supplement's `table_label`; a main
-    table's caption when it opens with its label, else the label its reader kept (ACE), else
-    its number."""
+    """How the paper cites a table: a supplement's `table_label`, else its own caption's label; a
+    main table's caption's opening label, else the label its reader kept (`table_label`, ACE's
+    `label`), else, with no label at all, its number."""
     metadata = table.get("metadata") or {}
     caption = " ".join((table.get("caption") or "").split())
     if "supplement" in metadata:
-        # else the label its caption opens with, after the file it came from: a supplement's
-        # "Table 2" is the paper's S2 whichever files number their tables
-        own = _SUPPLEMENT_FILE.sub("", caption)
+        own = own_caption(caption)
         return (label_key(metadata.get("table_label"), supplementary=True)
                 or (label_key(LABEL_LINE.match(own).group(0), supplementary=True)
                     if LABEL_LINE.match(own) and not _RANGE_LABEL.match(own) else None))
     if LABEL_LINE.match(caption):
         return label_key(LABEL_LINE.match(caption).group(0))
-    if metadata.get("label") and label_key(str(metadata["label"])):
-        return label_key(str(metadata["label"]))
+    labels = [str(metadata[k]) for k in ("table_label", "label")
+              if _LABELLED.match(str(metadata.get(k) or ""))]
+    if labels:
+        # "Table A1" is none of the paper's numbered tables, whatever number was read from it
+        return next((key for key in map(label_key, labels) if key), None)
     number = table.get("table_number")
-    if number not in (None, "", "None"):
-        return (False, _arabic(str(number))) if str(number).isdigit() else None
-    return None
+    return (False, str(int(number))) if str(number).isdigit() else None
+
+
+def _title(table: dict) -> str:
+    """A table's caption without its file and its label, lower case: "regions activated ..."."""
+    caption = own_caption(" ".join((table.get("caption") or "").split()))
+    m = LABEL_LINE.match(caption)
+    return caption[m.end():].lstrip(" .:|–—-").lower() if m else caption.lower()
 
 
 def printed_label(key: Optional[Key]) -> Optional[str]:
@@ -170,23 +177,22 @@ def printed_label(key: Optional[Key]) -> Optional[str]:
 # ------------------------------------------------------------------- the result
 @dataclass
 class Found:
-    """Each table's markers, by table id: (start, end, method)."""
+    """Each table's markers, by table id: (start, end, found_by)."""
 
     tables: Dict[str, List[Tuple[int, int, str]]] = field(default_factory=dict)
     notes: Dict[str, int] = field(default_factory=dict)
 
-    def add(self, table_ids: Iterable[str], start: int, end: int, method: str) -> None:
+    def add(self, table_ids: Iterable[str], start: int, end: int, found_by: str) -> None:
         for table_id in table_ids:
-            self.tables.setdefault(table_id, []).append((start, end, method))
+            self.tables.setdefault(table_id, []).append((start, end, found_by))
 
     def count(self, note: str, n: int = 1) -> None:
         self.notes[note] = self.notes.get(note, 0) + n
 
 
 class _Sentences:
-    """The sentence a marker is in. Not `citations.Sentences.of`'s rule, which gives a marker
-    just after a full stop to the sentence before it: a bibliography marker ("cortex.[3]") is,
-    a table's label line after its footer ("... cluster size.\nTable 3") is not."""
+    """The sentence holding a marker. Unlike `citations.Sentences.of`, a marker just after a
+    full stop stays in its own sentence: a table's label line follows its footer's full stop."""
 
     def __init__(self, text: str):
         from ingestion_workflow.services.citations import Sentences
@@ -213,10 +219,9 @@ MAX_TABLE_CHARS = 50_000
 
 
 def _continued(text: str, sentences: "_Sentences", end: int) -> Optional[Tuple[int, int]]:
-    """The rest of a sentence a table was printed inside: Elsevier's text prints a table where
-    it is cited, so "... as in Table 1" ends its line, the table follows (its label line first),
-    and the sentence goes on in the paragraph after it ("provides a comparison of ..."). That
-    paragraph's first sentence, when it opens in lower case; None for a sentence that is whole."""
+    """The rest of a sentence the text printed a table inside ("... (2001) . Table 1" then the
+    table, then "provides a comparison ..."): the first sentence of the paragraph after the
+    table, when the line after `end` is a table label and that paragraph opens in lower case."""
     if text[end:end + 1] != "\n" or re.search(r"[.!?:;]\W*$", text[max(0, end - 3):end]):
         return None
     line_end = text.find("\n", end + 1)
@@ -228,16 +233,15 @@ def _continued(text: str, sentences: "_Sentences", end: int) -> Optional[Tuple[i
     start = gap + 2
     while start < len(text) and text[start].isspace():
         start += 1
-    if start >= len(text) or not text[start].islower():
+    if start >= len(text) or not text[start].islower() or _row_line(text, start):
         return None
     span = sentences.of(start)
     return (start, span[1]) if span is not None and span[0] == start else None
 
 
 def _begun(text: str, sentences: "_Sentences", start: int, end: int) -> Optional[Tuple[int, int]]:
-    """Where a sentence that is only a label ("Table 1") began: Elsevier's text can break the
-    line before a cited table's label ("... are shown in\nTable 1\n<the table>"). The sentence
-    on the line before, when it does not end as a sentence ends; None otherwise."""
+    """The start of a sentence cut before a label left alone on its line ("... are shown in" then
+    "Table 1"): the sentence on the line before, when it does not end as a sentence ends."""
     if not LABEL_ONLY.fullmatch(text[start:end].strip()) or text[start - 1:start] != "\n":
         return None
     k = bisect_right(sentences.starts, start) - 1
@@ -252,14 +256,14 @@ def _begun(text: str, sentences: "_Sentences", start: int, end: int) -> Optional
 
 def _payload(text: str, tables: Sequence[dict], found: Found) -> Dict[str, dict]:
     """{table_id: {"label", "citations"}}: each table's citing sentences in text order, each with
-    its markers; a sentence whose markers were found both ways keeps each."""
+    its markers and the ways each was found."""
     sentences = _Sentences(text)
     out = {}
     for table in tables:
         table_id = table["table_id"]
         key = table_key(table)
         by_sentence: Dict[Tuple[int, int], List[dict]] = {}
-        for s, e, method in sorted(set(found.tables.get(table_id, []))):
+        for s, e, found_by in sorted(set(found.tables.get(table_id, []))):
             span = sentences.of(s)
             if span is None:
                 found.count("markers_outside_a_sentence")
@@ -267,9 +271,9 @@ def _payload(text: str, tables: Sequence[dict], found: Found) -> Dict[str, dict]
             markers = by_sentence.setdefault(span, [])
             same = next((m for m in markers if m["start_char"] == s and m["end_char"] == e), None)
             if same is None:
-                markers.append({"start_char": s, "end_char": e, "found_by": [method]})
-            elif method not in same["found_by"]:
-                same["found_by"].append(method)
+                markers.append({"start_char": s, "end_char": e, "found_by": [found_by]})
+            elif found_by not in same["found_by"]:
+                same["found_by"].append(found_by)
         citations = []
         for (a, b), markers in sorted(by_sentence.items()):
             citation = {**_spanned(text, a, b), "markers": markers}
@@ -293,29 +297,38 @@ def _row_line(text: str, pos: int) -> bool:
     return line.lstrip().startswith("|") or "\t" in line.strip()
 
 
-def opens_caption(text: str, sentence: Tuple[int, int], start: int) -> Optional[Key]:
-    """The table whose caption `sentence` is, when the label at `start` opens it as a caption
-    opens: "Table 2. Regions ...", "Table 2" alone, "TABLE 2 Regions ...". None for a sentence
-    that cites ("Table 2 lists the regions"), one the label is inside, and one that does not
-    open its line: Elsevier's text prints a table where it is cited, so "... as in Table 1"
-    can end a line with the table after it."""
+def opens_caption(text: str, sentence: Tuple[int, int], start: int,
+                  titles: Optional[Dict[Key, str]] = None) -> Optional[Key]:
+    """The table whose caption `sentence` is: the label at `start` opens its line as a caption
+    opens ("Table 2. Regions ...", "TABLE 2 | Regions ...", "Table 2" alone), or is followed by
+    the table's own title (`titles`, "Table 1 fMRI results ..."). None for a sentence that
+    cites ("Table 2 lists the regions ...")."""
     a, b = sentence
     if re.search(r"[^\W_]", text[text.rfind("\n", 0, a) + 1:start]):
         return None
-    m = CAPTION_START.match(" ".join(text[start:b].split()))
-    return label_key(m.group(0)) if m else None
+    rest = " ".join(text[start:b].split())
+    m = CAPTION_START.match(rest) or _PIPE_CAPTION.match(rest)
+    if m:
+        return label_key(m.group(0))
+    m = LABEL_LINE.match(rest)
+    key = label_key(m.group(0)) if m else None
+    title = (titles or {}).get(key)
+    after = rest[m.end():].lstrip(" .:|–—-").lower() if m else ""
+    return key if title and len(title) >= 8 and after.startswith(title[:40]) else None
 
 
 def by_label(text: str, tables: Sequence[dict], found: Found, end: Optional[int] = None) -> None:
-    """Each labelled table's citations by its label in `text[:end]` (the main text, before any
-    supplement), but in its own caption or the text's printed rows."""
+    """Each labelled table's citations by its label in `text[:end]`, outside its own caption and
+    the text's printed rows."""
     by_key: Dict[Key, List[str]] = {}
+    titles: Dict[Key, str] = {}
     for table in tables:
         key = table_key(table)
         if key is None:
             found.count("tables_without_label")
         else:
             by_key.setdefault(key, []).append(table["table_id"])
+            titles.setdefault(key, _title(table))
     if not by_key:
         return
     sentences = _Sentences(text)
@@ -325,7 +338,7 @@ def by_label(text: str, tables: Sequence[dict], found: Found, end: Optional[int]
         span = sentences.of(mention.start)
         if span is None:
             continue
-        caption = opens_caption(text, span, mention.start)
+        caption = opens_caption(text, span, mention.start, titles)
         for key in mention.keys:
             if key != caption:
                 found.add(by_key.get(key, []), mention.start, mention.end, "label")
@@ -333,8 +346,8 @@ def by_label(text: str, tables: Sequence[dict], found: Found, end: Optional[int]
 
 # -------------------------------------------------------------------- by link
 class _Ids:
-    """A table's extraction id from the id its markup gives it (an extractor names a table by
-    `sanitize_table_id` of that id), else from the label the markup prints for it."""
+    """A table's extraction id from its markup id, as the extractor named it
+    (`sanitize_table_id`), else from the label the markup prints for it."""
 
     def __init__(self, tables: Sequence[dict], labels: Dict[str, Optional[str]]):
         self.ids = {t["table_id"] for t in tables}
@@ -364,14 +377,17 @@ def _xml_links(found: Found, links: List[Tuple[object, List[str]]],
         found.add(table_ids, s, e, "xref")
 
 
+def _text(el) -> str:
+    return " ".join("".join(el.itertext()).split()) if el is not None else ""
+
+
 def jats_links(xml_path: Path, text: str, tables: Sequence[dict], found: Found) -> None:
     from ingestion_workflow.extractors.pubget_extractor import read_article
     from ingestion_workflow.services.citations import jats_spans
 
     tree = read_article(xml_path)[0]  # as the extraction read it
     root = tree.getroot()
-    wraps = {w.get("id"): " ".join("".join(w.findtext("label") or "").split())
-             for w in root.iter("table-wrap") if w.get("id")}
+    wraps = {w.get("id"): _text(w.find("label")) for w in root.iter("table-wrap") if w.get("id")}
     ids = _Ids(tables, wraps)
     links = []
     for x in root.iter("xref"):
@@ -393,8 +409,7 @@ def elsevier_links(xml_path: Path, text: str, tables: Sequence[dict], found: Fou
 
     root = etree.fromstring(xml_path.read_bytes())
     q = lambda tag: f"{{{_CE}}}{tag}"  # noqa: E731
-    labels = {t.get("id"): " ".join((t.findtext(q("label")) or "").split())
-              for t in root.iter(q("table")) if t.get("id")}
+    labels = {t.get("id"): _text(t.find(q("label"))) for t in root.iter(q("table")) if t.get("id")}
     ids = _Ids(tables, labels)
     links = []
     for x in root.iter(q("cross-ref"), q("cross-refs")):
@@ -426,6 +441,22 @@ def _target_label(el) -> Optional[str]:
             return m.group(0)
         el = el.getparent()
     return None
+
+
+def _link_keys(before: str, words: str) -> List[Key]:
+    """The tables a link's own words name: "Table 2" itself, or a number read with the table word
+    before it ("Supplementary Tables 1 and <a>2</a>" names S2 alone; "Tables <a>1–3</a>" three)."""
+    own = mentions(words)
+    if own:
+        return own[0].keys
+    context = before[-40:] + ("" if before.endswith(("(", "[")) else " ") + words
+    for m in reversed([m for m in mentions(context) if m.end > len(context) - len(words)]):
+        head = MENTION.match(context, m.start)
+        if head is None:
+            return m.keys
+        again = mentions(context[head.start():head.start("items")] + words)
+        return again[0].keys if again else []
+    return []
 
 
 def html_links(html_path: Path, text: str, tables: Sequence[dict], found: Found) -> None:
@@ -461,10 +492,7 @@ def html_links(html_path: Path, text: str, tables: Sequence[dict], found: Found)
         if not _NUMBERED.search(words):
             continue  # the page's furniture ("Open in viewer", "View inline"), not a citation
         marker = re.sub(r"\s+", "", words)
-        # what the link's words cite, read with the words before them: "Table <a>2</a>"
-        context = raw[-16:] + ("" if raw.endswith(("(", "[")) else " ") + words
-        cited = [m for m in mentions(context) if m.end > len(context) - len(words)]
-        keys = cited[-1].keys if cited else []
+        keys = _link_keys(raw, words)
         if not keys:
             label = _target_label(by_id.get(targets[0]))
             key = label_key(label) if label else None
@@ -487,28 +515,43 @@ def html_links(html_path: Path, text: str, tables: Sequence[dict], found: Found)
 
 
 # ------------------------------------------------------------------- dispatch
+def markup(source: str, download) -> Optional[Path]:
+    """The file of `download` whose markup links a source's tables; None for a source with none
+    (a PDF) or a file that is not on disk."""
+    from ingestion_workflow.services.citations import READABLE_SOURCES, main_file
+
+    if download is None or source not in READABLE_SOURCES:
+        return None
+    f = main_file(source, download)
+    return Path(f.file_path) if f is not None and Path(f.file_path).exists() else None
+
+
 def find(source: str, download, text: str, tables: Sequence[dict],
          supplements: Sequence[dict] = ()) -> Tuple[Dict[str, dict], Dict[str, int]]:
     """Each table's citing sentences in `text`, the text the extraction kept, and counts worth
     reporting. `download` is the DownloadResult the extraction read (None for none): its markup
     links main tables to their citations. Every labelled table is then matched by its label in
     the main text, the text before the first of `supplements` (the extraction's appended files)."""
-    from ingestion_workflow.services.citations import JATS_SOURCES, main_file
+    from ingestion_workflow.services.citations import JATS_SOURCES, READABLE_SOURCES
 
+    if source == "pdf":
+        # the pdf extractor numbers its tables by position, not by label
+        tables = [{**t, "table_number": None} for t in tables]
     found = Found()
     main = [t for t in tables if "supplement" not in (t.get("metadata") or {})]
-    f = main_file(source, download) if download is not None else None
-    if f is not None and Path(f.file_path).exists() and main:
-        path = Path(f.file_path)
+    path = markup(source, download)
+    if path is None and source in READABLE_SOURCES:
+        found.count("no_markup")
+    elif path is not None and main:
         if source in JATS_SOURCES:
             jats_links(path, text, main, found)
         elif source == "elsevier":
             elsevier_links(path, text, main, found)
-        elif source == "ace":
+        else:
             html_links(path, text, main, found)
     starts = [s["span"][0] for s in supplements if s.get("span")]
     by_label(text, tables, found, end=min(starts) if starts else None)
     return _payload(text, tables, found), found.notes
 
 
-__all__ = ["MENTION", "Mention", "find", "label_key", "mentions", "table_key"]
+__all__ = ["MENTION", "Mention", "find", "label_key", "markup", "mentions", "table_key"]

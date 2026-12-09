@@ -41,9 +41,11 @@ def _download(path: Path, source: str) -> DownloadResult:
                                                 source=DownloadSource(source))])
 
 
-def _tables(ids, **extra):
-    """Tables as an extractor keeps them: its id, and the number it read."""
-    return [{"table_id": table_id, "caption": "", "table_number": n, "metadata": {}, **extra}
+def _tables(ids, labelled=True):
+    """Tables as pubget's and Elsevier's extractors keep them: the id, the label the markup
+    prints (`table_label`) and the number read from it; ACE's (`labelled=False`) keep a number."""
+    return [{"table_id": table_id, "caption": "", "table_number": n,
+             "metadata": {"table_label": f"Table {n}"} if labelled else {}}
             for n, table_id in enumerate(ids, start=1)]
 
 
@@ -103,7 +105,8 @@ def test_a_table_s_caption_footer_and_label_line_do_not_cite_it(jats):
 def test_an_xref_finds_a_table_no_label_names(jats):
     """A table whose extractor read no number and no caption label is found by its id alone."""
     text, tables, _, _ = jats
-    bare = [{**t, "table_number": None} if t["table_id"] == "tab9" else t for t in tables]
+    bare = [{**t, "table_number": None, "metadata": {}} if t["table_id"] == "tab9" else t
+            for t in tables]
     found, _ = TC.find("pubget", _download(JATS, "pubget"), text, bare)
     assert found["tab9"]["label"] is None
     [c] = found["tab9"]["citations"]
@@ -156,7 +159,7 @@ def ace_text(tmp_path_factory):
 def test_page_links_land_where_the_label_does(ace_text):
     """Each of the page's ten links to its tables (`href="#T2"`) is placed by its context on
     the "Table N" its sentence prints: the same marker the label finds."""
-    tables = _tables([str(n) for n in range(1, 5)])
+    tables = _tables([str(n) for n in range(1, 5)], labelled=False)
     found, notes = TC.find("ace", _download(ACE_PAGE, "ace"), ace_text, tables)
     _offsets_hold(ace_text, found)
     markers = [m for t in found.values() for c in t["citations"] for m in c["markers"]]
@@ -172,7 +175,9 @@ def test_page_links_land_where_the_label_does(ace_text):
 
 def test_a_pdf_s_tables_are_found_by_their_labels():
     text = PDF_TEXT.read_text(encoding="utf-8")
-    found, _ = TC.find("pdf", None, text, _tables(["table-1", "table-2", "table-3"]))
+    tables = [{"table_id": f"table-{n}", "caption": f"Table {n}. Results", "table_number": n,
+               "metadata": {}} for n in (1, 2, 3)]
+    found, _ = TC.find("pdf", None, text, tables)
     _offsets_hold(text, found)
     assert all(_found_by(c) == {"label"} for t in found.values() for c in t["citations"])
     assert any("(see Table 3)" in c["text"] for c in found["table-3"]["citations"])
@@ -199,6 +204,14 @@ def test_a_pdf_s_tables_are_found_by_their_labels():
     ("eTable 1", [(True, "1")]),
     ("S1 Table", [(True, "1")]),
     ("Table states", None),
+    ("Tables IIa and IIb", [(False, "2")]),
+    # a list goes on only in its own numerals, and a spaced hyphen after "Table" is no range
+    ("in Table 3, i.e., the regions", [(False, "3")]),
+    ("See Table 2 and I think", [(False, "2")]),
+    ("Table 1, l. 4", [(False, "1")]),
+    ("Table 2; 3 subjects were excluded", [(False, "2")]),
+    ("Table 2 - 5 participants", [(False, "2")]),
+    ("Tables 2 - 4", [(False, "2"), (False, "3"), (False, "4")]),
 ])
 def test_mentions_name_their_tables(text, keys):
     found = TC.mentions(text)
@@ -209,10 +222,18 @@ def test_mentions_name_their_tables(text, keys):
     ({"caption": "TABLE III. Difference of functional connections"}, (False, "3")),
     ({"caption": "Regions", "metadata": {"label": "Table 3"}}, (False, "3")),
     ({"caption": "Regions", "table_number": 2}, (False, "2")),
+    # the label pubget and Elsevier keep, which their number was read from
+    ({"caption": "Regions", "table_number": 1, "metadata": {"table_label": "Table S1"}}, (True, "1")),
+    ({"caption": "Regions", "table_number": None, "metadata": {"table_label": "Table II"}}, (False, "2")),
+    ({"caption": "Regions", "table_number": 1, "metadata": {"table_label": "Table A1"}}, None),
+    ({"caption": "Summary", "table_number": 5, "metadata": {"label": "Summary of ROI effects"}},
+     (False, "5")),
     ({"caption": "Supplementary file 1 (a.docx): Table S4. Brain regions",
       "metadata": {"supplement": 1, "table_label": "Table S4"}}, (True, "4")),
     # the label supplements.table_label gave up on, read from the caption after its file
     ({"caption": "Supplementary file 1 (a.pdf): Supplementary table 2. Voxel clusters",
+      "metadata": {"supplement": 1, "table_label": "Supplementary file 1, table #2"}}, (True, "2")),
+    ({"caption": "Supplementary file 1 (Data (1).pdf): Supplementary table 2. Voxel clusters",
       "metadata": {"supplement": 1, "table_label": "Supplementary file 1, table #2"}}, (True, "2")),
     ({"caption": "Supplementary file 1 (a.pdf): Tables S8-S36: Average effects",
       "metadata": {"supplement": 1, "table_label": "Supplementary file 1, table #9"}}, None),
@@ -274,3 +295,48 @@ def test_a_page_s_furniture_linking_to_a_table_is_no_citation(tmp_path):
     found, _ = TC.find("ace", _download(page, "ace"), text, _tables(["1", "2"]))
     assert [c["text"] for c in found["2"]["citations"]] == ["Peaks are listed in Table 2."]
     assert [m["found_by"] for c in found["2"]["citations"] for m in c["markers"]] == [["label", "link"]]
+
+
+def test_a_pdf_table_s_position_is_not_its_label():
+    """The pdf extractor numbers its tables by position: a table whose caption has no label is
+    none of the paper's numbered tables."""
+    tables = [{"table_id": "table-1", "caption": "Demographics", "table_number": 1, "metadata": {}}]
+    found, _ = TC.find("pdf", None, "Demographics are in Table 1.\n", tables)
+    assert found["table-1"] == {"label": None, "citations": []}
+
+
+def test_a_caption_with_a_lower_case_title_or_a_bar_does_not_cite_its_table():
+    text = ("Table 1 fMRI results for the contrast.\n| a | b |\n\nTABLE 2 | Regions\n| a | b |\n\n"
+            "The contrast is in Table 1 and the regions in Table 2.\n")
+    tables = [{"table_id": f"t{n}", "caption": title, "table_number": n,
+               "metadata": {"table_label": f"Table {n}"}}
+              for n, title in ((1, "fMRI results for the contrast"), (2, "Regions"))]
+    found, _ = TC.find("pubget", None, text, tables)
+    for table in ("t1", "t2"):
+        assert [c["text"] for c in found[table]["citations"]] == [
+            "The contrast is in Table 1 and the regions in Table 2."]
+
+
+def test_a_sentence_cut_by_a_table_does_not_go_on_into_its_rows():
+    text = ("The regions are summarised in Table 2\nTable 2\nRegions.\n\nleft IFG\t-40\t20\t10\n"
+            "right IFG\t40\t20\t10\n")
+    found = TC.Found()
+    start = text.index("Table 2")
+    found.add(["t2"], start, start + 7, "xref")
+    [c] = TC._payload(text, _tables(["t1", "t2"]), found)["t2"]["citations"]
+    assert "continued" not in c
+
+
+def test_a_page_link_names_only_the_tables_its_own_words_do(tmp_path):
+    """"Tables <a>1</a> and <a>2</a>": each link marks its own table; "Supplementary Table
+    <a>2</a>" is S2, not the main Table 2."""
+    page = tmp_path / "page.html"
+    page.write_text('<html><body><p>Peaks are in Tables <a href="#T1">1</a> and <a href="#T2">2</a>.</p>'
+                    '<p>Seeds are in Supplementary Table <a href="#sup-tbl2">2</a>.</p>'
+                    '</body></html>', encoding="utf-8")
+    text = "Peaks are in Tables 1 and 2.\n\nSeeds are in Supplementary Table 2.\n"
+    found, _ = TC.find("ace", _download(page, "ace"), text, _tables(["1", "2"], labelled=False))
+    links = {k: [(text[m["start_char"]:m["end_char"]], c["text"]) for c in v["citations"]
+                 for m in c["markers"] if "link" in m["found_by"]] for k, v in found.items()}
+    assert links == {"1": [("1", "Peaks are in Tables 1 and 2.")],
+                     "2": [("2", "Peaks are in Tables 1 and 2.")]}

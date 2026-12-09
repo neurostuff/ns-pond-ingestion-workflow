@@ -1,13 +1,8 @@
-"""The sentences of the article that cite each of its tables, placed in its text.
+"""The sentences of the article that cite each of its tables (`services.table_citations`).
 
-The text is the article's: that of the extraction triage judges, which sync copies and passages
-index. The artifact is keyed by that extraction's source, since its offsets belong to one text.
-No network: the source's own markup links a table's citations (JATS `xref`, Elsevier
-`ce:cross-ref`, publisher HTML), and a table's label finds the rest (`services.table_citations`).
-
-Nothing reads it yet. It hangs off `extract` with a fingerprint of its own, so a change here
-re-runs only this stage; a stage that comes to read it (the table audit, the table extractor)
-puts this fingerprint in its own.
+It reads the extraction triage judges, and its artifact is keyed by that extraction's source,
+since the offsets index that text. No stage reads it; the wiki's `PR-299-Table-Citations` says
+why it is a stage of its own.
 """
 
 from __future__ import annotations
@@ -44,16 +39,20 @@ def table_fields(table: dict) -> dict:
 
 def read_article(source: str, download: Optional[dict], text_path: Optional[str],
                  tables: List[dict], supplements: List[dict]) -> Tuple[str, Optional[dict]]:
-    """("ok", payload) or (why it failed, None). A module function so a process pool can run it."""
-    from ingestion_workflow.services.table_citations import find
+    """("ok", payload) or (why it failed, None). A module function so a process pool can run it.
+
+    A source whose markup links its tables fails without that markup, as `references` does,
+    rather than record what its labels alone find."""
+    from ingestion_workflow.services.citations import READABLE_SOURCES
+    from ingestion_workflow.services.table_citations import find, markup
 
     if not text_path or not Path(text_path).exists():
         return "extraction kept no text", None
+    result = DownloadResult.from_dict(download) if download else None
+    if source in READABLE_SOURCES and markup(source, result) is None:
+        return "download has no file to read", None
     text = Path(text_path).read_bytes().decode("utf-8")  # as stored: the offsets index it
-    markup = DownloadResult.from_dict(download) if download else None
-    found, notes = find(source, markup, text, tables, supplements)
-    if download is None:
-        notes["no_download"] = 1
+    found, notes = find(source, result, text, tables, supplements)
     return "ok", {
         "source": source,
         "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
@@ -73,8 +72,8 @@ class TableCitationsStage:
 
     @staticmethod
     def fingerprint_for(extraction: Artifact) -> str:
-        """The extraction and its text: a text rewritten in place (`ingest refresh-text`)
-        records a new hash, and the citations are found again."""
+        """The extraction, its text's hash and its table count, which a text or table refresh
+        changes while the extraction's fingerprint stays."""
         return fingerprint("table_citations", TABLE_CITATIONS_VERSION, extraction.source,
                            extraction.summary.get("text_sha256"), extraction.summary.get("tables"),
                            upstream=extraction.fingerprint)
@@ -129,8 +128,7 @@ class TableCitationsStage:
                                       "extraction payload missing from blob store",
                                       fingerprint=work.fingerprint)
                 continue
-            # The download the extraction was read from: a pdf one may be read from wiley's. Only
-            # its markup's links are read from it; without it the labels still are.
+            # The download the extraction was read from: a pdf one may be read from wiley's.
             download = ctx.catalog.artifact(work.article_id, "download",
                                             read_from(work.source, work.upstream))
             download_payload = (ctx.payload(download)
@@ -160,5 +158,5 @@ class TableCitationsStage:
                      "cited_by_link": sum(bool(b - {"label"}) for b in by),
                      "citations": sum(len(t["citations"]) for t in tables),
                      **{k: v for k, v in payload["notes"].items()
-                        if k in ("links_not_in_text", "links_to_no_table", "no_download")}},
+                        if k in ("links_not_in_text", "links_to_no_table")}},
         )

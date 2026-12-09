@@ -11,12 +11,16 @@ from typing import Callable, List, Optional, Sequence, Tuple
 #: letters, so "Table civil" is none), "Table 2b"; "Supplementary", "Supplemental", "Suppl.",
 #: "Supporting", "Additional", "Online" or "SI Table ..."; "eTable 1"; and PLOS's "S1 Table"
 #: (also "S1 Table 3").
+#: Its parts, which `services.table_citations` builds its citations of several tables from.
+LABEL_LEAD = r"Supplementa(?:ry|l)|Suppl\.?|Supporting|Additional|Online|(?-i:SI)"
+LABEL_PREFIX = r"(?-i:S[A-Z])(?=\s*\d)|S\.?"
+LABEL_NUMBER = r"\d+|(?-i:[IVXLC]+)|(?-i:[ivxlc]{1,4})(?![a-z])"
 LABEL = re.compile(
     r"\b(?:(?P<plos>S)(?P<plos_number>\d+)\s+(?P<plos_word>Table)(?:\s*\d+)?"
-    r"|(?:(?P<lead>Supplementa(?:ry|l)|Suppl\.?|Supporting|Additional|Online|(?-i:SI))\s+)?"
+    rf"|(?:(?P<lead>{LABEL_LEAD})\s+)?"
     r"(?P<word>e?Table)\s*"
-    r"(?P<prefix>(?-i:S[A-Z])(?=\s*\d)|S\.?)?\s*"
-    r"(?P<number>\d+|(?-i:[IVXLC]+)|(?-i:[ivxlc]{1,4})(?![a-z]))(?P<suffix>[a-z]?))\b", re.I)
+    rf"(?P<prefix>{LABEL_PREFIX})?\s*"
+    rf"(?P<number>{LABEL_NUMBER})(?P<suffix>[a-z]?))\b", re.I)
 
 
 def label_parts(match: re.Match) -> Tuple[str, str, str]:
@@ -157,6 +161,7 @@ def _label(text: str) -> str:
 
 
 __all__ = [
-    "CAPTION_START", "LABEL", "LABEL_LINE", "LABEL_ONLY", "PrintedText", "caption_before",
-    "captions_from_text", "label_parts", "recovered", "table_rows", "wants_caption",
+    "CAPTION_START", "LABEL", "LABEL_LEAD", "LABEL_LINE", "LABEL_NUMBER", "LABEL_ONLY",
+    "LABEL_PREFIX", "PrintedText", "caption_before", "captions_from_text", "label_parts",
+    "recovered", "table_rows", "wants_caption",
 ]
