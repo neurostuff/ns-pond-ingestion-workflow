@@ -7,6 +7,11 @@ keeps a correction only when it says "fixed" and passes `table_audit.gate`: ever
 on one table line, no printed point dropped, no printed value nulled. Everything else stands as
 `analyses` read it.
 
+A region-split table (`table_audit.context`: four analyses or more, half of them named by a
+region, side or cluster or holding one point, no seed or ROI in sight) is read whatever its
+score, with what the article says of it: the sentences citing it, the methods sentences on seeds,
+ROIs or sides, and the analyses the paper's 27B record lists for it (`audit_context`).
+
 Its payload is the analyses payload with the accepted corrections in place, so the stages after
 it read it in place of `analyses` (`tables_stage`): `resolve`, and `roles` without prose. An
 article where nothing was accepted has the same payload, and the same `basis` (analyses'
@@ -39,7 +44,7 @@ from .analyses import AnalysesStage, metadata_read
 logger = logging.getLogger(__name__)
 
 #: Bump when what is kept of a reply changes: which verdicts are accepted, and how.
-AUDIT_VERSION = "2026-12-08.no-emptying"
+AUDIT_VERSION = "2026-12-08.region-split"
 
 #: Why a fix the gate passed is still refused: it leaves the table no point. An article whose
 #: tables all end up empty is taken back downstream, which a second reading alone must not do
@@ -102,6 +107,8 @@ class _Table:
     stored: Dict[str, Any]
     table: Optional[ExtractedTable]
     source: str
+    candidate: str = ""
+    region: bool = False
 
 
 @dataclass
@@ -112,6 +119,11 @@ class _Article:
     identifier: Any
     tables: List[_Table] = field(default_factory=list)
     earlier: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    #: For a region-split table's context: the article's sentences, captions cut out; its
+    #: methods sentences on seeds, ROIs or sides; its 27B record.
+    sentences: List[str] = field(default_factory=list)
+    methods: List[str] = field(default_factory=list)
+    record: Optional[Dict[str, Any]] = None
 
 
 class AuditStage:
@@ -151,6 +163,7 @@ class AuditStage:
         """The analyses it read, and everything that decides which tables are read, how, by
         whom, and what is kept of the replies."""
         from ingestion_workflow.services.table_audit.client import SAMPLING
+        from ingestion_workflow.services.table_audit.context import CONTEXT_VERSION
         from ingestion_workflow.services.table_audit.gate import GATE_VERSION
         from ingestion_workflow.services.table_audit.prompt import PROMPT_VERSION
         from ingestion_workflow.services.table_audit.selector import selector_version
@@ -158,7 +171,8 @@ class AuditStage:
         s = self.settings
         return fingerprint(
             "audit", AUDIT_VERSION, PROMPT_VERSION, GATE_VERSION, selector_version(),
-            s.audit_min_score, s.audit_model, json.dumps(SAMPLING, sort_keys=True),
+            s.audit_min_score, CONTEXT_VERSION, s.audit_context,
+            s.audit_model, json.dumps(SAMPLING, sort_keys=True),
             s.audit_reply_budget, s.audit_max_model_len, MAX_TABLE_CHARS,
             s.audit_retry_reply_budget, s.audit_fallback_model,
             s.audit_fallback_reply_budget if s.audit_fallback_model else None,
@@ -209,12 +223,14 @@ class AuditStage:
         extractions = ctx.catalog.artifacts(ids, "extract")
         metadata = ctx.catalog.artifacts(ids, "metadata")
         earlier = ctx.catalog.artifacts(ids, self.name)
+        recorded = (ctx.catalog.artifacts(ids, "record") if self.settings.audit_context else {})
         jobs = []
         for work in works:
             prepared = self._prepare(ctx, work, triaged.get(work.article_id, {}).get(""),
                                      extractions.get(work.article_id, {}),
                                      metadata.get(work.article_id, {}).get(""),
-                                     earlier.get(work.article_id, {}).get(""))
+                                     earlier.get(work.article_id, {}).get(""),
+                                     recorded.get(work.article_id, {}))
             if isinstance(prepared, Outcome):
                 yield prepared
             else:
@@ -235,7 +251,7 @@ class AuditStage:
 
     def _prepare(self, ctx: Context, work: Work, triage: Optional[Artifact],
                  extractions: Dict[str, Artifact], metadata: Optional[Artifact],
-                 earlier: Optional[Artifact]):
+                 earlier: Optional[Artifact], recorded: Dict[str, Artifact]):
         """The article's tables and what the auditor reads beside them, read on this thread;
         or its failure."""
         payload = ctx.payload(work.upstream)
@@ -255,14 +271,43 @@ class AuditStage:
                        identifier=work.ref.identifier,
                        earlier=(ctx.catalog.blobs.get(records) or {}) if records else {})
         from ingestion_workflow.services.supplements import is_supplementary
+        from ingestion_workflow.services.table_audit import answer, context
 
         for key, stored in payload.items():
             if key in PROSE_KEYS:
                 continue
             table = tables.get(key)
             kind = "supplement" if table is not None and is_supplementary(table) else source
-            job.tables.append(_Table(key=key, stored=stored, table=table, source=kind))
+            cand = answer.candidate(stored)
+            region = table is not None and context.region_split(cand, table.caption, table.footer)
+            job.tables.append(_Table(key=key, stored=stored, table=table, source=kind,
+                                     candidate=cand, region=region))
+        if self.settings.audit_context and any(t.region for t in job.tables):
+            text = self._text(ctx, content)
+            job.sentences = context.sentences(text, [t.caption for t in tables.values()])
+            job.methods = context.methods(text)
+            record = next((a for a in recorded.values() if a.ok), None)
+            job.record = ctx.payload(record) if record is not None else None
         return job
+
+    @staticmethod
+    def _text(ctx: Context, content: Optional[ExtractedContent]) -> str:
+        """The article's main text (supplements cut off), or "" when it has none."""
+        if content is None:
+            return ""
+        path = ctx.recorded_path(str(content.base_text_path or content.full_text_path or ""))
+        try:
+            return path.read_text(errors="replace") if path else ""
+        except OSError:
+            return ""
+
+    def _context(self, job: _Article, t: _Table) -> str:
+        """The context block of region-split table `t` (`table_audit.context`)."""
+        from ingestion_workflow.services.table_audit import context
+
+        found = context.label(t.table.caption, t.table.table_number, t.source == "supplement")
+        return context.user_context(context.citing(found, job.sentences), job.methods,
+                                    context.record_analyses(job.record, t.key, found))
 
     def _read(self, job: _Article, t: _Table):
         """(`_table`'s record, its counts) for one table, on the pool."""
@@ -338,7 +383,7 @@ class AuditStage:
         if len(serialised) > MAX_TABLE_CHARS:
             counts["too_long"] = 1
             return None
-        cand = answer.candidate(t.stored)
+        cand = t.candidate
         item = {"title": job.title, "caption": t.table.caption or "",
                 "footer": t.table.footer or "", "table_serialised": serialised,
                 "candidate": cand, "source": t.source,
@@ -346,9 +391,13 @@ class AuditStage:
         found = selector.features(item)
         smells = selector.smelly(found)
         counts["smelly"] = int(bool(smells))
-        if not selector.chosen(found, self.settings.audit_min_score):
+        if not (t.region or selector.chosen(found, self.settings.audit_min_score)):
             return None
         counts["chosen"] = 1
+        if t.region:
+            counts["region"] = 1
+            if self.settings.audit_context:
+                item["context"] = self._context(job, t)
         system, modules = prompt.system_prompt(item)
         user = prompt.user_message(item)
         client = self.client()
@@ -359,7 +408,7 @@ class AuditStage:
                  "fallback": st.audit_fallback_model}
         key = hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()
         record: Dict[str, Any] = {"key": key, "score": round(selector.score(found), 3),
-                                  "smells": smells, "modules": modules}
+                                  "smells": smells, "modules": modules, "region": t.region}
         before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1

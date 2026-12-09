@@ -1,0 +1,224 @@
+"""Region-split tables: always audited, with what the article says of the table beside it.
+
+James's spot checks in Compose (2026-12-08): a table whose answer is split by region, side or
+cluster, with no seed or ROI in sight, is almost always one result split in pieces, and the ranker
+scores exactly these low (-1.15 to -1.56; headerless continuation pieces -3.22). `region_split`
+picks them whatever the score. The auditor cannot tell regions that are seeds from regions that
+are anatomical labels without the paper, so these tables get three kinds of context:
+
+- the article sentences that cite the table by its label (its caption's "Table 2" or
+  "Supplementary Table S3", else `table_number`), outside the caption itself;
+- the methods sentences that mention seeds, ROIs or the side of the task;
+- the analyses the paper's 27B record lists for the table, when it has one.
+
+Text search finds citing sentences for most main tables and about half of supplement tables
+(beast reprocess-20261208/src/cite_find.py, 600 articles).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Dict, Iterable, List, Optional, Sequence
+
+#: Part of the audit stage's fingerprint: what makes a table region-split, and the context.
+CONTEXT_VERSION = "2026-12-08.region-split"
+
+#: The rule: this many analyses at least, and at least this share of them region-named or
+#: holding a single point.
+MIN_ANALYSES = 4
+MIN_SHARE = 0.5
+
+SEED = re.compile(r"\b(seeds?|seed[- ]based)\b", re.I)
+ROI = re.compile(r"\b(rois?|regions?[- ]of[- ]interest)\b", re.I)
+SIDE = re.compile(r"^\s*(left|right|bilateral|bilat\.?|l|r|lh|rh|lt\.?|rt\.?)\b", re.I)
+#: A name that is a side and nothing else: "Right", "Left hemisphere", "Bilateral".
+SIDE_ONLY = re.compile(r"^\s*(left|right|bilateral|l|r|lh|rh)(\s+(hemisphere|side))?\s*:?\s*$",
+                       re.I)
+CLUSTER = re.compile(r"^\s*cluster\s*(#|no\.?)?\s*\d+\b", re.I)
+#: A name that is a contrast, not a place: "Left > Right", "A vs B".
+CONTRAST = re.compile(r"[<>]|\bvs\.?\b|\bversus\b|\bminus\b", re.I)
+REGION = re.compile(
+    r"\b(gyr(us|i)|cort(ex|ices|ical)|lob(e|es|ule|ules)|sulc(us|i)|pole|insula[r]?|amygdal\w*|"
+    r"(para)?hippocamp\w*|thalam\w*|hypothalam\w*|caudate|putamen|pallid\w*|striat\w*|"
+    r"accumbens|nucle(us|i)|cerebell\w*|vermis|crus|precuneus|cuneus|cingul\w*|opercul\w*|"
+    r"fusiform|lingual|angular|supramarginal|calcarine|(pre|post|para)central|rolandic|"
+    r"(pre|orbito)?frontal|temporal|parietal|occipital|brain ?stem|midbrain|pons|medulla|"
+    r"claustrum|tegment\w*|substantia nigra|habenula|septal|fornix|corpus callosum|"
+    r"white matter|hemisphere|uncus|culmen|declive|tuber|pyramis|uvula|tonsil|"
+    r"sma|acc|pcc|dlpfc|vlpfc|vmpfc|mpfc|ofc|ifg|mfg|sfg|stg|mtg|itg|ipl|spl|ips|tpj|"
+    r"ba ?\d+|brodmann)\b", re.I)
+
+
+def region_named(name: str) -> bool:
+    """A name that places the analysis (a region, a side, a cluster), not a contrast or group."""
+    if CONTRAST.search(name or ""):
+        return False
+    return bool(REGION.search(name or "") or SIDE.match(name or "") or CLUSTER.match(name or ""))
+
+
+def region_split(candidate: str, caption: str, footer: str) -> bool:
+    """The answer is split by place: `MIN_ANALYSES` analyses or more, at least half of them
+    region-named or holding one point; or two or more, every one named by a side alone (Right,
+    Left, Bilateral banners). Not when a seed is mentioned (caption, footer, names) or an analysis
+    is named as an ROI: a caption's "regions of interest" alone often just means the peaks'
+    regions (James's example nxlcpezmrzdf), so it does not count."""
+    try:
+        analyses = json.loads(candidate).get("analyses") or []
+    except (ValueError, AttributeError):
+        return False
+    names = [str(a.get("name") or "") for a in analyses]
+    if any(SEED.search(text) for text in [caption or "", footer or "", *names]) or any(
+            ROI.search(name) for name in names):
+        return False
+    if len(analyses) >= 2 and all(SIDE_ONLY.match(name) for name in names):
+        return True
+    if len(analyses) < MIN_ANALYSES:
+        return False
+    split = sum(1 for a, name in zip(analyses, names)
+                if region_named(name) or len(a.get("points") or []) == 1)
+    return split >= MIN_SHARE * len(analyses)
+
+
+def region_split_as_asked(candidate: str, caption: str, footer: str) -> bool:
+    """The rule as James worded it (2026-12-08), for counting: four analyses or more, half of
+    them region-named or holding one point, no seed or ROI in caption, footer or names."""
+    try:
+        analyses = json.loads(candidate).get("analyses") or []
+    except (ValueError, AttributeError):
+        return False
+    if len(analyses) < MIN_ANALYSES:
+        return False
+    names = [str(a.get("name") or "") for a in analyses]
+    if any(SEED.search(t) or ROI.search(t) for t in [caption or "", footer or "", *names]):
+        return False
+    split = sum(1 for a, name in zip(analyses, names)
+                if region_named(name) or len(a.get("points") or []) == 1)
+    return split >= MIN_SHARE * len(analyses)
+
+
+LABEL = re.compile(r"\b(?:supplementa(?:ry|l)\s+|suppl?\.?\s+)?tables?\s+(s?\d+[a-z]?)\b", re.I)
+SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(])")
+#: What a methods sentence must mention to be context: seeds, ROIs, or the side of the task.
+METHODS = re.compile(
+    r"\b(seeds?|rois?|regions? of interest|small[- ]volume|svc|"
+    r"(left|right)[- ]hand(ed)?|(left|right) (hand|foot|index|finger|thumb|ear|eye|visual "
+    r"(hemi)?field|hemifield|side|arm|leg)|contralateral|ipsilateral|unilateral|lateraliz\w*|"
+    r"lateralis\w*)\b", re.I)
+METHODS_HEADING = re.compile(r"^\W*(\d+(\.\d+)*\.?\s*)?(materials? and )?methods?\b", re.I)
+END_HEADING = re.compile(r"^\W*(\d+(\.\d+)*\.?\s*)?(results?|discussion|conclusions?)\b", re.I)
+
+#: Caps, so the context leaves the reply its room.
+MAX_CITED = 8
+MAX_METHODS = 8
+MAX_SENTENCE_CHARS = 600
+MAX_RECORD = 24
+
+
+def label(caption: str, table_number: Optional[int], supplement: bool) -> Optional[str]:
+    """The table's label as the text cites it ("2", "s3"): from its caption, else its number."""
+    caption = re.sub(r"^supplementary file \d+ \([^)]*\)\s*:?", "", caption or "", flags=re.I)
+    found = LABEL.search(caption)
+    if found:
+        return found.group(1).lower()
+    if not supplement and table_number is not None:
+        return str(table_number).lower()
+    return None
+
+
+def sentences(text: str, captions: Iterable[str]) -> List[str]:
+    """The text's sentences, the tables' captions cut out first (a caption cites itself)."""
+    for caption in captions:
+        if len(caption or "") > 25:
+            text = text.replace(caption.strip(), " ")
+    return [s.strip() for s in SENTENCE.split(text) if s.strip()]
+
+
+def citing(found: Optional[str], sents: Sequence[str]) -> List[str]:
+    """The sentences that cite table `found` ("Table 2", "Tables 1 and 2", "Table S3")."""
+    if not found:
+        return []
+    lab = re.escape(found)
+    pattern = re.compile(
+        rf"\btables?\s+(?:s?\d+[a-z]?\s*(?:,|and|&|–|-)\s*)*{lab}\b"
+        rf"|\b(?:supplementa(?:ry|l)\s+)?tables?\s+{lab}\b", re.I)
+    return _capped([s for s in sents if pattern.search(s)], MAX_CITED)
+
+
+def methods(text: str) -> List[str]:
+    """The sentences of the methods (the whole text when it has no methods heading) that
+    mention seeds, ROIs or the side of the task."""
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines)
+                  if len(line) < 80 and METHODS_HEADING.match(line.lstrip("#* "))), None)
+    if start is not None:
+        end = next((i for i in range(start + 1, len(lines))
+                    if len(lines[i]) < 80 and END_HEADING.match(lines[i].lstrip("#* "))),
+                   len(lines))
+        text = "\n".join(lines[start + 1:end])
+    sents = [s.strip() for s in SENTENCE.split(text) if s.strip()]
+    return _capped([s for s in sents if METHODS.search(s)], MAX_METHODS)
+
+
+def _capped(found: Sequence[str], n: int) -> List[str]:
+    out = []
+    for s in found:
+        s = " ".join(s.split())
+        if s not in out:
+            out.append(s[:MAX_SENTENCE_CHARS])
+        if len(out) == n:
+            break
+    return out
+
+
+def _value(field: Any) -> Any:
+    return field.get("value") if isinstance(field, dict) else field
+
+
+def record_analyses(record: Optional[Dict[str, Any]], table_id: str,
+                    found: Optional[str]) -> List[str]:
+    """What the 27B record says of this table's analyses, one line each: name, definition and
+    its note on how the table's rows map to analyses. Its analyses are tied to the table by
+    their local ids (`a_<table id>_<n>`), else through the record's table of the same label."""
+    if not record:
+        return []
+    analyses = record.get("analyses") or []
+    slug = re.sub(r"[^a-z0-9]", "_", table_id.lower())
+    mine = [a for a in analyses if re.fullmatch(rf"a_{re.escape(slug)}_\d+",
+                                                 str(a.get("local_id") or ""))]
+    if not mine and found:
+        tables = {t.get("local_id") for t in record.get("tables") or []
+                  if label(str(_value(t.get("table_number")) or ""), None, True) == found}
+        mine = [a for a in analyses if tables & set(a.get("tables") or [])]
+    lines = []
+    for a in mine[:MAX_RECORD]:
+        parts = [str(_value(a.get(k)) or "").strip()
+                 for k in ("name", "definition", "model_representation_notes")]
+        lines.append(" | ".join(p for p in parts if p)[:MAX_SENTENCE_CHARS])
+    return lines
+
+
+#: Added to the system prompt of a region-split table.
+MODULE = r"""### Article context
+- This table's answer is split by region, side or cluster, or into one point per analysis. The
+  extraction model often splits one result this way where the paper reports one contrast; regions
+  are separate analyses only when they are seeds or ROIs with their own results.
+- Beside the caption you get what the article says of the table: the sentences that cite it, the
+  methods sentences that mention seeds, ROIs or the side of the task, and the analyses another
+  model's reading of the whole paper lists for it (which can be wrong). Any of these may be absent.
+- Use them only to decide what the rows are: an analysis per seed, ROI, contrast, group or condition
+  the article names, and regions, sides or clusters that only label where one result's peaks lie
+  merged into it. They never add, move or change a point: every point still comes from
+  table_serialised. Where they disagree with the table, the table wins."""
+
+
+def user_context(cited: Sequence[str], method: Sequence[str], record: Sequence[str]) -> str:
+    """The context block of a region-split table's user message."""
+    def section(title: str, lines: Sequence[str]) -> List[str]:
+        return [f"{title}:", *([f"- {line}" for line in lines] or ["(none found)"]), ""]
+
+    return "\n".join([
+        *section("Sentences of the article that cite this table", cited),
+        *section("Methods sentences on seeds, ROIs or the side of the task", method),
+        *section("Analyses another model's reading of the paper lists for this table", record),
+    ])

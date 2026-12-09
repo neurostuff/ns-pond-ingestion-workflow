@@ -131,3 +131,116 @@ def test_the_candidate_carries_the_answer_s_space_not_the_extraction_s():
     row = next(r for r in TABLES if r["kind"] == "tal")
     assert row["stored"]["coordinate_space"] != "TAL"
     assert json.loads(answer.candidate(row["stored"]))["space"] == "TAL"
+
+
+# James's examples of tables split by region or side (2026-12-08 spot checks in Compose), as the
+# catalog copy holds them: nu's answers, captions and the 27B records trimmed to these tables.
+REGION = json.loads((Path(__file__).parents[1] / "data" / "table_audit"
+                     / "region_split.json").read_text())
+REGION_TABLES = {(t["article_id"], t["table_id"]): t for t in REGION["tables"]}
+
+
+@pytest.mark.parametrize("key, split, as_asked", [
+    (("zdrdt4rgilue", "1"), True, True),           # six regions of one motor-task map
+    (("zbmalruzivdm", "s1-table-3"), True, True),  # eight regions, supplementary table
+    (("in5kmve24qup", "s1-table-009"), True, True),  # a headerless page piece, 18 analyses
+    # Right / Left / Bilateral banners: three analyses, under the four James named.
+    (("nlojiduhek62", "tab4"), True, False),
+    # Lobes, under a caption that calls the peaks "regions of interest".
+    (("nxlcpezmrzdf", "tbl0005"), True, False),
+    (("nxlcpezmrzdf", "tbl0020"), False, False),   # one analysis
+    (("zbmalruzivdm", "s1-table-001"), False, False),  # three analyses, not sides
+])
+def test_the_region_rule_picks_james_s_examples(key, split, as_asked):
+    from ingestion_workflow.services.table_audit import context
+
+    t = REGION_TABLES[key]
+    assert context.region_split(t["candidate"], t["caption"], t["footer"]) is split
+    assert context.region_split_as_asked(t["candidate"], t["caption"], t["footer"]) is as_asked
+
+
+def test_a_seed_anywhere_or_an_roi_named_analysis_keeps_the_rule_off():
+    from ingestion_workflow.services.table_audit import context
+
+    t = REGION_TABLES[("zdrdt4rgilue", "1")]
+    assert not context.region_split(t["candidate"], t["caption"] + " Seed: left amygdala.", "")
+    cand = json.loads(t["candidate"])
+    cand["analyses"][0]["name"] = "ROI 1: left putamen"
+    assert not context.region_split(json.dumps(cand), t["caption"], t["footer"])
+
+
+@pytest.mark.parametrize("name, placed", [
+    ("Right", True), ("Left hemisphere", True), ("Cluster 3", True),
+    ("Primary motor cortex (BA 4)", True), ("L insula", True),
+    ("Left > Right", False), ("Patients vs. controls", False), ("2-back", False),
+])
+def test_a_name_places_an_analysis_unless_it_is_a_contrast(name, placed):
+    from ingestion_workflow.services.table_audit import context
+
+    assert context.region_named(name) is placed
+
+
+@pytest.mark.parametrize("key, label", [
+    (("zdrdt4rgilue", "1"), "1"),               # "Table 1. Coordinates ..."
+    (("zbmalruzivdm", "s1-table-3"), "3"),      # "Supplementary file 1 (...): ... Table 3."
+    (("in5kmve24qup", "s1-table-009"), None),   # a supplement piece with no label
+    (("nlojiduhek62", "tab4"), "4"),            # no label in the caption: its table_number
+])
+def test_a_table_s_label_comes_from_its_caption_else_its_number(key, label):
+    from ingestion_workflow.services.table_audit import context
+
+    t = REGION_TABLES[key]
+    supplement = t["table_id"].startswith("s1-")
+    assert context.label(t["caption"], t["table_number"], supplement) == label
+
+
+def test_citing_sentences_name_the_table_outside_its_caption():
+    from ingestion_workflow.services.table_audit import context
+
+    caption = "Table 2. Regions more active in the elderly group than in the young group."
+    text = (f"{caption} See tables 1 and 2 for coordinates. Table 12 lists the covariates. "
+            "Greater activation was found (Supplementary Table S2). Table 2 shows the rest.")
+    sents = context.sentences(text, [caption])
+    assert context.citing("2", sents) == [
+        "See tables 1 and 2 for coordinates.", "Table 2 shows the rest."]
+    assert context.citing("s2", sents) == ["Greater activation was found (Supplementary Table S2)."]
+    assert context.citing(None, sents) == []
+
+
+def test_methods_sentences_come_from_the_methods_section_when_it_has_one():
+    from ingestion_workflow.services.table_audit import context
+
+    text = ("Abstract\nThe left hand was faster.\n2. Materials and methods\nSubjects were "
+            "right-handed. Seeds were placed in the left amygdala. Scans lasted 8 minutes.\n"
+            "3. Results\nIpsilateral cerebellum was active.\n")
+    assert context.methods(text) == [
+        "Subjects were right-handed.", "Seeds were placed in the left amygdala."]
+    assert context.methods("Subjects tapped with the right hand. Nothing else.") == [
+        "Subjects tapped with the right hand."]
+
+
+def test_the_record_s_analyses_of_a_table_by_local_id_else_by_label():
+    from ingestion_workflow.services.table_audit import context
+
+    by_id = context.record_analyses(REGION["records"]["zbmalruzivdm"], "s1-table-3", "3")
+    assert len(by_id) == 8 and all(" | " in line for line in by_id)
+    # ACE table "1": the record's analyses are tied to its table "Table 1", not by local id.
+    by_label = context.record_analyses(REGION["records"]["zdrdt4rgilue"], "1", "1")
+    assert len(by_label) == 6 and by_label[0].startswith("Primary motor cortex (BA 4) | ")
+    assert context.record_analyses(None, "1", "1") == []
+    assert context.record_analyses(REGION["records"]["zdrdt4rgilue"], "9", None) == []
+
+
+def test_only_an_item_with_context_gets_the_context_module():
+    from ingestion_workflow.services.table_audit import context
+
+    item = dict(next(i for i in ITEMS if i["source"] == "elsevier"))
+    plain, mods = prompt.system_prompt(item)
+    block = context.user_context(["See Table 2."], [], [])
+    item["context"] = block
+    system, with_mods = prompt.system_prompt(item)
+    assert with_mods == [*mods, "CONTEXT"] and context.MODULE in system
+    assert system.endswith(prompt.PROCEDURE) and plain.endswith(prompt.PROCEDURE)
+    user = prompt.user_message(item)
+    assert user.index("- See Table 2.") < user.index("table_serialised:")
+    assert "(none found)" in user

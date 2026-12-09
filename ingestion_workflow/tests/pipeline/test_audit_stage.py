@@ -173,13 +173,13 @@ def _qwen4_vcr_config():
             "allow_playback_repeats": False}
 
 
-def _seed(catalog, evidence, tmp_path):
+def _seed(catalog, evidence, tmp_path, article=ARTICLE):
     import shutil
 
-    manifest = json.loads((ARTICLE / "manifest.json").read_text())
+    manifest = json.loads((article / "manifest.json").read_text())
     ref = catalog.register(Identifier(neurostore="audit0000009"), evidence)
     tables = tmp_path / "tables"
-    shutil.copytree(ARTICLE / "tables", tables)
+    shutil.copytree(article / "tables", tables)
     extraction = manifest["extraction"]
     for t in extraction["tables"]:
         t["raw_content_path"] = str(tables / t["raw_content_path"])
@@ -339,3 +339,90 @@ def test_a_key_the_gateway_refuses_is_asked_once_per_run():
     for _ in range(2):  # the cassette holds one answer: the second table asks nothing
         with pytest.raises(FallbackUnavailable, match="AuthenticationError"):
             client.ask("You audit coordinate tables.", "table_serialised:\n#x | #y | #z")
+
+
+# --- A region-split table: read whatever its score, with what the article says of it ------
+#
+# `table_audit/article_region/` is Table 4 of nlojiduhek62 (James's example, Right / Left /
+# Bilateral banners) from the 2026-12-08 catalog copy; its 27B record is trimmed to the
+# table's analyses (`region_split.json`). The text is written here.
+
+REGION = Path(__file__).parents[1] / "data" / "table_audit" / "article_region"
+TEXT = ("Introduction\nWorking memory load was varied.\nMethods\nSubjects were right-handed. "
+        "No seed or ROI was defined. Each subject did 1-, 2- and 3-back blocks.\nResults\n"
+        "Increases during the 2-back task are listed in Table 4. The 3-back increases are in "
+        "Table 6.\n")
+
+
+class _Reader:
+    """Stands in for the Qwen4 client: notes each user message, answers "unchanged"."""
+
+    def __init__(self, client):
+        self.real, self.users = client, []
+
+    def request(self, system, user, max_tokens=None):
+        return self.real.request(system, user, max_tokens)
+
+    def budget(self, system, user, max_tokens=None):
+        return self.real.budget(system, user, max_tokens)
+
+    def ask(self, system, user, max_tokens=None):
+        from ingestion_workflow.services.table_audit.client import Reply
+
+        self.users.append((system, user))
+        return Reply(content='{"verdict": "unchanged", "confidence": "high", "doubts": [], '
+                             '"changes": [], "target_json": {"space": null, "analyses": []}}',
+                     finish="stop", completion_tokens=900, seconds=1.0)
+
+
+def _region_run(tmp_path, evidence, **kw):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1,
+                         audit_min_score=100.0, **kw)  # no table passes by its score
+    catalog = Catalog.open(settings.catalog_root)
+    text = tmp_path / "text.md"
+    text.write_text(TEXT)
+    manifest = json.loads((REGION / "manifest.json").read_text())
+    manifest["extraction"]["full_text_path"] = str(text)
+    (tmp_path / "region").mkdir()
+    (tmp_path / "region" / "manifest.json").write_text(json.dumps(manifest))
+    import shutil
+
+    shutil.copytree(REGION / "tables", tmp_path / "region" / "tables")
+    ref, _ = _seed(catalog, evidence, tmp_path, tmp_path / "region")
+    record = json.loads((Path(__file__).parents[1] / "data" / "table_audit"
+                         / "region_split.json").read_text())["records"]["nlojiduhek62"]
+    catalog.record([Outcome(article_id=ref.id, stage="record", source="ns-27b",
+                            fingerprint="rec-1", payload=record, summary={})])
+    stage = AuditStage(settings)
+    stage._client = _Reader(stage.client())
+    ctx = Context(settings, catalog)
+    (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    return catalog, stage, outcome
+
+
+def test_a_region_split_table_is_read_whatever_its_score_with_the_article_s_context(
+        tmp_path, evidence):
+    catalog, stage, outcome = _region_run(tmp_path, evidence)
+    assert outcome.summary["region"] == outcome.summary["chosen"] == 1
+    record = catalog.blobs.get(outcome.summary["records"])
+    assert record["tab4"]["region"] and "CONTEXT" in record["tab4"]["modules"]
+    ((system, user),) = stage._client.users
+    assert "### Article context" in system
+    context, table = user.split("table_serialised:")
+    assert "Increases during the 2-back task are listed in Table 4." in context
+    assert "Table 6." not in context
+    assert "- Subjects were right-handed." in context
+    assert "Right | Significant BOLD increase during 2-back task, right-hemisphere" in context
+    catalog.close()
+
+
+def test_without_context_a_region_split_table_gets_the_bake_off_s_prompt(tmp_path, evidence):
+    from ingestion_workflow.services.table_audit import prompt
+
+    catalog, stage, outcome = _region_run(tmp_path, evidence, audit_context=False)
+    assert outcome.summary["region"] == 1
+    ((system, user),) = stage._client.users
+    assert system.endswith(prompt.PROCEDURE) and "Article context" not in system
+    assert "Sentences of the article" not in user
+    catalog.close()

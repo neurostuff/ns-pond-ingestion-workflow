@@ -382,8 +382,14 @@ class Settings(BaseSettings):
         default=None,
         description=(
             "Audit only tables whose selector score is at least this; unset, every table with a "
-            "smell is audited"
+            "smell is audited. A region-split table is audited whatever its score"
         ),
+    )
+    audit_context: bool = Field(
+        default=True,
+        description=("Give the auditor what the article says of a region-split table: the "
+                     "sentences citing it, methods on seeds, ROIs or sides, the 27B record's "
+                     "analyses"),
     )
     audit_workers: int = Field(
         default=48, description="Tables audited at once: 16 per engine of the LS6 serve script")
