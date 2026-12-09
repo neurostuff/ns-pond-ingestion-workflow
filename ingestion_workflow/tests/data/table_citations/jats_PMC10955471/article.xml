@@ -1,0 +1,1487 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.3" xml:lang="en" article-type="research-article">
+  <?properties open_access?>
+  <processing-meta base-tagset="archiving" mathml-version="3.0" table-model="xhtml" tagset-family="jats">
+    <restricted-by>pmc</restricted-by>
+  </processing-meta>
+  <front><journal-meta><journal-id journal-id-type="nlm-ta">Front Neurosci</journal-id><journal-id journal-id-type="iso-abbrev">Front Neurosci</journal-id><journal-id journal-id-type="publisher-id">Front. Neurosci.</journal-id><journal-title-group><journal-title>Frontiers in Neuroscience</journal-title></journal-title-group><issn pub-type="ppub">1662-4548</issn><issn pub-type="epub">1662-453X</issn><publisher><publisher-name>Frontiers Media S.A.</publisher-name></publisher></journal-meta>
+<article-meta><article-id pub-id-type="pmid">38516310</article-id><article-id pub-id-type="pmc">10955471</article-id><article-id pub-id-type="doi">10.3389/fnins.2024.1337976</article-id><article-categories><subj-group subj-group-type="heading"><subject>Neuroscience</subject><subj-group><subject>Original Research</subject></subj-group></subj-group></article-categories><title-group><article-title>Comparison of local activation, functional connectivity, and structural connectivity in the N-back task</article-title></title-group><contrib-group><contrib contrib-type="author"><name><surname>Satake</surname><given-names>Takatoshi</given-names></name><xref rid="aff1" ref-type="aff">
+<sup>1</sup>
+</xref><xref rid="aff2" ref-type="aff">
+<sup>2</sup>
+</xref><uri xlink:href="https://loop.frontiersin.org/people/2602577/overview"/><role content-type="https://credit.niso.org/contributor-roles/investigation/"/><role content-type="https://credit.niso.org/contributor-roles/validation/"/><role content-type="https://credit.niso.org/contributor-roles/visualization/"/><role content-type="https://credit.niso.org/contributor-roles/writing-original-draft/"/><role content-type="https://credit.niso.org/contributor-roles/writing-review-editing/"/></contrib><contrib contrib-type="author"><name><surname>Taki</surname><given-names>Ai</given-names></name><xref rid="aff1" ref-type="aff">
+<sup>1</sup>
+</xref><xref rid="aff3" ref-type="aff">
+<sup>3</sup>
+</xref><role content-type="https://credit.niso.org/contributor-roles/investigation/"/><role content-type="https://credit.niso.org/contributor-roles/writing-review-editing/"/></contrib><contrib contrib-type="author"><name><surname>Kasahara</surname><given-names>Kazumi</given-names></name><xref rid="aff1" ref-type="aff">
+<sup>1</sup>
+</xref><uri xlink:href="https://loop.frontiersin.org/people/2602405/overview"/><role content-type="https://credit.niso.org/contributor-roles/methodology/"/><role content-type="https://credit.niso.org/contributor-roles/writing-review-editing/"/></contrib><contrib contrib-type="author"><name><surname>Yoshimaru</surname><given-names>Daisuke</given-names></name><xref rid="aff1" ref-type="aff">
+<sup>1</sup>
+</xref><xref rid="aff4" ref-type="aff">
+<sup>4</sup>
+</xref><uri xlink:href="https://loop.frontiersin.org/people/1786458/overview"/><role content-type="https://credit.niso.org/contributor-roles/methodology/"/><role content-type="https://credit.niso.org/contributor-roles/writing-review-editing/"/></contrib><contrib contrib-type="author" corresp="yes"><name><surname>Tsurugizawa</surname><given-names>Tomokazu</given-names></name><xref rid="aff1" ref-type="aff">
+<sup>1</sup>
+</xref><xref rid="aff3" ref-type="aff">
+<sup>3</sup>
+</xref><xref rid="c001" ref-type="corresp">
+<sup>*</sup>
+</xref><uri xlink:href="https://loop.frontiersin.org/people/647078/overview"/><role content-type="https://credit.niso.org/contributor-roles/conceptualization/"/><role content-type="https://credit.niso.org/contributor-roles/funding-acquisition/"/><role content-type="https://credit.niso.org/contributor-roles/investigation/"/><role content-type="https://credit.niso.org/contributor-roles/methodology/"/><role content-type="https://credit.niso.org/contributor-roles/project-administration/"/><role content-type="https://credit.niso.org/contributor-roles/supervision/"/><role content-type="https://credit.niso.org/contributor-roles/validation/"/><role content-type="https://credit.niso.org/contributor-roles/visualization/"/><role content-type="https://credit.niso.org/contributor-roles/writing-original-draft/"/><role content-type="https://credit.niso.org/contributor-roles/writing-review-editing/"/></contrib></contrib-group><aff id="aff1"><sup>1</sup><institution>Human Informatics and Interaction Research Institute, National Institute of Advanced Industrial Science and Technology (AIST)</institution>, <addr-line>Ibaraki</addr-line>, <country>Japan</country></aff><aff id="aff2"><sup>2</sup><institution>Graduate School of Comprehensive Human Science, University of Tsukuba</institution>, <addr-line>Tsukuba</addr-line>, <country>Japan</country></aff><aff id="aff3"><sup>3</sup><institution>Faculty of Engineering, Information and Systems, University of Tsukuba</institution>, <addr-line>Tsukuba</addr-line>, <country>Japan</country></aff><aff id="aff4"><sup>4</sup><institution>Division of Regenerative Medicine, The Jikei University School of Medicine</institution>, <addr-line>Tokyo</addr-line>, <country>Japan</country></aff><author-notes><fn fn-type="edited-by" id="fn0004"><p>Edited by: Mitsunari Abe, National Center of Neurology and Psychiatry (Japan), Japan</p></fn><fn fn-type="edited-by" id="fn0005"><p>Reviewed by: Masamichi J. Hayashi, Center for Information and Neural Networks (CiNet), Japan</p><p>Yuchuan Zhuang, AbbVie, United States</p></fn><corresp id="c001">*Correspondence: Tomokazu Tsurugizawa, <email>t-tsurugizawa@aist.go.jp</email></corresp></author-notes><pub-date pub-type="epub"><day>04</day><month>3</month><year>2024</year></pub-date><pub-date pub-type="collection"><year>2024</year></pub-date><volume>18</volume><elocation-id>1337976</elocation-id><history><date date-type="received"><day>14</day><month>11</month><year>2023</year></date><date date-type="accepted"><day>16</day><month>2</month><year>2024</year></date></history><permissions><copyright-statement>Copyright © 2024 Satake, Taki, Kasahara, Yoshimaru and Tsurugizawa.</copyright-statement><copyright-year>2024</copyright-year><copyright-holder>Satake, Taki, Kasahara, Yoshimaru and Tsurugizawa</copyright-holder><license><ali:license_ref xmlns:ali="http://www.niso.org/schemas/ali/1.0/" specific-use="textmining" content-type="ccbylicense">https://creativecommons.org/licenses/by/4.0/</ali:license_ref><license-p>This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY). The use, distribution or reproduction in other forums is permitted, provided the original author(s) and the copyright owner(s) are credited and that the original publication in this journal is cited, in accordance with accepted academic practice. No use, distribution or reproduction is permitted which does not comply with these terms.</license-p></license></permissions><abstract><p>The N-back task is widely used to investigate working memory. Previous functional magnetic resonance imaging (fMRI) studies have shown that local brain activation depends on the difficulty of the N-back task. Recently, changes in functional connectivity and local activation during a task, such as a single-hand movement task, have been reported to give the distinct information. However, previous studies have not investigated functional connectivity changes in the entire brain during N-back tasks. In this study, we compared alterations in functional connectivity and local activation related to the difficulty of the N-back task. Because structural connectivity has been reported to be associated with local activation, we also investigated the relationship between structural connectivity and accuracy in a N-back task using diffusion tensor imaging (DTI). Changes in functional connectivity depend on the difficulty of the N-back task in a manner different from local activation, and the 2-back task is the best method for investigating working memory. This indicates that local activation and functional connectivity reflect different neuronal events during the N-back task. The top 10 structural connectivities associated with accuracy in the 2-back task were locally activated during the 2-back task. Therefore, structural connectivity as well as fMRI will be useful for predicting the accuracy of the 2-back task.</p></abstract><kwd-group><kwd>functional MRI</kwd><kwd>diffusion tensor imaging</kwd><kwd>N-back task</kwd><kwd>structural connectivity</kwd><kwd>local activation</kwd></kwd-group><funding-group><funding-statement>The author(s) declare financial support was received for the research, authorship, and/or publication of this article. The assessment conducted in the laboratory of TT was supported by Grant-in-Aid for Challenging Research (Exploratory) (Grant number 21 K19464).</funding-statement></funding-group><counts><fig-count count="4"/><table-count count="9"/><equation-count count="0"/><ref-count count="48"/><page-count count="13"/><word-count count="8262"/></counts><custom-meta-group><custom-meta><meta-name>section-at-acceptance</meta-name><meta-value>Brain Imaging Methods</meta-value></custom-meta></custom-meta-group></article-meta></front>
+  <body>
+    <sec sec-type="intro" id="sec1">
+      <title>Introduction</title>
+      <p>Working memory is essential for the cognitive process that keeps small amounts of information active for later recall and manipulates limited amounts of information for current computation (<xref rid="ref8" ref-type="bibr">Daneman, 1980</xref>; <xref rid="ref1" ref-type="bibr">Baddeley, 1992</xref>). Working memory capacity is the amount of information that can be retained in mind for a short period. The amount of accessible information is determined by working memory capacity, which depends on the individual (<xref rid="ref45" ref-type="bibr">Wilhelm et al., 2013</xref>). The n-back task, a continuous-recognition measure that uses sequences of stimuli, such as letters, is a simple tool for monitoring working memory processes (<xref rid="ref17" ref-type="bibr">Kirchner, 1958</xref>). For this task, the participants were required to monitor a series of stimuli and respond whenever a stimulus was presented, the same as in the N trials. The difficulty of the n-back task varies with N (i.e., the 3-back task is more complicated than the 1-back task) (<xref rid="ref33" ref-type="bibr">Picchioni et al., 2007</xref>; <xref rid="ref21" ref-type="bibr">Lamichhane et al., 2020</xref>). Previous studies using functional magnetic resonance imaging (fMRI), which detects blood oxygenation level-dependent (BOLD) responses coupled with neuronal activation, have revealed the locations of local activation for N-back tasks. In general, the BOLD response is calculated using a general linear model (GLM), which is a model of the temporal convolution of the hemodynamic response function to the task period. Owen et al. reported local activation in frontoparietal regions, including the ventrolateral, dorsolateral, and frontopolar prefrontal cortices, in addition to the dorsal cingulate and premotor cortices, during an N-back task (<xref rid="ref31" ref-type="bibr">Owen et al., 2005</xref>). Another meta-analysis revealed the largest clusters in the prefrontal and parietal cortices of the left hemisphere, including the middle frontal gyrus (MFG) and inferior parietal lobule, in young adults during an N-back task. Other areas include the medial frontal gyrus, insula, nuclei of the basal ganglia, and cerebellum (<xref rid="ref46" ref-type="bibr">Yaple et al., 2019</xref>). Several studies have evaluated the effect of the N-back task difficulty by changing the number of N in the N-back task on the BOLD responses in the prefrontal and posterior parietal cortices. The amplitudes of the evoked responses in the frontal and parietal cortices increased as the number increased from 1- to 3-back (<xref rid="ref3" ref-type="bibr">Braver et al., 1997</xref>; <xref rid="ref15" ref-type="bibr">Jaeggi et al., 2003</xref>). Another study explored the N-back task, with scores ranging from <italic>N</italic> = 1 to <italic>N</italic> = 6. The BOLD response of the lateral prefrontal cortex was found to increase from 1-back to 3-back and then plateau until 6-back (<xref rid="ref21" ref-type="bibr">Lamichhane et al., 2020</xref>). These results indicate that the difficulty of N-back task affects the degree of working memory processing in the brain.</p>
+      <p>These previous studies investigated local activation during the N-back task but did not assess functional connectivity. The functional connectivity is derived from the synchronization of neuronal oscillations between anatomically separated regions. Importantly, functional connectivity is related to cognitive function (<xref rid="ref35" ref-type="bibr">Power et al., 2011</xref>). The generalized psychophysiological interaction (gPPI) is used to investigate functional connectivity during cognitive tasks (<xref rid="ref26" ref-type="bibr">McLaren et al., 2012</xref>). GLM analysis indicates local neuronal activation, whereas gPPI showed a change in the functional connectivity between the affected brain regions during the task. This approach enables us to investigate functional connectivity, which is more sensitive and specific to the task phase (<xref rid="ref42" ref-type="bibr">Tsurugizawa et al., 2023</xref>).</p>
+      <p>In addition to fMRI, the white matter microstructure, which can be estimated using diffusion tensor imaging (DTI), is essential for cognitive processing and memory. Several DTI studies on working memory tasks have revealed positive correlations between fractional anisotropy in the frontoparietal white matter and working memory task performance in children (<xref rid="ref30" ref-type="bibr">Olesen et al., 2003</xref>; <xref rid="ref18" ref-type="bibr">Klingberg, 2006</xref>; <xref rid="ref9" ref-type="bibr">Darki and Klingberg, 2015</xref>) and adults (<xref rid="ref39" ref-type="bibr">Schulze et al., 2011</xref>). The anatomical connections of the white matter between anatomically separated regions, called structural connectivity, can be calculated using DTI. Previous studies have suggested its use in predicting working memory (<xref rid="ref25" ref-type="bibr">McKenna et al., 2015</xref>). However, to date, no study has compared the structural connectivity, functional connectivity, and local activation in the N-back task.</p>
+      <p>In the present study, we compared the functional connectivity, structural connectivity, and local activation during an N-back task. We used GLM and gPPI analyses to investigate local activation and functional connectivity depending on the difficulty of the N-back task. Because we found that the 2-back task was better for investigating working memory from behavior, the functional and structural connectivity associated with accuracy were also investigated.</p>
+    </sec>
+    <sec sec-type="materials|methods" id="sec2">
+      <title>Materials and methods</title>
+      <sec id="sec3">
+        <title>Participants</title>
+        <p>Twenty-five healthy young adults (14 males and 11 females; age 24.3 ± 7.32 years) participated in the fMRI experiment. All the participants were right-handed and had no history of alcohol abuse, neurological diseases, or learning disabilities. All experimental procedures and protocols were approved by the Institutional Review Board of the National Institute of Advanced Industrial Science and Technology.</p>
+      </sec>
+      <sec id="sec4">
+        <title>Behavioral analysis</title>
+        <p>R Statistical Software (v4.3.1, R Core Team, 2023), RStudio (2023.06.1, Rstudio Team, 2023), Coin [v1.4.2, (<xref rid="ref14" ref-type="bibr">Hothorn et al., 2006</xref>)] and Tidyverse [v2.0.0, (<xref rid="ref44" ref-type="bibr">Wickham et al., 2019</xref>)] were used for statistical behavioral analyses.</p>
+      </sec>
+      <sec id="sec5">
+        <title>fMRI N-back task and acquisition parameters</title>
+        <p>Participants were scanned with a 32-channel phased array receiving head coil (3.0 T scanner, Philips, Netherlands). The participants wore earplugs to reduce scanner noise, and foam padding was used to suppress head motion. T1-weighted 3D magnetization prepared-rapid Gradient Echo (MPRAGE) images were obtained using the following parameters: repetition time (TR) = 11 ms, echo time (TE) = 5.1 ms, flip angle = 8°, matrix = 368 × 315 × 257, and resolution = 0.7 × 0.76 × 0.7 mm<sup>3</sup>/voxel. The fMRI data were acquired using gradient echo Echo-Planar Imaging (EPI) with the following conditions: TR = 1,500 ms, TE = 30 ms, flip angle = 80°, multiband = 2, matrix = 76 × 76 × 44, resolution = 2.5 × 2.5 × 2.5 mm<sup>3</sup>/voxel. The fMRI data for each task were acquired for 8 min 45 s (350 volumes), and the resting-state fMRI data were acquired for 10 min 30 s (420 volumes).</p>
+        <p>Following the fMRI experiment, DTI data were acquired with diffusion-weighted spin echo EPI and the following parameters: TR = 7,263 ms, TE = 95 ms, matrix = 112 × 110 × 55, resolution = 2.0 × 2.0 × 2.0 mm<sup>3</sup>/voxel with 1 b = 0 s/mm<sup>2</sup> image and with 64 diffusion directions defined evenly across the sphere with a diffusion weighting of b = 1,000 s/mm<sup>2</sup>.</p>
+      </sec>
+      <sec id="sec6">
+        <title>N-back task with fMRI</title>
+        <p>The N-back task was performed with five letters: “a,” “b,” “c,” “d,” and “e” (<xref rid="fig1" ref-type="fig">Figure 1</xref>). The letters were randomly presented on a computer screen located outside the MRI bore and the participants viewed the letters through a tilted mirror. The tasks were performed in the order 1- of 3-back task. Each of the letters was presented for 2.5 s, twenty times in each stimulation block (in total 50 s), and the “+” mark was presented for the 40-s resting period (<xref rid="fig1" ref-type="fig">Figure 1</xref>). Five stimulation blocks were used in each experiment. When participants recognized that the current letter was the same as the previous letter, they pushed the button. The timing of the alphabet presentation and data collection was determined using PsychoPy.<xref rid="fn0001" ref-type="fn"><sup>1</sup></xref> fMRI scanning with the “+” mark throughout MRI scan was performed as the negative control (<xref rid="ref20" ref-type="bibr">Kumari et al., 2006</xref>; <xref rid="ref47" ref-type="bibr">Yaple et al., 2021</xref>).</p>
+        <fig position="float" id="fig1">
+          <label>Figure 1</label>
+          <caption>
+            <p>Schematic of the N-back task and resting-state fMRI. Schematic representation of the <bold>(A)</bold> N-back task and <bold>(B)</bold> resting-state fMRI. Five letters (“a,” “b,” “c,” “d,” and “e”) were presented randomly during the stimulation block. Letter presentation was repeated 20 times for each block. The “+” mark was presented during the resting period.</p>
+          </caption>
+          <graphic xlink:href="fnins-18-1337976-g001" position="float"/>
+        </fig>
+      </sec>
+      <sec id="sec7">
+        <title>Preprocessing of the fMRI data</title>
+        <p>Statistical parametric mapping SPM12 software (Welcome Trust Center for Neuroimaging, United Kingdom) was used in the preprocessing steps, including slice timing correction, motion correction by realignment, normalization, and smoothing with a Gaussian filter (8 × 8 × 8 mm<sup>2</sup>/voxel of half-width at half-maximum). Following the preprocessing with SPM12, fMRI data were detrended, and slow periodic fluctuations were extracted using a bandpass filter (0.008–0.09 Hz) with CONN toolbox.<xref rid="fn0002" ref-type="fn"><sup>2</sup></xref></p>
+      </sec>
+      <sec id="sec8">
+        <title>General linear model (GLM) analysis</title>
+        <p>For the first level (fixed-effect analysis), an onset regressor defined the onset of the N-back task, and the block length was set to 50 s for each session. The hemodynamic response was modeled using the canonical hemodynamic response function in SPM12. Six head-movement parameters estimated during the realignment process were used as regressors to determine the effect of head motion. The resulting contrast images were calculated by setting the targeting regressor (regressor of the N-back task) to 1 and the others to zero in N-back tasks and no N-back task. The calculated contrasts were then used for a second-level analysis (random effect analysis). The contrasts of 1, 2, and 3-back were compared with no N-back contrast. A high-pass filter of 1/128 Hz was used to remove this detrending. The contrasts of the 1-, 2-, and 3-back tasks were compared with the no N-back contrast. Model estimation was performed using a paired t-test to compare each task with the negative control. The significant voxels were thresholded at <italic>p</italic> &lt; 0.05, and family-wise error (FWE) was corrected with a cluster size. The activated regions were determined by counting the voxels in each region of interest (ROI). To investigate the correlation between fMRI beta values and task performance, the beta values of individuals within ROI were extracted from the contrast image that were calculated in first level analysis and were averaged.</p>
+      </sec>
+      <sec id="sec9">
+        <title>ROI-To-ROI gPPI analysis</title>
+        <p>The ROI-to-ROI gPPI was performed using the CONN toolbox to assess the brain regions that interact in a task-dependent manner. A total of 132 ROIs from the automated anatomical labeling atlas were used for ROI analysis. ROI-to-ROI gPPI analysis was performed for every possible pairwise combination of the selected ROIs for each participant. The predictors included the estimated time course of the task (psychological term), time-series regressor of BOLD signal changes in each ROI (physiological term), and interactions between psychological and physiological terms (PPI term), which consisted of the product of the psychological term multiplied by the physiological term. For the first-level analysis, a PPI regressor (PPI term) was generated for each condition (resting and task) as the product of the ROI time series multiplied by the task effect, and the beta weight was calculated for all ROIs. A random effects analysis was used across participants at the group level, and a one-sample t-test was conducted to compare ROI-based connectivity at rest and during the tasks.</p>
+      </sec>
+      <sec id="sec10">
+        <title>DTI analysis</title>
+        <p>DTI data were preprocessed by denoising, eddy current correction, and motion correction using MRtrix3 (<xref rid="ref41" ref-type="bibr">Tournier et al., 2019</xref>). The DTI data were denoised using the <italic>dwidenoise</italic> command. Eddy currents and motion corrections were performed using the <italic>dwifslprepcroc</italic> command (<xref rid="ref29" ref-type="bibr">Ning et al., 2021</xref>). A b0 image was registered on a T1-weighted image. T1-weighted images were then registered onto the standard MNI space with a nonlinear transformation using FNIRT in FSL (University of Oxford, United Kingdom) (<xref rid="ref32" ref-type="bibr">Park et al., 2015</xref>). Nonlinear registration of the native diffusion space to the MNI standard space was performed using these parameters. Structural connectivity was computed from preprocessed DTI data using the DSI Studio software (<xref rid="ref43" ref-type="bibr">Tsurugizawa et al., 2020</xref>). The preprocessed DTI data were then used for fiber tracking. First, the differential tractogram was obtained by placing 1,000,000 seeding points in the white matter using the following parameters: QA threshold = 0.1, angular threshold = 45°, step size = 0.5 mm, minimum length = 1 mm, and maximum length = 300 mm (<xref rid="ref2" ref-type="bibr">Bauer et al., 2017</xref>). The same ROIs as gPPI were used for brain parcellation, and the connectivity matrix was calculated using the connecting tracks. The connectivity matrix was calculated by calculating the number of tracts passing through the two ROIs. The number of fibers is proportional to the fiber length from a tracking algorithm when fibers are calculated between two ROIs. The number of tracts between two ROIs should be scaled by the fiber length to account for this effect (<xref rid="ref23" ref-type="bibr">Latora and Marchiori, 2001</xref>; <xref rid="ref6" ref-type="bibr">Cheng et al., 2012</xref>). The number of tracts between two ROIs should be scaled by the fiber length to account for this effect. This number was then normalized by multiplying it with the sum of the inverses of the lengths.</p>
+      </sec>
+      <sec id="sec11">
+        <title>Statistical tests</title>
+        <p>We performed simple regression analysis for task accuracy acquired during fMRI scanning as behavior analyses. Friedman non-parametric tests were used to compare task accuracy and response time between tasks. As a <italic>post hoc</italic> test, Wilcoxon signed-rank tests were conducted for each of the three combinations: 1-back vs. 2-back, 2-back vs. 3-back, and 1-back vs. 3-back.</p>
+        <p>We performed a paired t-test with Bonferroni correction (alpha significance of 0.05/3 = 0.017) on the accuracy and response time of the 1-, 2-, and 3-back tasks. For ROI-to-ROI gPPI, the statistical significance of ROI-ROI connectivity was assessed using a paired t-test or two-sample t-test with a corrected threshold of <italic>p</italic> &lt; 0.05 and FDR-corrected using the CONN toolbox. The least-squares regression analysis between beta values, functional connectivity, structural connectivity, and accuracy of each task was performed.</p>
+      </sec>
+    </sec>
+    <sec sec-type="results" id="sec12">
+      <title>Results</title>
+      <sec id="sec13">
+        <title>Task performance for the N-back task</title>
+        <p>Overall, accuracy negatively correlated with N-back task difficulty, whereas response time positively correlated with N-back task difficulty. The correlation between accuracy and response time was calculated using the least-squares method (R<sup>2</sup> was 1.18 × 10<sup>−2</sup> for 1-back, 0.18 for 2-back, and − 1.93 × 10<sup>−2</sup> for 3-back) (<xref rid="fig2" ref-type="fig">Figure 2</xref>). The accuracies for 1-back, 2-back, and 3-back were 95.70 ± 4.98%, 75.12 ± 9.69%, and 52.75 ± 15.18%, respectively. The response times for 1-back, 2-back, and 3-back were 0.59 ± 0.09 s, 0.71 ± 0.17 s, and 0.90 ± 0.20 s, respectively. The 1-back task led to higher accuracy and shorter response time than the 2-back and 3-back tasks. Significant differences between groups were found for both response accuracy and reaction time (<italic>p</italic>-value = 1.39 × 10<sup>−11</sup>, chi-squared = 50 for accuracy, value of <italic>p</italic> = 7.12 × 10<sup>−9</sup>, chi-squared = 37.52 for response time, based on the Friedman’s test). Post-hoc analysis using the Wilcoxon test revealed significant differences for all 1-backs vs. 2-back (accuracy: <italic>p</italic>-value = 5.96 × 10<sup>−8</sup>, response time: <italic>p</italic>-value = 5.39 × 10<sup>−5</sup>), 2-back vs. 3-back (<italic>p</italic>-value = 5.96 × 10<sup>−8</sup> for accuracy, <italic>p</italic>-value = 6.56 × 10<sup>−6</sup> for response time), and 1-back vs. 3-back (<italic>p</italic>-value = 5.96 × 10<sup>−8</sup> for accuracy, <italic>p</italic>-value = 1.29 × 10<sup>−7</sup> for response time). These results were consistent with those of a previous study (<xref rid="ref21" ref-type="bibr">Lamichhane et al., 2020</xref>).</p>
+        <fig position="float" id="fig2">
+          <label>Figure 2</label>
+          <caption>
+            <p>Accuracy and response time for the 1-, 2-, and 3-back tasks. Correlation between accuracy and response time (ms) for tasks 1-back (red), 2-back (green), and 3-back (blue). The solid line indicates fitting using the least-squares method.</p>
+          </caption>
+          <graphic xlink:href="fnins-18-1337976-g002" position="float"/>
+        </fig>
+      </sec>
+      <sec id="sec14">
+        <title>Altered functional connectivity during the N-back task</title>
+        <p>Significant changes in functional connectivity were observed in the 1-, 2-, and 3-back tasks (<xref rid="fig3" ref-type="fig">Figure 3</xref>). No significant changes in the functional connectivity were observed during the 1-back task. In contrast, functional connectivity in several brain regions changed differently in the 2-back and 3-back tasks. During the 2-back task, functional connectivity increased among several brain regions, including the left anterior supramaginal gyrus (aSMG), right paracingulate gyrus (PaCiG), bilateral frontal pole (FP), left superior lateral occipital cortex (sLOC), posterior cingulate gyrus (postCG), and bilateral temporal occipital fusiform cortex (ToFusC) (<xref rid="fig3" ref-type="fig">Figure 3A</xref> and <xref rid="tab1" ref-type="table">Table 1</xref>). Functional connectivity decreased in several brain regions, including the right anterior inferior temporal gyrus (aITG), left temporal pole (TP), and bilateral occipital pole (OP) during the 2-back task compared with the rest period.</p>
+        <fig position="float" id="fig3">
+          <label>Figure 3</label>
+          <caption>
+            <p>Significant changes in functional connectivity during the 2-and 3-back task. Circle plot of significant changes in functional connectivity for the <bold>(A)</bold> 2-back task and <bold>(B)</bold> 3-back task compared to the no-N-back task (<italic>p</italic> &lt; 0.05, FDR-corrected). Positive color indicates an increased functional connectivity <italic>T</italic>-value. Negative colors indicate <italic>T</italic>-values of decreased functional connectivity. aTFusC, temporal fusiform cortex, anterior division; aITG, inferior temporal gyrus, anterior division; aMTG, middle temporal gyrus, anterior division; aSMG, supramarginal gyrus, anterior division; Cereb2, cerebelum crus2; CO, central opercular cortex; FP, frontal pole; HG, Heschl’s gyrus; IC, insular cortex; ICC, intracalcarine cortex; LG, lingual gyrus; MidFG, middle frontal gyrus; OFusG, occipital fusiform gyrus; OP, occipital pole; PaCiG, paracingulate gyrus; PC, cingulate gyrus, posterior division; pMTG, middle temporal gyrus, posterior division; PO, parietal operculum cortex; PostCG, postcentral gyrus; pPaHC, parahippocampal gyrus, posterior division; PreCG, precentral gyrus; pTFusC, temporal fusiform cortex, posterior division; SFG, superior frontal gyrus; sLOC, lateral occipital cortex, superior division; SMA, supplementary motor area; SubCalC, subcallosal cortex; TOFusC, temporal occipital fusiform cortex; toITG, inferior temporal gyrus, temporooccipital part; TP, temporal pole.</p>
+          </caption>
+          <graphic xlink:href="fnins-18-1337976-g003" position="float"/>
+        </fig>
+        <table-wrap position="float" id="tab1">
+          <label>Table 1</label>
+          <caption>
+            <p>The significant changes (<italic>p</italic> &lt; 0.05, FDR-corrected) in functional connectivity for 2-back task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="1" colspan="1">Connectivity</th>
+                <th rowspan="1" colspan="1"/>
+                <th align="center" valign="top" rowspan="1" colspan="1"><italic>T</italic>-value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right temporal occipital fusiform cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right postcentral gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">5.65</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right postcentral gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right temporal occipital</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">5.10</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left frontal pole</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Fusiform cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">5.50</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left superior lateral occipital cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right frontal pole</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.72</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left supramarginal gyrus, anterior division</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right frontal pole</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.64</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right postcentral gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right paracingulate gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.64</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left temporal occipital fusiform cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left parahippocampal gyrus, posterior division</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.59</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Posterior cingulate gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Precuneous cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−5.63</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left inferior temporal gyrus, temporooccipital part</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left supramarginal gyrus, anterior division</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−5.10</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right inferior temporal gyrus, anterior division</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left temporal pole</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.76</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left inferior temporal gyrus, anterior division</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left middle temporal gyrus, posterior division</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.66</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left occipital pole</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right occipital pole</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.62</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right inferior temporal gyrus, anterior division</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left inferior temporal gyrus, anterior division</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.57</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right middle temporal gyrus, anterior division</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right lingual gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.55</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left temporal fusiform cortex, anterior division</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right cerebelum crus2</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.50</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left hippocampus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right temporal fusiform cortex, posterior division</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.49</td>
+              </tr>
+            </tbody>
+          </table>
+          <table-wrap-foot>
+            <p>The negative <italic>T</italic>-value indicates the decreased functional connectivity and positive <italic>T</italic>-value indicates the increased functional connectivity.</p>
+          </table-wrap-foot>
+        </table-wrap>
+        <p>The 3-back task evoked significant changes in functional connectivity in distinct brain regions compared with the 2-back task. Functional connectivity increased significantly in the right central/parietal opercular cortex (CO/PO) and right insular cortex (IC) (<xref rid="fig3" ref-type="fig">Figure 3B</xref> and <xref rid="tab2" ref-type="table">Table 2</xref>). In particular, the right IC and bilateral opercula showed increased functional connectivity with the right frontal lobe and cingulate cortex. Functional connectivity between the right anterior medial temporal gyrus (aMTG) and right IC, between the right posterior middle temporal gyrus (pMTG) and left PO, and between the right CO and subcallosal cortex (SubCalC) increased during the 3-back task. Regions related to motor regulation (the left precentral gyrus (preCG) and supplementary motor area (SMA)) showed increased functional connectivity with the left accumbens and right occipital fusiform gyrus (OFusG). The basal ganglia also exhibited decreased functional connectivity in several regions. Functional connectivity between the bilateral superior frontal gyrus (SFG) and left caudate and between the left putamen and bilateral PaCiG was significantly decreased. Functional connectivity was also significantly decreased between the visual cortex and occipital fusiform cortex, including the bilateral lingual gyrus (LG) and bilateral intracranial compliance (ICC).</p>
+        <table-wrap position="float" id="tab2">
+          <label>Table 2</label>
+          <caption>
+            <p>The significant changes (<italic>p</italic> &lt; 0.05, FDR-corrected) in functional connectivity for 3-back task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="1" colspan="1">Connectivity</th>
+                <th rowspan="1" colspan="1"/>
+                <th align="center" valign="top" rowspan="1" colspan="1"><italic>T</italic>-value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior frontal gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left caudate</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">5.01</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right insular cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right anterior middle temporal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.82</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left caudate</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right lingual gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.54</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right central opercular cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right anterior middle temporal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.50</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left caudate</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right intracalcarine cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.47</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left precentral gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left accumbens</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.46</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right central opercular cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right subcallosal cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.39</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right parietal operculum cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right paracingulate gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.37</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left parietal operculum cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right posterior middle temporal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.31</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left supplementary motor area</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right occipital fusiform gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.19</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right central opercular cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Posterior cingulate gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.19</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left heschl’s gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Posterior cingulate gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">4.18</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right occipital fusiform gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right intracalcarine cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−5.43</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left paracingulate gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left putamen</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.89</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left superior frontal gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left caudate</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.81</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right occipital fusiform gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right lingual gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.70</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right temporal occipital fusiform cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left lingual gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.58</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left middle frontal gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left frontal pole</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.50</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Cingulate gyrus, posterior division</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right intracalcarine cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.43</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right occipital fusiform gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left intracalcarine cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.38</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right occipital fusiform gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left lingual gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.35</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right paracingulate gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left putamen</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">−4.32</td>
+              </tr>
+            </tbody>
+          </table>
+          <table-wrap-foot>
+            <p>The negative <italic>T</italic>-value indicates the decreased functional connectivity and positive <italic>T</italic>-value indicates the increased functional connectivity.</p>
+          </table-wrap-foot>
+        </table-wrap>
+      </sec>
+      <sec id="sec15">
+        <title>Bold response during the N-back task</title>
+        <p>BOLD responses were observed in the bilateral MFG and bilateral SFG in all n-back tasks (<xref rid="fig4" ref-type="fig">Figure 4</xref> and <xref rid="tab3" ref-type="table">Tables 3</xref>–<xref rid="tab7" ref-type="table">7</xref>). Positive BOLD responses were observed in the bilateral superior parietal lobule (SPL), bilateral supramarginal gyrus, posterior division, bilateral sLOC, bilateral frontal operculum cortex, bilateral vermis 4 5, right inferior frontal gyrus, pars opercularis, and right angular gyrus in the 2-back and 3-back tasks, but not in the 1-back task. Positive BOLD responses were observed only in the right thalamus and bilateral caudates in the 3-back task. A negative BOLD response in the bilateral FP, bilateral precuneus cortex, and left paracingulate gyrus (PaCiG) was observed in the 2-back and 3-back tasks; however, BOLD signals in no regions were negatively changed in the 1-back task. Negative BOLD responses were only observed in the left parahippocampal gyrus, posterior division, and hippocampus during the 3-back task.</p>
+        <fig position="float" id="fig4">
+          <label>Figure 4</label>
+          <caption>
+            <p>BOLD signal increase during the N-back task. Significant BOLD signal changes in the <bold>(A)</bold> 1-back, <bold>(B)</bold> 2-back, and <bold>(C)</bold> 3-back tasks are shown. The color bar indicates the <italic>t</italic>-value. aMTG, middle temporal gyrus, anterior division; FO, frontal operculum cortex; FP, frontal pole; IFG, inferior frontal gyrus; MFG, middle frontal gyrus; PaCiG, paracingulate gyrus; SFG, superior frontal gyrus; SMG, supramarginal gyrus; SPL, superior parietal lobule; Ver45, vermis 4 5.</p>
+          </caption>
+          <graphic xlink:href="fnins-18-1337976-g004" position="float"/>
+        </fig>
+        <table-wrap position="float" id="tab3">
+          <label>Table 3</label>
+          <caption>
+            <p>The significant BOLD increase during 1-back task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="2" colspan="1">Region</th>
+                <th align="center" valign="top" rowspan="2" colspan="1"><italic>T</italic>-value</th>
+                <th align="center" valign="top" rowspan="2" colspan="1">K (mm<sup>3</sup>)</th>
+                <th align="center" valign="top" colspan="3" rowspan="1">MNI coordinate (mm)</th>
+              </tr>
+              <tr>
+                <th align="center" valign="top" rowspan="1" colspan="1">x</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">y</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">z</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Right</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9.30</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9,970</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">4</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">17</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">68</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Middle frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8.71</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">22,632</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">45</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">15</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Left</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10.15</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">15,920</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−3</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">13</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">70</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Middle frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">7.75</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11,408</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−40</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">5</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">38</td>
+              </tr>
+            </tbody>
+          </table>
+          <table-wrap-foot>
+            <p><italic>T</italic>-value indicates the peak-level <italic>t</italic>-value. <italic>K</italic> indicates the cluster size.</p>
+          </table-wrap-foot>
+        </table-wrap>
+        <table-wrap position="float" id="tab4">
+          <label>Table 4</label>
+          <caption>
+            <p>The significant BOLD increase during 2-back task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="2" colspan="1">Region</th>
+                <th align="center" valign="top" rowspan="2" colspan="1"><italic>T</italic>-value</th>
+                <th align="center" valign="top" rowspan="2" colspan="1">K (mm<sup>3</sup>)</th>
+                <th align="center" valign="top" colspan="3" rowspan="1">MNI coordinate (mm)</th>
+              </tr>
+              <tr>
+                <th align="center" valign="top" rowspan="1" colspan="1">x</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">y</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">z</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Right</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8.66</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">23,240</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">24</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">65</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Middle frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9.92</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">65,800</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">48</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">16</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">44</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Inferior frontal gyrus, pars opercularis</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8.44</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11,840</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">55</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">15</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">26</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior parietal lobule</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">13.24</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">30,176</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">39</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−55</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">63</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Supramarginal gyrus, posterior division</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.55</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">14,712</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">44</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−45</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">55</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Angular gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.05</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10,968</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">45</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−46</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">54</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior lateral occipital cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">13.22</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">35,160</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">54</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">69</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">136</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal operculum cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.33</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">3,256</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">35</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">24</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">12</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Left</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.37</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">19,920</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−7</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">15</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">67</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Middle frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">13.51</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">62,808</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−44</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">43</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior parietal lobule</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">15.24</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">41,792</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−41</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−51</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">59</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Supramarginal gyrus, posterior division</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">13.29</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">7,584</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−44</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−50</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">58</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior lateral occipital cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.81</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">38,056</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−32</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−58</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">60</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal operculum cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.00</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">3,880</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−33</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">29</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Bilateral</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Vermis 4 5</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">7.02</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">5,624</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−2</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−57</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−15</td>
+              </tr>
+            </tbody>
+          </table>
+          <table-wrap-foot>
+            <p><italic>T</italic>-value indicates the peak-level <italic>t</italic>-value. <italic>K</italic> indicates the cluster size.</p>
+          </table-wrap-foot>
+        </table-wrap>
+        <table-wrap position="float" id="tab5">
+          <label>Table 5</label>
+          <caption>
+            <p>The significant BOLD decrease during 2-back task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="2" colspan="1">Region</th>
+                <th align="center" valign="top" rowspan="2" colspan="1"><italic>T</italic>-value</th>
+                <th align="center" valign="top" rowspan="2" colspan="1">K (mm<sup>3</sup>)</th>
+                <th align="center" valign="top" colspan="3" rowspan="1">MNI coordinate (mm)</th>
+              </tr>
+              <tr>
+                <th align="center" valign="top" rowspan="1" colspan="1">x</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">y</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">z</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Right</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal pole</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9.09</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">46,896</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">198</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">87</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Left</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal pole</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.64</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">61,024</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−9</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">74</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">3</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Anterior middle temporal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">6.94</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">2072</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−65</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−4</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−15</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Paracingulate gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">7.93</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">12,888</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−10</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">55</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">5</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Cuneal cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">6.85</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">5,976</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−8</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−78</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">30</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Bilateral</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Precuneous cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8.08</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">35,880</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−9</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−52</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">46</td>
+              </tr>
+            </tbody>
+          </table>
+          <table-wrap-foot>
+            <p><italic>T</italic>-value indicates the peak-level <italic>t</italic>-value. <italic>K</italic> indicates the cluster size.</p>
+          </table-wrap-foot>
+        </table-wrap>
+        <table-wrap position="float" id="tab6">
+          <label>Table 6</label>
+          <caption>
+            <p>The significant BOLD increase during 3-back task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="2" colspan="1">Region</th>
+                <th align="center" valign="top" rowspan="2" colspan="1">T-value</th>
+                <th align="center" valign="top" rowspan="2" colspan="1">K (mm<sup>3</sup>)</th>
+                <th align="center" valign="top" colspan="3" rowspan="1">MNI coordinate (mm)</th>
+              </tr>
+              <tr>
+                <th align="center" valign="top" rowspan="1" colspan="1">x</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">y</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">z</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Right</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal pole</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.94</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">39,480</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">30</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">60</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">14</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">14.46</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">58,384</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">27</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">62</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Middle frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">12.03</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">83,232</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">50</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">52</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Inferior frontal gyrus, pars opercularis</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9.81</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">16,864</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">55</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">13</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">31</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior parietal lobule</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">15.12</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">29,064</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">41</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−54</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">62</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Supramarginal gyrus, posterior division</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.43</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">13,072</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">48</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−44</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">58</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Angular gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.92</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11,384</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">42</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−53</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">57</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior lateral occipital cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">16.04</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">44,368</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">37</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−59</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">62</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal operculum cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9.58</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">6,520</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">39</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">25</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Thalamus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8.33</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">12,520</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">14</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−21</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">19</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Caudate</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">7.81</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">4,368</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">13</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−5</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">21</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Left</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">17.15</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">39,168</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−6</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">18</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">65</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Middle frontal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">14.07</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">78,800</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−45</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">42</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Inferior frontal gyrus, pars opercularis</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9.61</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8,080</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−45</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">20</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior parietal lobule</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">12.07</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">37,976</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−40</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−52</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">60</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Supramarginal gyrus, posterior division</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.82</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">7,952</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−49</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−44</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">57</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Superior lateral occipital cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10.75</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">38,864</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−34</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−59</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">60</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal operculum cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.24</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">6,744</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−33</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">29</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Caudate</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">6.60</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">1784</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−17</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">9</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">17</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Bilateral</td>
+                <td rowspan="1" colspan="1"/>
+                <td rowspan="1" colspan="1"/>
+                <td rowspan="1" colspan="1"/>
+                <td rowspan="1" colspan="1"/>
+                <td rowspan="1" colspan="1"/>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Vermis 4 5</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">6.85</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">84</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">0</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−59</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−9</td>
+              </tr>
+            </tbody>
+          </table>
+          <table-wrap-foot>
+            <p><italic>T</italic>-value indicates the peak-level <italic>t</italic>-value. <italic>K</italic> indicates the cluster size.</p>
+          </table-wrap-foot>
+        </table-wrap>
+        <table-wrap position="float" id="tab7">
+          <label>Table 7</label>
+          <caption>
+            <p>The significant BOLD decrease during 3-back task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="2" colspan="1">Region</th>
+                <th align="center" valign="top" rowspan="2" colspan="1">T-value</th>
+                <th align="center" valign="top" rowspan="2" colspan="1">K (mm<sup>3</sup>)</th>
+                <th align="center" valign="top" colspan="3" rowspan="1">MNI coordinate (mm)</th>
+              </tr>
+              <tr>
+                <th align="center" valign="top" rowspan="1" colspan="1">x</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">y</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">z</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Right</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal pole</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8.31</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">39,856</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">4</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">65</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">29</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Paracingulate gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">7.35</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">6,000</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">1</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">55</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">2</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Left</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Frontal pole</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.41</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">60,704</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−6</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">65</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">28</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Anterior middle temporal gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">11.09</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8,336</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−62</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−3</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−15</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Paracingulate gyrus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10.37</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">15,672</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−5</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">54</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">17</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Parahippocampal gyrus, posterior division</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10.47</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">1,296</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−32</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−40</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−9</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Temporal occipital fusiform cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">8.91</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">3,992</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−28</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−49</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−8</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Hippocampus</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">7.54</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">2,744</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−34</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−36</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−9</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="6" rowspan="1">Bilateral</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Precuneous cortex</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">6.85</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">22,472</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−8</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">−58</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">23</td>
+              </tr>
+            </tbody>
+          </table>
+          <table-wrap-foot>
+            <p><italic>T</italic>-value indicates the peak-level <italic>t</italic>-value. K indicates the cluster size.</p>
+          </table-wrap-foot>
+        </table-wrap>
+        <p>We compared the areas of significant change in the BOLD responses for the 1-, 2-, and 3-back tasks. The areas of BOLD signal increase and decrease were the largest for the 3-back task (<xref rid="tab8" ref-type="table">Table 8</xref>).</p>
+        <table-wrap position="float" id="tab8">
+          <label>Table 8</label>
+          <caption>
+            <p>Cluster size of the significant change in each task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="1" colspan="1">Task name</th>
+                <th rowspan="1" colspan="1"/>
+                <th align="center" valign="top" rowspan="1" colspan="1">Voxel size</th>
+                <th align="center" valign="top" rowspan="1" colspan="1">T-value threshold</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">1-back</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Increase</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">1811</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">6.2</td>
+              </tr>
+              <tr>
+                <td rowspan="1" colspan="1"/>
+                <td align="left" valign="top" rowspan="1" colspan="1">Decrease</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">16</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">6.2</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">2-back</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Increase</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">10,757</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">6.0</td>
+              </tr>
+              <tr>
+                <td rowspan="1" colspan="1"/>
+                <td align="left" valign="top" rowspan="1" colspan="1">Decrease</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">3,442</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">6.0</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">3-back</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Increase</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">15,377</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">6.1</td>
+              </tr>
+              <tr>
+                <td rowspan="1" colspan="1"/>
+                <td align="left" valign="top" rowspan="1" colspan="1">Decrease</td>
+                <td align="center" valign="top" rowspan="1" colspan="1">3,999</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">6.1</td>
+              </tr>
+            </tbody>
+          </table>
+        </table-wrap>
+        <p>The correlation between the fMRI beta value of the bilateral MFG and SFG, which were activated in all N-back tasks, and task accuracy was investigated. In 1-back and 3-back task had small <italic>R</italic><sup>2</sup> in these ROIs. The <italic>R</italic><sup>2</sup> in 1-back was 3.42 × 10<sup>−2</sup> for right SFG, 4.66 × 10<sup>−5</sup> for left SFG, 8.56× 10<sup>−5</sup> for right MFG, and 5.27 × 10<sup>−3</sup> for left MFG. The <italic>R</italic><sup>2</sup> in 3-back was 3.61 × 10<sup>−2</sup> for right SFG, 6.13 × 10<sup>−2</sup> for left SFG, 4.96 × 10<sup>−2</sup> for right MFG, and 6.04 × 10<sup>−2</sup> for left MFG. The 2-back task showed weak correlation in left MFG (<italic>R</italic><sup>2</sup> = 1.93 × 10<sup>−1</sup>), left SFG (<italic>R</italic><sup>2</sup> = 2.89 × 10<sup>−1</sup>) and left MFG (<italic>R</italic><sup>2</sup> = 2.64 × 10<sup>−1</sup>) and very weak correlation in right SFG (<italic>R</italic><sup>2</sup> = 9.01 × 10<sup>−3</sup>). These results indicate that there is no significant correlation between BOLD response and task performance (with an R<sup>2</sup> &gt; 0.3).</p>
+      </sec>
+      <sec id="sec16">
+        <title>Correlation between structural/functional connectivity and accuracy during the N-back task</title>
+        <p>From the behavioral analysis, we used the accuracy of each N-back task to investigate the correlation between behavior and structural connectivity (<xref rid="tab9" ref-type="table">Table 9</xref>). For 1-back task, a connection between cerebellum 3 and right supplementary motor area showed higher correlation (<italic>R</italic><sup>2</sup> &gt; 0.4), and no connection had <italic>R</italic><sup>2</sup> &gt; 0.5. There is highest correlation for 2-back task in n-back task (10 connections had <italic>R</italic><sup>2</sup> &gt; 0.4, and 2 connections had <italic>R</italic><sup>2</sup> &gt; 0.5). In contrast, 3-back task showed no connection that had <italic>R</italic><sup>2</sup> &gt; 0.4. Notably, several structural connections had the correlation with accuracy in 1-back and 2-back tasks, i.e., left cerebellum 3 and right SMA, Vermis 3 and right SFG, right SPL and right MFG, and right frontal orbital cortex and right inferior frontal gyrus, pars triangularis. However, it should be noted that R<sup>2</sup> for the accuracy of 1-back task was lower than that of 2-back task. Furthermore, a correlation was found between structural connectivity and accuracy in several brain regions activated during the 2-back task, such as the bilateral SPL, right SMA, right angular gyrus, right SFG, right MFG, and left thalamus.</p>
+        <table-wrap position="float" id="tab9">
+          <label>Table 9</label>
+          <caption>
+            <p>The top 10 structural connectivity in each task.</p>
+          </caption>
+          <table frame="hsides" rules="groups">
+            <thead>
+              <tr>
+                <th align="left" valign="top" rowspan="1" colspan="1">Connectivity</th>
+                <th rowspan="1" colspan="1"/>
+                <th align="center" valign="top" rowspan="1" colspan="1">R^2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td align="left" valign="top" colspan="3" rowspan="1">1-back</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left cerebelum 3</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right supplementary motor area</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.40</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Vermis 3</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.34</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left thalamus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Cingulate Gyrus, anterior division</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.33</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left superior frontal gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left lateral occipital cortex, superior division</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.28</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior parietal lobule</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right middle frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.28</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right Cerebelum 10</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right Pallidum</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.28</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right Cerebelum 8</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left Cerebelum 8</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.27</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left accumbens</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left occipital fusiform gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.27</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right frontal orbital cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right inferior frontal gyrus, pars triangularis</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.27</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right middle frontal gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right inferior frontal gyrus, pars opercularis</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.26</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="3" rowspan="1">2-back</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left cerebelum 3</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right supplementary motor area</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.54</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left thalamus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior parietal lobule</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.52</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right angular gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.47</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior lateral occipital cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left superior parietal lobule</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.45</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left planum temporale</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left inferior frontal gyrus, pars triangularis</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.44</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right angular gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right middle frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.43</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right frontal orbital cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right inferior frontal gyrus, pars triangularis</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.42</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior parietal lobule</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right middle frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.41</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior lateral occipital cortex</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right middle frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.40</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Vermis 3</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.40</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" colspan="3" rowspan="1">3-back</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right amygdala</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right precentral gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.38</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right angular gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right precentral gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.38</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left cerebelum crus1</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.36</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Vermis 3</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left cerebelum crus2</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.35</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Vermis 8</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left cerebelum 3</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.35</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right putamen</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right intracalcarine cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.35</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right Heschl’s gyrus</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Precuneous cortex</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.35</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left cerebelum 7b</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right pallidum</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.34</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Vermis 7</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Vermis 3</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.33</td>
+              </tr>
+              <tr>
+                <td align="left" valign="top" rowspan="1" colspan="1">Left cerebelum 8</td>
+                <td align="left" valign="top" rowspan="1" colspan="1">Right superior frontal gyrus</td>
+                <td align="char" valign="top" char="." rowspan="1" colspan="1">0.33</td>
+              </tr>
+            </tbody>
+          </table>
+        </table-wrap>
+        <p>The simple regression analysis between functional connectivity and 2-back and 3-back task accuracies were also performed, but there was no functional connectivity with an <italic>R</italic><sup>2</sup> &gt; 0.3.</p>
+      </sec>
+    </sec>
+    <sec sec-type="discussion" id="sec17">
+      <title>Discussion</title>
+      <p>In the present study, we compared the local activation, functional connectivity, and structural connectivity associated with the N-back task in the same participants. Functional connectivity during the N-back task was altered in a manner that differed according to the difficulty of the N-back task. In contrast, GLM analysis revealed that the area of significant BOLD response during the N-back task increased in the 3-back task compared to that in the 1- and 2-back tasks, but the location of local activation was similar between the 2-back and 3-back tasks, except for the thalamus and caudate. The differing results between GLM and gPPI analyses can be explained by information on BOLD signals. GLM analysis detected the local BOLD response related to neuronal activation during the N-back task compared with the resting period. In contrast, gPPI analysis detects functional connectivity, which is the synchronization of neuronal fluctuations influenced by the N-back task. A previous study revealed that local activation is not necessarily related to connectivity changes in large-scale brain networks, which is consistent with the results of the present study (<xref rid="ref12" ref-type="bibr">Gerchen and Kirsch, 2017</xref>). The structural connectivity associated with the accuracy of the 2-back task involved the regions activated during the 2-back task (R<sup>2</sup> &gt; 0.3). However, increased functional connectivity using gPPI analysis and local activation did not show a significant correlation with accuracy. Previous study showed the weak correlation between local activation and accuracy (R<sup>2</sup> &lt; 0.3), corresponding to current study (<xref rid="ref21" ref-type="bibr">Lamichhane et al., 2020</xref>). The structural connectivity refers to the white matter pathways between regions, while functional connectivity and local activation refer to the node-to-node interactions and local activity between neurophysiologically active regions. These results indicate that task performance is related to the white matter pathways rather than the neuronal activity. Another study also shows that the training changes the white matter structure, indicating the relationship between white matter structure and task performance (<xref rid="ref38" ref-type="bibr">Scholz et al., 2009</xref>).</p>
+      <p>Functional connectivity significantly differed between the 2-back and 3-back tasks, whereas it did not change significantly in the 1-back task (<xref rid="fig3" ref-type="fig">Figure 3A</xref> and <xref rid="tab1" ref-type="table">Table 1</xref>). In the 2-back task, functional connectivity increased in the regions related to word perception and working memory. The inferior temporal cortex, including the ITG, temporo-occipital region, and aSMG, is essential for language comprehension and cognition (<xref rid="ref19" ref-type="bibr">Kourtidou et al., 2022</xref>). The temporal cortex, including the left TP and right aMTG, is associated with word meaning (<xref rid="ref27" ref-type="bibr">Mesulam et al., 2013</xref>). The posterior cingulate cortex is essential for working memory (<xref rid="ref24" ref-type="bibr">Leech and Sharp, 2014</xref>). The visual cortex, which is related to word processing, was negatively correlated with several regions of the temporal cortex (left TP, right aMTG, left parahippocampal gyrus, and posterior division). Notably, most brain regions that showed increased functional connectivity were not locally activated (<xref rid="fig4" ref-type="fig">Figure 4</xref>), indicating a different manner of neuronal activity between the GLM and gPPI analyses. In contrast, the 3-back task increased the functional connectivity in regions mainly related to verbal processing and motor regulation (<xref rid="fig3" ref-type="fig">Figure 3B</xref> and <xref rid="tab2" ref-type="table">Table 2</xref>). Functional connectivity was increased between the insular cortex/operculum, motor cortex, hippocampus, and basal ganglia. Although the operculum and the insular cortex are essential for the N-back task (<xref rid="ref28" ref-type="bibr">Namkung et al., 2017</xref>), other regions are mainly involved in motor regulation (<xref rid="ref22" ref-type="bibr">Lanciego et al., 2012</xref>). Functional connectivity between the occipital lobe, which is related to verbal processing, and the hippocampus was decreased in the 3-back task. Furthermore, functional connectivity decreased between the frontal lobe and basal ganglia, which are related to perception and motion control, in the 3-back task. This distinct functional connectivity in the N-back task may be due to the difficulty of the working memory task. Despite the high accuracy for all volunteers, the response time depended on the individual for the 1-back task, indicating that it was easy to perform for all participants. The response time and accuracy varied widely for the 3-back task, indicating that the 3-back task exceeded the working memory capacity of some volunteers. A weak correlation was found between accuracy and response time for the 2-back task. Therefore, we decided that the 2-back task is better to investigate working memory than the 1-, and 3-back tasks. Importantly, the increased functional connectivity for the 3-back task did not include the regions essential for working memory and word meaning, indicating that the 3-back task exceeded the capacity of working memory in some volunteers. The present study also shows the correlation between accuracy and local activations was higher in 2-back task than in 1- and 3-back tasks. This implies that the brain uses primitive brain networks related to intuitive decisions in complex working memory tests.</p>
+      <p>As described above, the local activation and functional connectivity are triggered by neuronal activation (<xref rid="ref10" ref-type="bibr">Drew, 2019</xref>) and neuronal oscillation (<xref rid="ref40" ref-type="bibr">Takeuchi et al., 2010</xref>) influenced by the task. A previous study revealed that local activation is not necessarily similar to connectivity changes in brain networks, which supports the results of the present study (<xref rid="ref12" ref-type="bibr">Gerchen and Kirsch, 2017</xref>). Functional connectivity is related to the synchronization of neuronal oscillations. A previous study has revealed that local brain activation and task-dependent connectivity changes can be modulated in different directions during motor tasks. Local activation and functional connectivity are two aspects of the laterality of single-hand movements in different manner (<xref rid="ref42" ref-type="bibr">Tsurugizawa et al., 2023</xref>). These results indicate that a combination of GLM (local activation) and gPPI (functional connectivity) analyses is better suited for investigating the neuronal mechanisms of working memory.</p>
+      <p>The top 10 structural connectivity associated with accuracy in the 2-back task were locally activated during the 2-back task. Structural connectivity with the right MFG, inferior frontal gyrus, and SPL correlated with accuracy in the 2-back task, and these regions were activated during the 1- and 2-back task. However, the R<sup>2</sup> in 1-back task is smaller than 2-back. Because the SFG and MFG showed increased functional connectivity, as well as local activation and structural connectivity, these regions may be key regions for the N-back task. A previous study showed that the clustering coefficients of the right anterior cingulate gyrus and right inferior ventrolateral prefrontal cortex significantly increased from pre-training to post-training in a learning memory task (<xref rid="ref4" ref-type="bibr">Caeyenberghs et al., 2016</xref>). The structural connectivity that identifies white matter bundles and connects the nodes of functional networks reflects the physical connections between anatomically separated regions. This physical network contributes to the local activation during working memory tasks. A previous study has revealed that structural connectivity is affected by training and working memory (<xref rid="ref36" ref-type="bibr">Rogers et al., 2007</xref>). Structural connectivity predicts local activation, suggesting the increased sensitivity of this technique in identifying individual differences in task-based fMRI activation (<xref rid="ref11" ref-type="bibr">Ekstrand et al., 2020</xref>). These results indicate that structural connectivity, rather than functional connectivity, is useful for predicting local activation. Notably, the observed functional connectivity for the 2-back task did not correspond to structural connectivity. Instead, previous study shows that resting-state functional connectivity can be predicted from structural connectivity (<xref rid="ref5" ref-type="bibr">Chen and Wang, 2018</xref>). However, altered functional connectivity during working memory tasks is not linked to structural connectivity. This indicates that functional connectivity changes during the task provide distinct information compared with structural connectivity and BOLD responses. Previous studies have reported that resting state functional connectivity in several brain regions increases following training for working memory (<xref rid="ref7" ref-type="bibr">Cole et al., 2021</xref>; <xref rid="ref34" ref-type="bibr">Pongpipat et al., 2021</xref>; <xref rid="ref48" ref-type="bibr">Yeung and Han, 2023</xref>) and structural connectivity (<xref rid="ref37" ref-type="bibr">Roman et al., 2017</xref>). The default mode network also decreases when the working memory load increases (<xref rid="ref13" ref-type="bibr">Ginestet and Simmons, 2011</xref>). As recent study indicates, the combination of structural and functional connectivity can be better predictor of working memory accuracy (<xref rid="ref16" ref-type="bibr">Kim et al., 2021</xref>). As the current study investigated functional connectivity in naïve participants, future studies should investigate dynamic changes in structural and functional connectivity following working memory training to assess as the predictor of working memory accuracy.</p>
+      <p>In conclusion, both GLM (local activation) and gPPI (functional connectivity) analyses revealed a new aspect of working memory. Structural connectivity is useful for predicting working memory accuracy, although functional connectivity and local activation shows weak correlation with it. Therefore, using a comprehensive approach of fMRI and DTI is better for gaining an understanding of the neuronal mechanisms of working memory.</p>
+      <sec id="sec18">
+        <title>Limitation of the study</title>
+        <p>Large sample sizes have recently been required to obtain reliable results in fMRI studies, and meta-analyses using this database have been performed for N-back tasks (<xref rid="ref31" ref-type="bibr">Owen et al., 2005</xref>; <xref rid="ref46" ref-type="bibr">Yaple et al., 2019</xref>). Although the brain region of local activation observed during the N-back task is consistent with these studies, and the difficulty-dependent increase in the area of local activation has also been reported in previous studies (<xref rid="ref21" ref-type="bibr">Lamichhane et al., 2020</xref>), the results of the current study should be investigated with a larger sample size in the future.</p>
+        <p>In the present study, 1, 2, 3-back tasks and no N-back task were conducted in different sessions. Therefore, it was not possible to compare the fMRI response in each n-back task directly. In the future, this analysis should be assessed with the data sets that includes the fMRI data of no-back, 1, 2, and 3-back tasks in the same run for the direct comparison.</p>
+      </sec>
+    </sec>
+    <sec sec-type="data-availability" id="sec19">
+      <title>Data availability statement</title>
+      <p>The raw data supporting the conclusions of this article will be made available by the authors, without undue reservation.</p>
+    </sec>
+    <sec sec-type="ethics-statement" id="sec20">
+      <title>Ethics statement</title>
+      <p>The studies involving humans were approved by Institutional Review Board of the National Institute of Advanced Industrial Science and Technology. The studies were conducted in accordance with the local legislation and institutional requirements. The participants provided their written informed consent to participate in this study.</p>
+    </sec>
+    <sec sec-type="author-contributions" id="sec21">
+      <title>Author contributions</title>
+      <p>TS: Investigation, Validation, Visualization, Writing – original draft, Writing – review &amp; editing. AT: Investigation, Writing – review &amp; editing. KK: Methodology, Writing – review &amp; editing. DY: Methodology, Writing – review &amp; editing. TT: Conceptualization, Funding acquisition, Investigation, Methodology, Project administration, Supervision, Validation, Visualization, Writing – original draft, Writing – review &amp; editing.</p>
+    </sec>
+  </body>
+  <back>
+    <ack>
+      <p>We thank Ms. Natsu Nozaki for assisting with the MRI experiments.</p>
+    </ack>
+    <fn-group>
+      <fn id="fn0001">
+        <p><sup>1</sup><ext-link xlink:href="https://www.psychopy.org/" ext-link-type="uri">https://www.psychopy.org/</ext-link>
+</p>
+      </fn>
+      <fn id="fn0002">
+        <p><sup>2</sup><ext-link xlink:href="http://www.Conn-toolbox.org" ext-link-type="uri">www.Conn-toolbox.org</ext-link>
+</p>
+      </fn>
+    </fn-group>
+    <sec sec-type="COI-statement" id="sec23">
+      <title>Conflict of interest</title>
+      <p>The authors declare that the research was conducted in the absence of any commercial or financial relationships that could be construed as a potential conflict of interest.</p>
+    </sec>
+    <sec sec-type="disclaimer" id="sec100">
+      <title>Publisher’s note</title>
+      <p>All claims expressed in this article are solely those of the authors and do not necessarily represent those of their affiliated organizations, or those of the publisher, the editors and the reviewers. Any product that may be evaluated in this article, or claim that may be made by its manufacturer, is not guaranteed or endorsed by the publisher.</p>
+    </sec>
+    <ref-list>
+      <title>References</title>
+      <ref id="ref1">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Baddeley</surname><given-names>A.</given-names></name></person-group> (<year>1992</year>). <article-title>Working memory</article-title>. <source>Science</source>
+<volume>255</volume>, <fpage>556</fpage>–<lpage>559</lpage>. doi: <pub-id pub-id-type="doi">10.1126/science.1736359</pub-id><pub-id pub-id-type="pmid">1736359</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref2">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Bauer</surname><given-names>C. M.</given-names></name><name><surname>Zajac</surname><given-names>L. E.</given-names></name><name><surname>Koo</surname><given-names>B. B.</given-names></name><name><surname>Killiany</surname><given-names>R. J.</given-names></name><name><surname>Merabet</surname><given-names>L. B.</given-names></name></person-group> (<year>2017</year>). <article-title>Age-related changes in structural connectivity are improved using subject-specific thresholding</article-title>. <source>J. Neurosci. Methods</source>
+<volume>288</volume>, <fpage>45</fpage>–<lpage>56</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.jneumeth.2017.06.010</pub-id>, PMID: <pub-id pub-id-type="pmid">28647426</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref3">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Braver</surname><given-names>T. S.</given-names></name><name><surname>Cohen</surname><given-names>J. D.</given-names></name><name><surname>Nystrom</surname><given-names>L. E.</given-names></name><name><surname>Jonides</surname><given-names>J.</given-names></name><name><surname>Smith</surname><given-names>E. E.</given-names></name><name><surname>Noll</surname><given-names>D. C.</given-names></name></person-group> (<year>1997</year>). <article-title>A parametric study of prefrontal cortex involvement in human working memory</article-title>. <source>NeuroImage</source>
+<volume>5</volume>, <fpage>49</fpage>–<lpage>62</lpage>. doi: <pub-id pub-id-type="doi">10.1006/nimg.1996.0247</pub-id><pub-id pub-id-type="pmid">9038284</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref4">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Caeyenberghs</surname><given-names>K.</given-names></name><name><surname>Metzler-Baddeley</surname><given-names>C.</given-names></name><name><surname>Foley</surname><given-names>S.</given-names></name><name><surname>Jones</surname><given-names>D. K.</given-names></name></person-group> (<year>2016</year>). <article-title>Dynamics of the human structural connectome underlying working memory training</article-title>. <source>J. Neurosci.</source>
+<volume>36</volume>, <fpage>4056</fpage>–<lpage>4066</lpage>. doi: <pub-id pub-id-type="doi">10.1523/JNEUROSCI.1973-15.2016</pub-id>, PMID: <pub-id pub-id-type="pmid">27053212</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref5">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Chen</surname><given-names>X.</given-names></name><name><surname>Wang</surname><given-names>Y. J.</given-names></name></person-group> (<year>2018</year>). <article-title>Predicting resting-state functional connectivity with efficient structural connectivity</article-title>. <source>IEEE/CAA J. Autom. Sin.</source>
+<volume>5</volume>, <fpage>1079</fpage>–<lpage>1088</lpage>. doi: <pub-id pub-id-type="doi">10.1109/Jas.2017.7510880</pub-id></mixed-citation>
+      </ref>
+      <ref id="ref6">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Cheng</surname><given-names>H.</given-names></name><name><surname>Wang</surname><given-names>Y.</given-names></name><name><surname>Sheng</surname><given-names>J.</given-names></name><name><surname>Kronenberger</surname><given-names>W. G.</given-names></name><name><surname>Mathews</surname><given-names>V. P.</given-names></name><name><surname>Hummer</surname><given-names>T. A.</given-names></name><etal/></person-group>. (<year>2012</year>). <article-title>Characteristics and variability of structural networks derived from diffusion tensor imaging</article-title>. <source>NeuroImage</source>
+<volume>61</volume>, <fpage>1153</fpage>–<lpage>1164</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuroimage.2012.03.036</pub-id>, PMID: <pub-id pub-id-type="pmid">22450298</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref7">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Cole</surname><given-names>M. W.</given-names></name><name><surname>Ito</surname><given-names>T.</given-names></name><name><surname>Cocuzza</surname><given-names>C.</given-names></name><name><surname>Sanchez-Romero</surname><given-names>R.</given-names></name></person-group> (<year>2021</year>). <article-title>The functional relevance of task-state functional connectivity</article-title>. <source>J. Neurosci.</source>
+<volume>41</volume>, <fpage>2684</fpage>–<lpage>2702</lpage>. doi: <pub-id pub-id-type="doi">10.1523/JNEUROSCI.1713-20.2021</pub-id>, PMID: <pub-id pub-id-type="pmid">33542083</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref8">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Daneman</surname><given-names>M.</given-names></name></person-group> (<year>1980</year>). <article-title>Individual differences in working memory and reading</article-title>. <source>J. Verbal Learn. Verbal Behav.</source>
+<volume>19</volume>, <fpage>450</fpage>–<lpage>466</lpage>. doi: <pub-id pub-id-type="doi">10.1016/S0022-5371(80)90312-6</pub-id></mixed-citation>
+      </ref>
+      <ref id="ref9">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Darki</surname><given-names>F.</given-names></name><name><surname>Klingberg</surname><given-names>T.</given-names></name></person-group> (<year>2015</year>). <article-title>The role of fronto-parietal and fronto-striatal networks in the development of working memory: a longitudinal study</article-title>. <source>Cereb. Cortex</source>
+<volume>25</volume>, <fpage>1587</fpage>–<lpage>1595</lpage>. doi: <pub-id pub-id-type="doi">10.1093/cercor/bht352</pub-id>, PMID: <pub-id pub-id-type="pmid">24414278</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref10">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Drew</surname><given-names>P. J.</given-names></name></person-group> (<year>2019</year>). <article-title>Vascular and neural basis of the BOLD signal</article-title>. <source>Curr. Opin. Neurobiol.</source>
+<volume>58</volume>, <fpage>61</fpage>–<lpage>69</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.conb.2019.06.004</pub-id>, PMID: <pub-id pub-id-type="pmid">31336326</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref11">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Ekstrand</surname><given-names>C.</given-names></name><name><surname>Neudorf</surname><given-names>J.</given-names></name><name><surname>Kress</surname><given-names>S.</given-names></name><name><surname>Borowsky</surname><given-names>R.</given-names></name></person-group> (<year>2020</year>). <article-title>Structural connectivity predicts functional activation during lexical and sublexical reading</article-title>. <source>NeuroImage</source>
+<volume>218</volume>:<fpage>117008</fpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuroimage.2020.117008</pub-id>, PMID: <pub-id pub-id-type="pmid">32485306</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref12">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Gerchen</surname><given-names>M. F.</given-names></name><name><surname>Kirsch</surname><given-names>P.</given-names></name></person-group> (<year>2017</year>). <article-title>Combining task-related activation and connectivity analysis of fMRI data reveals complex modulation of brain networks</article-title>. <source>Hum. Brain Mapp.</source>
+<volume>38</volume>, <fpage>5726</fpage>–<lpage>5739</lpage>. doi: <pub-id pub-id-type="doi">10.1002/hbm.23762</pub-id>, PMID: <pub-id pub-id-type="pmid">28782871</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref13">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Ginestet</surname><given-names>C. E.</given-names></name><name><surname>Simmons</surname><given-names>A.</given-names></name></person-group> (<year>2011</year>). <article-title>Statistical parametric network analysis of functional connectivity dynamics during a working memory task</article-title>. <source>NeuroImage</source>
+<volume>55</volume>, <fpage>688</fpage>–<lpage>704</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuroimage.2010.11.030</pub-id>, PMID: <pub-id pub-id-type="pmid">21095229</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref14">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Hothorn</surname><given-names>T.</given-names></name><name><surname>Hornik</surname><given-names>K.</given-names></name><name><surname>Van De Wiel</surname><given-names>M. A.</given-names></name><name><surname>Zeileis</surname><given-names>A.</given-names></name></person-group> (<year>2006</year>). <article-title>A Lego system for conditional inference</article-title>. <source>Am. Stat.</source>
+<volume>60</volume>, <fpage>257</fpage>–<lpage>263</lpage>. doi: <pub-id pub-id-type="doi">10.1198/000313006x118430</pub-id></mixed-citation>
+      </ref>
+      <ref id="ref15">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Jaeggi</surname><given-names>S. M.</given-names></name><name><surname>Seewer</surname><given-names>R.</given-names></name><name><surname>Nirkko</surname><given-names>A. C.</given-names></name><name><surname>Eckstein</surname><given-names>D.</given-names></name><name><surname>Schroth</surname><given-names>G.</given-names></name><name><surname>Groner</surname><given-names>R.</given-names></name><etal/></person-group>. (<year>2003</year>). <article-title>Does excessive memory load attenuate activation in the prefrontal cortex? Load-dependent processing in single and dual tasks: functional magnetic resonance imaging study</article-title>. <source>NeuroImage</source>
+<volume>19</volume>, <fpage>210</fpage>–<lpage>225</lpage>. doi: <pub-id pub-id-type="doi">10.1016/s1053-8119(03)00098-3</pub-id><pub-id pub-id-type="pmid">12814572</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref16">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Kim</surname><given-names>M.</given-names></name><name><surname>Bao</surname><given-names>J.</given-names></name><name><surname>Liu</surname><given-names>K.</given-names></name><name><surname>Park</surname><given-names>B. Y.</given-names></name><name><surname>Park</surname><given-names>H.</given-names></name><name><surname>Baik</surname><given-names>J. Y.</given-names></name><etal/></person-group>. (<year>2021</year>). <article-title>A structural enriched functional network: an application to predict brain cognitive performance</article-title>. <source>Med. Image Anal.</source>
+<volume>71</volume>:<fpage>102026</fpage>. doi: <pub-id pub-id-type="doi">10.1016/j.media.2021.102026</pub-id>, PMID: <pub-id pub-id-type="pmid">33848962</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref17">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Kirchner</surname><given-names>W. K.</given-names></name></person-group> (<year>1958</year>). <article-title>Age differences in short-term retention of rapidly changing information</article-title>. <source>J. Exp. Psychol.</source>
+<volume>55</volume>, <fpage>352</fpage>–<lpage>358</lpage>. doi: <pub-id pub-id-type="doi">10.1037/h0043688</pub-id>, PMID: <pub-id pub-id-type="pmid">13539317</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref18">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Klingberg</surname><given-names>T.</given-names></name></person-group> (<year>2006</year>). <article-title>Development of a superior frontal-intraparietal network for visuo-spatial working memory</article-title>. <source>Neuropsychologia</source>
+<volume>44</volume>, <fpage>2171</fpage>–<lpage>2177</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuropsychologia.2005.11.019</pub-id><pub-id pub-id-type="pmid">16405923</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref19">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Kourtidou</surname><given-names>E.</given-names></name><name><surname>Kasselimis</surname><given-names>D.</given-names></name><name><surname>Angelopoulou</surname><given-names>G.</given-names></name><name><surname>Karavasilis</surname><given-names>E.</given-names></name><name><surname>Velonakis</surname><given-names>G.</given-names></name><name><surname>Kelekis</surname><given-names>N.</given-names></name><etal/></person-group>. (<year>2022</year>). <article-title>Specific disruption of the ventral anterior temporo-frontal network reveals key implications for language comprehension and cognition</article-title>. <source>Commun. Biol.</source>
+<volume>5</volume>:<fpage>1077</fpage>. doi: <pub-id pub-id-type="doi">10.1038/s42003-022-03983-9</pub-id><pub-id pub-id-type="pmid">36217017</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref20">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Kumari</surname><given-names>V.</given-names></name><name><surname>Aasen</surname><given-names>I.</given-names></name><name><surname>Taylor</surname><given-names>P.</given-names></name><name><surname>Ffytche</surname><given-names>D. H.</given-names></name><name><surname>Das</surname><given-names>M.</given-names></name><name><surname>Barkataki</surname><given-names>I.</given-names></name><etal/></person-group>. (<year>2006</year>). <article-title>Neural dysfunction and violence in schizophrenia: an fMRI investigation</article-title>. <source>Schizophr. Res.</source>
+<volume>84</volume>, <fpage>144</fpage>–<lpage>164</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.schres.2006.02.017</pub-id>, PMID: <pub-id pub-id-type="pmid">16616832</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref21">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Lamichhane</surname><given-names>B.</given-names></name><name><surname>Westbrook</surname><given-names>A.</given-names></name><name><surname>Cole</surname><given-names>M. W.</given-names></name><name><surname>Braver</surname><given-names>T. S.</given-names></name></person-group> (<year>2020</year>). <article-title>Exploring brain-behavior relationships in the N-back task</article-title>. <source>NeuroImage</source>
+<volume>212</volume>:<fpage>116683</fpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuroimage.2020.116683</pub-id>, PMID: <pub-id pub-id-type="pmid">32114149</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref22">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Lanciego</surname><given-names>J. L.</given-names></name><name><surname>Luquin</surname><given-names>N.</given-names></name><name><surname>Obeso</surname><given-names>J. A.</given-names></name></person-group> (<year>2012</year>). <article-title>Functional neuroanatomy of the basal ganglia</article-title>. <source>Cold Spring Harb. Perspect. Med.</source>
+<volume>2</volume>:<fpage>a009621</fpage>. doi: <pub-id pub-id-type="doi">10.1101/cshperspect.a009621</pub-id>, PMID: <pub-id pub-id-type="pmid">23071379</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref23">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Latora</surname><given-names>V.</given-names></name><name><surname>Marchiori</surname><given-names>M.</given-names></name></person-group> (<year>2001</year>). <article-title>Efficient behavior of small-world networks</article-title>. <source>Phys. Rev. Lett.</source>
+<volume>87</volume>:<fpage>198701</fpage>. doi: <pub-id pub-id-type="doi">10.1103/PhysRevLett.87.198701</pub-id><pub-id pub-id-type="pmid">11690461</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref24">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Leech</surname><given-names>R.</given-names></name><name><surname>Sharp</surname><given-names>D. J.</given-names></name></person-group> (<year>2014</year>). <article-title>The role of the posterior cingulate cortex in cognition and disease</article-title>. <source>Brain</source>
+<volume>137</volume>, <fpage>12</fpage>–<lpage>32</lpage>. doi: <pub-id pub-id-type="doi">10.1093/brain/awt162</pub-id>, PMID: <pub-id pub-id-type="pmid">23869106</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref25">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>McKenna</surname><given-names>B. S.</given-names></name><name><surname>Theilmann</surname><given-names>R. J.</given-names></name><name><surname>Sutherland</surname><given-names>A. N.</given-names></name><name><surname>Eyler</surname><given-names>L. T.</given-names></name></person-group> (<year>2015</year>). <article-title>Fusing functional MRI and diffusion tensor imaging measures of brain function and structure to predict working memory and processing speed performance among inter-episode bipolar patients</article-title>. <source>J. Int. Neuropsychol. Soc.</source>
+<volume>21</volume>, <fpage>330</fpage>–<lpage>341</lpage>. doi: <pub-id pub-id-type="doi">10.1017/S1355617715000314</pub-id>, PMID: <pub-id pub-id-type="pmid">26037664</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref26">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>McLaren</surname><given-names>D. G.</given-names></name><name><surname>Ries</surname><given-names>M. L.</given-names></name><name><surname>Xu</surname><given-names>G.</given-names></name><name><surname>Johnson</surname><given-names>S. C.</given-names></name></person-group> (<year>2012</year>). <article-title>A generalized form of context-dependent psychophysiological interactions (gPPI): a comparison to standard approaches</article-title>. <source>NeuroImage</source>
+<volume>61</volume>, <fpage>1277</fpage>–<lpage>1286</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuroimage.2012.03.068</pub-id>, PMID: <pub-id pub-id-type="pmid">22484411</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref27">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Mesulam</surname><given-names>M. M.</given-names></name><name><surname>Wieneke</surname><given-names>C.</given-names></name><name><surname>Hurley</surname><given-names>R.</given-names></name><name><surname>Rademaker</surname><given-names>A.</given-names></name><name><surname>Thompson</surname><given-names>C. K.</given-names></name><name><surname>Weintraub</surname><given-names>S.</given-names></name><etal/></person-group>. (<year>2013</year>). <article-title>Words and objects at the tip of the left temporal lobe in primary progressive aphasia</article-title>. <source>Brain</source>
+<volume>136</volume>, <fpage>601</fpage>–<lpage>618</lpage>. doi: <pub-id pub-id-type="doi">10.1093/brain/aws336</pub-id>, PMID: <pub-id pub-id-type="pmid">23361063</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref28">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Namkung</surname><given-names>H.</given-names></name><name><surname>Kim</surname><given-names>S. H.</given-names></name><name><surname>Sawa</surname><given-names>A.</given-names></name></person-group> (<year>2017</year>). <article-title>The insula: an underestimated brain area in clinical neuroscience, psychiatry, and neurology</article-title>. <source>Trends Neurosci.</source>
+<volume>40</volume>, <fpage>200</fpage>–<lpage>207</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.tins.2017.02.002</pub-id>, PMID: <pub-id pub-id-type="pmid">28314446</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref29">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Ning</surname><given-names>Y.</given-names></name><name><surname>Fang</surname><given-names>M.</given-names></name><name><surname>Zhang</surname><given-names>Y.</given-names></name><name><surname>Feng</surname><given-names>S.</given-names></name><name><surname>Feng</surname><given-names>Z.</given-names></name><name><surname>Liu</surname><given-names>X.</given-names></name><etal/></person-group>. (<year>2021</year>). <article-title>Attention performance correlated with white matter structural brain networks in shift work disorder</article-title>. <source>Front. Psych.</source>
+<volume>12</volume>:<fpage>802830</fpage>. doi: <pub-id pub-id-type="doi">10.3389/fpsyt.2021.802830</pub-id>, PMID: <pub-id pub-id-type="pmid">35177998</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref30">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Olesen</surname><given-names>P. J.</given-names></name><name><surname>Nagy</surname><given-names>Z.</given-names></name><name><surname>Westerberg</surname><given-names>H.</given-names></name><name><surname>Klingberg</surname><given-names>T.</given-names></name></person-group> (<year>2003</year>). <article-title>Combined analysis of DTI and fMRI data reveals a joint maturation of white and grey matter in a fronto-parietal network</article-title>. <source>Brain Res. Cogn. Brain Res.</source>
+<volume>18</volume>, <fpage>48</fpage>–<lpage>57</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.cogbrainres.2003.09.003</pub-id><pub-id pub-id-type="pmid">14659496</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref31">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Owen</surname><given-names>A. M.</given-names></name><name><surname>McMillan</surname><given-names>K. M.</given-names></name><name><surname>Laird</surname><given-names>A. R.</given-names></name><name><surname>Bullmore</surname><given-names>E.</given-names></name></person-group> (<year>2005</year>). <article-title>N-back working memory paradigm: a meta-analysis of normative functional neuroimaging studies</article-title>. <source>Hum. Brain Mapp.</source>
+<volume>25</volume>, <fpage>46</fpage>–<lpage>59</lpage>. doi: <pub-id pub-id-type="doi">10.1002/hbm.20131</pub-id>, PMID: <pub-id pub-id-type="pmid">15846822</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref32">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Park</surname><given-names>B. Y.</given-names></name><name><surname>Seo</surname><given-names>J.</given-names></name><name><surname>Yi</surname><given-names>J.</given-names></name><name><surname>Park</surname><given-names>H.</given-names></name></person-group> (<year>2015</year>). <article-title>Structural and functional brain connectivity of people with obesity and prediction of body mass index using connectivity</article-title>. <source>PLoS One</source>
+<volume>10</volume>:<fpage>e0141376</fpage>. doi: <pub-id pub-id-type="doi">10.1371/journal.pone.0141376</pub-id>, PMID: <pub-id pub-id-type="pmid">26536135</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref33">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Picchioni</surname><given-names>M.</given-names></name><name><surname>Matthiasson</surname><given-names>P.</given-names></name><name><surname>Broome</surname><given-names>M.</given-names></name><name><surname>Giampietro</surname><given-names>V.</given-names></name><name><surname>Brammer</surname><given-names>M.</given-names></name><name><surname>Mathes</surname><given-names>B.</given-names></name><etal/></person-group>. (<year>2007</year>). <article-title>Medial temporal lobe activity at recognition increases with the duration of mnemonic delay during an object working memory task</article-title>. <source>Hum. Brain Mapp.</source>
+<volume>28</volume>, <fpage>1235</fpage>–<lpage>1250</lpage>. doi: <pub-id pub-id-type="doi">10.1002/hbm.20357</pub-id>, PMID: <pub-id pub-id-type="pmid">17358019</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref34">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Pongpipat</surname><given-names>E. E.</given-names></name><name><surname>Kennedy</surname><given-names>K. M.</given-names></name><name><surname>Foster</surname><given-names>C. M.</given-names></name><name><surname>Boylan</surname><given-names>M. A.</given-names></name><name><surname>Rodrigue</surname><given-names>K. M.</given-names></name></person-group> (<year>2021</year>). <article-title>Functional connectivity within and between n-Back modulated regions: an adult lifespan psychophysiological interaction investigation</article-title>. <source>Brain Connect.</source>
+<volume>11</volume>, <fpage>103</fpage>–<lpage>118</lpage>. doi: <pub-id pub-id-type="doi">10.1089/brain.2020.0791</pub-id>, PMID: <pub-id pub-id-type="pmid">33317393</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref35">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Power</surname><given-names>J. D.</given-names></name><name><surname>Cohen</surname><given-names>A. L.</given-names></name><name><surname>Nelson</surname><given-names>S. M.</given-names></name><name><surname>Wig</surname><given-names>G. S.</given-names></name><name><surname>Barnes</surname><given-names>K. A.</given-names></name><name><surname>Church</surname><given-names>J. A.</given-names></name><etal/></person-group>. (<year>2011</year>). <article-title>Functional network organization of the human brain</article-title>. <source>Neuron</source>
+<volume>72</volume>, <fpage>665</fpage>–<lpage>678</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuron.2011.09.006</pub-id>, PMID: <pub-id pub-id-type="pmid">22099467</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref36">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Rogers</surname><given-names>B. P.</given-names></name><name><surname>Morgan</surname><given-names>V. L.</given-names></name><name><surname>Newton</surname><given-names>A. T.</given-names></name><name><surname>Gore</surname><given-names>J. C.</given-names></name></person-group> (<year>2007</year>). <article-title>Assessing functional connectivity in the human brain by fMRI</article-title>. <source>Magn. Reson. Imaging</source>
+<volume>25</volume>, <fpage>1347</fpage>–<lpage>1357</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.mri.2007.03.007</pub-id>, PMID: <pub-id pub-id-type="pmid">17499467</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref37">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Roman</surname><given-names>F. J.</given-names></name><name><surname>Iturria-Medina</surname><given-names>Y.</given-names></name><name><surname>Martinez</surname><given-names>K.</given-names></name><name><surname>Karama</surname><given-names>S.</given-names></name><name><surname>Burgaleta</surname><given-names>M.</given-names></name><name><surname>Evans</surname><given-names>A. C.</given-names></name><etal/></person-group>. (<year>2017</year>). <article-title>Enhanced structural connectivity within a brain sub-network supporting working memory and engagement processes after cognitive training</article-title>. <source>Neurobiol. Learn. Mem.</source>
+<volume>141</volume>, <fpage>33</fpage>–<lpage>43</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.nlm.2017.03.010</pub-id>, PMID: <pub-id pub-id-type="pmid">28323202</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref38">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Scholz</surname><given-names>J.</given-names></name><name><surname>Klein</surname><given-names>M. C.</given-names></name><name><surname>Behrens</surname><given-names>T. E.</given-names></name><name><surname>Johansen-Berg</surname><given-names>H.</given-names></name></person-group> (<year>2009</year>). <article-title>Training induces changes in white-matter architecture</article-title>. <source>Nat. Neurosci.</source>
+<volume>12</volume>, <fpage>1370</fpage>–<lpage>1371</lpage>. doi: <pub-id pub-id-type="doi">10.1038/nn.2412</pub-id>, PMID: <pub-id pub-id-type="pmid">19820707</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref39">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Schulze</surname><given-names>E. T.</given-names></name><name><surname>Geary</surname><given-names>E. K.</given-names></name><name><surname>Susmaras</surname><given-names>T. M.</given-names></name><name><surname>Paliga</surname><given-names>J. T.</given-names></name><name><surname>Maki</surname><given-names>P. M.</given-names></name><name><surname>Little</surname><given-names>D. M.</given-names></name></person-group> (<year>2011</year>). <article-title>Anatomical correlates of age-related working memory declines</article-title>. <source>J. Aging Res.</source>
+<volume>2011</volume>:<fpage>606871</fpage>. doi: <pub-id pub-id-type="doi">10.4061/2011/606871</pub-id>, PMID: <pub-id pub-id-type="pmid">22175019</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref40">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Takeuchi</surname><given-names>H.</given-names></name><name><surname>Sekiguchi</surname><given-names>A.</given-names></name><name><surname>Taki</surname><given-names>Y.</given-names></name><name><surname>Yokoyama</surname><given-names>S.</given-names></name><name><surname>Yomogida</surname><given-names>Y.</given-names></name><name><surname>Komuro</surname><given-names>N.</given-names></name><etal/></person-group>. (<year>2010</year>). <article-title>Training of working memory impacts structural connectivity</article-title>. <source>J. Neurosci.</source>
+<volume>30</volume>, <fpage>3297</fpage>–<lpage>3303</lpage>. doi: <pub-id pub-id-type="doi">10.1523/JNEUROSCI.4611-09.2010</pub-id>, PMID: <pub-id pub-id-type="pmid">20203189</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref41">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Tournier</surname><given-names>J. D.</given-names></name><name><surname>Smith</surname><given-names>R.</given-names></name><name><surname>Raffelt</surname><given-names>D.</given-names></name><name><surname>Tabbara</surname><given-names>R.</given-names></name><name><surname>Dhollander</surname><given-names>T.</given-names></name><name><surname>Pietsch</surname><given-names>M.</given-names></name><etal/></person-group>. (<year>2019</year>). <article-title>MRtrix3: a fast, flexible and open software framework for medical image processing and visualisation</article-title>. <source>NeuroImage</source>
+<volume>202</volume>:<fpage>116137</fpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuroimage.2019.116137</pub-id>, PMID: <pub-id pub-id-type="pmid">31473352</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref42">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Tsurugizawa</surname><given-names>T.</given-names></name><name><surname>Taki</surname><given-names>A.</given-names></name><name><surname>Zalesky</surname><given-names>A.</given-names></name><name><surname>Kasahara</surname><given-names>K.</given-names></name></person-group> (<year>2023</year>). <article-title>Increased interhemispheric functional connectivity during non-dominant hand movement in right-handed subjects</article-title>. <source>iScience</source>
+<volume>26</volume>:<fpage>107592</fpage>. doi: <pub-id pub-id-type="doi">10.1016/j.isci.2023.107592</pub-id>, PMID: <pub-id pub-id-type="pmid">37705959</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref43">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Tsurugizawa</surname><given-names>T.</given-names></name><name><surname>Tamada</surname><given-names>K.</given-names></name><name><surname>Ono</surname><given-names>N.</given-names></name><name><surname>Karakawa</surname><given-names>S.</given-names></name><name><surname>Kodama</surname><given-names>Y.</given-names></name><name><surname>Debacker</surname><given-names>C.</given-names></name><etal/></person-group>. (<year>2020</year>). <article-title>Awake functional MRI detects neural circuit dysfunction in a mouse model of autism</article-title>. <source>Sci. Adv.</source>
+<volume>6</volume>:<fpage>eaav4520</fpage>. doi: <pub-id pub-id-type="doi">10.1126/sciadv.aav4520</pub-id>, PMID: <pub-id pub-id-type="pmid">32076634</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref44">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Wickham</surname><given-names>H.</given-names></name><name><surname>Averick</surname><given-names>M.</given-names></name><name><surname>Bryan</surname><given-names>J.</given-names></name><name><surname>Chang</surname><given-names>W.</given-names></name><name><surname>McGowan</surname><given-names>L.</given-names></name><name><surname>François</surname><given-names>R.</given-names></name><etal/></person-group>. (<year>2019</year>). <article-title>Welcome to the Tidyverse</article-title>. <source>J. Open Source Softw.</source>
+<volume>4</volume>:<fpage>1686</fpage>. doi: <pub-id pub-id-type="doi">10.21105/joss.01686</pub-id></mixed-citation>
+      </ref>
+      <ref id="ref45">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Wilhelm</surname><given-names>O.</given-names></name><name><surname>Hildebrandt</surname><given-names>A.</given-names></name><name><surname>Oberauer</surname><given-names>K.</given-names></name></person-group> (<year>2013</year>). <article-title>What is working memory capacity, and how can we measure it?</article-title>
+<source>Front. Psychol.</source>
+<volume>4</volume>:<fpage>433</fpage>. doi: <pub-id pub-id-type="doi">10.3389/fpsyg.2013.00433</pub-id>, PMID: <pub-id pub-id-type="pmid">23898309</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref46">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Yaple</surname><given-names>Z. A.</given-names></name><name><surname>Stevens</surname><given-names>W. D.</given-names></name><name><surname>Arsalidou</surname><given-names>M.</given-names></name></person-group> (<year>2019</year>). <article-title>Meta-analyses of the n-back working memory task: fMRI evidence of age-related changes in prefrontal cortex involvement across the adult lifespan</article-title>. <source>NeuroImage</source>
+<volume>196</volume>, <fpage>16</fpage>–<lpage>31</lpage>. doi: <pub-id pub-id-type="doi">10.1016/j.neuroimage.2019.03.074</pub-id>, PMID: <pub-id pub-id-type="pmid">30954708</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref47">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Yaple</surname><given-names>Z. A.</given-names></name><name><surname>Tolomeo</surname><given-names>S.</given-names></name><name><surname>Yu</surname><given-names>R.</given-names></name></person-group> (<year>2021</year>). <article-title>Mapping working memory-specific dysfunction using a transdiagnostic approach</article-title>. <source>Neuroimage Clin.</source>
+<volume>31</volume>:<fpage>102747</fpage>. doi: <pub-id pub-id-type="doi">10.1016/j.nicl.2021.102747</pub-id>, PMID: <pub-id pub-id-type="pmid">34256292</pub-id>
+</mixed-citation>
+      </ref>
+      <ref id="ref48">
+        <mixed-citation publication-type="journal"><person-group person-group-type="author"><name><surname>Yeung</surname><given-names>M. K.</given-names></name><name><surname>Han</surname><given-names>Y. M. Y.</given-names></name></person-group> (<year>2023</year>). <article-title>Changes in task performance and frontal cortex activation within and over sessions during the n-back task</article-title>. <source>Sci. Rep.</source>
+<volume>13</volume>:<fpage>3363</fpage>. doi: <pub-id pub-id-type="doi">10.1038/s41598-023-30552-9</pub-id><pub-id pub-id-type="pmid">36849731</pub-id>
+</mixed-citation>
+      </ref>
+    </ref-list>
+  </back>
+</article>

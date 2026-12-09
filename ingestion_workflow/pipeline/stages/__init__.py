@@ -12,6 +12,7 @@ from .notices import NoticesStage
 from .offloaded import OFFLOADED_STAGES, EvidenceStage, NormalizeStage, RecordStage
 from .passages import PassagesStage
 from .prose import ProseStage
+from .record_upload import RecordUploadStage
 from .references import ReferencesStage
 from .reflist import ReflistStage
 from .resolve import ResolveStage
@@ -19,8 +20,8 @@ from .roles import RolesStage
 from .space import SpaceStage
 from .supplements import SupplementsStage
 from .sync import SyncStage
+from .table_citations import TableCitationsStage
 from .triage import TriageStage
-from .record_upload import RecordUploadStage
 from .upload import UploadStage
 
 #: Canonical order. A stage may only require one that appears before it.
@@ -52,6 +53,10 @@ from .upload import UploadStage
 #: and OpenNeuro whether the projects and datasets among them hold NIfTI files. Only sync
 #: reads them, for the parsed paper's links.
 #:
+#: `table_citations` reads the sentences of that text that cite each table, from the same
+#: markup `references` reads and from each table's label. It runs by default (no network);
+#: no stage reads it yet.
+#:
 #: `roles` always runs: it decides what each set of resolve's (or analyses',
 #: without prose) is for, and space, sync and upload read only what it passed.
 #:
@@ -69,10 +74,10 @@ from .upload import UploadStage
 #: `modality` reads each paper's acquisition modalities for its neurostore base study: its
 #: normalized records', else its methods text's. It reads articles that never reach sync,
 #: so it requires triage; it is left out unless named, and `ingest modality export` writes it.
-STAGE_ORDER = ("download", "supplements", "extract", "reflist", "references", "links", "linkprobe", "passages",
-               "metadata", "notices", "triage", "analyses", "prose", "resolve", "roles", "space",
-               "sync", "record", "evidence", "normalize", "upload", "record_upload",
-               "datasources", "modality")
+STAGE_ORDER = ("download", "supplements", "extract", "reflist", "references", "links", "linkprobe",
+               "table_citations", "passages", "metadata", "notices", "triage", "analyses", "prose",
+               "resolve", "roles", "space", "sync", "record", "evidence", "normalize", "upload",
+               "record_upload", "datasources", "modality")
 
 #: Stages that exist only when prose is switched on.
 PROSE_STAGES = ("passages", "prose", "resolve")
@@ -102,6 +107,7 @@ STAGE_TYPES = {
     "roles": RolesStage,
     "space": SpaceStage,
     "supplements": SupplementsStage,
+    "table_citations": TableCitationsStage,
     "sync": SyncStage,
     "upload": UploadStage,
     "record_upload": RecordUploadStage,
@@ -157,6 +163,7 @@ __all__ = [
     "upstream_of",
     "SpaceStage",
     "SupplementsStage",
+    "TableCitationsStage",
     "SyncStage",
     "TriageStage",
     "RecordUploadStage",
