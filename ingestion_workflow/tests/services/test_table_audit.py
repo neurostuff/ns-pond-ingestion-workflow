@@ -100,6 +100,34 @@ def test_a_point_the_fix_keeps_as_the_candidate_gave_it_is_not_checked_again():
         {"name": "a", "points": points}, {"name": "b", "points": [points[0]]}]})
     assert gate.gate(table, cand, twice) == gate.OFF_TABLE
 
+
+# 2w2mvonoeux4 table 1 (2026-12-09): nu read y, z and the cluster size as x, y, z.
+SHIFTED_ROW = "<3:right anterior cingulate | 33 | 3 | 17 | 16 | 1972 | 5.104"
+
+
+def _answer(*points):
+    return json.dumps({"space": None, "analyses": [{"name": "a", "points": [list(p) for p in points]}]})
+
+
+def test_a_fix_that_reads_a_shifted_line_again_may_drop_nu_s_point_there():
+    table = "#Region | #BA | #Coordinates | #Voxels | #Peak\n" + SHIFTED_ROW
+    assert gate._columns(table) is None  # no x/y/z column to hold the fix to
+    nu = _answer([17, 16, 1972, "Z", 5.104, None])
+    assert gate.gate(table, nu, _answer([3, 17, 16, "Z", 5.104, 1972])) is None
+    # Out of the brain's range, a re-reading stands for nothing: a size is not a coordinate.
+    assert gate.gate(table, nu, _answer([16, 1972, 5.104, None, None, None])) == gate.DROPPED
+    # One new point stands for one dropped point.
+    two = _answer([33, 3, 17, "Z", 5.104, None], [17, 16, 1972, "Z", 5.104, None])
+    assert gate.gate(table, two, _answer([3, 17, 16, "Z", 5.104, 1972])) == gate.DROPPED
+
+
+def test_with_x_y_z_columns_a_re_read_point_must_be_under_them():
+    table = "#<3:Region | #BA | #x | #y | #z | #k | #Z\n" + SHIFTED_ROW  # spans as the row does
+    assert gate._columns(table) == {(3.0, 17.0, 16.0)}
+    nu = _answer([17, 16, 1972, "Z", 5.104, None])
+    assert gate.gate(table, nu, _answer([3, 17, 16, "Z", 5.104, 1972])) is None
+    assert gate.gate(table, nu, _answer([33, 3, 17, "Z", 5.104, None])) == gate.DROPPED
+
 def test_json_drafted_in_the_reasoning_does_not_count_when_the_reply_was_cut_off():
     cut = next(i for i in ITEMS if i["expect"]["outcome"] == "cut off")
     # Whatever JSON it holds, the stage never reads a reply cut off at its limit.

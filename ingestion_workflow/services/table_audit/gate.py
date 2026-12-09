@@ -5,12 +5,15 @@ A "fixed" answer is accepted only if, against the serialised table the auditor r
      line, and its statistic and cluster size (when not null) on that same line; a point the
      candidate gave exactly as the fix does is not the fix's to prove (a cluster size printed in a
      banner row, or x, y, z packed in one cell, fails this check for the candidate too);
-  2. no candidate point printed on the table is dropped;
+  2. no candidate point printed on the table is dropped, unless the fix reads that line again: a
+     new point of the fix on the same line, under the table's x/y/z columns when it has any
+     (`flags.table_points`), else within `SHIFT_RANGE`, stands for one dropped point there (nu
+     read a Brodmann area, a size or a statistic as a coordinate, one column off);
   3. no value the candidate had (and the table prints on that point's line) is set to null.
 
 Ported from the auditor bake-off (beast /data2/james/auditor-bakeoff-20261205/gate.py); rule 1
-checks only the points the fix adds or changes since 2026-12-09. Bump `GATE_VERSION` with any
-change to what it accepts.
+checks only the points the fix adds or changes, and rule 2 lets a line be read again, since
+2026-12-09. Bump `GATE_VERSION` with any change to what it accepts.
 """
 
 from __future__ import annotations
@@ -20,7 +23,12 @@ import json
 import re
 from typing import List, Optional
 
-GATE_VERSION = "2026-12-09.changed-points"
+GATE_VERSION = "2026-12-09.column-shift"
+
+#: |x|, |y|, |z| (mm) a re-read point must lie within on a table with no x/y/z columns found: a
+#: template brain's extent with 20 mm to spare (James, 2026-12-09), so a size, a voxel count or
+#: a year read as a coordinate does not stand for a dropped point.
+SHIFT_RANGE = (100.0, 140.0, 110.0)
 
 # Every number on a line, in order: coordinates may share one cell ("-56, -64, 36", "[0,22,35]",
 # "(48; 38; 19)"), values may carry footnote letters ("4.32a") or thousands separators ("5,353"),
@@ -90,6 +98,42 @@ def _same(p):
     return tuple(float(v) if _number(v) else v for v in p)
 
 
+def _columns(table: str):
+    """The points under the table's x/y/z columns (or packed coordinate cells), or None when no
+    such column is found."""
+    from . import flags
+
+    try:
+        _, _, _, cols, data, _ = flags.parse(table)
+    except (ValueError, IndexError):
+        return None
+    if not (cols[0] or cols[1]):
+        return None
+    return {_key(p) for p in flags.table_points(cols, data, table)}
+
+
+def _rereadings(table, lines, pred, cand):
+    """{line index: the fix's new points on it} that may stand for candidate points the fix drops
+    on that line (rule 2): not a point the candidate has, under the x/y/z columns when the table
+    has them, else within `SHIFT_RANGE`."""
+    given = {_key(p) for p in cand if None not in p[:3]}
+    columns = _columns(table)
+    out = collections.defaultdict(list)
+    for q in pred:
+        if None in q[:3] or _key(q) in given:
+            continue
+        line = point_line(lines, q)
+        if line is None:
+            continue
+        if columns is not None:
+            if _key(q) not in columns:
+                continue
+        elif any(abs(float(v)) > bound for v, bound in zip(q[:3], SHIFT_RANGE)):
+            continue
+        out[line].append(_key(q))
+    return out
+
+
 def gate(table: str, candidate: str, fixed: str) -> Optional[str]:
     """None when `fixed` (an answer object's JSON) may replace `candidate`, else why not."""
     lines = table_lines(table)
@@ -107,9 +151,16 @@ def gate(table: str, candidate: str, fixed: str) -> Optional[str]:
     pred = [p for p in pred if isinstance(p, (list, tuple)) and len(p) >= 3]
     cand = [p for p in cand if isinstance(p, (list, tuple)) and len(p) >= 3]
     left = collections.Counter(_key(p) for p in pred if None not in p[:3])
+    spare = None
     for p in cand:
-        if point_line(lines, p) is not None:
+        line = point_line(lines, p)
+        if line is not None:
             if left[_key(p)] == 0:
+                if spare is None:
+                    spare = _rereadings(table, lines, pred, cand)
+                if spare.get(line):  # the fix read this line again: one new point for this one
+                    spare[line].pop()
+                    continue
                 return DROPPED
             left[_key(p)] -= 1
     by_xyz = collections.defaultdict(list)
