@@ -54,6 +54,10 @@ def last_upload(existing: Optional[Artifact]) -> Optional[Dict[str, Any]]:
 UNLIKELY = "unlikely brain coordinates"
 #: Why such a parse is not sent.
 NOTHING_TO_UPLOAD = "no analyses to upload"
+#: The mark, and the start of the reason, on the record of a paper whose metadata says it
+#: studies animals (`species.non_human`): not sent, and what Neurostore holds of it stays as
+#: it is (James, 2026-12-09).
+NON_HUMAN = "non-human"
 
 
 def not_kept(parse_id: str) -> str:
@@ -89,6 +93,9 @@ class UploadStage:
     `UNLIKELY`: sent, it would make a study claiming the paper reports no coordinates, or
     supersede every analysis an earlier upload (a legacy one included) holds. Only a person's
     exclusion on the article (`ingest exclude`) sends one, to take back what it holds.
+
+    A paper whose metadata says it studies animals (`species.non_human`) is not sent either,
+    and is marked `NON_HUMAN`; an earlier upload of it stays on Neurostore as it is.
 
     An upload neurostore filed under the base study a merge kept, not the one the header
     names, is an upload: the base study its summary names is learned as an alias.
@@ -249,18 +256,32 @@ class UploadStage:
         held = self.held_back(ctx, [w.ref for w in works],
                               {w.article_id: w.upstream for w in works}, previous)
         excluded = ctx.catalog.exclusions([w.article_id for w in works])
+        metadata = ctx.catalog.artifacts([w.article_id for w in works], "metadata")
         learned: List[Tuple[str, str, str]] = []
         try:
-            yield from self._upload(ctx, works, previous, held, learned, excluded)
+            yield from self._upload(ctx, works, previous, held, learned, excluded, metadata)
         finally:
             if learned:
                 ctx.catalog.add_aliases(learned)
 
-    def _upload(self, ctx, works, previous, held, learned, excluded) -> Iterator[Outcome]:
+    def _upload(self, ctx, works, previous, held, learned, excluded,
+                metadata) -> Iterator[Outcome]:
+        from ingestion_workflow.services.species import non_human
+
         sending: List[Tuple[Work, Dict[str, Any]]] = []
         for work in works:
             last = last_upload(previous.get(work.article_id, {}).get(""))
             summary = self._summary(work.upstream, last)
+            # Never sent, whatever its readings' state: checked before the gate.
+            read = metadata.get(work.article_id, {}).get("")
+            animals = non_human(ctx.payload(read) if read is not None and read.ok else None)
+            if animals:
+                yield from self._record(work, Outcome(
+                    article_id=work.article_id, stage=self.name, source="",
+                    status=Status.SKIPPED, fingerprint=work.fingerprint,
+                    summary={**summary, "reason": f"{NON_HUMAN} study: {animals}",
+                             "mark": NON_HUMAN}))
+                continue
             gate = held.get(work.article_id)
             if gate and gate.get("reason"):
                 yield from self._record(work, Outcome.failure(
