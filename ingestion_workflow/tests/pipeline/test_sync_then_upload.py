@@ -1153,7 +1153,7 @@ def _analysed_from(settings, catalog, triage):
 
 
 def _icafz5(tmp_path, monkeypatch, catalog, evidence, *, analyses_fresh=False, unread=None,
-            uploaded=True):
+            uploaded=True, metadata=None):
     settings = Settings(data_root=tmp_path / "d", cache_root=tmp_path / "c",
                         catalog_root=tmp_path / "k", ns_pond_root=tmp_path / "pond",
                         role_model=RoleModel(path=str(tmp_path / "model")),
@@ -1164,6 +1164,9 @@ def _icafz5(tmp_path, monkeypatch, catalog, evidence, *, analyses_fresh=False, u
     catalog.record([Outcome(article_id=ref.id, stage="triage", source="", fingerprint="tr-1005",
                             summary={"source": "ace", "tables": 3, "passed": 2,
                                      "passed_tables": list(ICAFZ5_TABLES)})])
+    if metadata is not None:
+        catalog.record([Outcome(article_id=ref.id, stage="metadata", source="", fingerprint="md-1",
+                                payload=metadata, summary={"title": metadata.get("title")})])
     # The triage of 2026-10-02 passed one of the two tables today's passes.
     read_from = catalog.artifact(ref.id, "triage", "") if analyses_fresh else Artifact(
         ref.id, "triage", fingerprint="tr-1002",
@@ -1648,6 +1651,50 @@ def test_a_parse_with_no_analysis_never_uploaded_is_skipped_once(tmp_path, monke
         upload = UploadStage(settings)
         _, (done,) = _run(upload, ctx, catalog, ref)
         assert (done.status, done.summary["reason"]) == (Status.SKIPPED, "no analyses to upload")
+        assert done.summary["mark"] == "unlikely brain coordinates"
+        plan, outcomes = _run(upload, ctx, catalog, ref)
+        assert (plan.skipped, outcomes) == (1, [])
+
+
+@pytest.mark.vcr
+def test_a_paper_on_animals_is_held_and_marked_non_human(tmp_path, monkeypatch, icafz5_env,
+                                                        evidence):
+    """MeSH says Animals, not Humans (e2o5kx2zwks3's headings, nu-v24 dry run 2026-12-09): the
+    parse is not sent, and the legacy upload of 12 stays as Neurostore holds it."""
+    mesh = {"MeshHeading": [{"DescriptorName": {"#text": t}}
+                            for t in ("Animals", "Rats, Sprague-Dawley", "Female")]}
+    with Catalog.open(tmp_path / "k") as catalog:
+        settings, ctx, ref = _icafz5(
+            tmp_path, monkeypatch, catalog, analyses_fresh=True, evidence=evidence,
+            metadata={"title": "Resting-state fMRI of intravesical stimulation",
+                      "raw_metadata": {"pubmed": {"MedlineCitation": {"MeshHeadingList": mesh}}}})
+        upload = UploadStage(settings)
+        plan, found = _run(upload, ctx, catalog, ref)
+        assert found, (plan.reasons, plan.blocked, plan.skipped, plan.fresh, plan.permanent)
+        (done,) = found
+        assert done.summary.get("mark") == "non-human", (done.status, done.error, done.summary)
+        assert done.status is Status.SKIPPED
+        assert done.summary["reason"] == "non-human study: MeSH: Animals, not Humans"
+        assert "ingester" not in done.summary and done.summary["last_upload"]["analyses"] == 12
+        plan, outcomes = _run(upload, ctx, catalog, ref)
+        assert (plan.skipped, outcomes) == (1, [])
+
+
+@pytest.mark.vcr
+def test_a_parse_with_no_analysis_of_a_paper_uploaded_before_is_held_and_marked(
+        tmp_path, monkeypatch, icafz5_env, evidence):
+    """Its legacy upload sent 12 analyses; nu-v24's sets were all dropped. Sent, the empty
+    parse would supersede them (44 of the 5,000-article dry run, 2026-12-09): it is held,
+    marked, and Neurostore keeps what it holds."""
+    with Catalog.open(tmp_path / "k") as catalog:
+        settings, ctx, ref = _icafz5(tmp_path, monkeypatch, catalog, analyses_fresh=True,
+                                     evidence=evidence)
+        upload = UploadStage(settings)
+        _, (done,) = _run(upload, ctx, catalog, ref)
+        assert (done.status, done.summary["reason"], done.summary["mark"]) == (
+            Status.SKIPPED, "no analyses to upload", "unlikely brain coordinates")
+        assert "ingester" not in done.summary
+        assert done.summary["last_upload"]["analyses"] == 12
         plan, outcomes = _run(upload, ctx, catalog, ref)
         assert (plan.skipped, outcomes) == (1, [])
 

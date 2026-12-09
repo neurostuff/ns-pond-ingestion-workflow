@@ -11,7 +11,7 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 from ingestion_workflow.catalog import ArticleRef, Artifact, Outcome, Status, fingerprint
 
 from ..plan import StagePlan, Work
-from ..stage import NO_TEXT, Context, is_take_back, take_back_or_block
+from ..stage import NO_ANALYSES, NO_TEXT, Context, is_take_back, take_back_or_block
 from ..upstream import GATED, Assessor, Verdict, short_reason
 
 logger = logging.getLogger(__name__)
@@ -47,6 +47,19 @@ def last_upload(existing: Optional[Artifact]) -> Optional[Dict[str, Any]]:
     return summary.get("last_upload")
 
 
+#: The mark on the upload record of a paper whose readings left it no analysis: uploaded before
+#: and read again to nothing (`NO_ANALYSES`), or a parse that holds none (every set dropped as
+#: not brain coordinates, say). What Neurostore holds stays there untouched, no new version is
+#: sent, and no study is made for a paper never uploaded (James, 2026-12-09).
+UNLIKELY = "unlikely brain coordinates"
+#: Why such a parse is not sent.
+NOTHING_TO_UPLOAD = "no analyses to upload"
+#: The mark, and the start of the reason, on the record of a paper whose metadata says it
+#: studies animals (`species.non_human`): not sent, and what Neurostore holds of it stays as
+#: it is (James, 2026-12-09).
+NON_HUMAN = "non-human"
+
+
 def not_kept(parse_id: str) -> str:
     """Why a paper whose stored parse is not kept here is not sent."""
     return (f"{GATED}: Neurostore holds parse {parse_id} for this paper, which is not kept "
@@ -73,7 +86,16 @@ class UploadStage:
     An article whose analyses were taken back is recorded once with the take-back's
     reason, and is not sent again; nothing is deleted from neurostore. When it had been
     uploaded, a warning names it, its base study and the reason, so a person can look at
-    what neurostore keeps.
+    what neurostore keeps; when its readings were found to hold nothing (`NO_ANALYSES`),
+    the record's summary is marked `UNLIKELY` ("unlikely brain coordinates").
+
+    A parse that holds no analysis is not sent either (`NOTHING_TO_UPLOAD`), and is marked
+    `UNLIKELY`: sent, it would make a study claiming the paper reports no coordinates, or
+    supersede every analysis an earlier upload (a legacy one included) holds. Only a person's
+    exclusion on the article (`ingest exclude`) sends one, to take back what it holds.
+
+    A paper whose metadata says it studies animals (`species.non_human`) is not sent either,
+    and is marked `NON_HUMAN`; an earlier upload of it stays on Neurostore as it is.
 
     An upload neurostore filed under the base study a merge kept, not the one the header
     names, is an upload: the base study its summary names is learned as an alias.
@@ -218,30 +240,48 @@ class UploadStage:
         works = [w for w in works if not is_take_back(w)]
         for work in back:
             last = last_upload(previous.get(work.article_id, {}).get(""))
+            unlikely = last is not None and work.reason == NO_ANALYSES
             if last is not None:
                 logger.warning(
                     "upload: %s was taken back (%s) after it was uploaded to base study %s; "
-                    "neurostore keeps that upload, so look at it there",
-                    work.article_id, work.reason, last.get("base_study_id"))
+                    "neurostore keeps that upload%s, so look at it there",
+                    work.article_id, work.reason, last.get("base_study_id"),
+                    f", marked {UNLIKELY}" if unlikely else "")
             # Recorded with its reason and never sent again; neurostore keeps what it holds.
             yield from self._record(work, Outcome.failure(
                 work.article_id, self.name, "", work.reason, fingerprint=NO_TEXT,
                 summary={**self._summary(None, last), "reason": work.reason,
-                         "base_study_id": (last or {}).get("base_study_id")}))
+                         "base_study_id": (last or {}).get("base_study_id"),
+                         **({"mark": UNLIKELY} if unlikely else {})}))
         held = self.held_back(ctx, [w.ref for w in works],
                               {w.article_id: w.upstream for w in works}, previous)
+        excluded = ctx.catalog.exclusions([w.article_id for w in works])
+        metadata = ctx.catalog.artifacts([w.article_id for w in works], "metadata")
         learned: List[Tuple[str, str, str]] = []
         try:
-            yield from self._upload(ctx, works, previous, held, learned)
+            yield from self._upload(ctx, works, previous, held, learned, excluded, metadata)
         finally:
             if learned:
                 ctx.catalog.add_aliases(learned)
 
-    def _upload(self, ctx, works, previous, held, learned) -> Iterator[Outcome]:
+    def _upload(self, ctx, works, previous, held, learned, excluded,
+                metadata) -> Iterator[Outcome]:
+        from ingestion_workflow.services.species import non_human
+
         sending: List[Tuple[Work, Dict[str, Any]]] = []
         for work in works:
             last = last_upload(previous.get(work.article_id, {}).get(""))
             summary = self._summary(work.upstream, last)
+            # Never sent, whatever its readings' state: checked before the gate.
+            read = metadata.get(work.article_id, {}).get("")
+            animals = non_human(ctx.payload(read) if read is not None and read.ok else None)
+            if animals:
+                yield from self._record(work, Outcome(
+                    article_id=work.article_id, stage=self.name, source="",
+                    status=Status.SKIPPED, fingerprint=work.fingerprint,
+                    summary={**summary, "reason": f"{NON_HUMAN} study: {animals}",
+                             "mark": NON_HUMAN}))
+                continue
             gate = held.get(work.article_id)
             if gate and gate.get("reason"):
                 yield from self._record(work, Outcome.failure(
@@ -249,6 +289,14 @@ class UploadStage:
                     summary={**summary, "gate": gate}))
                 continue
             summary["gate"] = gate
+            if not summary["analyses"] and not excluded.get(work.article_id):
+                # Nothing to say: a new study would claim the paper reports no coordinates,
+                # and a revision or plain parse would supersede what an earlier upload holds.
+                yield from self._record(work, Outcome(
+                    article_id=work.article_id, stage=self.name, source="",
+                    status=Status.SKIPPED, fingerprint=work.fingerprint,
+                    summary={**summary, "reason": NOTHING_TO_UPLOAD, "mark": UNLIKELY}))
+                continue
             revised, why = self.revised_for(ctx, work, last)
             if why:
                 yield from self._record(work, Outcome.failure(
@@ -256,14 +304,6 @@ class UploadStage:
                     summary=summary))
                 continue
             self._revised[work.article_id] = revised
-            if not summary["analyses"] and last is None:
-                # Never uploaded and nothing to say: the ingester would create a study
-                # claiming the paper reports no coordinates.
-                yield from self._record(work, Outcome(
-                    article_id=work.article_id, stage=self.name, source="",
-                    status=Status.SKIPPED, fingerprint=work.fingerprint,
-                    summary={**summary, "reason": "no analyses to upload"}))
-                continue
             sending.append((work, summary))
         try:
             yield from self._send_all(sending, learned)

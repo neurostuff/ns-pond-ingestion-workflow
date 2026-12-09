@@ -165,7 +165,8 @@ GLOSSARY: Tuple[Tuple[str, str], ...] = (
     (SHARED_BASE_STUDY, "another catalog article that reaches sync names the same neurostore "
                         "base study, so uploading either would replace the other's analyses; "
                         "the detail names the base study and the other article"),
-    ("no analyses to upload", "never uploaded, and its parse holds no analysis"),
+    ("no analyses to upload", "its parse holds no analysis: not sent, and marked unlikely brain "
+                              "coordinates"),
     ("ingest refresh-text", "older extractions record no text hash; `ingest refresh-text` "
                             "records it"),
     ("is not_attempted", "made before its input stage was required, and that stage has "
