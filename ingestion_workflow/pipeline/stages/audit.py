@@ -148,9 +148,14 @@ class AuditStage:
 
     def fallback(self):
         if self._fallback is None:
-            from ingestion_workflow.services.table_audit.client import FallbackClient
+            from ingestion_workflow.services.table_audit.client import (
+                CodexFallbackClient,
+                FallbackClient,
+            )
 
-            self._fallback = FallbackClient(self.settings)
+            route = getattr(self.settings, "audit_fallback_route", "portkey")
+            self._fallback = (CodexFallbackClient if route == "codex"
+                              else FallbackClient)(self.settings)
         return self._fallback
 
     def builder(self):
@@ -178,6 +183,7 @@ class AuditStage:
             s.audit_retry_reply_budget, s.audit_fallback_model,
             s.audit_fallback_reply_budget if s.audit_fallback_model else None,
             s.audit_fallback_reasoning_effort if s.audit_fallback_model else None,
+            s.audit_fallback_route if s.audit_fallback_model else None,
             upstream=analyses.fingerprint,
         )
 
@@ -448,7 +454,8 @@ class AuditStage:
                 counts["fallback_unavailable"] = 1
             else:
                 counts["fallback"] = 1
-                self._took(record, st.audit_fallback_model, st.audit_fallback_reply_budget, reply)
+                self._took(record, st.audit_fallback_model,
+                           getattr(self.fallback(), "max_tokens", None), reply)  # codex: no cap
         obj = record["reply"]
         if record["finish"] == "length":
             record["outcome"] = CUT_OFF

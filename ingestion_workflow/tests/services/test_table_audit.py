@@ -341,3 +341,79 @@ def test_with_no_engine_left_to_run_the_stage_stops(tmp_path):
     with pytest.raises(ModelUnavailable, match="15 minutes"):
         client.ask("system", "user")
     assert not engines
+
+
+# --- The fallback through codex exec ------------------------------------------------------------
+#
+# `codex_events_fixed.jsonl` is codex-cli 0.161.0's `exec --json` stream for gpt-6-luna on beast's
+# codex login account (2026-12-08), asked about mj2uliejecmb s1-table-010, a table Qwen4 ran out
+# of room on in the pilot. `codex_events_refused.jsonl` is codex 0.144.3's answer for the same
+# model on that account: not in its catalog.
+
+DATA = Path(__file__).parents[1] / "data" / "table_audit"
+
+
+def _codex(tmp_path, stream, monkeypatch):
+    """A codex that lists two of the tools and replays `stream` for `exec`, noting its call."""
+    from ingestion_workflow.config import Settings
+    from ingestion_workflow.services.table_audit.client import CodexFallbackClient
+
+    binary = tmp_path / "codex"
+    binary.write_text(
+        "#!/bin/sh\n"
+        'if [ "$1" = features ]; then printf "shell_tool  stable  true\\nplugins  beta  false\\n"; '
+        "exit 0; fi\n"
+        f'printf "%s\\n" "$@" > {tmp_path}/args; cat > {tmp_path}/stdin; env > {tmp_path}/env\n'
+        f'cp "$(sed -n "s/^model_instructions_file=//p" {tmp_path}/args | tr -d \'"\')" '
+        f"{tmp_path}/instructions\n"
+        f"cat {DATA / stream}\n")
+    binary.chmod(0o755)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-not-sent")
+    return CodexFallbackClient(Settings(
+        audit_model="qwen4-audit", audit_fallback_model="@psyc-aid338-ope-333f18/gpt-6-luna",
+        audit_fallback_route="codex", audit_codex_binary=str(binary)))
+
+
+def test_codex_asks_luna_with_the_audit_prompt_and_its_schema(tmp_path, monkeypatch):
+    client = _codex(tmp_path, "codex_events_fixed.jsonl", monkeypatch)
+    got = client.ask("SYSTEM PROMPT", "USER MESSAGE")
+    obj = reply.final_object(got.content)
+    assert obj["verdict"] == "fixed" and got.completion_tokens == 1346 and got.finish == "stop"
+    args = (tmp_path / "args").read_text().splitlines()
+    assert args[:2] == ["exec", "--json"] and args[args.index("-m") + 1] == "gpt-6-luna"
+    assert "--output-schema" in args and args[-1] == "-"
+    # Only the tools this codex lists are named, so an unknown name never fails the call.
+    disabled = [args[i + 1] for i, a in enumerate(args) if a == "--disable"]
+    assert disabled == ["plugins", "shell_tool"]
+    assert (tmp_path / "stdin").read_text() == "USER MESSAGE"
+    assert (tmp_path / "instructions").read_text() == "SYSTEM PROMPT"
+    assert "OPENAI_API_KEY" not in (tmp_path / "env").read_text()  # the login account is billed
+
+
+def test_a_model_the_codex_account_does_not_offer_is_asked_once_per_run(tmp_path, monkeypatch):
+    from ingestion_workflow.services.table_audit.client import FallbackUnavailable
+
+    client = _codex(tmp_path, "codex_events_refused.jsonl", monkeypatch)
+    with pytest.raises(FallbackUnavailable, match="not supported when using Codex"):
+        client.ask("SYSTEM PROMPT", "USER MESSAGE")
+    (tmp_path / "args").unlink()
+    with pytest.raises(FallbackUnavailable, match="not supported"):
+        client.ask("SYSTEM PROMPT", "USER MESSAGE")
+    assert not (tmp_path / "args").exists()
+
+
+def test_the_stage_takes_the_fallback_route_its_settings_name(tmp_path):
+    from ingestion_workflow.config import Settings
+    from ingestion_workflow.pipeline.stages.audit import AuditStage
+    from ingestion_workflow.services.table_audit.client import CodexFallbackClient, FallbackClient
+
+    base = dict(audit_model="qwen4-audit", audit_fallback_model="@p/gpt-6-luna")
+    assert isinstance(AuditStage(Settings(**base)).fallback(), CodexFallbackClient)
+    portkey = AuditStage(Settings(**base, audit_fallback_route="portkey"))
+    assert isinstance(portkey.fallback(), FallbackClient)
+    codex, gateway = AuditStage(Settings(**base)), portkey
+    assert codex.fingerprint_for(_Parent()) != gateway.fingerprint_for(_Parent())
+
+
+class _Parent:
+    fingerprint = "an-1"

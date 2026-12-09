@@ -421,6 +421,13 @@ class Settings(BaseSettings):
         default=32000, description="Most tokens a fallback reply, its reasoning included, may use")
     audit_fallback_reasoning_effort: str = Field(
         default="medium", description="Reasoning effort sent to the fallback model")
+    audit_fallback_route: Literal["codex", "portkey"] = Field(
+        default="codex",
+        description=("How the fallback model is asked: `codex exec` on the codex login account "
+                     "(audit_codex_binary), or the Portkey gateway (audit_fallback_api_base, "
+                     "audit_fallback_api_key)"))
+    audit_codex_binary: str = Field(
+        default="codex", description="The codex CLI the codex fallback route runs")
 
     # ===== What each coordinate set is for =====
     role_model: Optional[RoleModel] = Field(

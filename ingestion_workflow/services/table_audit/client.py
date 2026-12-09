@@ -10,17 +10,23 @@ them): requests take them in turn. With several LS6 jobs, `audit_servers_file` l
 and when each job ends (`scripts/audit/audit-ls6.sh` keeps it).
 
 `ask(..., max_tokens=)` raises the reply's budget for a retry of a reply cut off at its limit,
-still within the context. `FallbackClient` asks a hosted model (Luna, gpt-*-luna on the Portkey
-gateway) for a table the auditor could not finish even then, with the same prompt and a strict
-JSON schema for its final object.
+still within the context. A table the auditor could not finish even then goes to a hosted model
+(Luna), with the same prompt and a strict JSON schema for its final object, by one of two routes
+(`audit_fallback_route`): `CodexFallbackClient`, `codex exec` on the `codex login` account, or
+`FallbackClient`, the Portkey gateway with an API key.
 """
 
 from __future__ import annotations
 
+import json
 import os
+import re
+import subprocess
+import tempfile
 import threading
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 import openai
@@ -255,3 +261,120 @@ class FallbackClient:
         return Reply(content=choice.message.content or "", finish=choice.finish_reason,
                      completion_tokens=usage.completion_tokens if usage else None,
                      seconds=round(time.monotonic() - started, 1))
+
+
+#: Codex's tools, off: an audit is one prompt and one JSON answer (pondie's `CodexCaller`, which
+#: measured them at about 9k input tokens a call). Only the names the installed codex lists are
+#: passed, since an unknown `--disable` name fails the call.
+_CODEX_TOOLS = ("apps", "browser_use", "browser_use_external", "computer_use", "goals", "hooks",
+                "image_generation", "in_app_browser", "multi_agent", "plugins", "shell_tool",
+                "skill_search", "sleep_tool", "tool_suggest", "unified_exec", "view_image")
+#: One turn, no session saved, no user config or rules, no write access.
+_CODEX_EXEC_FLAGS = ("--json", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
+                     "--ignore-user-config", "--ignore-rules")
+#: A codex answer that holds for every table: a spent allowance, an account or model refused.
+REFUSED = re.compile(r"usage limit|401|403|unauthori[sz]ed|not logged in|model_not_found|"
+                     r"not supported", re.I)
+#: Credentials that would make codex bill an API key instead of the `codex login` account.
+_API_KEY_ENV = ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL", "AUDIT_FALLBACK_API_KEY")
+
+
+class CodexFallbackClient:
+    """The fallback through `codex exec` (`audit_codex_binary`) on the `codex login` account, as
+    pondie's `CodexCaller` sends a call: the audit's system prompt as codex's instructions, the
+    table as the prompt, `REPLY_SCHEMA` as `--output-schema`, codex's tools off, an empty
+    directory per call. `audit_fallback_model` may be a gateway id (`@provider/gpt-6-luna`): the
+    model name after the slash is sent. Codex reports no finish reason, so a reply is "stop".
+
+    A codex that cannot be run, a usage limit spent, or an account refused is
+    `FallbackUnavailable` for the rest of the run; the table keeps its answer and is offered to
+    the fallback again on the next run."""
+
+    def __init__(self, settings) -> None:
+        model = settings.audit_fallback_model or ""
+        self.model = model.split("/", 1)[1] if model.startswith("@") else model
+        self.reasoning_effort = settings.audit_fallback_reasoning_effort
+        self.binary = settings.audit_codex_binary
+        self.timeout = settings.audit_timeout
+        self._disabled: Optional[tuple] = None
+        self._refused: Optional[str] = None
+        self._lock = threading.Lock()
+
+    def _features(self) -> tuple:
+        with self._lock:
+            if self._disabled is None:
+                try:
+                    listed = subprocess.run([self.binary, "features", "list"], capture_output=True,
+                                            text=True, check=True, timeout=120).stdout
+                except (OSError, subprocess.SubprocessError) as exc:
+                    self._refused = f"cannot run `{self.binary} features list`: {exc}"[:300]
+                    raise FallbackUnavailable(self._refused) from exc
+                known = {line.split()[0] for line in listed.splitlines() if line.strip()}
+                self._disabled = tuple(name for name in _CODEX_TOOLS if name in known)
+            return self._disabled
+
+    def args(self, work: Path, system: str) -> list:
+        """The `codex exec` command for one call in directory `work` (instructions and schema
+        written there)."""
+        instructions, schema = work / "instructions.md", work / "schema.json"
+        instructions.write_text(system, encoding="utf-8")
+        schema.write_text(json.dumps(REPLY_SCHEMA), encoding="utf-8")
+        config = {"model_reasoning_effort": json.dumps(self.reasoning_effort),
+                  "model_instructions_file": json.dumps(str(instructions)),
+                  "include_environment_context": "false",
+                  "include_permissions_instructions": "false",
+                  "include_apps_instructions": "false", "web_search": '"disabled"'}
+        return [self.binary, "exec", *_CODEX_EXEC_FLAGS, "-m", self.model,
+                *(a for k, v in config.items() for a in ("-c", f"{k}={v}")),
+                *(a for name in self._features() for a in ("--disable", name)),
+                "--output-schema", str(schema), "-"]
+
+    def ask(self, system: str, user: str) -> Reply:
+        if self._refused:
+            raise FallbackUnavailable(self._refused)
+        env = {k: v for k, v in os.environ.items() if k not in _API_KEY_ENV}
+        started = time.monotonic()
+        with tempfile.TemporaryDirectory(prefix="audit-codex-") as work:
+            args = self.args(Path(work), system)
+            try:
+                done = subprocess.run(args, input=user, capture_output=True, text=True, cwd=work,
+                                      env=env, timeout=self.timeout)
+            except subprocess.TimeoutExpired as exc:
+                raise FallbackUnavailable(
+                    f"codex exec gave no answer in {self.timeout:.0f}s") from exc
+            except OSError as exc:
+                with self._lock:
+                    self._refused = self._refused or f"cannot run {self.binary}: {exc}"[:300]
+                raise FallbackUnavailable(self._refused) from exc
+        body, output_tokens, failure = codex_events(done.stdout)
+        if output_tokens is None:
+            detail = failure or done.stderr.strip()[-300:] or f"exit status {done.returncode}"
+            why = f"codex exec ({self.model}): {detail}"[:300]
+            if REFUSED.search(detail):
+                with self._lock:  # spent or refused for every table: asked once per run
+                    self._refused = self._refused or why
+            raise FallbackUnavailable(why)
+        return Reply(content=body, finish="stop", completion_tokens=output_tokens,
+                     seconds=round(time.monotonic() - started, 1))
+
+
+def codex_events(stdout: str):
+    """(final message, output tokens or None when the turn did not complete, failure) out of
+    `codex exec --json`'s event stream."""
+    body = failure = ""
+    tokens = None
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        kind = event.get("type")
+        if kind == "item.completed" and (event.get("item") or {}).get("type") == "agent_message":
+            body = event["item"].get("text", "")
+        elif kind == "turn.completed":
+            tokens = ((event.get("usage") or {}).get("output_tokens") or 0)
+        elif kind == "turn.failed":
+            failure = (event.get("error") or {}).get("message", "")
+        elif kind == "error":
+            failure = failure or event.get("message", "")
+    return body, tokens, failure
