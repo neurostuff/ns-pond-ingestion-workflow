@@ -572,10 +572,13 @@ class AuditStage:
         user = prompt.user_message(item)
         client = self.client()
         st = self.settings
-        # The first request, and what is asked after it: a different retry or fallback is a
-        # different reading, never reused for this one.
+        # The auditor's reading: its first request and its retry, a different one of either a
+        # different reading, never reused for this one. The fallback is not part of it: it is
+        # asked after, only for a reply with nothing to read, so turning it on reuses every
+        # reply the auditor gave and asks the fallback for the rest. ("fallback" stays in the
+        # key as null, so the keys of replies recorded with no fallback set still match.)
         asked = {"request": client.request(system, user), "retry": st.audit_retry_reply_budget,
-                 "fallback": st.audit_fallback_model}
+                 "fallback": None}
         key = hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()
         record: Dict[str, Any] = {"key": key, "smells": smells, "modules": modules,
                                   "region": t.region,

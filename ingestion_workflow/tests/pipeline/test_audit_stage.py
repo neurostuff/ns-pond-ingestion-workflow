@@ -471,6 +471,38 @@ def test_a_reply_with_no_verdict_goes_to_the_fallback_without_a_retry(tmp_path, 
     catalog.close()
 
 
+
+def test_turning_the_fallback_on_reuses_the_auditor_s_replies_and_asks_it_only_for_the_rest(
+        tmp_path, evidence):
+    """The production run's first 2,017 articles were audited with no fallback; 279 replies had
+    nothing to read (2026-12-09). Turned on, the fallback reads those, and the auditor's 3,982
+    replies are not asked again."""
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1)
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path)
+    stage = AuditStage(settings)
+    stage._client = _Mumbler(stage.client(), 0)
+    ctx = Context(settings, catalog)
+    (first,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    catalog.record([first])
+    records = catalog.blobs.get(first.summary["records"])
+    assert {r["outcome"] for r in records.values()} == {"no verdict"}
+    on = settings.model_copy(update={"audit_fallback_model": "@psyc-aid338-ope-333f18/gpt-6-luna"})
+    again = AuditStage(on)
+    again._client = _Mumbler(again.client(), 0)
+    working = _Fallback()
+    again._fallback = working
+    ctx = Context(on, catalog)
+    (work,) = _plan(again, ctx, catalog, ref).pending  # its fingerprint names the fallback
+    (second,) = again.execute(ctx, [work])
+    assert again._client.budgets == [] and working.asked == len(records)
+    assert second.summary["reused"] == len(records)
+    records = catalog.blobs.get(second.summary["records"])
+    assert {(r["outcome"], r["reader"]) for r in records.values()} == {
+        ("unchanged", "@psyc-aid338-ope-333f18/gpt-6-luna")}
+    catalog.close()
+
 # --- A table nu left empty: read from an empty answer when it looks like a coordinate table ---
 #
 # `table_audit/article_empty/` is lwtinmhrvqbr (production catalog, 2026-12-09): nu-v24 could not
