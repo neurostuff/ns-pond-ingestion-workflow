@@ -104,6 +104,11 @@ while :; do
     say "run $n stopped (rc $rc): $(grep -aE "audit stopped|STOPPED: " "$LOG-$n.log" | tail -1 | cut -c1-200)"
     continue
   fi
+  if [ "$rc" -ne 0 ]; then
+    # Not a stop and not done (a command that could not start, a crash): the jobs are kept,
+    # for a person to look at the run's log and start this again.
+    say "run $n failed (rc $rc): $(tail -1 "$LOG-$n.log" | cut -c1-200); jobs kept"; finish; exit "$rc"
+  fi
   say "run $n finished rc $rc"; break
 done
 finish
