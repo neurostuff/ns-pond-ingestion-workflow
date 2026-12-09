@@ -590,3 +590,29 @@ def test_a_never_uploaded_article_keeps_the_coordinate_table_check(tmp_path, evi
     analyses = catalog.artifacts([work.article_id], "analyses")[work.article_id][""]
     assert work.fingerprint == stage.fingerprint_for(analyses)
     catalog.close()
+
+
+def test_the_longest_tables_are_read_first(tmp_path, evidence):
+    """Started last, the longest tables leave the server idle at a batch's end (2026-12-09: 0-2
+    of 48 requests in flight while the first 500 articles waited on their slowest tables)."""
+    import shutil
+
+    article = tmp_path / "article"
+    shutil.copytree(ARTICLE, article)
+    manifest = json.loads((article / "manifest.json").read_text())
+    # Table 5 comes last in the payload; a comment makes its markup the longest.
+    with open(article / "tables" / "5.html", "a") as fh:
+        fh.write("<!--" + "x" * 10_000 + "-->")
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1)
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path, article)
+    stage = AuditStage(settings)
+    read = []
+    stage._table = lambda job, t, counts: read.append(t.key)
+    ctx = Context(settings, catalog)
+    list(stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending))
+    sizes = {t["table_id"]: (article / "tables" / t["raw_content_path"]).stat().st_size
+             for t in manifest["extraction"]["tables"]}
+    assert read == sorted(sizes, key=sizes.get, reverse=True) == ["5", "3", "4"]
+    catalog.close()

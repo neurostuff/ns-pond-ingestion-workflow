@@ -41,6 +41,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import partial
@@ -325,9 +326,15 @@ class AuditStage:
         if not jobs:
             return
         # One job per table, not per article: a batch then waits on its longest table, not
-        # its article with the most tables read one after another.
+        # its article with the most tables read one after another. The longest tables go first
+        # (`_size`): they take longest to answer, so started last they would leave the server
+        # idle at the batch's end, and started first they show at once whether the server's KV
+        # cache holds the longest prompts at full concurrency.
         with ThreadPoolExecutor(max_workers=max(1, self.settings.audit_workers)) as pool:
-            reads = [(job, [(t, pool.submit(self._read, job, t)) for t in job.tables])
+            pairs = sorted(((job, t) for job in jobs for t in job.tables),
+                           key=lambda pair: -self._size(pair[1]))
+            futures = {(id(job), t.key): pool.submit(self._read, job, t) for job, t in pairs}
+            reads = [(job, [(t, futures[(id(job), t.key)]) for t in job.tables])
                      for job in jobs]
             for job, tables in reads:
                 outcome = alone(self.name, job.work, partial(self._audit, job, tables))
@@ -407,6 +414,14 @@ class AuditStage:
         found = context.label(t.table.caption, t.table.table_number, t.source == "supplement")
         return context.user_context(context.citing(found, job.sentences), job.methods,
                                     context.record_analyses(job.record, t.key, found))
+
+    @staticmethod
+    def _size(t: _Table) -> int:
+        """The table's stored markup in bytes, which orders the reads; 0 when it is not there."""
+        try:
+            return os.path.getsize(t.table.raw_content_path) if t.table is not None else 0
+        except (OSError, TypeError):
+            return 0
 
     def _read(self, job: _Article, t: _Table):
         """(`_table`'s record, its counts) for one table, on the pool."""
