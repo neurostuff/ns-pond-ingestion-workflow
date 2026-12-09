@@ -239,7 +239,7 @@ class CoordinateParsingClient(GenericLLMClient):
             request["extra_body"] = {
                 **request["extra_body"], **self._grammar(), "repetition_penalty": self.LOOP_PENALTY
             }
-        choice = self.client.chat.completions.create(**request).choices[0]
+        choice = self._answer(request).choices[0]
         try:
             return parse_payload(choice.message.content or "")
         except UnreadableAnswer as first:
@@ -251,7 +251,7 @@ class CoordinateParsingClient(GenericLLMClient):
                 extra["repetition_penalty"] = self.LOOP_PENALTY
             logger.info("unreadable answer (%s); asking again constrained", first)
             retry = {**request, "extra_body": extra}
-            answer = self.client.chat.completions.create(**retry).choices[0].message.content
+            answer = self._answer(retry).choices[0].message.content
             try:
                 return parse_payload(answer or "")
             except UnreadableAnswer as second:
@@ -360,7 +360,7 @@ class CoordinateParsingClient(GenericLLMClient):
         if tier:
             extra["service_tier"] = tier
 
-        response = self.client.chat.completions.create(
+        response = self._answer(dict(
             model=resolved_model,
             messages=[
                 {
@@ -376,7 +376,7 @@ class CoordinateParsingClient(GenericLLMClient):
             functions=[function_schema],
             function_call={"name": "parse_analyses"},
             **extra,
-        )
+        ))
         function_call = response.choices[0].message.function_call
         if not function_call:
             raise ValueError("No function call returned from API")

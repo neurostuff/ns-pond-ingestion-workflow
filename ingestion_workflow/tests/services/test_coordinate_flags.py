@@ -140,6 +140,7 @@ def test_the_prompted_answer_survives_a_retired_flag():
     client = CoordinateParsingClient.__new__(CoordinateParsingClient)
     client.settings = None
     client.default_model = "m"
+    client._down = None
     client.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(
         create=lambda **kwargs: response)))
     out = client.parse_analyses("prompt")

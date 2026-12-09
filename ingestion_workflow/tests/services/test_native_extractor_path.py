@@ -731,6 +731,7 @@ def _answering_client(*answers):
     """A client whose server gives `answers` in turn, as (content, finish_reason)."""
     client = CoordinateParsingClient.__new__(CoordinateParsingClient)
     client.default_model = "nu"
+    client._down = None
     client._prompt_tokens = lambda request: None
     sent, queue = [], list(answers)
 

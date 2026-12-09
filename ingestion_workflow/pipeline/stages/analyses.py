@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -53,9 +52,6 @@ def passes_unseen(existing: Artifact, fp: Optional[str], triaged: Artifact) -> b
     some: it is not the reading the plan makes now (`fp`; None when the metadata records
     no digests). A triage that passes none, or records no `passed_tables`, leaves it."""
     return existing.fingerprint != fp and bool((triaged.summary or {}).get("passed_tables"))
-
-
-logger = logging.getLogger(__name__)
 
 
 class AnalysesStage:
@@ -265,16 +261,11 @@ class AnalysesStage:
         unread: Dict[str, str] = {}
         retried: Dict[str, str] = {}
         realigned: Dict[str, str] = {}
-        try:
-            collections = self._service().run(
-                bundle, readings=readings, unread=unread, retried=retried, realigned=realigned
-            )
-        except Exception as exc:
-            logger.warning("analyses failed for %s: %s", work.article_id, exc)
-            return Outcome.failure(
-                work.article_id, self.name, "", f"{type(exc).__name__}: {exc}",
-                fingerprint=work.fingerprint,
-            )
+        # An error fails this article alone (`alone`), except `ModelUnavailable`: the
+        # server is down, so the stage stops and records nothing for the articles left.
+        collections = self._service().run(
+            bundle, readings=readings, unread=unread, retried=retried, realigned=realigned
+        )
         coordinates = sum(
             len(analysis.coordinates)
             for collection in collections.values()
