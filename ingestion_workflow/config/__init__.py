@@ -387,14 +387,14 @@ class Settings(BaseSettings):
     )
     audit_workers: int = Field(
         default=48, description="Tables audited at once: 16 per engine of the LS6 serve script")
-    audit_max_tokens: int = Field(default=12000, description="Most tokens an audit reply may use")
+    audit_reply_budget: int = Field(default=12000, description="Most tokens an audit reply may use")
     audit_max_model_len: int = Field(
         default=32768,
         description="The audit server's context length; a long prompt shrinks the reply budget")
     audit_timeout: float = Field(default=3600.0, description="Seconds an audit request may take")
-    audit_retry_max_tokens: Optional[int] = Field(
+    audit_retry_reply_budget: Optional[int] = Field(
         default=24000,
-        description=("A reply cut off at audit_max_tokens is asked again with this many, within "
+        description=("A reply cut off at audit_reply_budget is asked again with this many, within "
                      "audit_max_model_len; unset, it is not asked again"))
     audit_fallback_model: Optional[str] = Field(
         default=None,
@@ -404,7 +404,7 @@ class Settings(BaseSettings):
         default=None, description="The fallback model's gateway, e.g. https://api.portkey.ai/v1")
     audit_fallback_api_key: Optional[str] = Field(
         default=None, description="The fallback gateway's key (env AUDIT_FALLBACK_API_KEY)")
-    audit_fallback_max_tokens: int = Field(
+    audit_fallback_reply_budget: int = Field(
         default=32000, description="Most tokens a fallback reply, its reasoning included, may use")
     audit_fallback_reasoning_effort: str = Field(
         default="medium", description="Reasoning effort sent to the fallback model")

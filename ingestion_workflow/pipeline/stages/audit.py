@@ -159,9 +159,9 @@ class AuditStage:
         return fingerprint(
             "audit", AUDIT_VERSION, PROMPT_VERSION, GATE_VERSION, selector_version(),
             s.audit_min_score, s.audit_model, json.dumps(SAMPLING, sort_keys=True),
-            s.audit_max_tokens, s.audit_max_model_len, MAX_TABLE_CHARS,
-            s.audit_retry_max_tokens, s.audit_fallback_model,
-            s.audit_fallback_max_tokens if s.audit_fallback_model else None,
+            s.audit_reply_budget, s.audit_max_model_len, MAX_TABLE_CHARS,
+            s.audit_retry_reply_budget, s.audit_fallback_model,
+            s.audit_fallback_reply_budget if s.audit_fallback_model else None,
             s.audit_fallback_reasoning_effort if s.audit_fallback_model else None,
             upstream=analyses.fingerprint,
         )
@@ -355,7 +355,7 @@ class AuditStage:
         st = self.settings
         # The first request, and what is asked after it: a different retry or fallback is a
         # different reading, never reused for this one.
-        asked = {"request": client.request(system, user), "retry": st.audit_retry_max_tokens,
+        asked = {"request": client.request(system, user), "retry": st.audit_retry_reply_budget,
                  "fallback": st.audit_fallback_model}
         key = hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()
         record: Dict[str, Any] = {"key": key, "score": round(selector.score(found), 3),
@@ -369,7 +369,8 @@ class AuditStage:
         else:
             counts["asked"] = 1
             record["tries"] = []
-            budgets = [None] + ([st.audit_retry_max_tokens] if st.audit_retry_max_tokens else [])
+            retry = st.audit_retry_reply_budget
+            budgets = [None] + ([retry] if retry else [])
             for budget in budgets:
                 if budget:
                     counts["retried"] = 1
@@ -397,7 +398,7 @@ class AuditStage:
                 counts["fallback_unavailable"] = 1
             else:
                 counts["fallback"] = 1
-                self._took(record, st.audit_fallback_model, st.audit_fallback_max_tokens, reply)
+                self._took(record, st.audit_fallback_model, st.audit_fallback_reply_budget, reply)
         obj = record["reply"]
         if record["finish"] == "length":
             record["outcome"] = CUT_OFF

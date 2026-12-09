@@ -307,17 +307,13 @@ class StageNode:
     flag: Optional[str] = None
 
 
-def stage_graph(prose: bool) -> List[StageNode]:
+def stage_graph(prose: bool, audited: bool = False) -> List[StageNode]:
     """The stages in order, each with the input it waits for, as the stages declare it."""
-    from ingestion_workflow.pipeline.stages import (
-        PROSE_STAGES,
-        STAGE_ORDER,
-        STAGE_TYPES,
-        upstream_of,
-    )
+    from ingestion_workflow.pipeline.stages import STAGE_TYPES, configured, upstream_of
 
-    settings = SimpleNamespace(prose_model="on" if prose else None)
-    names = [n for n in STAGE_ORDER if prose or n not in PROSE_STAGES]
+    settings = SimpleNamespace(prose_model="on" if prose else None,
+                               audit_model="on" if audited else None)
+    names = configured(settings)
     upstream: Dict[str, Optional[str]] = {}
     flags: Dict[str, str] = {}
     for name in names:
@@ -326,9 +322,10 @@ def stage_graph(prose: bool) -> List[StageNode]:
         upstream[name] = up
         if up and flag:
             flags.setdefault(up, flag)
-    if "resolve" in upstream and "analyses" in upstream:
+    tables = "audit" if audited else "analyses"
+    if "resolve" in upstream and tables in upstream:
         # Resolve reads the tables' analyses alongside its declared parent.
-        flags.setdefault("analyses", "tables")
+        flags.setdefault(tables, "tables")
     return [StageNode(n, upstream[n], flags.get(n)) for n in names]
 
 
@@ -906,12 +903,13 @@ class Planner:
 def build_funnel(conn: sqlite3.Connection, *, planner: Optional[Planner] = None,
                  prose: Optional[bool] = None, samples: int = 5,
                  collect: Optional[Callable[[str, tuple], bool]] = None,
-                 ) -> Funnel:
+                 audited: Optional[bool] = None) -> Funnel:
     """Count every article's state at every stage.
 
     With a `planner`, each stage's own plan decides whether it takes each article and
     what a run would do with it (`place_article`); without, the records alone.
-    `prose` defaults to whether the catalog holds any prose-stage artifact.
+    `prose` defaults to whether the catalog holds any prose-stage artifact, `audited` to
+    whether it holds an audit.
     `collect(kind, key)` picks articles to list in full, beyond the `samples`
     kept per cell: kind "stage" with a `Funnel.cells` key, or "source" with a
     `Funnel.sources` key.
@@ -920,7 +918,9 @@ def build_funnel(conn: sqlite3.Connection, *, planner: Optional[Planner] = None,
     ran = {r[0] for r in conn.execute("SELECT DISTINCT stage FROM artifacts")}
     if prose is None:
         prose = bool(ran & {"passages", "prose", "resolve"})
-    graph = stage_graph(prose)
+    if audited is None:
+        audited = "audit" in ran
+    graph = stage_graph(prose, audited)
     funnel = Funnel(graph=graph, samples=samples, planned=planner is not None)
     names = {node.name for node in graph}
     funnel.expected = {stage: n for stage, n in conn.execute(_RECORDED_SQL) if stage in names}
@@ -1051,16 +1051,19 @@ def funnel_of(catalog_root: Path | str, settings=None, *, prose: Optional[bool] 
               ) -> Funnel:
     """The funnel of the catalog at `catalog_root`, opened read-only. With the pipeline's
     `settings`, each stage's own plan places the articles, and the stage graph is the one
-    those settings run (`prose_model`)."""
-    if settings is not None and prose is None:
-        prose = bool(getattr(settings, "prose_model", None))
+    those settings run (`prose_model`, `audit_model`)."""
+    audited = None
+    if settings is not None:
+        audited = bool(getattr(settings, "audit_model", None))
+        if prose is None:
+            prose = bool(getattr(settings, "prose_model", None))
     conn = open_readonly(catalog_root)
     planner = None
     try:
         if settings is not None:
-            planner = Planner(catalog_root, settings, stage_graph(prose))
+            planner = Planner(catalog_root, settings, stage_graph(prose, audited))
         return build_funnel(conn, planner=planner, prose=prose, samples=samples,
-                            collect=collect)
+                            collect=collect, audited=audited)
     finally:
         conn.close()
         if planner is not None:
@@ -1157,7 +1160,9 @@ def trace_article(catalog_root: Path | str, article_id: str, *, settings=None,
         ran = {r[0] for r in conn.execute("SELECT DISTINCT stage FROM artifacts")}
         if prose is None:
             prose = bool(ran & {"passages", "prose", "resolve"})
-        graph = stage_graph(prose)
+        audited = (bool(getattr(settings, "audit_model", None)) if settings is not None
+                   else "audit" in ran)
+        graph = stage_graph(prose, audited)
         rows = [_Row(*r[1:]) for r in conn.execute(
             _ROW_COLUMNS + " WHERE a.article_id = ?", (article_id,))]
         attempted = {r[1] for r in conn.execute(_ATTEMPTED_SQL + " AND t.article_id = ?",

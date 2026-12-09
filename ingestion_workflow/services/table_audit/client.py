@@ -48,7 +48,7 @@ class AuditClient:
     def __init__(self, settings) -> None:
         self.model = settings.audit_model
         self.base_url = settings.audit_api_base
-        self.max_tokens = settings.audit_max_tokens
+        self.max_tokens = settings.audit_reply_budget
         self.max_model_len = settings.audit_max_model_len
         key = getattr(settings, "llm_api_key", None) or "none"
         self.clients = [openai.OpenAI(base_url=base.strip(), api_key=key,
@@ -155,7 +155,7 @@ class FallbackClient:
 
     def __init__(self, settings) -> None:
         self.model = settings.audit_fallback_model
-        self.max_tokens = settings.audit_fallback_max_tokens
+        self.max_tokens = settings.audit_fallback_reply_budget
         self.reasoning_effort = settings.audit_fallback_reasoning_effort
         key = settings.audit_fallback_api_key
         self.client = (openai.OpenAI(base_url=settings.audit_fallback_api_base, api_key=key,

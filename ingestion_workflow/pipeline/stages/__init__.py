@@ -123,14 +123,21 @@ def upstream_of(stage_type, settings):
     return stage_type.requires, getattr(stage_type, "requires_flag", None)
 
 
+def configured(settings, names=STAGE_ORDER):
+    """`names` less the stages `settings` leave out: the prose stages without `prose_model`,
+    the audit without `audit_model`."""
+    enabled = bool(getattr(settings, "prose_model", None))
+    audited = bool(getattr(settings, "audit_model", None))
+    return [name for name in names
+            if (enabled or name not in PROSE_STAGES) and (audited or name not in AUDIT_STAGES)]
+
+
 def build(names, settings):
     """Instantiate the requested stages in canonical order."""
     enabled = bool(getattr(settings, "prose_model", None))
     audited = bool(getattr(settings, "audit_model", None))
     wanted = {name.lower() for name in names} if names else {
-        name for name in STAGE_ORDER
-        if (enabled or name not in PROSE_STAGES) and (audited or name not in AUDIT_STAGES)
-        and name not in OPT_IN_STAGES}
+        name for name in configured(settings) if name not in OPT_IN_STAGES}
     unknown = wanted - set(STAGE_ORDER)
     if unknown:
         raise ValueError(f"Unknown stages: {', '.join(sorted(unknown))}")
@@ -176,5 +183,6 @@ __all__ = [
     "TriageStage",
     "RecordUploadStage",
     "UploadStage",
+    "configured",
     "build",
 ]

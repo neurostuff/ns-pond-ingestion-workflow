@@ -46,7 +46,7 @@ from ingestion_workflow.pipeline import (
 )
 from ingestion_workflow.pipeline.refingerprint import refingerprint
 from ingestion_workflow.pipeline.stages import (
-    AUDIT_STAGES, PROSE_STAGES, STAGE_ORDER, STAGE_TYPES, upstream_of,
+    STAGE_ORDER, STAGE_TYPES, configured, upstream_of,
 )
 from ingestion_workflow.services.logging import configure_logging
 from ingestion_workflow.services.search import (
@@ -855,8 +855,7 @@ def repair(
                 typer.echo(f"  dropped {article_id} {table_id}: {reason} {note}".rstrip())
             typer.echo(f"{later}: run `ingest repair` again")
             return
-        stages = build([n for n in STAGE_ORDER if (settings.prose_model or n not in PROSE_STAGES)
-                        and (settings.audit_model or n not in AUDIT_STAGES)], settings)
+        stages = build(configured(settings), settings)
         found = refingerprint(_context(settings, catalog, []), stages,
                               everything(catalog).refs, catalog.empty_fingerprints())
         typer.echo(_render_refingerprint(found))

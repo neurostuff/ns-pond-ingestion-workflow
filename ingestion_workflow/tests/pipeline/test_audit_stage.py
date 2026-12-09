@@ -10,7 +10,7 @@ from ingestion_workflow.catalog import Catalog, Outcome
 from ingestion_workflow.config import Settings
 from ingestion_workflow.models.ids import Identifier
 from ingestion_workflow.pipeline import Context
-from ingestion_workflow.pipeline.stages import AUDIT_STAGES, STAGE_ORDER, build
+from ingestion_workflow.pipeline.stages import AUDIT_STAGES, STAGE_ORDER, build, configured
 from ingestion_workflow.pipeline.stages.audit import NO_SERVER, AuditStage
 from ingestion_workflow.pipeline.stages.resolve import ResolveStage
 from ingestion_workflow.pipeline.stages.roles import RolesStage
@@ -40,6 +40,22 @@ def test_the_audit_is_left_out_unless_its_model_is_set(tmp_path):
         build(["audit"], off)
     on = _settings(tmp_path, audit_model="qwen4-audit")
     assert "audit" in {s.name for s in build(None, on)}
+    # The stage lists the CLI's repair, the rekey scripts and the report build from.
+    assert "audit" not in configured(off) and "audit" in configured(on)
+
+
+def test_the_report_s_flow_has_the_audit_between_analyses_and_its_readers_when_it_is_on():
+    from ingestion_workflow.services.funnel_report import flow_stages, stage_graph
+
+    assert "audit" not in flow_stages(stage_graph(True))
+    graph = {node.name: node for node in stage_graph(True, audited=True)}
+    assert graph["audit"].upstream == "analyses"
+    assert graph["audit"].flag == "tables"  # resolve reads its tables
+    assert graph["roles"].upstream == "resolve"
+    without_prose = {node.name: node for node in stage_graph(False, audited=True)}
+    assert without_prose["roles"].upstream == "audit"
+    assert flow_stages(stage_graph(False, audited=True)).index("audit") == (
+        flow_stages(stage_graph(False, audited=True)).index("analyses") + 1)
 
 
 def test_roles_reads_the_audit_without_prose_and_resolve_with_it(tmp_path):
