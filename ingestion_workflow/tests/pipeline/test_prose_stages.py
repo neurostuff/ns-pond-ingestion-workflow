@@ -1090,6 +1090,7 @@ def test_an_uploaded_article_whose_passages_are_taken_back_leaves_the_corpus_not
     assert (uploaded.error, uploaded.fingerprint) == (NO_TEXT, NO_TEXT)
     assert uploaded.summary["base_study_id"] == "bs-1"
     assert uploaded.summary["last_upload"]["analyses"] == 2
+    assert "mark" not in uploaded.summary  # no text to read is not a reading that found nothing
     assert (again.blocked, again.pending) == (1, [])
 
 
@@ -2187,6 +2188,9 @@ def test_an_empty_re_read_takes_back_everything_made_from_the_earlier_reading(
     assert (again.blocked, again.reasons, outcomes) == (1, {}, [])
     synced, uploaded, _ = _sync_then_upload(settings, ctx, catalog, ref)
     assert (synced.error, uploaded.error) == (NO_ANALYSES, NO_ANALYSES)
+    # What Neurostore holds is left there, marked, and no new version is sent.
+    assert uploaded.summary["mark"] == "unlikely brain coordinates"
+    assert uploaded.summary["last_upload"] is not None
 
 
 def test_an_article_never_resolved_with_nothing_to_resolve_is_skipped_not_taken_back(
@@ -2344,6 +2348,7 @@ def test_an_empty_re_read_never_uploaded_is_recorded_taken_back_with_its_reason(
 
     _, done, _ = _sync_then_upload(settings, ctx, catalog, ref)
     assert (done.status, done.error, done.fingerprint) == (Status.FAILED, NO_ANALYSES, NO_TEXT)
+    assert "mark" not in done.summary  # nothing on Neurostore to mark
 
 
 def test_the_run_report_counts_an_empty_re_read_as_taken_back(env, monkeypatch, evidence):

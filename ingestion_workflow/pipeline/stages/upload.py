@@ -11,7 +11,7 @@ from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 from ingestion_workflow.catalog import ArticleRef, Artifact, Outcome, Status, fingerprint
 
 from ..plan import StagePlan, Work
-from ..stage import NO_TEXT, Context, is_take_back, take_back_or_block
+from ..stage import NO_ANALYSES, NO_TEXT, Context, is_take_back, take_back_or_block
 from ..upstream import GATED, Assessor, Verdict, short_reason
 
 logger = logging.getLogger(__name__)
@@ -47,6 +47,12 @@ def last_upload(existing: Optional[Artifact]) -> Optional[Dict[str, Any]]:
     return summary.get("last_upload")
 
 
+#: The mark on the upload record of a paper uploaded before whose tables and prose were read
+#: again and hold nothing (`NO_ANALYSES`): what Neurostore holds is likely not brain
+#: coordinates, and stays there untouched, with no new version sent (James, 2026-12-09).
+UNLIKELY = "unlikely brain coordinates"
+
+
 def not_kept(parse_id: str) -> str:
     """Why a paper whose stored parse is not kept here is not sent."""
     return (f"{GATED}: Neurostore holds parse {parse_id} for this paper, which is not kept "
@@ -73,7 +79,8 @@ class UploadStage:
     An article whose analyses were taken back is recorded once with the take-back's
     reason, and is not sent again; nothing is deleted from neurostore. When it had been
     uploaded, a warning names it, its base study and the reason, so a person can look at
-    what neurostore keeps.
+    what neurostore keeps; when its readings were found to hold nothing (`NO_ANALYSES`),
+    the record's summary is marked `UNLIKELY` ("unlikely brain coordinates").
 
     An upload neurostore filed under the base study a merge kept, not the one the header
     names, is an upload: the base study its summary names is learned as an alias.
@@ -218,16 +225,19 @@ class UploadStage:
         works = [w for w in works if not is_take_back(w)]
         for work in back:
             last = last_upload(previous.get(work.article_id, {}).get(""))
+            unlikely = last is not None and work.reason == NO_ANALYSES
             if last is not None:
                 logger.warning(
                     "upload: %s was taken back (%s) after it was uploaded to base study %s; "
-                    "neurostore keeps that upload, so look at it there",
-                    work.article_id, work.reason, last.get("base_study_id"))
+                    "neurostore keeps that upload%s, so look at it there",
+                    work.article_id, work.reason, last.get("base_study_id"),
+                    f", marked {UNLIKELY}" if unlikely else "")
             # Recorded with its reason and never sent again; neurostore keeps what it holds.
             yield from self._record(work, Outcome.failure(
                 work.article_id, self.name, "", work.reason, fingerprint=NO_TEXT,
                 summary={**self._summary(None, last), "reason": work.reason,
-                         "base_study_id": (last or {}).get("base_study_id")}))
+                         "base_study_id": (last or {}).get("base_study_id"),
+                         **({"mark": UNLIKELY} if unlikely else {})}))
         held = self.held_back(ctx, [w.ref for w in works],
                               {w.article_id: w.upstream for w in works}, previous)
         learned: List[Tuple[str, str, str]] = []
