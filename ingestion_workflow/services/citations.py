@@ -530,13 +530,17 @@ def _reference_pmcid(value: str) -> Optional[str]:
         return None
 
 
-def read_html(html_path: Path, text: str) -> ReadResult:
+def page_root(html_path: Path):
+    """A page's parsed root without its scripts and styles; None for an empty page."""
     root = lhtml.parse(str(html_path), lhtml.HTMLParser(encoding="utf-8", huge_tree=True)).getroot()
-    notes: Dict[str, int] = {}
-    if root is None:
-        return ReadResult([], [], notes)
-    for bad in root.xpath("//script|//style|//noscript"):
-        bad.drop_tree()
+    if root is not None:
+        for bad in root.xpath("//script|//style|//noscript"):
+            bad.drop_tree()
+    return root
+
+
+def elements_by_id(root) -> dict:
+    """Each element of a page by every id it carries (`_ID_ATTRS`); `id` wins a clash."""
     by_id = {}
     for el in root.iter():
         if isinstance(el.tag, str):
@@ -544,6 +548,53 @@ def read_html(html_path: Path, text: str) -> ReadResult:
                 v = el.get(k)
                 if v and (k == "id" or v not in by_id):
                     by_id[v] = el
+    return by_id
+
+
+def text_before(a) -> str:
+    """The text of `a`'s block (its nearest `_BLOCKS` ancestor) before it."""
+    block = a.getparent()
+    while block is not None and block.tag not in _BLOCKS:
+        block = block.getparent()
+    return _text_before(block, a) if block is not None else ""
+
+
+def context_before(a) -> str:
+    """`text_before(a)` without whitespace: what places a link in the text."""
+    return re.sub(r"\s+", "", text_before(a))
+
+
+def place_link(letters: "_Letters", before: str, marker: str, cursor: int) -> Optional[Tuple[int, bool]]:
+    """Where a link's `marker` starts in `letters.s` (both without whitespace), and whether
+    the full context `before` it placed it once only: the longest of the last 40, 20, 8 or 0
+    letters before it that the text holds, from `cursor` on, else anywhere."""
+    for n in (_PLACE_CONTEXT, 20, 8, 0):
+        needle = (before[-n:] if n else "") + marker
+        if not needle:
+            break
+        pos = letters.s.find(needle, cursor)
+        if pos < 0:
+            pos = letters.s.find(needle)
+        if pos >= 0:
+            unique = letters.s.find(needle, pos + 1) < 0
+            return pos + len(needle) - len(marker), n == _PLACE_CONTEXT and unique
+    return None
+
+
+def letters_span(letters: "_Letters", text: str, start: int, marker: str) -> Tuple[int, int]:
+    """(start, end) in `text` of a marker placed at `start` in `letters.s`."""
+    if marker:
+        return letters.idx[start], letters.idx[start + len(marker) - 1] + 1
+    s = letters.idx[start] if start < len(letters.idx) else len(text)
+    return s, s
+
+
+def read_html(html_path: Path, text: str) -> ReadResult:
+    root = page_root(html_path)
+    notes: Dict[str, int] = {}
+    if root is None:
+        return ReadResult([], [], notes)
+    by_id = elements_by_id(root)
     candidates = [(a, t) for a in root.iter("a") for t in _link_targets(a) if t in by_id]
     link_ids = {t for _, t in candidates}
     entry_of = {}
@@ -570,32 +621,14 @@ def read_html(html_path: Path, text: str) -> ReadResult:
         el = entry_of.get((id(a), t))
         if el is None:
             continue
-        block = a.getparent()
-        while block is not None and block.tag not in _BLOCKS:
-            block = block.getparent()
-        before = re.sub(r"\s+", "", _text_before(block, a) if block is not None else "")
         marker = re.sub(r"\s+", "", _spaced(a))
-        placed = None
-        for n in (_PLACE_CONTEXT, 20, 8, 0):
-            needle = (before[-n:] if n else "") + marker
-            if not needle:
-                break
-            pos = letters.s.find(needle, cursor)
-            if pos < 0:
-                pos = letters.s.find(needle)
-            if pos >= 0:
-                unique = letters.s.find(needle, pos + 1) < 0
-                placed = (pos + len(needle) - len(marker), n == _PLACE_CONTEXT and unique)
-                break
+        placed = place_link(letters, context_before(a), marker, cursor)
         if placed is None:
             notes["links_not_in_text"] = notes.get("links_not_in_text", 0) + 1
             continue
         ms, strong = placed
         cursor = ms
-        if marker:
-            s, e = letters.idx[ms], letters.idx[ms + len(marker) - 1] + 1
-        else:
-            s = e = letters.idx[ms] if ms < len(letters.idx) else len(text)
+        s, e = letters_span(letters, text, ms, marker)
         sentence = sentences.of(s)
         citations.append({
             "text_span": {"start_char": s, "end_char": e, "text": text[s:e]},
