@@ -400,15 +400,19 @@ def modules(it):
 
 def system_prompt(it):
     """The prompt for `it`. An item with "context" (a region-split table, `context.py`) gets the
-    context module, and one with "empty" (a table nu left empty) the empty-table module; any
-    other prompt is the bake-off's, byte for byte."""
-    from .context import EMPTY_MODULE, MODULE
+    context module, and one with "empty" (a table nu left empty) the empty-table module, or with
+    "null_only" too (`context.null_only`) the null-only module in its place; any other prompt is
+    the bake-off's, byte for byte. The null-only module reaches only articles with a table nu
+    left empty, whose audit fingerprint holds `audit.NULL_VERSION` for it."""
+    from .context import EMPTY_MODULE, MODULE, NULL_ONLY_MODULE
 
     mods = modules(it)
     body = "".join(MODULES[k] + "\n" for k in mods)
     if it.get("context") is not None:
         mods, body = [*mods, "CONTEXT"], body + MODULE + "\n"
-    if it.get("empty"):
+    if it.get("empty") and it.get("null_only"):
+        mods, body = [*mods, "NULL_ONLY"], body + NULL_ONLY_MODULE + "\n"
+    elif it.get("empty"):
         mods, body = [*mods, "EMPTY"], body + EMPTY_MODULE + "\n"
     head = "## Rules for this table's shape and source\n\n" if mods else ""
     return CORE + head + body + PROCEDURE, mods

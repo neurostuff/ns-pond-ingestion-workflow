@@ -592,6 +592,156 @@ def test_a_never_uploaded_article_keeps_the_coordinate_table_check(tmp_path, evi
     catalog.close()
 
 
+# --- A table nu left empty that reports only null results: filled with named empty analyses ---
+#
+# lwtinmhrvqbr's Table 3 (`EMPTY`) with its markup replaced: an HTML table whose rows below the
+# header are a banner and two contrasts reading "No significant clusters" and "None", and, for the
+# refusals, rziduqciuj4d's Table 6 shape (a result row without coordinates beside "None" rows).
+
+NULL_ONLY_HTML = (
+    "<table><thead><tr><th>Contrast</th><th>Region</th><th>x</th><th>y</th><th>z</th><th>T</th>"
+    "</tr></thead><tbody><tr><td colspan='6'>Patients</td></tr>"
+    "<tr><td>Patients &gt; Controls</td><td colspan='5'>No significant clusters</td></tr>"
+    "<tr><td>Controls &gt; Patients</td><td colspan='5'>None</td></tr></tbody></table>")
+RESULTS_AND_NONE_HTML = (
+    "<table><thead><tr><th></th><th>Cluster size</th><th>Maximum t-value</th>"
+    "<th>Anatomical regions</th></tr></thead><tbody><tr><td colspan='4'>Males</td></tr>"
+    "<tr><td>CAG</td><td>104</td><td>3.82</td><td>Supp_Motor_Area_L (102)</td></tr>"
+    "<tr><td>Left 2D:4D</td><td colspan='3'>None</td></tr>"
+    "<tr><td>Right 2D:4D</td><td colspan='3'>None</td></tr></tbody></table>")
+NULL_CAPTION = "Regions of activation (MNI coordinates) for the group contrasts."
+
+
+class _Nuller(_Auditor):
+    """Stands in for the Qwen4 client: answers "fixed" with `answer`."""
+
+    def __init__(self, client, answer):
+        super().__init__(client, 0)
+        self.answer, self.systems = answer, []
+
+    def ask(self, system, user, max_tokens=None):
+        from ingestion_workflow.services.table_audit.client import Reply
+
+        self.systems.append(system)
+        return Reply(content=json.dumps({"verdict": "fixed", "confidence": "high", "doubts": [],
+                                         "changes": ["named the null contrasts"],
+                                         "target_json": self.answer}),
+                     finish="stop", completion_tokens=2000, seconds=1.0)
+
+
+def _null_run(tmp_path, evidence, markup, names, uploaded=False):
+    """`EMPTY` with Table 3's markup replaced by `markup` (its own space and coordinates gone)
+    and the auditor naming `names` with no points, in MNI."""
+    import shutil
+
+    article = tmp_path / "article"
+    shutil.copytree(EMPTY, article)
+    (article / "tables" / "tbl0003.xml").write_text(markup)
+    manifest = json.loads((article / "manifest.json").read_text())
+    (table,) = manifest["extraction"]["tables"]
+    table.update(caption=NULL_CAPTION, footer="", space=None, coordinates=[])
+    (article / "manifest.json").write_text(json.dumps(manifest))
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1)
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path, article)
+    if uploaded:
+        catalog.record([Outcome(article_id=ref.id, stage="upload", source="", fingerprint="up-1",
+                                payload={}, summary={"analyses": 4})])
+    stage = AuditStage(settings)
+    stage._client = _Nuller(stage.client(), {
+        "space": "MNI", "analyses": [{"name": n, "measure": None, "points": []} for n in names]})
+    ctx = Context(settings, catalog)
+    (work,) = _plan(stage, ctx, catalog, ref).pending
+    (outcome,) = stage.execute(ctx, [work])
+    return catalog, stage, outcome
+
+
+def test_an_empty_table_of_null_results_is_filled_with_its_named_null_contrasts_and_space(
+        tmp_path, evidence):
+    from ingestion_workflow.pipeline.stages.sync import readings_with_fills
+
+    catalog, stage, outcome = _null_run(tmp_path, evidence, NULL_ONLY_HTML,
+                                        ["Patients > Controls", "Controls > Patients"])
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["null_only"]) == ("accepted", True)
+    assert "NULL_ONLY" in record["modules"] and "EMPTY" not in record["modules"]
+    assert "reports only null results" in stage._client.systems[0]
+    table = outcome.payload["tbl0003"]
+    assert [(a["name"], a["coordinates"]) for a in table["analyses"]] == [
+        ("Patients > Controls", []), ("Controls > Patients", [])]
+    assert table["coordinate_space"] == "MNI"
+    assert outcome.summary["filled"] == {"tbl0003": "contrasts_without_coordinates"}
+    assert (outcome.summary["tables"], outcome.summary["coordinates"]) == (1, 0)
+    assert outcome.summary["null_only"] == 1
+    analyses = catalog.artifacts([outcome.article_id], "analyses")[outcome.article_id][""]
+    catalog.record([outcome])
+    audit = catalog.artifacts([outcome.article_id], "audit")[outcome.article_id][""]
+    assert readings_with_fills(analyses, audit) == (
+        {"tbl0003": "contrasts_without_coordinates"}, None)
+    catalog.close()
+
+
+def test_an_empty_null_analysis_named_as_the_table_does_not_print_it_is_refused(
+        tmp_path, evidence):
+    for names in (["Patients > Healthy volunteers"], ["None"], [""]):
+        catalog, _, outcome = _null_run(tmp_path / str(len(names[0])), evidence, NULL_ONLY_HTML,
+                                        names)
+        record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+        assert (record["outcome"], record["gate"]) == ("rejected", "would empty the table")
+        assert "tbl0003" not in outcome.payload and "filled" not in outcome.summary
+        catalog.close()
+
+
+def test_an_all_empty_fill_of_a_table_with_results_but_no_coordinates_is_refused(
+        tmp_path, evidence):
+    # Read only because the article lost its coordinates; its null rows sit beside a result.
+    catalog, stage, outcome = _null_run(tmp_path, evidence, RESULTS_AND_NONE_HTML,
+                                        ["Left 2D:4D", "Right 2D:4D"], uploaded=True)
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["gate"]) == ("rejected", "would empty the table")
+    assert "null_only" not in record and "EMPTY" in record["modules"]
+    assert "tbl0003" not in outcome.payload and "filled" not in outcome.summary
+    catalog.close()
+
+
+def test_an_all_empty_fill_of_a_coordinate_table_is_refused(tmp_path, evidence):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1)
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path, EMPTY)
+    stage = AuditStage(settings)
+    stage._client = _Nuller(stage.client(), {"space": "MNI", "analyses": [
+        {"name": "group x session", "measure": None, "points": []}]})
+    ctx = Context(settings, catalog)
+    (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["gate"]) == ("rejected", "would empty the table")
+    catalog.close()
+
+
+def test_null_only_tables_change_only_the_fingerprints_of_articles_with_an_empty_table(
+        tmp_path, evidence, monkeypatch):
+    from ingestion_workflow.pipeline.stages import audit
+
+    settings = _settings(tmp_path, audit_model="qwen4-audit")
+    with Catalog.open(settings.catalog_root) as catalog:
+        ref, _ = _seed(catalog, evidence, tmp_path, EMPTY)
+        empty = catalog.artifacts([ref.id], "analyses")[ref.id][""]
+        held = Outcome(article_id=ref.id, stage="analyses", source="", fingerprint="an-1",
+                       payload=_table(), summary={"tables": 1, "readings": {"t1": "coordinates"}})
+        catalog.record([held])
+        full = catalog.artifacts([ref.id], "analyses")[ref.id][""]
+    stage = AuditStage(settings)
+    before = (stage.fingerprint_for(full), stage.fingerprint_for(empty),
+              stage.fingerprint_for(empty, lost=True))
+    monkeypatch.setattr(audit, "NULL_VERSION", "another")
+    after = (stage.fingerprint_for(full), stage.fingerprint_for(empty),
+             stage.fingerprint_for(empty, lost=True))
+    assert before[0] == after[0]
+    assert before[1] != after[1] and before[2] != after[2]
+
+
 def test_the_longest_tables_are_read_first(tmp_path, evidence):
     """Started last, the longest tables leave the server idle at a batch's end (2026-12-09: 0-2
     of 48 requests in flight while the first 500 articles waited on their slowest tables)."""

@@ -33,6 +33,15 @@ reading. The same gate and `OFF_COLUMNS` hold its fills. Only such articles' fin
 `LOST_VERSION`, so turning this on leaves every other audit fresh. The stage selects articles whose
 analyses hold no table but left one empty (`also_selects`), which the `tables` flag alone drops.
 
+A table nu left empty that reports nothing but null results (`table_audit.context.null_only`:
+every row below its header a block name or a null marker such as "None" or "No significant
+clusters") is read too, with its own module in place of the empty-table one. It prints no point, so
+a fill of it is all empty analyses, which `EMPTIES` refuses elsewhere; here one is kept when every
+analysis is named as the table, caption or footer prints it (`context.printed_name`). Its analyses
+carry the table's space, and `summary["filled"]` reads it as `contrasts_without_coordinates`, as
+`analyses` reads a table that names contrasts it found nothing for. Only articles with a table nu
+left empty carry `NULL_VERSION`, so every other audit stays fresh.
+
 Runs only when `audit_model` is set; unset, nothing changes.
 """
 
@@ -63,7 +72,9 @@ AUDIT_VERSION = "2026-12-09.empty-tables"
 
 #: Why a fix the gate passed is still refused: it leaves the table no point. An article whose
 #: tables all end up empty is taken back downstream, which a second reading alone must not do
-#: (the pilot's two: a table of group means read as peaks, a table of coordinate ranges).
+#: (the pilot's two: a table of group means read as peaks, a table of coordinate ranges). Also
+#: why an all-empty fill of a table nu left empty is refused, unless the table reports only null
+#: results and each analysis is named as printed (`AuditStage._null_fill`).
 EMPTIES = "would empty the table"
 
 #: Why a fill of a table nu left empty is refused although the gate passed it: a point that is
@@ -74,6 +85,10 @@ OFF_COLUMNS = "point not under the table's x/y/z columns"
 #: In the fingerprint of an article whose coordinates nu lost (`lost_coordinates`): bump when
 #: which of its tables are read, or how, changes.
 LOST_VERSION = "2026-12-09.lost-coordinates"
+
+#: In the fingerprint of an article with a table nu left empty (`empty_tables`): bump when which
+#: null-only tables are read (`context.null_only`), their module, or which of their fills are kept.
+NULL_VERSION = "2026-12-09.null-only-tables"
 
 #: The answer a table nu left empty is read from.
 EMPTY_ANSWER = '{"space": null, "analyses": []}'
@@ -240,7 +255,8 @@ class AuditStage:
     def fingerprint_for(self, analyses: Artifact, lost: bool = False) -> str:
         """The analyses it read, and everything that decides which tables are read, how, by
         whom, and what is kept of the replies; `LOST_VERSION` for an article whose coordinates
-        nu lost (`lost_coordinates`), and only then."""
+        nu lost (`lost_coordinates`), and only then; `NULL_VERSION` for an article with a table
+        nu left empty (`empty_tables`), and only then."""
         from ingestion_workflow.services.table_audit.client import SAMPLING
         from ingestion_workflow.services.table_audit.context import CONTEXT_VERSION
         from ingestion_workflow.services.table_audit.gate import GATE_VERSION
@@ -258,6 +274,7 @@ class AuditStage:
             s.audit_fallback_reasoning_effort if s.audit_fallback_model else None,
             s.audit_fallback_route if s.audit_fallback_model else None,
             *((LOST_VERSION,) if lost else ()),
+            *((NULL_VERSION,) if empty_tables(analyses) else ()),
             upstream=analyses.fingerprint,
         )
 
@@ -484,6 +501,17 @@ class AuditStage:
         record.update(reply=final_object(reply.content) if reply.finish != "length" else None,
                       finish=reply.finish, reader=reader)
 
+    @staticmethod
+    def _null_fill(item: Dict[str, Any], analyses: List[Dict[str, Any]]) -> bool:
+        """A fill of a null-only table (`context.null_only`) the gate keeps although it holds no
+        point: one analysis or more, each named as the table, its caption or footer prints it."""
+        from ingestion_workflow.services.table_audit.context import printed_name
+
+        texts = (item["table_serialised"], item["caption"], item["footer"])
+        return bool(analyses) and all(
+            isinstance(a, dict) and printed_name(str(a.get("name") or ""), *texts)
+            for a in analyses)
+
     def _table(self, job: _Article, t: _Table, counts: Dict[str, int]) -> Optional[Dict[str, Any]]:
         """One table's record when it was chosen; None when it was not, or cannot be read.
         `counts` is the table's own, filled with what happened to it."""
@@ -509,20 +537,25 @@ class AuditStage:
                 "candidate": cand, "source": t.source,
                 "table_id": t.key}
         printed = None
+        null = False
         if t.empty:
             from ingestion_workflow.services.table_audit import flags
 
-            from ingestion_workflow.services.table_audit.context import coordinate_table
+            from ingestion_workflow.services.table_audit.context import coordinate_table, null_only
 
             counts["empty_seen"] = 1
-            if not (t.lost or coordinate_table(serialised, t.table.caption or "",
-                                               t.table.footer or "")):
+            null = null_only(serialised, item["caption"], item["footer"])
+            if not (t.lost or null or coordinate_table(serialised, item["caption"],
+                                                       item["footer"])):
                 return None
             counts["lost"] = int(t.lost)
             _, _, _, cols, data, _ = flags.parse(serialised)
             printed = {tuple(p) for p in flags.table_points(cols, data, serialised)}
             counts["empty"] = 1
             item["empty"] = t.empty
+            if null:
+                counts["null_only"] = 1
+                item["null_only"] = True
             found, smells = {}, []
         else:
             found = selector.features(item)
@@ -548,7 +581,8 @@ class AuditStage:
                                   "region": t.region,
                                   **({"empty": t.empty} if t.empty else
                                      {"score": round(selector.score(found), 3)}),
-                                  **({"lost": True} if t.lost else {})}
+                                  **({"lost": True} if t.lost else {}),
+                                  **({"null_only": True} if null else {})}
         before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1
@@ -607,8 +641,11 @@ class AuditStage:
             if canon(fixed) == canon(cand):
                 record["outcome"] = UNCHANGED
                 return record
-            points = [p for a in json.loads(fixed)["analyses"] for p in a.get("points") or []]
-            why = gate(serialised, cand, fixed) or (EMPTIES if not points else None) or (
+            analyses = json.loads(fixed)["analyses"]
+            points = [p for a in analyses for p in a.get("points") or []]
+            why = gate(serialised, cand, fixed) or (
+                EMPTIES if not points and not (null and self._null_fill(item, analyses))
+                else None) or (
                 OFF_COLUMNS if printed is not None and not all(
                     _xyz(p) in printed for p in points) else None)
             if why:

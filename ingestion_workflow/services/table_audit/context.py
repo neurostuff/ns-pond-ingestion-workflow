@@ -238,6 +238,22 @@ EMPTY_MODULE = r"""### A table the extraction model left empty
   analyses as the rules say. If its numbers are not brain coordinates (demographics, behaviour,
   distances, sizes, sensor positions), answer "unchanged" with the empty answer."""
 
+#: Added, in place of `EMPTY_MODULE`, to the system prompt of a table nu left empty that reports
+#: nothing but null results (`null_only`).
+NULL_ONLY_MODULE = r"""### A table the extraction model left empty that reports only null results
+- The extraction model read nothing from this table, so its answer below is empty. Every row of the
+  table below its header is a block name or a null result ("None", "n.s.", "No significant
+  clusters", dashes): it prints no coordinates.
+- If its rows are contrasts, comparisons, groups or conditions of a brain imaging analysis that
+  found nothing, answer "fixed" with one analysis per null contrast, in printed order, named as the
+  table prints it (its row label, with its block's banner when the rules above join them) and
+  `"points": []`. These are named null blocks, not placeholders. Set `space` as the rules above
+  state it: "MNI" or "TAL" only where the title, caption, footer or a header states it, else null.
+- Never give a point, never name an analysis by the null marker itself ("None", "n.s."), and never
+  name one the table does not print.
+- If its rows are not results of an imaging analysis (demographics, behaviour, medication,
+  clinical scores), answer "unchanged" with the empty answer."""
+
 
 #: What a caption, footer or header of a coordinate table says.
 COORDINATE_WORDS = re.compile(
@@ -264,3 +280,70 @@ def coordinate_table(serialised: str, caption: str, footer: str) -> bool:
     signed = any(v < 0 for p in brain for v in p)
     return enough and signed and bool(
         COORDINATE_WORDS.search(" ".join([caption, footer, header])))
+
+
+#: A cell that reports a null result and nothing else: "None", "n.s.", "No significant
+#: clusters", "No suprathreshold voxels", a dash.
+NULL_CELL = re.compile(
+    r"n\.?\s?s\.?|n/s|nil|none(\s+(found|observed|detected|reported|significant))?|"
+    r"not?\s+(statistically\s+)?significant\b.*|no\s+(suprathreshold|supra-threshold|surviving)\b.*|"
+    r"no\s+(significant\s+)?(regions?|clusters?|voxels?|activations?|deactivations?|differences?|"
+    r"results?|effects?|areas?|peaks?|changes?|correlations?|findings?)\b.*|[-–—]+", re.I)
+#: A cell that is a number: a statistic, a size, a coordinate.
+NUMBER_CELL = re.compile(r"[+\-−]?\d+(?:[.,]\d+)?\s*[*a-z†‡§]{0,3}", re.I)
+#: What the title, caption, footer or header of an imaging result table says.
+RESULT_WORDS = re.compile(
+    r"\b(clusters?|voxels?|activat\w*|deactivat\w*|contrasts?|whole[- ]brain|regions?|"
+    r"brain areas?|fmri|bold|pet|vbm|connectivity)\b", re.I)
+
+
+def null_cell(cell: str) -> bool:
+    """`cell` reports a null result and nothing else (footnote marks and brackets aside)."""
+    text = re.sub(r"^[\s(\[]+|[\s*†‡§.,;:)\]]+$", "", cell or "")
+    return bool(text) and bool(NULL_CELL.fullmatch(text))
+
+
+def _row_kind(line: str) -> str:
+    """"null" (labels, then null markers only), "label" (one text cell: a block name), "blank"
+    or "result" (anything else: a row reporting something, with or without coordinates)."""
+    from .prompt import PREFIX
+
+    cells = [PREFIX.sub("", c.strip()).strip() for c in line.split("|")]
+    filled = [c for c in cells if c and c != "~"]
+    if not filled:
+        return "blank"
+    first = next((i for i, c in enumerate(cells) if null_cell(c)), None)
+    if first is None:
+        return "label" if len(filled) == 1 and not NUMBER_CELL.fullmatch(filled[0]) else "result"
+    if any(NUMBER_CELL.fullmatch(c) for c in cells[:first]):
+        return "result"
+    return "null" if all(not c or c == "~" or null_cell(c) for c in cells[first:]) else "result"
+
+
+def null_only(serialised: str, caption: str, footer: str) -> bool:
+    """A table that reports nothing but null results: one row or more reads as a null marker
+    ("Patients > Controls | None", a "No significant clusters" banner), every other row below
+    the header is a block name or blank, and its caption, footer or header names an imaging
+    result (`RESULT_WORDS`, `COORDINATE_WORDS`). A table with a row that reports a result, with
+    coordinates or without (rziduqciuj4d's "CAG | 104 | 3.82 | ..." beside "Left 2D:4D | None"),
+    is not: filling only its null blocks would make the study look null-only. None of the 2,718
+    tables nu-v24 left empty on 2026-12-08 (reprocess-20261208/check/nocoord-qwen) is one."""
+    lines = [line for line in (serialised or "").splitlines() if line.strip()]
+    header = " ".join(line for line in lines if line.lstrip().startswith("#"))
+    kinds = [_row_kind(line) for line in lines if not line.lstrip().startswith("#")]
+    words = " ".join([caption or "", footer or "", header])
+    return ("null" in kinds and "result" not in kinds
+            and bool(RESULT_WORDS.search(words) or COORDINATE_WORDS.search(words)))
+
+
+def _words(text: str) -> List[str]:
+    return re.findall(r"[a-z0-9]+", (text or "").lower())
+
+
+def printed_name(name: str, *texts: str) -> bool:
+    """`name` is printed in `texts` (the serialised table, caption, footer): every one of its
+    words, case and punctuation aside, appears there, so a block name joined to its row's label
+    ("Males: Left 2D:4D") counts. Never a null marker itself ("None")."""
+    words = _words(name)
+    return (bool(words) and not null_cell(name or "")
+            and set(words) <= set(_words(" ".join(texts))))

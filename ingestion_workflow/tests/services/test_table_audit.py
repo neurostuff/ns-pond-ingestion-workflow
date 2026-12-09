@@ -417,6 +417,7 @@ def test_the_stage_takes_the_fallback_route_its_settings_name(tmp_path):
 
 class _Parent:
     fingerprint = "an-1"
+    summary = None
 
 
 # Tables nu-v24 left empty (production catalog, 2026-12-09): four that print MNI or Talairach
@@ -434,3 +435,80 @@ def test_an_empty_table_is_read_only_when_it_looks_like_a_coordinate_table(row):
 
     looks = context.coordinate_table(row["table_serialised"], row["caption"], row["footer"])
     assert looks is row["coordinate_table"]
+
+
+# Tables nu-v24 left empty that print null results (reprocess-20261208/check/nocoord-qwen, rows
+# Qwen3.8 read as reporting null results), serialised as the audit reads them: each also reports
+# results without coordinates, so none reports only null results. The last is written here.
+RESULTS_AND_NONE = {
+    "rziduqciuj4d-html-table-21": (
+        "# | #Cluster size | #Maximum t-value | #Maximum P-value | #Cluster P-value | "
+        "#Anatomical regions\n<6:Males\nCAG | 104 | 3.82 | 0.0001 | 0.0002 | "
+        "Supp_Motor_Area_L (102) Frontal_Sup_Medial_L (2)\nLeft 2D:4D | <5:None\n"
+        "Right 2D:4D | <5:None\n<6:Females\nCAG | 139 | 4.80 | <0.0001 | <0.0001 | "
+        "Temporal_Inf_R (113) Fusiform_R (19) Temporal_Mid_R (7)\nLeft 2D:4D | <5:None\n"
+        "Right 2D:4D | <5:None",
+        "Table 6 Positive associations between testosterone exposure and local GM volumes within "
+        "regions where males are greater than females"),
+    "gtednsfeb5pn-t2": (
+        " |  |  | <2:P\nSeed | Locus Region | Peak T | Uncorrected | FDR corrected\n"
+        "R. IFG | L. PHG | 4.39 | 0.0000 | 0.0033\n | L. Amygdala | 3.89 | 0.0002 | 0.0100\n"
+        "L. IFG | <2:None | - | -",
+        "Group Differences in ROI-to-ROI functional connectivity (PSU<CON)"),
+    "my7c74skn4bn-jnr25069-tbl-0004": (
+        "#Seed ROI | #Connected region | #t-value | #p-value\n<4:Early stage > Late stage\n"
+        "None |  |  | \n<4:Early stage < Late stage\nL-BA4 | L-BA29 | -2.184 | .039",
+        "Differences of FC between motor cortex (BA4, BA6) and cingulate cortex (BA29, BA30)"),
+}
+NULL_ONLY = (
+    "#Contrast | #Region | #x | #y | #z | #T\n<6:Patients\n"
+    "Patients > Controls | <5:No significant clusters\nControls > Patients | <5:None",
+    "Regions of activation (MNI coordinates)")
+
+
+@pytest.mark.parametrize("key", sorted(RESULTS_AND_NONE))
+def test_a_table_with_result_rows_beside_its_null_rows_does_not_report_only_null_results(key):
+    from ingestion_workflow.services.table_audit import context
+
+    table, caption = RESULTS_AND_NONE[key]
+    assert not context.null_only(table, caption, "")
+
+
+def test_a_table_whose_rows_are_all_null_markers_reports_only_null_results():
+    from ingestion_workflow.services.table_audit import context
+
+    table, caption = NULL_ONLY
+    assert context.null_only(table, caption, "")
+    # Not an imaging result table: a demographics table of "none" rows.
+    assert not context.null_only("#Characteristic | #Patients\nMedication | none\n"
+                                 "Comorbidity | none", "Demographics", "")
+    # A row of numbers makes it a result table, coordinates or not.
+    assert not context.null_only(table + "\nAge | 34 | 12", caption, "")
+
+
+@pytest.mark.parametrize("name, printed", [
+    ("Patients > Controls", True), ("patients>controls", True),
+    ("Patients: Controls > Patients", True),  # banner joined to its row label
+    ("Patients > Healthy volunteers", False), ("None", False), ("n.s.", False), ("", False),
+])
+def test_a_null_analysis_is_named_as_the_table_prints_it(name, printed):
+    from ingestion_workflow.services.table_audit import context
+
+    assert context.printed_name(name, *NULL_ONLY) is printed
+
+
+def test_only_an_empty_null_only_item_gets_the_null_only_module_in_place_of_the_empty_one():
+    from ingestion_workflow.services.table_audit import context
+
+    item = {"title": "", "caption": NULL_ONLY[1], "footer": "", "table_serialised": NULL_ONLY[0],
+            "candidate": '{"space": null, "analyses": []}', "source": "elsevier",
+            "table_id": "t1"}
+    plain, mods = prompt.system_prompt(item)
+    empty, empty_mods = prompt.system_prompt({**item, "empty": "no coordinates"})
+    null, null_mods = prompt.system_prompt({**item, "empty": "no coordinates",
+                                            "null_only": True})
+    assert empty_mods == [*mods, "EMPTY"] and null_mods == [*mods, "NULL_ONLY"]
+    assert context.NULL_ONLY_MODULE in null and context.EMPTY_MODULE not in null
+    assert context.EMPTY_MODULE in empty and context.NULL_ONLY_MODULE not in empty
+    # "null_only" alone (a table with analyses) changes nothing.
+    assert prompt.system_prompt({**item, "null_only": True}) == (plain, mods)
