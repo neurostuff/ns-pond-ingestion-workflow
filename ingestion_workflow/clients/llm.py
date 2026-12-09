@@ -1,13 +1,22 @@
-"""Generic LLM client utilities."""
+"""Generic LLM client utilities.
+
+A server that does not answer is asked again by the SDK. When it still does not
+answer, the server's model listing is asked: if it lists the model, the server is
+up and fails on this input alone, which is that input's failure; otherwise
+`ModelUnavailable` is raised, and the client stays down without asking again.
+"""
 
 from __future__ import annotations
 
 import os
+import threading
 from typing import Any, Dict, Optional, Type
 
+import openai
 from openai import OpenAI
 from pydantic import BaseModel, TypeAdapter
 
+from ingestion_workflow.clients.model_server import ModelUnavailable
 from ingestion_workflow.config import Settings
 
 
@@ -55,6 +64,46 @@ class GenericLLMClient:
             self.default_model = os.environ["OPENAI_EMBEDDING_MODEL"]
         else:
             self.default_model = "gpt-4o-mini"
+        self._down: Optional[str] = None
+        self._lock = threading.Lock()
+
+    def _healthy(self, model: str) -> bool:
+        """Whether the server answers its model listing and lists `model`."""
+        try:
+            listed = self.client.with_options(max_retries=0).models.list()
+            return any(m.id == model for m in listed.data)
+        except Exception:  # noqa: BLE001 - any failure to answer is an outage
+            return False
+
+    def _answer(self, request: Dict[str, Any]):
+        """The server's answer to a chat request; `ModelUnavailable` when the server is down
+        or will not serve the model, and the error itself when it refuses this input."""
+        if self._down:
+            raise ModelUnavailable(self._down)
+        model = request.get("model") or self.default_model
+        try:
+            return self.client.chat.completions.create(**request)
+        except (openai.APIConnectionError, openai.InternalServerError,
+                openai.RateLimitError) as exc:
+            # timeouts, refused and dropped connections, 5xx and 429, after the SDK's tries
+            last = f"{type(exc).__name__}: {exc}"
+        except openai.BadRequestError:
+            # The server refused this input (one too long for the model, say): this input only.
+            raise
+        except openai.APIStatusError as exc:
+            raise ModelUnavailable(
+                f"{self.base_url} answered HTTP {exc.status_code} for {model}: {exc}"
+            ) from exc
+        tries = self.client.max_retries + 1
+        if self._healthy(model):
+            # Up, and failing on this input every time: this input's failure, not an
+            # outage, so the ones after it are still asked.
+            raise RuntimeError(f"server error on this input after {tries} tries: {last}")
+        with self._lock:
+            self._down = self._down or (
+                f"{model} at {self.base_url} did not answer in {tries} tries: {last}"
+            )
+        raise ModelUnavailable(self._down)
 
     def _resolve_api_key(self, override: Optional[str]) -> Optional[str]:
         if override:
