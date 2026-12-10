@@ -314,15 +314,16 @@ class ResolveStage:
 
     def tables(self, analyses: Optional[Artifact], audit: Optional[Artifact]):
         """(The OK artifact holding the tables' analyses as resolve reads them, None when there
-        is none; why it waits, or None). With the audit on, analyses with tables are read
-        through their audit, and wait for it."""
-        tables = analyses if analyses is not None and analyses.status is Status.OK else None
-        if tables is None or not enabled(self.settings):
-            return tables, None
-        why = current_audit(tables, audit)
+        is none; why it waits, or None). With the audit on, analyses with tables, and analyses
+        that failed on unreadable answers (`audit.unread_article`), are read through their
+        audit, and wait for it."""
+        if analyses is None or not (enabled(self.settings) and auditable(analyses)):
+            return (analyses if analyses is not None and analyses.status is Status.OK
+                    else None), None
+        why = current_audit(analyses, audit)
         if why:
             return None, why
-        return (audit if auditable(tables) else tables), None
+        return audit, None
 
     def prose_reading(self, prose: Artifact, audit: Optional[Artifact]):
         """(The artifact holding the prose's analyses as resolve reads them, None while it
@@ -382,7 +383,9 @@ class ResolveStage:
                 if existing is None or not needs_taking_back(existing):
                     plan.add_skipped(ref, NOTHING_TO_RESOLVE)
                     continue
-                verdict, why = decide(tables_reading(ctx, ref.id, analyses), prose_reading(prose))
+                verdict, why = decide(
+                    tables_reading(ctx, ref.id, analyses, audited.get(ref.id, {}).get("")),
+                    prose_reading(prose))
                 if verdict is Verdict.HOLD:
                     plan.block(ref, why)
                 else:

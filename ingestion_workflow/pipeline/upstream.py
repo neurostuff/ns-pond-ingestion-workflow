@@ -81,24 +81,34 @@ def short_reason(text: Optional[str], limit: int = 200) -> str:
     return text if len(text) <= limit else text[: limit - 3] + "..."
 
 
-def tables_reading(ctx: Context, article_id: str, analyses: Optional[Artifact]) -> Reading:
+def tables_reading(ctx: Context, article_id: str, analyses: Optional[Artifact],
+                   audit: Optional[Artifact]) -> Reading:
     """What the article's tables are known to hold.
 
     Empty: the analyses stage found no coordinate table (SKIPPED), or read every table
     and none held an analysis; with no analyses run, triage passed no table or the
     extraction holds none. Unknown: a failed run, a table whose raw content is missing,
     an analyses stage or triage not yet run.
+
+    `audit` is the article's audit, None when the audit is off. An audit of these analyses
+    (`audit.read_these`) reads in their place: a table nu left unread that it filled is read,
+    and analyses that failed on unreadable answers (`audit.unread_article`) are read as it
+    read them, the tables it did not fill still unread (`audit.audit_unread`).
     """
     if analyses is not None:
-        summary = analyses.summary or {}
-        unread = {k: v for k, v in (summary.get("unread") or {}).items()
+        from .stages.audit import audit_unread, read_these, unread_article
+
+        current = read_these(analyses, audit)
+        whole = analyses.status is Status.OK or (current and unread_article(analyses))
+        summary = (audit.summary if current else analyses.summary) or {}
+        unread = {k: v for k, v in audit_unread(analyses, audit).items()
                   if v not in _UNREAD_AS_NOTHING}
         left = left_out(ctx, article_id, unread)
         noted = (f"{TABLES_NOT_READ}: " + "; ".join(
             f"{k}: {short_reason(unread[k])}" for k in left)) if left else None
         unread = {k: v for k, v in unread.items() if k not in left}
         empty = (analyses.status is Status.SKIPPED and not summary.get("tables")) or (
-            analyses.status is Status.OK and not unread and not summary.get("tables"))
+            whole and not unread and not summary.get("tables"))
         if empty and _passes_unseen(ctx, article_id, analyses):
             # Stale while triage passes tables (emcznvwqpaor: skipped for "no coordinate
             # tables" on 09-30, triage passed two on 10-15).
@@ -106,9 +116,9 @@ def tables_reading(ctx: Context, article_id: str, analyses: Optional[Artifact]) 
                                          "and triage passes tables")
         if analyses.status is Status.SKIPPED and not summary.get("tables"):
             return Reading(Kind.EMPTY)
-        if analyses.status is Status.OK and not unread:
+        if whole and not unread:
             return Reading(Kind.HOLDS if summary.get("tables") else Kind.EMPTY, noted, left)
-        why = analyses.error if analyses.status is Status.FAILED else (
+        why = analyses.error if analyses.status is Status.FAILED and not whole else (
             next(iter(unread.values()), None) or analyses.status.value)
         return Reading(Kind.UNKNOWN, f"{TABLES_NOT_READ}: {short_reason(why)}")
     triaged = ctx.catalog.artifacts([article_id], "triage").get(article_id, {}).get("")
@@ -302,16 +312,21 @@ class Assessor:
                         behind[ref.id][name] = state
         if "prose" not in found_by_stage:
             found_by_stage["prose"] = {}
+        from .stages.audit import audit_unread, read_these, unread_article
+
         out = {}
         for ref in refs:
             mine = marks.get(ref.id, {})
             analyses = found_by_stage["analyses"].get(ref.id, {}).get("")
-            tables = tables_reading(ctx, ref.id, analyses)
+            audit = found_by_stage.get("audit", {}).get(ref.id, {}).get("")
+            tables = tables_reading(ctx, ref.id, analyses, audit)
             prose = (prose_reading(found_by_stage["prose"].get(ref.id, {}).get(""))
                      if self.prose else None)
             late = behind[ref.id]
             if late.get("analyses") == "not run":
                 del late["analyses"]  # the tables reading says whether there was anything to read
+            if unread_article(analyses) and read_these(analyses, audit):
+                late.pop("analyses", None)  # failed on unreadable answers: the audit read them
             given = {name: why for name in late if (why := excused(name, mine))}
             if tables.kind is Kind.UNKNOWN and (why := excused("analyses", mine)):
                 tables, given["analyses"] = Reading(Kind.EXCUSED, tables.why), why
@@ -320,7 +335,7 @@ class Assessor:
             for name, reading in (("analyses", tables), ("prose", prose)):
                 if reading is not None and reading.kind is Kind.UNKNOWN:
                     left.setdefault(name, reading.why)
-            unread = ((analyses.summary or {}).get("unread") or {}) if analyses else {}
+            unread = audit_unread(analyses, audit)
             out[ref.id] = Assessment(verdict, reason, left, given,
                                      {k: unread[k] for k in tables.left_out})
         return out

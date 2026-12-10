@@ -213,8 +213,17 @@ def test_the_audit_selects_analyses_that_hold_no_table_but_left_one_empty(catalo
                  "d": {"tables": 0, "readings": {"t1": "not_a_results_table"}}}
     cat.record([Outcome(article_id=refs[k], stage="analyses", source="", status=Status.OK,
                         fingerprint=f"an-{k}", summary=s) for k, s in summaries.items()])
-    assert cat.article_ids_with_empty_tables("analyses") == {refs["b"], refs["c"]}
+    # Failed because no table's answer could be read (lwtinmhrvqbr's error), and for another
+    # reason.
+    for k in "ef":
+        refs[k] = cat.register(Identifier(pmid=f"100{k}"), evidence).id
+    cat.record([Outcome.failure(refs["e"], "analyses", "", "UnreadableAnswer: no JSON object in "
+                                "9917 characters of output", fingerprint="an-e"),
+                Outcome.failure(refs["f"], "analyses", "", "the extraction triage judged is gone",
+                                fingerprint="an-f")])
+    assert cat.article_ids_with_empty_tables("analyses", "UnreadableAnswer:") == {
+        refs["b"], refs["c"], refs["e"]}
     audited = Settings(data_root=cat.root / "d", cache_root=cat.root / "c",
                        audit_model="qwen4-audit")
     sel = narrow(cat, everything(cat), Select.ALL, "audit", settings=audited)
-    assert {r.id for r in sel.refs} == {refs["a"], refs["b"], refs["c"]}
+    assert {r.id for r in sel.refs} == {refs["a"], refs["b"], refs["c"], refs["e"]}

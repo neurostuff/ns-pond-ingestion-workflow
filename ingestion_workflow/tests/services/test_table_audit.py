@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 import pytest
+from ingestion_workflow.catalog import Status
 from ingestion_workflow.services.table_audit import gate, prompt, reply, selector
 
 ITEMS = [json.loads(line) for line in
@@ -534,6 +535,8 @@ def test_the_stage_takes_the_fallback_route_its_settings_name(tmp_path):
 class _Parent:
     fingerprint = "an-1"
     summary = None
+    status = Status.OK
+    error = None
 
 
 # Tables nu-v24 left empty (production catalog, 2026-12-09): four that print MNI or Talairach

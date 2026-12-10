@@ -173,7 +173,9 @@ def _qwen4_vcr_config():
             "allow_playback_repeats": False}
 
 
-def _seed(catalog, evidence, tmp_path, article=ARTICLE):
+def _seed(catalog, evidence, tmp_path, article=ARTICLE, failed=None):
+    """The article of `article`'s manifest in `catalog`; with `failed`, its analyses failed
+    with that error instead."""
     import shutil
 
     manifest = json.loads((article / "manifest.json").read_text())
@@ -191,6 +193,7 @@ def _seed(catalog, evidence, tmp_path, article=ARTICLE):
                 payload={}, summary=manifest["triage"]),
         Outcome(article_id=ref.id, stage="metadata", source="", fingerprint="md-1",
                 payload={"title": manifest["title"]}, summary={}),
+        Outcome.failure(ref.id, "analyses", "", failed, fingerprint="an-9") if failed else
         Outcome(article_id=ref.id, stage="analyses", source="", fingerprint="an-9",
                 payload=manifest["analyses"],
                 summary=manifest.get("analyses_summary")
@@ -566,7 +569,106 @@ def test_a_coordinate_table_nu_could_not_read_is_filled_from_an_empty_answer(tmp
     catalog.record([outcome])
     audit = catalog.artifacts([outcome.article_id], "audit")[outcome.article_id][""]
     assert readings_with_fills(analyses, audit) == ({"tbl0003": "coordinates"}, None)
+    # And the upload gate reads it as read: unread, it held the paper back.
+    from ingestion_workflow.pipeline.upstream import Kind, tables_reading
+
+    ctx = Context(stage.settings, catalog)
+    assert tables_reading(ctx, outcome.article_id, analyses, None).kind is Kind.UNKNOWN
+    assert tables_reading(ctx, outcome.article_id, analyses, audit).kind is Kind.HOLDS
     catalog.close()
+
+
+# --- Analyses that failed because no table's answer could be read --------------------------
+#
+# lwtinmhrvqbr as nu-v24 left it on 2026-12-08 (`EMPTY`, before `analyses_summary` was recorded):
+# its one table read gave no JSON object, so `CreateAnalysesService.run` raised and the article's
+# analyses failed. The audit reads that table as it reads an unreadable table of OK analyses.
+
+UNREADABLE = ("UnreadableAnswer: no JSON object in 9917 characters of output; constrained: no "
+              "JSON object in 9917 characters of output")
+
+
+def _failed_run(tmp_path, evidence, pick):
+    settings = _settings(tmp_path, audit_model="qwen4-audit", prose_model="nu-prose",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1)
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path, EMPTY, failed=UNREADABLE)
+    catalog.record([Outcome(article_id=ref.id, stage="prose", source="", fingerprint="pr-1",
+                            payload={"passages": []}, summary={"coordinates": 0, "analyses": 0})])
+    stage = AuditStage(settings)
+    stage._client = _Filler(stage.client(), pick)
+    ctx = Context(settings, catalog)
+    (work,) = _plan(stage, ctx, catalog, ref).pending
+    (outcome,) = stage.execute(ctx, [work])
+    catalog.record([outcome])
+    return settings, catalog, ctx, ref, work, outcome
+
+
+def _reads(ctx, catalog, ref):
+    from ingestion_workflow.pipeline.stages.sync import readings_with_fills
+    from ingestion_workflow.pipeline.upstream import tables_reading
+
+    analyses = catalog.artifacts([ref.id], "analyses")[ref.id][""]
+    audit = catalog.artifacts([ref.id], "audit")[ref.id][""]
+    return tables_reading(ctx, ref.id, analyses, audit), readings_with_fills(analyses, audit)
+
+
+def test_analyses_that_failed_on_unreadable_answers_are_read_by_the_audit(tmp_path, evidence,
+                                                                          monkeypatch):
+    from ingestion_workflow.pipeline.stages import audit
+    from ingestion_workflow.pipeline.upstream import Kind
+
+    settings, catalog, ctx, ref, work, outcome = _failed_run(
+        tmp_path, evidence, lambda n: n[-4:-1])
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["empty"]) == ("accepted", "unreadable answer")
+    assert [c["x"] for c in outcome.payload["tbl0003"]["analyses"][0]["coordinates"]] == [
+        -28.0, 18.0, -52.0]
+    assert outcome.summary["filled"] == {"tbl0003": "coordinates"}
+    assert "unread" not in outcome.summary and outcome.summary["analyses_read"] == "an-9"
+    # Only such articles' audits carry UNREAD_VERSION.
+    analyses = catalog.artifacts([ref.id], "analyses")[ref.id][""]
+    fp = work.fingerprint
+    monkeypatch.setattr(audit, "UNREAD_VERSION", "another")
+    assert AuditStage(settings).fingerprint_for(analyses) != fp
+    monkeypatch.undo()
+    # Resolve reads the audit in the failed analyses' place; the upload gate and the paper
+    # parse read the table as filled.
+    stage = ResolveStage(settings)
+    (resolved,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    assert resolved.payload["tbl0003"]["analyses"][0]["coordinates"][0]["x"] == -28.0
+    reading, readings = _reads(ctx, catalog, ref)
+    assert reading.kind is Kind.HOLDS
+    assert readings == ({"tbl0003": "coordinates"}, None)
+    catalog.close()
+
+
+def test_a_failed_article_whose_tables_the_audit_did_not_fill_stays_unread(tmp_path, evidence):
+    from ingestion_workflow.pipeline.upstream import Kind
+
+    # Cluster size, x, y: refused as off the x/y/z columns.
+    settings, catalog, ctx, ref, _, outcome = _failed_run(tmp_path, evidence, lambda n: n[-5:-2])
+    assert outcome.payload == {} and outcome.summary["tables"] == 0
+    assert outcome.summary["unread"] == {"tbl0003": "unreadable answer"}
+    reading, readings = _reads(ctx, catalog, ref)
+    assert reading.kind is Kind.UNKNOWN and "unreadable answer" in reading.why
+    assert readings == (None, {"tbl0003": "unreadable answer"})
+    # Resolve reads the prose alone, as it did before the audit read these analyses.
+    tables, waits = ResolveStage(settings).tables(
+        catalog.artifacts([ref.id], "analyses")[ref.id][""],
+        catalog.artifacts([ref.id], "audit")[ref.id][""])
+    assert waits is None and tables.summary["tables"] == 0
+    catalog.close()
+
+
+def test_analyses_that_failed_otherwise_still_block_the_audit(tmp_path, evidence):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1")
+    with Catalog.open(settings.catalog_root) as catalog:
+        ref, _ = _seed(catalog, evidence, tmp_path, EMPTY,
+                       failed="the extraction triage judged is gone")
+        plan = _plan(AuditStage(settings), Context(settings, catalog), catalog, ref)
+        assert plan.pending == [] and plan.blocked
 
 
 def test_a_fill_off_the_table_s_xyz_columns_is_refused(tmp_path, evidence):

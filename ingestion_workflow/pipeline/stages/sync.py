@@ -756,16 +756,20 @@ def _answered(notices: Optional[Artifact]) -> Optional[Artifact]:
 def readings_with_fills(analyses: Optional[Artifact], audit: Optional[Artifact]):
     """(readings, unread) of the tables as the parse records them: the analyses stage's, with
     the tables nu left empty that the audit of these analyses filled read as the audit read
-    them (`summary["filled"]`)."""
-    summary = (analyses.summary or {}) if analyses is not None else {}
-    readings, unread = summary.get("readings"), summary.get("unread")
-    current = audit is not None and analyses is not None and (
-        (audit.summary or {}).get("analyses_read") == analyses.fingerprint)
+    them (`summary["filled"]`). Analyses that failed on unreadable answers
+    (`audit.unread_article`) are read as their audit read them, or not at all."""
+    from .audit import audit_unread, read_these, unread_article
+
+    if analyses is None or not (analyses.ok or unread_article(analyses)):
+        return None, None
+    current = read_these(analyses, audit)
+    if not (analyses.ok or current):
+        return None, None
+    readings = (analyses.summary or {}).get("readings")
     filled = ((audit.summary or {}).get("filled") or {}) if current else {}
     if filled:
         readings = {**(readings or {}), **filled}
-        unread = {t: why for t, why in (unread or {}).items() if t not in filled} or None
-    return readings, unread
+    return readings, audit_unread(analyses, audit) or None
 
 
 def _parse_inputs(
@@ -780,7 +784,7 @@ def _parse_inputs(
         artifact = ok(stage, key)
         return ctx.payload(artifact) if artifact is not None else None
 
-    readings, unread = readings_with_fills(ok("analyses"), ok("audit"))
+    readings, unread = readings_with_fills(found["analyses"].get(""), ok("audit"))
     passages = payload("passages")
     resolved = ok("resolve")
     links, probe = synced_links(found["links"].get(source), found["linkprobe"].get(""))

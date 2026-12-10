@@ -1164,17 +1164,19 @@ class Catalog:
         )
         return {row["article_id"] for row in rows}
 
-    def article_ids_with_empty_tables(self, stage: str) -> set:
+    def article_ids_with_empty_tables(self, stage: str, failed_with: str) -> set:
         """Articles whose finished `stage` (analyses) artifact holds no table but read one as
         holding no coordinates, or could not read its answer (`summary["readings"]`,
-        `summary["unread"]`)."""
+        `summary["unread"]`); and those whose `stage` failed with an error starting
+        `failed_with` (no table's answer could be read)."""
         rows = self._conn.execute(
-            "SELECT article_id FROM artifacts WHERE stage = ? AND status = 'ok' "
+            "SELECT article_id FROM artifacts WHERE stage = ? AND ((status = 'ok' "
             "AND COALESCE(json_extract(summary, '$.tables'), 0) = 0 "
             "AND (EXISTS (SELECT 1 FROM json_each(summary, '$.readings') "
             "WHERE value = 'no_coordinates') "
-            "OR EXISTS (SELECT 1 FROM json_each(summary, '$.unread')))",
-            (stage,),
+            "OR EXISTS (SELECT 1 FROM json_each(summary, '$.unread')))) "
+            "OR (status = 'failed' AND substr(COALESCE(error, ''), 1, ?) = ?))",
+            (stage, len(failed_with), failed_with),
         )
         return {row["article_id"] for row in rows}
 

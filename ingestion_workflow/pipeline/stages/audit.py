@@ -42,6 +42,14 @@ carry the table's space, and `summary["filled"]` reads it as `contrasts_without_
 `analyses` reads a table that names contrasts it found nothing for. Only articles with a table nu
 left empty carry `NULL_VERSION`, so every other audit stays fresh.
 
+An article whose analyses failed because no table nu read gave an answer that could be read
+(`unread_article`: `CreateAnalysesService.run` raises the first `UnreadableAnswer` rather than
+record the article as holding nothing) is read the same way: each table triage passed that does
+not repeat another's numbers is a table nu left unread. The audit then stands in for those
+analyses: its payload holds the tables it filled, and `summary["unread"]` the ones it did not,
+which hold the paper back as an unread table does (`upstream.tables_reading`). Only such
+articles' fingerprints carry `UNREAD_VERSION`.
+
 Runs only when `audit_model` is set; unset, nothing changes.
 """
 
@@ -89,6 +97,13 @@ LOST_VERSION = "2026-12-09.lost-coordinates"
 #: In the fingerprint of an article with a table nu left empty (`empty_tables`): bump when which
 #: null-only tables are read (`context.null_only`), their module, or which of their fills are kept.
 NULL_VERSION = "2026-12-09.null-only-tables"
+
+#: In the fingerprint of an article whose analyses failed on unreadable answers
+#: (`unread_article`): bump when which of its tables are read changes.
+UNREAD_VERSION = "2026-12-10.unreadable-articles"
+
+#: What the error of analyses that failed for want of one readable answer starts with.
+UNREADABLE_FAILURE = "UnreadableAnswer:"
 
 #: The answer a table nu left empty is read from.
 EMPTY_ANSWER = '{"space": null, "analyses": []}'
@@ -140,10 +155,35 @@ def empty_tables(analyses: Optional[Artifact]) -> Dict[str, str]:
     return found
 
 
+def unread_article(analyses: Optional[Artifact]) -> bool:
+    """Analyses that failed because no table nu read gave an answer that could be read."""
+    return (analyses is not None and analyses.status is Status.FAILED
+            and str(analyses.error or "").startswith(UNREADABLE_FAILURE))
+
+
 def auditable(analyses: Optional[Artifact]) -> bool:
-    """OK analyses with a table to audit: one with analyses, or one nu left empty."""
-    return (analyses is not None and analyses.ok
-            and bool((analyses.summary or {}).get("tables") or empty_tables(analyses)))
+    """Analyses with a table to audit: OK ones with analyses or a table nu left empty, or
+    ones that failed for want of a readable answer (`unread_article`)."""
+    return unread_article(analyses) or (
+        analyses is not None and analyses.ok
+        and bool((analyses.summary or {}).get("tables") or empty_tables(analyses)))
+
+
+def read_these(analyses: Optional[Artifact], audit: Optional[Artifact]) -> bool:
+    """Whether `audit` is an OK audit of these very analyses (`summary["analyses_read"]`)."""
+    return audit is not None and audit.ok and analyses is not None and (
+        (audit.summary or {}).get("analyses_read") == analyses.fingerprint)
+
+
+def audit_unread(analyses: Optional[Artifact], audit: Optional[Artifact]) -> Dict[str, str]:
+    """{table: why} of the tables nu left unread that the current audit (`read_these`) did
+    not fill: the analyses' own unread tables, or for an `unread_article` the audit's."""
+    current = read_these(analyses, audit)
+    if unread_article(analyses):
+        return dict((audit.summary or {}).get("unread") or {}) if current else {}
+    unread = dict(((analyses.summary or {}) if analyses is not None else {}).get("unread") or {})
+    filled = ((audit.summary or {}).get("filled") or {}) if current else {}
+    return {t: why for t, why in unread.items() if t not in filled}
 
 
 def lost_coordinates(analyses: Optional[Artifact], uploaded: bool) -> bool:
@@ -156,7 +196,8 @@ def lost_coordinates(analyses: Optional[Artifact], uploaded: bool) -> bool:
 def current_audit(analyses: Optional[Artifact], audit: Optional[Artifact]) -> Optional[str]:
     """Why the audit of these analyses cannot be read in their place yet, or None when it can.
 
-    None too when there is nothing to audit (`auditable`)."""
+    None too when there is nothing to audit (`auditable`). Analyses that failed on unreadable
+    answers (`unread_article`) wait for it too: it reads their tables in their place."""
     if not auditable(analyses):
         return None
     if audit is None or not audit.ok:
@@ -222,9 +263,10 @@ class AuditStage:
 
     @staticmethod
     def also_selects(catalog) -> set:
-        """Articles whose analyses hold no table but left one empty: the `tables` flag drops
-        them, and they are the ones `lost_coordinates` and the empty-table reads are for."""
-        return catalog.article_ids_with_empty_tables("analyses")
+        """Articles whose analyses hold no table but left one empty, or failed on unreadable
+        answers: the `tables` flag drops them, and they are the ones `lost_coordinates`, the
+        empty-table reads and `unread_article` are for."""
+        return catalog.article_ids_with_empty_tables("analyses", UNREADABLE_FAILURE)
 
     def client(self):
         if self._client is None:
@@ -256,7 +298,8 @@ class AuditStage:
         """The analyses it read, and everything that decides which tables are read, how, by
         whom, and what is kept of the replies; `LOST_VERSION` for an article whose coordinates
         nu lost (`lost_coordinates`), and only then; `NULL_VERSION` for an article with a table
-        nu left empty (`empty_tables`), and only then."""
+        nu left empty (`empty_tables`, or an `unread_article`'s), and only then;
+        `UNREAD_VERSION` for an `unread_article`, and only then."""
         from ingestion_workflow.services.table_audit.client import SAMPLING
         from ingestion_workflow.services.table_audit.context import CONTEXT_VERSION
         from ingestion_workflow.services.table_audit.gate import GATE_VERSION
@@ -274,7 +317,8 @@ class AuditStage:
             s.audit_fallback_reasoning_effort if s.audit_fallback_model else None,
             s.audit_fallback_route if s.audit_fallback_model else None,
             *((LOST_VERSION,) if lost else ()),
-            *((NULL_VERSION,) if empty_tables(analyses) else ()),
+            *((NULL_VERSION,) if empty_tables(analyses) or unread_article(analyses) else ()),
+            *((UNREAD_VERSION,) if unread_article(analyses) else ()),
             upstream=analyses.fingerprint,
         )
 
@@ -295,7 +339,8 @@ class AuditStage:
         for ref in refs:
             parent = upstream.get(ref.id, {}).get("")
             existing = artifacts.get(ref.id, {}).get("")
-            if parent is not None and parent.status is Status.FAILED:
+            if (parent is not None and parent.status is Status.FAILED
+                    and not unread_article(parent)):
                 take_back_or_block(plan, ref, parent, existing)
                 continue
             if not auditable(parent):
@@ -365,7 +410,8 @@ class AuditStage:
                  earlier: Optional[Artifact], recorded: Dict[str, Artifact]):
         """The article's tables and what the auditor reads beside them, read on this thread;
         or its failure."""
-        payload = ctx.payload(work.upstream)
+        unread = unread_article(work.upstream)
+        payload = {} if unread else ctx.payload(work.upstream)
         if payload is None:
             return Outcome.failure(work.article_id, self.name, "", "the analyses payload is gone",
                                    fingerprint=work.fingerprint)
@@ -396,7 +442,9 @@ class AuditStage:
         from ingestion_workflow.services.naming import sanitize_table_id
 
         order = {t.table_id: i for i, t in enumerate(content.tables if content else [])}
-        for key, why in empty_tables(work.upstream).items():
+        empties = (self._unread_tables(triage, content) if unread
+                   else empty_tables(work.upstream))
+        for key, why in empties.items():
             table = tables.get(key)
             if key in payload or table is None:
                 continue
@@ -412,6 +460,21 @@ class AuditStage:
             record = next((a for a in recorded.values() if a.ok), None)
             job.record = ctx.payload(record) if record is not None else None
         return job
+
+    def _unread_tables(self, triage: Optional[Artifact],
+                       content: Optional[ExtractedContent]) -> Dict[str, str]:
+        """The tables of an `unread_article` nu could not read: the ones the analyses stage
+        sends nu (triage passed them, `AnalysesStage.execute`) that do not repeat another
+        table's numbers (`CreateAnalysesService._redundant`), which it would have read; it
+        read none."""
+        from ingestion_workflow.services.create_analyses import UNREADABLE_ANSWER
+
+        if content is None or triage is None:
+            return {}
+        passed = set((triage.summary or {}).get("passed_tables") or [])
+        sent = [t for t in content.tables if t.table_id in passed]
+        repeats = self.builder()._redundant(sent, content.slug)
+        return {t.table_id: UNREADABLE_ANSWER for t in sent if t.table_id not in repeats}
 
     @staticmethod
     def _text(ctx: Context, content: Optional[ExtractedContent]) -> str:
@@ -472,6 +535,8 @@ class AuditStage:
                 else:
                     out.pop(t.key, None)
         changed = out != job.payload
+        unread = ({t.key: t.empty for t in job.tables if t.empty and t.key not in out}
+                  if unread_article(job.work.upstream) else {})
         coordinates = sum(len(a.get("coordinates") or []) for c in out.values()
                           for a in (c or {}).get("analyses") or [])
         return Outcome(
@@ -486,6 +551,7 @@ class AuditStage:
                 "outcomes": outcomes,
                 "accepted": sorted(k for k, r in records.items() if r["outcome"] == ACCEPTED),
                 **({"filled": filled} if filled else {}),
+                **({"unread": unread} if unread else {}),
                 "_records": records,
             },
         )
