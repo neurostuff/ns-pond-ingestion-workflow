@@ -1425,7 +1425,7 @@ def test_tables_are_empty_only_when_read_whole(tmp_path, analyses, records, expe
     ctx, ref = _tables_ctx(tmp_path, *records, evidence=evidence)
     try:
         artifact = None if analyses is None else Artifact(ref.id, "analyses", **analyses)
-        reading = tables_reading(ctx, ref.id, artifact)
+        reading = tables_reading(ctx, ref.id, artifact, None)
         assert reading.kind is expected
         assert (reading.why or "").startswith("tables not read") == (expected is Kind.UNKNOWN)
     finally:
@@ -1485,7 +1485,7 @@ def test_a_supplement_table_the_extractor_cannot_answer_is_left_out(tmp_path, ta
         artifact = Artifact(ref.id, "analyses", status=Status.OK,  # read from today's triage
                             fingerprint=AnalysesStage(ctx.settings).current(ctx, ref.id, triaged),
                             summary={"tables": tables, "unread": unread})
-        reading = tables_reading(ctx, ref.id, artifact)
+        reading = tables_reading(ctx, ref.id, artifact, None)
         assert (reading.kind, reading.left_out) == (expected, left_out)
         assert (reading.why or "").startswith("tables not read") == (
             expected is Kind.UNKNOWN or bool(left_out))

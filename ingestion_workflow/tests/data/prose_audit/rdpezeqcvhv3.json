@@ -1,0 +1,591 @@
+{
+ "article": "rdpezeqcvhv3",
+ "license": "cc_by",
+ "source": "production catalog 2026-12-09, text cut to the methods' statistics, the results' lrFCD sections and the figure legends; spans moved",
+ "title": "Left Parietal Functional Connectivity Mediates the Association Between COMT rs4633 and Verbal Intelligence in Healthy Adults",
+ "text": "## Materials and methods \n  \n\n### Statistical analyses \n  \nDemographic and behavior data were analyzed using the Statistical Package for the Social Sciences (SPSS 20.0, Chicago, IL, USA). Specifically, a Chi-square test was used to compare group differences for categorical data. One-way ANCOVA controlling for educational years and working memory accuracy was used to compare group differences on continuous data. Bonferroni method was applied to correct for multiple comparisons (  P   < 0.05). \n\nWith SPM12 software, one-way ANCOVA was used to voxel-wisely investigate FCD differences among genotypic groups while controlling for educational years and working memory accuracy. Multiple comparisons were corrected using Monte Carlo simulation with a corrected threshold of   P   < 0.05 [AlphaSim program in DPABI software (Yan et al.,  2016 ) with the following parameters: a voxel-level   P   < 0.001, 5,000 simulations, estimated smoothing kernel]. For each significant cluster, we extracted the mean FCD values for each subject in regions of interest (ROIs) by drawing a sphere (  r   = 6 mm) centered at the peak MNI coordinates of the cluster. And then,   post-hoc   analysis was used to test FCD differences between genotypic subgroups (CC subgroup vs. TC subgroup, CC subgroup vs. TT subgroup, TC subgroup vs. TT group). Bonferroni method was used to correct for multiple comparisons (  P   < 0.05). Since there was an unbalanced sample size between these genotypic subgroups, a validation of voxel-wise analysis was made using nonparametric permutation in DPABI software (Yan et al.,  2016 ) (the same voxel   P   < 0.001, permutation 10,000 times). \n\nTo verify the statistical power of our study, we did power analysis for each ROI exhibiting significant FCD difference among these three genotypic groups using G * Power 3 software (Version 3.1.9.2, program written by University Kiel, Germany). \n\n\n\n## Results \n  \n\n### Genotypic differences in short-range FCD \n  \nThere was no significant difference (  P   > 0.05) in short-range FCD among the three   COMT   rs4633 genotypic groups. \n\n\n### Genotypic differences in lrFCD \n  \n COMT   rs4633 showed significant genotypic differences in the lrFCD in the left superior frontal gyrus (SFG, peak MNI coordinates:   x   = −15,   y   = 12,   z   = 69, cluster size = 19 voxels, peak   F   = 14.25, Figure  2A ) and inferior parietal lobule (IPL, peak MNI coordinates:   x   = −39,   y   = −42,   z   = 48, cluster size = 20 voxels, peak   F   = 8.47, Figure  2B ) after regressing out educational years, 2 and 3-back accuracy. \n\nThe mean FCD values of the two spherical ROIs (radius = 6 mm) were extracted from each subject. The   post-hoc   analysis showed that TT homozygotes had higher lrFCD than CC homozygotes (  P   = 6.5 × 10 −6 , Bonferroni corrected) and TC heterozygotes (  P   = 1.6 × 10 −4 , Bonferroni corrected) in the left SFG (Figure  2C ). In the left IPL, TT homozygotes (  P   = 2.4 × 10 −4 , Bonferroni corrected) and TC heterozygotes (  P   = 0.001, Bonferroni corrected) had higher lrFCD than CC homozygotes (Figure  2D ). \n\n\n### Validation of FCD results \n  \nWe firstly validated the voxel-wise results using nonparametric permutation test after controlling the same covariates, results were shown in Figure  S2 . Then, to validate our results derived from the connection threshold of 0.6, we also repeated the lrFCD analysis (AlphaSim corrected   P   < 0.05, voxel   P   < 0.001) using the connection thresholds 0.7 and 0.5 after controlling the same covariates. For the threshold of 0.7, the genotypic effects of   COMT   rs4633 on lrFCD were not significant: SFG (peak MNI coordinates:   x   = −15,   y   = 12,   z   = 51, cluster size = 8 voxels, peak   F   = 9.35) and IPL (peak MNI coordinates:   x   = −42,   y   = −42,   z   = 48, cluster size = 8 voxels, peak   F   = 8.09). For the threshold of 0.5, the genotypic effects of   COMT   rs4633 on lrFCD were also not significant: SFG (peak MNI coordinates:   x   = −12,   y   = 9,   z   = 66, cluster size = 11 voxels, peak   F   = 10.61) and IPL (peak MNI coordinates:   x   = −54,   y   = −51,   z   = 33, cluster size = 12 voxels, peak   F   = 9.29). \n\n\n### Power analysis \n  \nFor each cluster with significant genotypic effect, the statistical power was 0.9996 (medium effect size with   f   = 0.365) for the left SFG analysis and 0.9973 (medium effect size with   f   = 0.320) for the left IPL analysis (Please see Table  S2 ). \n\n\n\nSupplementary figures legends:\n\nFigure legends\n\nFigure S1. Intelligence differences among COMT genotypes in 279 subjects. Bar plots depict the mean value and standard error. *P < 0.05.FIQ, COMT, catechol-O-methyltransferase; full-scale intelligence quotient; VIQ, verbal intelligence quotient.\n\nFigure S2. Brain regions with significant COMT genotypic difference on brain lrFCD with permutation test. (A) LSFG (peak MNI coordinates: x = -15, y = 12, z = 69, cluster size = 16 voxels, peak F = 14.25); (B) LIPL (peak MNI coordinates: x = -39, y = -42, z = 48, cluster size = 2 voxels, peak F = 8.47). (Permutation test, 10,000 times, voxel P < 0.001). COMT, catechol-O-methyltransferase; L, left; R, right. LSFG, left superior frontal gyrus; LIPL, left inferior parietal lobule; lrFCD, long range functional connectivity density.\n\n",
+ "passages": {
+  "full_text_path": null,
+  "omitted": [],
+  "passages": [
+   {
+    "after": [
+     2680,
+     2911
+    ],
+    "before": [
+     1976,
+     2095
+    ],
+    "from_legend": false,
+    "heading": [
+     2103,
+     2133
+    ],
+    "hits": [
+     {
+      "pattern": "labelled",
+      "span": [
+       2272,
+       2305
+      ],
+      "x": -15.0,
+      "y": 12.0,
+      "z": 69.0
+     },
+     {
+      "pattern": "labelled",
+      "span": [
+       2425,
+       2459
+      ],
+      "x": -39.0,
+      "y": -42.0,
+      "z": 48.0
+     }
+    ],
+    "space": "MNI",
+    "span": [
+     2139,
+     2679
+    ]
+   },
+   {
+    "after": null,
+    "before": [
+     2912,
+     3291
+    ],
+    "from_legend": false,
+    "heading": [
+     3107,
+     3132
+    ],
+    "hits": [
+     {
+      "pattern": "labelled",
+      "span": [
+       3669,
+       3702
+      ],
+      "x": -15.0,
+      "y": 12.0,
+      "z": 51.0
+     },
+     {
+      "pattern": "labelled",
+      "span": [
+       3781,
+       3815
+      ],
+      "x": -42.0,
+      "y": -42.0,
+      "z": 48.0
+     },
+     {
+      "pattern": "labelled",
+      "span": [
+       3994,
+       4026
+      ],
+      "x": -12.0,
+      "y": 9.0,
+      "z": 66.0
+     },
+     {
+      "pattern": "labelled",
+      "span": [
+       4107,
+       4141
+      ],
+      "x": -54.0,
+      "y": -51.0,
+      "z": 33.0
+     }
+    ],
+    "space": "MNI",
+    "span": [
+     3292,
+     4188
+    ]
+   },
+   {
+    "after": [
+     5123,
+     5177
+    ],
+    "before": [
+     4531,
+     4777
+    ],
+    "from_legend": false,
+    "heading": null,
+    "hits": [
+     {
+      "pattern": "labelled",
+      "span": [
+       4905,
+       4928
+      ],
+      "x": -15.0,
+      "y": 12.0,
+      "z": 69.0
+     },
+     {
+      "pattern": "labelled",
+      "span": [
+       5005,
+       5029
+      ],
+      "x": -39.0,
+      "y": -42.0,
+      "z": 48.0
+     }
+    ],
+    "space": "MNI",
+    "span": [
+     4778,
+     5122
+    ]
+   }
+  ],
+  "read": "methods+results",
+  "source": "pubget",
+  "space": "MNI",
+  "text_sha256": "1873fa2576bfc23b3da99c4a9a57d67e7e0d7934366d1ca83327865d5a382c47"
+ },
+ "passages_summary": {
+  "source": "pubget",
+  "read": "methods+results",
+  "passages": 3,
+  "omitted": 0,
+  "hits": 8,
+  "spans": "d4e36f3f4118f9797040c19781f2676c"
+ },
+ "prose": {
+  "passages": [
+   {
+    "analyses": [
+     {
+      "measure": "voxels",
+      "name": "genotypic differences in lrFCD",
+      "points": [
+       {
+        "cluster_size": 19,
+        "statistic": "F",
+        "value": 14.25,
+        "x": -15.0,
+        "y": 12.0,
+        "z": 69.0
+       },
+       {
+        "cluster_size": 20,
+        "statistic": "F",
+        "value": 8.47,
+        "x": -39.0,
+        "y": -42.0,
+        "z": 48.0
+       }
+      ],
+      "unwritten": 0
+     }
+    ],
+    "answer": {
+     "analyses": [
+      {
+       "measure": "voxels",
+       "name": "genotypic differences in lrFCD",
+       "points": [
+        {
+         "cluster_size": 19,
+         "statistic": "F",
+         "value": 14.25,
+         "x": -15,
+         "y": 12,
+         "z": 69
+        },
+        {
+         "cluster_size": 20,
+         "statistic": "F",
+         "value": 8.47,
+         "x": -39,
+         "y": -42,
+         "z": 48
+        }
+       ]
+      }
+     ],
+     "space": "MNI"
+    },
+    "error": null,
+    "from_legend": false,
+    "heading": "Genotypic differences in lrFCD",
+    "inputs": [
+     {
+      "artifact_kind": "passage_text",
+      "fingerprint": "1f0b153840103886e2c0dd062020bf8f65ac344e96fdf3b2e679f1577f4d57d0",
+      "producer_version": null
+     },
+     {
+      "artifact_kind": "metadata",
+      "fingerprint": "6d59c8f43cecfcb033aad5c65c5da9f9",
+      "producer_version": null
+     }
+    ],
+    "omitted": [],
+    "producer": {
+     "model": "nu-prose-v3",
+     "name": "ns-pond-ingestion-workflow",
+     "prompt_version": "2026-11-22.nu-prose-v3",
+     "stage": "prose",
+     "version": "prose.2026-11-22.nu-prose-v3"
+    },
+    "space": "MNI",
+    "span": [
+     2139,
+     2679
+    ],
+    "text": "COMT rs4633 showed significant genotypic differences in the lrFCD in the left superior frontal gyrus (SFG, peak MNI coordinates: x = −15, y = 12, z = 69, cluster size = 19 voxels, peak F = 14.25, Figure 2A ) and inferior parietal lobule (IPL, peak MNI coordinates: x = −39, y = −42, z = 48, cluster size = 20 voxels, peak F = 8.47, Figure 2B ) after regressing out educational years, 2 and 3-back accuracy. The mean FCD values of the two spherical ROIs (radius = 6 mm) were extracted from each subject."
+   },
+   {
+    "analyses": [
+     {
+      "measure": "voxels",
+      "name": "genotypic effects of COMT rs4633 on lrFCD, connection threshold 0.7",
+      "points": [
+       {
+        "cluster_size": 8,
+        "statistic": "F",
+        "value": 9.35,
+        "x": -15.0,
+        "y": 12.0,
+        "z": 51.0
+       },
+       {
+        "cluster_size": 8,
+        "statistic": "F",
+        "value": 8.09,
+        "x": -42.0,
+        "y": -42.0,
+        "z": 48.0
+       }
+      ],
+      "unwritten": 0
+     },
+     {
+      "measure": "voxels",
+      "name": "genotypic effects of COMT rs4633 on lrFCD, connection threshold 0.5",
+      "points": [
+       {
+        "cluster_size": 11,
+        "statistic": "F",
+        "value": 10.61,
+        "x": -12.0,
+        "y": 9.0,
+        "z": 66.0
+       },
+       {
+        "cluster_size": 12,
+        "statistic": "F",
+        "value": 9.29,
+        "x": -54.0,
+        "y": -51.0,
+        "z": 33.0
+       }
+      ],
+      "unwritten": 0
+     }
+    ],
+    "answer": {
+     "analyses": [
+      {
+       "measure": "voxels",
+       "name": "genotypic effects of COMT rs4633 on lrFCD, connection threshold 0.7",
+       "points": [
+        {
+         "cluster_size": 8,
+         "statistic": "F",
+         "value": 9.35,
+         "x": -15,
+         "y": 12,
+         "z": 51
+        },
+        {
+         "cluster_size": 8,
+         "statistic": "F",
+         "value": 8.09,
+         "x": -42,
+         "y": -42,
+         "z": 48
+        }
+       ]
+      },
+      {
+       "measure": "voxels",
+       "name": "genotypic effects of COMT rs4633 on lrFCD, connection threshold 0.5",
+       "points": [
+        {
+         "cluster_size": 11,
+         "statistic": "F",
+         "value": 10.61,
+         "x": -12,
+         "y": 9,
+         "z": 66
+        },
+        {
+         "cluster_size": 12,
+         "statistic": "F",
+         "value": 9.29,
+         "x": -54,
+         "y": -51,
+         "z": 33
+        }
+       ]
+      }
+     ],
+     "space": "MNI"
+    },
+    "error": null,
+    "from_legend": false,
+    "heading": "Validation of FCD results",
+    "inputs": [
+     {
+      "artifact_kind": "passage_text",
+      "fingerprint": "d34a9a577593c3d41575bb2a61ee8d18aaa816ba66ae2d40f99a5e142a6e3c09",
+      "producer_version": null
+     },
+     {
+      "artifact_kind": "metadata",
+      "fingerprint": "6d59c8f43cecfcb033aad5c65c5da9f9",
+      "producer_version": null
+     }
+    ],
+    "omitted": [],
+    "producer": {
+     "model": "nu-prose-v3",
+     "name": "ns-pond-ingestion-workflow",
+     "prompt_version": "2026-11-22.nu-prose-v3",
+     "stage": "prose",
+     "version": "prose.2026-11-22.nu-prose-v3"
+    },
+    "space": "MNI",
+    "span": [
+     3292,
+     4188
+    ],
+    "text": "Then, to validate our results derived from the connection threshold of 0.6, we also repeated the lrFCD analysis (AlphaSim corrected P < 0.05, voxel P < 0.001) using the connection thresholds 0.7 and 0.5 after controlling the same covariates. For the threshold of 0.7, the genotypic effects of COMT rs4633 on lrFCD were not significant: SFG (peak MNI coordinates: x = −15, y = 12, z = 51, cluster size = 8 voxels, peak F = 9.35) and IPL (peak MNI coordinates: x = −42, y = −42, z = 48, cluster size = 8 voxels, peak F = 8.09). For the threshold of 0.5, the genotypic effects of COMT rs4633 on lrFCD were also not significant: SFG (peak MNI coordinates: x = −12, y = 9, z = 66, cluster size = 11 voxels, peak F = 10.61) and IPL (peak MNI coordinates: x = −54, y = −51, z = 33, cluster size = 12 voxels, peak F = 9.29)."
+   },
+   {
+    "analyses": [
+     {
+      "measure": "voxels",
+      "name": "COMT genotypic difference on brain lrFCD",
+      "points": [
+       {
+        "cluster_size": 16,
+        "statistic": "F",
+        "value": 14.25,
+        "x": -15.0,
+        "y": 12.0,
+        "z": 69.0
+       },
+       {
+        "cluster_size": 2,
+        "statistic": "F",
+        "value": 8.47,
+        "x": -39.0,
+        "y": -42.0,
+        "z": 48.0
+       }
+      ],
+      "unwritten": 0
+     }
+    ],
+    "answer": {
+     "analyses": [
+      {
+       "measure": "voxels",
+       "name": "COMT genotypic difference on brain lrFCD",
+       "points": [
+        {
+         "cluster_size": 16,
+         "statistic": "F",
+         "value": 14.25,
+         "x": -15,
+         "y": 12,
+         "z": 69
+        },
+        {
+         "cluster_size": 2,
+         "statistic": "F",
+         "value": 8.47,
+         "x": -39,
+         "y": -42,
+         "z": 48
+        }
+       ]
+      }
+     ],
+     "space": "MNI"
+    },
+    "error": null,
+    "from_legend": false,
+    "heading": null,
+    "inputs": [
+     {
+      "artifact_kind": "passage_text",
+      "fingerprint": "be4f92308816b1523e9f0673f33de1be469a91e79690d057c76e53dba2743c66",
+      "producer_version": null
+     },
+     {
+      "artifact_kind": "metadata",
+      "fingerprint": "6d59c8f43cecfcb033aad5c65c5da9f9",
+      "producer_version": null
+     }
+    ],
+    "omitted": [],
+    "producer": {
+     "model": "nu-prose-v3",
+     "name": "ns-pond-ingestion-workflow",
+     "prompt_version": "2026-11-22.nu-prose-v3",
+     "stage": "prose",
+     "version": "prose.2026-11-22.nu-prose-v3"
+    },
+    "space": "MNI",
+    "span": [
+     4778,
+     5122
+    ],
+    "text": "Brain regions with significant COMT genotypic difference on brain lrFCD with permutation test. (A) LSFG (peak MNI coordinates: x = -15, y = 12, z = 69, cluster size = 16 voxels, peak F = 14.25); (B) LIPL (peak MNI coordinates: x = -39, y = -42, z = 48, cluster size = 2 voxels, peak F = 8.47). (Permutation test, 10,000 times, voxel P < 0.001)."
+   }
+  ],
+  "read": "methods+results",
+  "source": "pubget",
+  "space": "MNI",
+  "text_sha256": "1873fa2576bfc23b3da99c4a9a57d67e7e0d7934366d1ca83327865d5a382c47"
+ },
+ "prose_summary": {
+  "source": "pubget",
+  "read": "methods+results",
+  "passages": 3,
+  "coordinates": 8,
+  "analyses": 4,
+  "unwritten": 0,
+  "reused": [],
+  "text_normalization": "nfkc-minus-space.1",
+  "read_again": {
+   "earlier model not interchangeable": 2,
+   "passage text changed": 1
+  },
+  "prompt_versions": {
+   "2026-11-22.nu-prose-v3": 3
+  },
+  "read_fingerprint": "0a49bdc54e0beb789cf7ed41785ce787",
+  "passages_read": "ebc9ae306f65c09e28a211fd906f0c68"
+ },
+ "record": {
+  "local_id": "rdpezeqcvhv3",
+  "analyses": [
+   {
+    "local_id": "a_prose_1",
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "genotypic differences in lrFCD",
+     "value_source": "generated"
+    },
+    "definition": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Voxel-wise comparison of lrFCD among CC, TC, and TT genotypic groups, controlling for educational years and 2- and 3-back accuracy.",
+     "value_source": "generated"
+    },
+    "model_representation_notes": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    }
+   },
+   {
+    "local_id": "a_prose_2",
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "genotypic effects of COMT rs4633 on lrFCD, connection threshold 0.7",
+     "value_source": "generated"
+    },
+    "definition": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Repeated lrFCD genotypic analysis using connection threshold 0.7, controlling for the same covariates.",
+     "value_source": "generated"
+    },
+    "model_representation_notes": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    }
+   },
+   {
+    "local_id": "a_prose_3",
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "genotypic effects of COMT rs4633 on lrFCD, connection threshold 0.5",
+     "value_source": "generated"
+    },
+    "definition": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Repeated lrFCD genotypic analysis using connection threshold 0.5, controlling for the same covariates.",
+     "value_source": "generated"
+    },
+    "model_representation_notes": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    }
+   },
+   {
+    "local_id": "a_prose_4",
+    "name": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "COMT genotypic difference on brain lrFCD",
+     "value_source": "generated"
+    },
+    "definition": {
+     "evidence": {
+      "status": "not_found"
+     },
+     "extraction_status": "extracted",
+     "value": "Validation of voxel-wise lrFCD genotypic differences using nonparametric permutation, controlling for the same covariates.",
+     "value_source": "generated"
+    },
+    "model_representation_notes": {
+     "evidence": {
+      "status": "not_applicable"
+     },
+     "extraction_status": "not_reported"
+    }
+   }
+  ]
+ }
+}

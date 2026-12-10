@@ -1,0 +1,511 @@
+{
+ "article_id": "nlojiduhek62",
+ "triage": {
+  "source": "pubget",
+  "passed_tables": [
+   "tab3",
+   "tab4",
+   "tab5",
+   "tab6",
+   "tab7"
+  ]
+ },
+ "title": "Comparison of local activation, functional connectivity, and structural connectivity in the N-back task",
+ "extraction": {
+  "slug": "38516310-10-3389-fnins-2024-1337976-pmc10955471",
+  "source": "pubget",
+  "extracted_at": "2026-10-02T06:58:52.408082",
+  "has_coordinates": true,
+  "identifier": {
+   "doi": "10.3389/fnins.2024.1337976",
+   "neurostore": null,
+   "other_ids": {},
+   "pmcid": "PMC10955471",
+   "pmid": "38516310"
+  },
+  "tables": [
+   {
+    "caption": "The significant BOLD increase during 2-back task.",
+    "contains_coordinates": true,
+    "coordinates": [
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 8.0,
+      "y": 24.0,
+      "z": 65.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 48.0,
+      "y": 16.0,
+      "z": 44.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 55.0,
+      "y": 15.0,
+      "z": 26.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 39.0,
+      "y": -55.0,
+      "z": 63.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 44.0,
+      "y": -45.0,
+      "z": 55.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 45.0,
+      "y": -46.0,
+      "z": 54.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 54.0,
+      "y": 69.0,
+      "z": 136.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 35.0,
+      "y": 24.0,
+      "z": 12.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -7.0,
+      "y": 15.0,
+      "z": 67.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -44.0,
+      "y": 10.0,
+      "z": 43.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -41.0,
+      "y": -51.0,
+      "z": 59.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -44.0,
+      "y": -50.0,
+      "z": 58.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -32.0,
+      "y": -58.0,
+      "z": 60.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -33.0,
+      "y": 29.0,
+      "z": 9.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_deactivation": false,
+      "is_seed": false,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -2.0,
+      "y": -57.0,
+      "z": -15.0
+     }
+    ],
+    "footer": "T-value indicates the peak-level t-value. K indicates the cluster size.",
+    "metadata": {
+     "coordinates_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/extracted/38516310-10-3389-fnins-2024-1337976-pmc10955471/tables/tab4_coordinates.csv",
+     "data_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/original/fmri_title_abstract/query_953be51911e9f62884cbc03b0ac4f919/articles/d63/pmcid_10955471/tables/table_003.csv",
+     "info_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/original/fmri_title_abstract/query_953be51911e9f62884cbc03b0ac4f919/articles/d63/pmcid_10955471/tables/table_003_info.json",
+     "table_id": "tab4",
+     "table_label": "Table 4"
+    },
+    "raw_content_path": "tab4.xml",
+    "space": "MNI",
+    "table_id": "tab4",
+    "table_number": 4
+   }
+  ],
+  "full_text_path": null
+ },
+ "analyses": {
+  "tab4": {
+   "analyses": [
+    {
+     "contrasts": [],
+     "coordinates": [
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 23240,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 8.66,
+       "x": 8.0,
+       "y": 24.0,
+       "z": 65.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 65800,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 9.92,
+       "x": 48.0,
+       "y": 16.0,
+       "z": 44.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 11840,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 8.44,
+       "x": 55.0,
+       "y": 15.0,
+       "z": 26.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 30176,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 13.24,
+       "x": 39.0,
+       "y": -55.0,
+       "z": 63.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 14712,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 11.55,
+       "x": 44.0,
+       "y": -45.0,
+       "z": 55.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 10968,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 11.05,
+       "x": 45.0,
+       "y": -46.0,
+       "z": 54.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 35160,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 13.22,
+       "x": 54.0,
+       "y": 69.0,
+       "z": 136.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 3256,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 11.33,
+       "x": 35.0,
+       "y": 24.0,
+       "z": 12.0
+      }
+     ],
+     "description": null,
+     "images": [],
+     "metadata": {
+      "sanitized_table_id": "tab4",
+      "table_metadata": {
+       "coordinates_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/extracted/38516310-10-3389-fnins-2024-1337976-pmc10955471/tables/tab4_coordinates.csv",
+       "data_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/original/fmri_title_abstract/query_953be51911e9f62884cbc03b0ac4f919/articles/d63/pmcid_10955471/tables/table_003.csv",
+       "info_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/original/fmri_title_abstract/query_953be51911e9f62884cbc03b0ac4f919/articles/d63/pmcid_10955471/tables/table_003_info.json",
+       "table_id": "tab4",
+       "table_label": "Table 4"
+      }
+     },
+     "name": "Right",
+     "table_caption": "The significant BOLD increase during 2-back task.",
+     "table_footer": "T-value indicates the peak-level t-value. K indicates the cluster size.",
+     "table_id": "tab4",
+     "table_number": 4
+    },
+    {
+     "contrasts": [],
+     "coordinates": [
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 19920,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 11.37,
+       "x": -7.0,
+       "y": 15.0,
+       "z": 67.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 62808,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 13.51,
+       "x": -44.0,
+       "y": 10.0,
+       "z": 43.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 41792,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 15.24,
+       "x": -41.0,
+       "y": -51.0,
+       "z": 59.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 7584,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 13.29,
+       "x": -44.0,
+       "y": -50.0,
+       "z": 58.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 38056,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 11.81,
+       "x": -32.0,
+       "y": -58.0,
+       "z": 60.0
+      },
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 3880,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 11.0,
+       "x": -33.0,
+       "y": 29.0,
+       "z": 9.0
+      }
+     ],
+     "description": null,
+     "images": [],
+     "metadata": {
+      "sanitized_table_id": "tab4",
+      "table_metadata": {
+       "coordinates_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/extracted/38516310-10-3389-fnins-2024-1337976-pmc10955471/tables/tab4_coordinates.csv",
+       "data_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/original/fmri_title_abstract/query_953be51911e9f62884cbc03b0ac4f919/articles/d63/pmcid_10955471/tables/table_003.csv",
+       "info_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/original/fmri_title_abstract/query_953be51911e9f62884cbc03b0ac4f919/articles/d63/pmcid_10955471/tables/table_003_info.json",
+       "table_id": "tab4",
+       "table_label": "Table 4"
+      }
+     },
+     "name": "Left",
+     "table_caption": "The significant BOLD increase during 2-back task.",
+     "table_footer": "T-value indicates the peak-level t-value. K indicates the cluster size.",
+     "table_id": "tab4",
+     "table_number": 4
+    },
+    {
+     "contrasts": [],
+     "coordinates": [
+      {
+       "cluster_measure": "mm^3",
+       "cluster_size": 5624,
+       "is_subpeak": false,
+       "sign": "positive",
+       "space": "MNI",
+       "statistic_type": "T",
+       "statistic_value": 7.02,
+       "x": -2.0,
+       "y": -57.0,
+       "z": -15.0
+      }
+     ],
+     "description": null,
+     "images": [],
+     "metadata": {
+      "sanitized_table_id": "tab4",
+      "table_metadata": {
+       "coordinates_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/extracted/38516310-10-3389-fnins-2024-1337976-pmc10955471/tables/tab4_coordinates.csv",
+       "data_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/original/fmri_title_abstract/query_953be51911e9f62884cbc03b0ac4f919/articles/d63/pmcid_10955471/tables/table_003.csv",
+       "info_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/pubget_searches/original/fmri_title_abstract/query_953be51911e9f62884cbc03b0ac4f919/articles/d63/pmcid_10955471/tables/table_003_info.json",
+       "table_id": "tab4",
+       "table_label": "Table 4"
+      }
+     },
+     "name": "Bilateral",
+     "table_caption": "The significant BOLD increase during 2-back task.",
+     "table_footer": "T-value indicates the peak-level t-value. K indicates the cluster size.",
+     "table_id": "tab4",
+     "table_number": 4
+    }
+   ],
+   "coordinate_space": "MNI",
+   "identifier": {
+    "alternative_dois": [],
+    "alternative_pmcids": [],
+    "alternative_pmids": [],
+    "doi": "10.3389/fnins.2024.1337976",
+    "neurostore": "epSfHUoi3aac",
+    "other_ids": null,
+    "pmcid": "PMC10955471",
+    "pmid": "38516310",
+    "preprint_dois": [],
+    "preprint_pmcids": [],
+    "preprint_pmids": []
+   },
+   "slug": "38516310-10-3389-fnins-2024-1337976-pmc10955471::tab4"
+  }
+ },
+ "expect": {}
+}

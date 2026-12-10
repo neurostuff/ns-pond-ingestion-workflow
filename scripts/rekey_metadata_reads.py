@@ -60,7 +60,7 @@ from ingestion_workflow.pipeline.refingerprint import (  # noqa: E402
 from ingestion_workflow.pipeline.scheduler import RunReport, batched, run_stages  # noqa: E402
 from ingestion_workflow.pipeline.selection import everything  # noqa: E402
 from ingestion_workflow.pipeline.stage import NO_TEXT, Stage, metadata_digests  # noqa: E402
-from ingestion_workflow.pipeline.stages import PROSE_STAGES, STAGE_ORDER, build  # noqa: E402
+from ingestion_workflow.pipeline.stages import STAGE_ORDER, build, configured  # noqa: E402
 
 #: The stages whose formula changed.
 READERS = ("triage", "prose")
@@ -298,8 +298,7 @@ def run(settings, *, apply: bool = False, backup: Optional[Path] = None,
         catalog = Catalog(conn, root)
         ctx = Context(settings, catalog, max_attempts=settings.max_attempts,
                       retry_after=timedelta(hours=settings.retry_after_hours))
-        stages = build([n for n in STAGE_ORDER if settings.prose_model or n not in PROSE_STAGES],
-                       settings)
+        stages = build(configured(settings), settings)
         found = rekey(ctx, stages, everything(catalog).refs)
         print(render(found), file=out)
         rerun = found.rerun()

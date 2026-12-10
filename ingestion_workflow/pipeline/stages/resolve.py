@@ -22,6 +22,8 @@ from ..stage import (
     taking_back,
 )
 from ..upstream import Verdict, decide, prose_reading, tables_reading
+from . import prose_audit
+from .audit import auditable, basis, current_audit, enabled
 from .extract import READ_FROM_BAD_PAGE, read_from_bad_page
 
 RESOLVE_VERSION = 10
@@ -304,9 +306,35 @@ class ResolveStage:
         self.settings = settings
 
     def fingerprint_for(self, prose: Artifact, analyses: Optional[Artifact]) -> str:
+        """`analyses` is the tables' reading: the analyses, or their audit (`audit.basis`);
+        `prose` the prose's: the prose, or its audit (`prose_audit.basis`)."""
         return fingerprint("resolve", RESOLVE_VERSION, SAME_PEAK_MM, SAME_VALUE,
-                           analyses.fingerprint if analyses is not None else "no tables",
-                           upstream=prose.fingerprint)
+                           basis(analyses) if analyses is not None else "no tables",
+                           upstream=prose_audit.basis(prose))
+
+    def tables(self, analyses: Optional[Artifact], audit: Optional[Artifact]):
+        """(The OK artifact holding the tables' analyses as resolve reads them, None when there
+        is none; why it waits, or None). With the audit on, analyses with tables, and analyses
+        that failed on unreadable answers (`audit.unread_article`), are read through their
+        audit, and wait for it."""
+        if analyses is None or not (enabled(self.settings) and auditable(analyses)):
+            return (analyses if analyses is not None and analyses.status is Status.OK
+                    else None), None
+        why = current_audit(analyses, audit)
+        if why:
+            return None, why
+        return audit, None
+
+    def prose_reading(self, prose: Artifact, audit: Optional[Artifact]):
+        """(The artifact holding the prose's analyses as resolve reads them, None while it
+        waits; why it waits, or None). With the prose audit on, prose that holds analyses is
+        read through its audit, and waits for it."""
+        if not prose_audit.enabled(self.settings):
+            return prose, None
+        why = prose_audit.current_prose_audit(prose, audit)
+        if why:
+            return None, why
+        return (audit if prose_audit.auditable(prose) else prose), None
 
     def plan(
         self,
@@ -319,6 +347,9 @@ class ResolveStage:
         ids = [ref.id for ref in refs]
         attempts = ctx.catalog.attempt_counts(ids, self.name, "")
         analysed = ctx.catalog.artifacts(ids, "analyses")
+        audited = ctx.catalog.artifacts(ids, "audit") if enabled(self.settings) else {}
+        prose_audited = (ctx.catalog.artifacts(ids, prose_audit.NAME)
+                         if prose_audit.enabled(self.settings) else {})
         downloads = ctx.catalog.artifacts(ids, "download")
         extracted = ctx.catalog.artifacts(ids, "extract")
         for ref in refs:
@@ -330,9 +361,17 @@ class ResolveStage:
                 plan.block(ref, f"prose {READ_FROM_BAD_PAGE}")  # an earlier resolve stays as it is
                 continue
             # The tables' analyses when there are any. Nothing waits for them:
-            # when they arrive the fingerprint below changes, and this re-runs.
+            # when they arrive the fingerprint below changes, and this re-runs. With the
+            # audit on, analyses that hold tables wait for their audit, read in their place.
             analyses = analysed.get(ref.id, {}).get("")
-            tables = analyses if analyses is not None and analyses.status is Status.OK else None
+            tables, waits = self.tables(analyses, audited.get(ref.id, {}).get(""))
+            if waits:
+                plan.block(ref, waits)
+                continue
+            reading, waits = self.prose_reading(prose, prose_audited.get(ref.id, {}).get(""))
+            if waits:
+                plan.block(ref, waits)
+                continue
             read = prose.summary.get("coordinates") or prose.summary.get("analyses")
             if not read and not (tables and tables.summary.get("tables")):
                 # Neither the tables nor the prose hold an analysis. A resolve made from an
@@ -344,14 +383,16 @@ class ResolveStage:
                 if existing is None or not needs_taking_back(existing):
                     plan.add_skipped(ref, NOTHING_TO_RESOLVE)
                     continue
-                verdict, why = decide(tables_reading(ctx, ref.id, analyses), prose_reading(prose))
+                verdict, why = decide(
+                    tables_reading(ctx, ref.id, analyses, audited.get(ref.id, {}).get("")),
+                    prose_reading(prose))
                 if verdict is Verdict.HOLD:
                     plan.block(ref, why)
                 else:
                     plan.pending.append(Work(ref=ref, source="", fingerprint=NO_TEXT,
                                              upstream=None, reason=NO_ANALYSES))
                 continue
-            fp = self.fingerprint_for(prose, tables)
+            fp = self.fingerprint_for(reading, tables)
             existing = artifacts.get(ref.id, {}).get("")
             if ctx.is_fresh(existing, fp):
                 plan.add_fresh(ref)
@@ -366,18 +407,29 @@ class ResolveStage:
     def execute(self, ctx: Context, works: List[Work]) -> Iterator[Outcome]:
         back, works = taking_back(self.name, works)
         yield from back
-        analysed = ctx.catalog.artifacts([w.article_id for w in works], "analyses")
+        ids = [w.article_id for w in works]
+        analysed = ctx.catalog.artifacts(ids, "analyses")
+        audited = ctx.catalog.artifacts(ids, "audit") if enabled(self.settings) else {}
+        prose_audited = (ctx.catalog.artifacts(ids, prose_audit.NAME)
+                         if prose_audit.enabled(self.settings) else {})
         for work in works:
-            tables_artifact = analysed.get(work.article_id, {}).get("")
-            tables_ok = tables_artifact is not None and tables_artifact.ok
-            tables = ctx.payload(tables_artifact) if tables_ok else {}
-            payload, summary = resolve(tables or {}, ctx.payload(work.upstream) or {},
+            # As the plan read them: it planned no article whose audit it waits for.
+            tables_artifact, _ = self.tables(analysed.get(work.article_id, {}).get(""),
+                                             audited.get(work.article_id, {}).get(""))
+            tables = ctx.payload(tables_artifact) if tables_artifact is not None else {}
+            reading, waits = self.prose_reading(work.upstream,
+                                                prose_audited.get(work.article_id, {}).get(""))
+            if waits:
+                yield Outcome.failure(work.article_id, self.name, "", waits,
+                                      fingerprint=work.fingerprint)
+                continue
+            payload, summary = resolve(tables or {}, ctx.payload(reading) or {},
                                        work.ref.identifier.slug, work.ref.identifier)
             # What upload's freshness should follow. When the prose adds
             # nothing, the upload is the tables' upload, so it keeps the
             # fingerprint it already had.
             summary["prose_read"] = work.upstream.fingerprint
-            summary["basis"] = (tables_artifact.fingerprint
+            summary["basis"] = (basis(tables_artifact)
                                 if not summary["prose_analyses"] and tables_artifact is not None
                                 else "")
             yield Outcome(article_id=work.article_id, stage=self.name, source="", status=Status.OK,

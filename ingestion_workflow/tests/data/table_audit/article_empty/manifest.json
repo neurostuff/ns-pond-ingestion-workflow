@@ -1,0 +1,182 @@
+{
+ "article_id": "lwtinmhrvqbr",
+ "triage": {
+  "source": "elsevier",
+  "passed_tables": [
+   "tbl0003",
+   "tbl0004",
+   "s1-table-001"
+  ]
+ },
+ "title": "Neuronal efficiency following n-back training task is accompanied by a higher cerebral glucose metabolism",
+ "extraction": {
+  "slug": "35304266-10-1016-j-neuroimage-2022-119095",
+  "source": "elsevier",
+  "extracted_at": "2026-10-02T06:48:55.400942",
+  "has_coordinates": true,
+  "identifier": {
+   "doi": "10.1016/j.neuroimage.2022.119095",
+   "neurostore": "5GGePh8a5pm5",
+   "other_ids": {
+    "corpusid": "247455740",
+    "dblp": "journals/neuroimage/RippWWEYK22",
+    "doi": "10.1016/j.neuroimage.2022.119095",
+    "openalex": "https://openalex.org/W4220918663",
+    "pubmed": "35304266",
+    "semantic_scholar_corpus_id": "247455740",
+    "semantic_scholar_paper_id": "00874e7d3482c12782562fc6bceba590b64f5144"
+   },
+   "pmcid": null,
+   "pmid": "35304266"
+  },
+  "tables": [
+   {
+    "caption": "Brain regions of brain activation in verbal fMRI task showing significant group × session interaction.",
+    "contains_coordinates": true,
+    "coordinates": [
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -28.0,
+      "y": -74.0,
+      "z": -34.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 18.0,
+      "y": -78.0,
+      "z": -26.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -52.0,
+      "y": -50.0,
+      "z": 36.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 48.0,
+      "y": -50.0,
+      "z": 20.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 8.0,
+      "y": 44.0,
+      "z": 4.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -10.0,
+      "y": -42.0,
+      "z": 42.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 28.0,
+      "y": -56.0,
+      "z": 6.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -18.0,
+      "y": -72.0,
+      "z": 4.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 20.0,
+      "y": -22.0,
+      "z": -6.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": -58.0,
+      "y": -36.0,
+      "z": -6.0
+     },
+     {
+      "cluster_measure": null,
+      "cluster_size": null,
+      "is_subpeak": false,
+      "space": "MNI",
+      "statistic_type": null,
+      "statistic_value": null,
+      "x": 16.0,
+      "y": 48.0,
+      "z": 30.0
+     }
+    ],
+    "footer": "PL, posterior lobe; BA, brodmann area; L, left; R, right; AG, angular gyrus; SG, supramarginal gyrus; dACC, dorsal anterior cingulate cortex; dlPFC, dorsal lateral prefrontal cortex; PCC, posterior cingulate cortex; MTG, medial temporal gyrus; SPL, superior parietal lobule; MNI, Montreal Neurological Institute; results were p < 0.05 FDR voxel-corrected with a cluster extent of k > 50.",
+    "metadata": {
+     "coordinates_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/elsevier/extracted/35304266-10-1016-j-neuroimage-2022-119095/tables/tbl0003_coordinates.csv",
+     "raw_xml_path": "/data/alejandro/projects/ns-pond/source/mega-ni-dataset/elsevier/extracted/35304266-10-1016-j-neuroimage-2022-119095/tables/tbl0003.xml",
+     "table_id": "tbl0003",
+     "table_label": "Table 3"
+    },
+    "raw_content_path": "tbl0003.xml",
+    "space": "MNI",
+    "table_id": "tbl0003",
+    "table_number": 3
+   }
+  ],
+  "full_text_path": null
+ },
+ "analyses": {},
+ "analyses_summary": {
+  "tables": 0,
+  "unread": {
+   "tbl0003": "unreadable answer: no JSON object in 9917 characters of output; constrained: no JSON object in 9917 characters of output"
+  }
+ },
+ "expect": {}
+}

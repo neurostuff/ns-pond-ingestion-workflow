@@ -216,6 +216,10 @@ def _gated(catalog: Catalog, selection: Selection, stage: Optional[str], setting
         return selection
 
     passed = catalog.article_ids_where_summary(upstream, flag)
+    # A stage with more to do than its flag shows names those articles itself (the audit:
+    # analyses that hold no table but left one empty).
+    if hasattr(stage_type, "also_selects"):
+        passed |= stage_type.also_selects(catalog)
     # One the upstream now passes nothing for still holds this stage's earlier output, which
     # only its plan replaces; dropped here, it stays stale and holds the upload for good.
     # Only if nothing was ever uploaded for it: replacing an uploaded article's output takes

@@ -1164,6 +1164,22 @@ class Catalog:
         )
         return {row["article_id"] for row in rows}
 
+    def article_ids_with_empty_tables(self, stage: str, failed_with: str) -> set:
+        """Articles whose finished `stage` (analyses) artifact holds no table but read one as
+        holding no coordinates, or could not read its answer (`summary["readings"]`,
+        `summary["unread"]`); and those whose `stage` failed with an error starting
+        `failed_with` (no table's answer could be read)."""
+        rows = self._conn.execute(
+            "SELECT article_id FROM artifacts WHERE stage = ? AND ((status = 'ok' "
+            "AND COALESCE(json_extract(summary, '$.tables'), 0) = 0 "
+            "AND (EXISTS (SELECT 1 FROM json_each(summary, '$.readings') "
+            "WHERE value = 'no_coordinates') "
+            "OR EXISTS (SELECT 1 FROM json_each(summary, '$.unread')))) "
+            "OR (status = 'failed' AND substr(COALESCE(error, ''), 1, ?) = ?))",
+            (stage, len(failed_with), failed_with),
+        )
+        return {row["article_id"] for row in rows}
+
     def article_ids_holding(self, stage: str, no_text: str, taken_back: Sequence[str]) -> set:
         """Articles with a `stage` artifact to replace: not a skip, nor a take-back that went
         through (fingerprint `no_text`, and OK or failed with one of `taken_back`)."""

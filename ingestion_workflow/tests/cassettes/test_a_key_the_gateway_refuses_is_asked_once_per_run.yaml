@@ -1,0 +1,64 @@
+interactions:
+- request:
+    body: '{"model":"@psyc-aid338-ope-333f18/gpt-6-luna","messages":[{"role":"system","content":"You
+      audit coordinate tables."},{"role":"user","content":"table_serialised:\n#x |
+      #y | #z"}],"max_completion_tokens":32000,"reasoning_effort":"medium","response_format":{"type":"json_schema","json_schema":{"name":"audit_reply","schema":{"type":"object","additionalProperties":false,"required":["verdict","confidence","doubts","changes","target_json"],"properties":{"verdict":{"type":"string","enum":["unchanged","fixed","unsure"]},"confidence":{"type":"string","enum":["high","low"]},"doubts":{"type":"array","items":{"type":"string"}},"changes":{"type":"array","items":{"type":"string"}},"target_json":{"type":"object","additionalProperties":false,"required":["space","analyses"],"properties":{"space":{"anyOf":[{"type":"string","enum":["MNI","TAL"]},{"type":"null"}]},"analyses":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","measure","points"],"properties":{"name":{"type":"string"},"measure":{"anyOf":[{"type":"string","enum":["voxels","mm^3"]},{"type":"null"}]},"points":{"type":"array","items":{"type":"array","items":{"anyOf":[{"type":"number"},{"type":"string"},{"type":"null"}]}}}}}}}}}},"strict":true}}}'
+    headers:
+      accept:
+      - application/json
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1241'
+      content-type:
+      - application/json
+      host:
+      - api.portkey.ai
+      user-agent:
+      - OpenAI/Python 3.60.0
+      x-stainless-arch:
+      - x64
+      x-stainless-async:
+      - 'false'
+      x-stainless-lang:
+      - python
+      x-stainless-os:
+      - Linux
+      x-stainless-package-version:
+      - 3.60.0
+      x-stainless-read-timeout:
+      - '3600.0'
+      x-stainless-retry-count:
+      - '0'
+      x-stainless-runtime:
+      - CPython
+      x-stainless-runtime-version:
+      - 3.12.7
+    method: POST
+    uri: https://api.portkey.ai/v1/chat/completions
+  response:
+    body:
+      string: '{"status":"failure","message":"Portkey Error: Invalid API Key. Error
+        Code: 03","error":{"message":"Portkey Error: Invalid API Key. Error Code:
+        03","code":"03"}}'
+    headers:
+      alt-svc:
+      - h3=":443"; ma=86400
+      cf-ray:
+      - a66fa895cc5ca5fa-DFW
+      connection:
+      - keep-alive
+      content-length:
+      - '160'
+      content-type:
+      - application/json;charset=UTF-8
+      date:
+      - Tue, 08 Dec 2026 23:48:01 GMT
+      server:
+      - cloudflare
+    status:
+      code: 401
+      message: Unauthorized
+version: 1

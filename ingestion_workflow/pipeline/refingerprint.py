@@ -29,6 +29,8 @@ Key = Tuple[str, str, str]
 #: with the artifact, so the copy is rewritten with it.
 COPIED_FINGERPRINTS: Mapping[str, Mapping[str, str]] = {
     "prose": {"passages_read": "passages"},
+    "audit": {"analyses_read": "analyses", "basis": "analyses"},
+    "prose_audit": {"prose_read": "prose", "basis": "prose"},
     "resolve": {"prose_read": "prose", "basis": "analyses"},
 }
 

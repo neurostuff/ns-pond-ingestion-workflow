@@ -370,6 +370,16 @@ class CreateAnalysesService:
         self.extractor_name = extractor_name
         self.client = CoordinateParsingClient(settings)
 
+    @classmethod
+    def without_client(cls, settings: Settings) -> "CreateAnalysesService":
+        """A service that builds collections from answers it is given and asks no model:
+        the audit stage's, for a fixed answer (`table_audit.answer.collection`)."""
+        service = cls.__new__(cls)
+        service.settings = settings
+        service.extractor_name = None
+        service.client = None
+        return service
+
     def run(
         self,
         bundle: ArticleExtractionBundle,

@@ -193,8 +193,37 @@ def test_every_stage_that_gates_uses_the_same_declaration():
 
     declared = {n: getattr(t, "requires_flag", None) for n, t in STAGE_TYPES.items()}
     assert {n: f for n, f in declared.items() if f} == {
-        "analyses": "passed", "roles": "tables", "space": "tables", "sync": "tables"}
+        "analyses": "passed", "audit": "tables", "roles": "tables", "space": "tables",
+        "sync": "tables"}
     for name, flag in declared.items():
         if flag:
             assert getattr(STAGE_TYPES[name], "requires", None), \
                 f"{name} gates on a flag but names no upstream stage"
+
+
+def test_the_audit_selects_analyses_that_hold_no_table_but_left_one_empty(catalog, evidence):
+    """`audit` declares `requires_flag = "tables"`, which drops an article nu read as holding
+    no coordinates in every table: the one whose coordinates the audit must look for again."""
+    from ingestion_workflow.config import Settings
+
+    cat, refs = catalog
+    summaries = {"a": {"tables": 2, "readings": {"t1": "coordinates"}},
+                 "b": {"tables": 0, "readings": {"t1": "no_coordinates"}},
+                 "c": {"tables": 0, "unread": {"t1": "unreadable answer: no JSON object"}},
+                 "d": {"tables": 0, "readings": {"t1": "not_a_results_table"}}}
+    cat.record([Outcome(article_id=refs[k], stage="analyses", source="", status=Status.OK,
+                        fingerprint=f"an-{k}", summary=s) for k, s in summaries.items()])
+    # Failed because no table's answer could be read (lwtinmhrvqbr's error), and for another
+    # reason.
+    for k in "ef":
+        refs[k] = cat.register(Identifier(pmid=f"100{k}"), evidence).id
+    cat.record([Outcome.failure(refs["e"], "analyses", "", "UnreadableAnswer: no JSON object in "
+                                "9917 characters of output", fingerprint="an-e"),
+                Outcome.failure(refs["f"], "analyses", "", "the extraction triage judged is gone",
+                                fingerprint="an-f")])
+    assert cat.article_ids_with_empty_tables("analyses", "UnreadableAnswer:") == {
+        refs["b"], refs["c"], refs["e"]}
+    audited = Settings(data_root=cat.root / "d", cache_root=cat.root / "c",
+                       audit_model="qwen4-audit")
+    sel = narrow(cat, everything(cat), Select.ALL, "audit", settings=audited)
+    assert {r.id for r in sel.refs} == {refs["a"], refs["b"], refs["c"], refs["e"]}

@@ -364,6 +364,87 @@ class Settings(BaseSettings):
         description="Server of the prose model, which runs apart from the table model. Defaults to llm_api_base",
     )
 
+    # ===== The tables' second reading =====
+    audit_model: Optional[str] = Field(
+        default=None,
+        description=(
+            "Served name of the model that audits the extractor's smelly tables (Qwen4); "
+            "setting it runs the audit stage after analyses and has resolve (or roles, "
+            "without prose) read its corrected tables. Unset, nothing changes"
+        ),
+    )
+    audit_api_base: Optional[str] = Field(
+        default=None,
+        description=("OpenAI-compatible server of the audit model, e.g. "
+                     "http://localhost:8460/v1; several, comma-separated, are asked in turn"),
+    )
+    audit_servers_file: Optional[Path] = Field(
+        default=None,
+        description=("A file of `<base url> <job end, unix seconds>` lines, re-read as it changes, "
+                     "naming the audit engines in place of audit_api_base (audit-ls6.sh keeps it)"),
+    )
+    audit_stop_before_end_minutes: int = Field(
+        default=15, description="No new audit request goes to an engine whose job ends this soon")
+    audit_min_score: Optional[float] = Field(
+        default=None,
+        description=(
+            "Audit only tables whose selector score is at least this; unset, every table with a "
+            "smell is audited. A region-split table is audited whatever its score"
+        ),
+    )
+    audit_context: bool = Field(
+        default=True,
+        description=("Give the auditor what the article says of a region-split table: the "
+                     "sentences citing it, methods on seeds, ROIs or sides, the 27B record's "
+                     "analyses"),
+    )
+    audit_prose: bool = Field(
+        default=False,
+        description=("With audit_model and prose_model set, also audit the prose passages' "
+                     "analyses (the prose_audit stage, after prose), and have resolve read its "
+                     "corrected passages"),
+    )
+    audit_prose_select: Literal["smelly", "all"] = Field(
+        default="smelly",
+        description=("Which prose passages holding an analysis the auditor reads: those with a "
+                     "selecting smell (prose_audit.smells.SELECTING), or all"),
+    )
+    audit_prose_record: bool = Field(
+        default=True,
+        description=("Give the prose auditor the 27B record's analyses named as the passage's, "
+                     "as another model's opinion"),
+    )
+    audit_workers: int = Field(
+        default=48, description="Tables audited at once: 16 per engine of the LS6 serve script")
+    audit_reply_budget: int = Field(default=12000, description="Most tokens an audit reply may use")
+    audit_max_model_len: int = Field(
+        default=32768,
+        description="The audit server's context length; a long prompt shrinks the reply budget")
+    audit_timeout: float = Field(default=3600.0, description="Seconds an audit request may take")
+    audit_retry_reply_budget: Optional[int] = Field(
+        default=24000,
+        description=("A reply cut off at audit_reply_budget is asked again with this many, within "
+                     "audit_max_model_len; unset, it is not asked again"))
+    audit_fallback_model: Optional[str] = Field(
+        default=None,
+        description=("Hosted model for a table whose retry is cut off too: a fully namespaced "
+                     "Portkey id, e.g. @psyc-aid338-ope-333f18/gpt-6-luna; unset, none is asked"))
+    audit_fallback_api_base: Optional[str] = Field(
+        default=None, description="The fallback model's gateway, e.g. https://api.portkey.ai/v1")
+    audit_fallback_api_key: Optional[str] = Field(
+        default=None, description="The fallback gateway's key (env AUDIT_FALLBACK_API_KEY)")
+    audit_fallback_reply_budget: int = Field(
+        default=32000, description="Most tokens a fallback reply, its reasoning included, may use")
+    audit_fallback_reasoning_effort: str = Field(
+        default="medium", description="Reasoning effort sent to the fallback model")
+    audit_fallback_route: Literal["codex", "portkey"] = Field(
+        default="codex",
+        description=("How the fallback model is asked: `codex exec` on the codex login account "
+                     "(audit_codex_binary), or the Portkey gateway (audit_fallback_api_base, "
+                     "audit_fallback_api_key)"))
+    audit_codex_binary: str = Field(
+        default="codex", description="The codex CLI the codex fallback route runs")
+
     # ===== What each coordinate set is for =====
     role_model: Optional[RoleModel] = Field(
         default=None,

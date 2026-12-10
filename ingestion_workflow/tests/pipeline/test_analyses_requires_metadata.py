@@ -242,7 +242,7 @@ def test_a_triage_rerun_with_the_same_verdict_leaves_an_empty_reading_known(
     ctx = Context(settings, catalog)
     analyses = catalog.artifacts([ref.id], "analyses")[ref.id][""]
     assert _plan_analyses(settings, catalog, [ref]).permanent == 1
-    assert tables_reading(ctx, ref.id, analyses).kind is Kind.EMPTY
+    assert tables_reading(ctx, ref.id, analyses, None).kind is Kind.EMPTY
 
 
 def test_upload_calls_a_stale_skip_stale(env, evidence):
