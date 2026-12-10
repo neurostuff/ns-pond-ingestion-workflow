@@ -50,6 +50,13 @@ analyses: its payload holds the tables it filled, and `summary["unread"]` the on
 which hold the paper back as an unread table does (`upstream.tables_reading`). Only such
 articles' fingerprints carry `UNREAD_VERSION`.
 
+A table nu could not read that the auditor does not fill (any outcome but accepted), or that is
+too long for its context, is read by the fallback (`audit_fallback_model`) when one is set
+(James, 2026-12-10: "if qwen4 can't audit the table, then pass to codex to fill it out"), held to
+the same gate and `OFF_COLUMNS` rule. `records[table]["fallback_for"]` says why
+(`UNFILLED`, `TOO_LONG`) and `auditor_outcome` what the auditor's reading came to. Only articles
+with such a table carry `FILL_VERSION`, and only with the fallback set.
+
 Runs only when `audit_model` is set; unset, nothing changes.
 """
 
@@ -102,6 +109,10 @@ NULL_VERSION = "2026-12-09.null-only-tables"
 #: (`unread_article`): bump when which of its tables are read changes.
 UNREAD_VERSION = "2026-12-10.unreadable-articles"
 
+#: In the fingerprint of an article with a table nu could not read, with the fallback set
+#: (`has_unreadable`): bump when which of those tables the fallback reads changes.
+FILL_VERSION = "2026-12-10.fallback-fills-unreadable"
+
 #: What the error of analyses that failed for want of one readable answer starts with.
 UNREADABLE_FAILURE = "UnreadableAnswer:"
 
@@ -117,6 +128,12 @@ BAD_TARGET = "bad target"        # "fixed", with no answer object
 REJECTED = "rejected"            # "fixed", refused by the gate (`gate` holds why)
 #: The server failed on this table (`error` holds why); it is asked again on the next run.
 ERROR = "error"
+#: A table nu could not read, too long for the auditor's context (`MAX_TABLE_CHARS`): only the
+#: fallback reads it.
+TOO_LONG = "too long"
+#: Why the fallback read a table nu could not read (`fallback_for`): the auditor did not fill it
+#: (`auditor_outcome` holds what its reading came to).
+UNFILLED = "not filled"
 
 #: Tables serialised longer than this are not read (the bake-off pilot's limit): with the
 #: prompt they leave the reply, and its retry, too little room in the context.
@@ -173,6 +190,14 @@ def read_these(analyses: Optional[Artifact], audit: Optional[Artifact]) -> bool:
     """Whether `audit` is an OK audit of these very analyses (`summary["analyses_read"]`)."""
     return audit is not None and audit.ok and analyses is not None and (
         (audit.summary or {}).get("analyses_read") == analyses.fingerprint)
+
+
+def has_unreadable(analyses: Optional[Artifact]) -> bool:
+    """Whether these analyses left a table unread because nu's answer could not be read."""
+    from ingestion_workflow.services.create_analyses import UNREADABLE_ANSWER
+
+    return unread_article(analyses) or any(
+        why.startswith(UNREADABLE_ANSWER) for why in empty_tables(analyses).values())
 
 
 def audit_unread(analyses: Optional[Artifact], audit: Optional[Artifact]) -> Dict[str, str]:
@@ -299,7 +324,8 @@ class AuditStage:
         whom, and what is kept of the replies; `LOST_VERSION` for an article whose coordinates
         nu lost (`lost_coordinates`), and only then; `NULL_VERSION` for an article with a table
         nu left empty (`empty_tables`, or an `unread_article`'s), and only then;
-        `UNREAD_VERSION` for an `unread_article`, and only then."""
+        `UNREAD_VERSION` for an `unread_article`, and only then; `FILL_VERSION` for an article
+        with a table nu could not read (`has_unreadable`) when the fallback is set."""
         from ingestion_workflow.services.table_audit.client import SAMPLING
         from ingestion_workflow.services.table_audit.context import CONTEXT_VERSION
         from ingestion_workflow.services.table_audit.gate import GATE_VERSION
@@ -319,6 +345,7 @@ class AuditStage:
             *((LOST_VERSION,) if lost else ()),
             *((NULL_VERSION,) if empty_tables(analyses) or unread_article(analyses) else ()),
             *((UNREAD_VERSION,) if unread_article(analyses) else ()),
+            *((FILL_VERSION,) if s.audit_fallback_model and has_unreadable(analyses) else ()),
             upstream=analyses.fingerprint,
         )
 
@@ -581,10 +608,11 @@ class AuditStage:
     def _table(self, job: _Article, t: _Table, counts: Dict[str, int]) -> Optional[Dict[str, Any]]:
         """One table's record when it was chosen; None when it was not, or cannot be read.
         `counts` is the table's own, filled with what happened to it."""
-        from ingestion_workflow.services.create_analyses import CreateAnalysesService
-        from ingestion_workflow.services.table_audit import answer, prompt, selector
-        from ingestion_workflow.services.table_audit.gate import gate
-        from ingestion_workflow.services.table_audit.reply import as_target, canon
+        from ingestion_workflow.services.create_analyses import (
+            UNREADABLE_ANSWER,
+            CreateAnalysesService,
+        )
+        from ingestion_workflow.services.table_audit import prompt, selector
 
         if t.table is None or not t.table.raw_content_path:
             return None
@@ -593,10 +621,16 @@ class AuditStage:
         except (FileNotFoundError, OSError):
             return None
         counts["tables_seen"] = 1
+        st = self.settings
         serialised = CreateAnalysesService._serialise(markup, t.key)
-        if len(serialised) > MAX_TABLE_CHARS:
+        #: A table nu could not read goes to the fallback when the auditor does not fill it
+        #: (`UNFILLED`), or cannot read it for its length (`TOO_LONG`).
+        unread = bool(t.empty and t.empty.startswith(UNREADABLE_ANSWER))
+        too_long = len(serialised) > MAX_TABLE_CHARS
+        if too_long:
             counts["too_long"] = 1
-            return None
+            if not (unread and st.audit_fallback_model):
+                return None
         cand = t.candidate
         item = {"title": job.title, "caption": t.table.caption or "",
                 "footer": t.table.footer or "", "table_serialised": serialised,
@@ -637,12 +671,12 @@ class AuditStage:
         system, modules = prompt.system_prompt(item)
         user = prompt.user_message(item)
         client = self.client()
-        st = self.settings
         # The auditor's reading: its first request and its retry, a different one of either a
         # different reading, never reused for this one. The fallback is not part of it: it is
-        # asked after, only for a reply with nothing to read, so turning it on reuses every
-        # reply the auditor gave and asks the fallback for the rest. ("fallback" stays in the
-        # key as null, so the keys of replies recorded with no fallback set still match.)
+        # asked after, only for a reply with nothing to read or a table nu could not read that
+        # the auditor did not fill, so turning it on reuses every reply the auditor gave and
+        # asks the fallback for the rest. ("fallback" stays in the key as null, so the keys of
+        # replies recorded with no fallback set still match.)
         asked = {"request": client.request(system, user), "retry": st.audit_retry_reply_budget,
                  "fallback": None}
         key = hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()
@@ -651,13 +685,18 @@ class AuditStage:
                                   **({"empty": t.empty} if t.empty else
                                      {"score": round(selector.score(found), 3)}),
                                   **({"lost": True} if t.lost else {}),
-                                  **({"null_only": True} if null else {})}
+                                  **({"null_only": True} if null else {}),
+                                  **({"too_long": True} if too_long else {})}
         before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1
-            for name in ("reply", "finish", "reader", "tries", "fallback_error", "fallback_for"):
+            for name in ("reply", "finish", "reader", "tries", "fallback_error", "fallback_for",
+                         "auditor_outcome"):
                 if name in before:
                     record[name] = before[name]
+        elif too_long:
+            # Past the auditor's context: only the fallback reads it.
+            record.update(tries=[], reply=None, finish=None, reader=None)
         else:
             counts["asked"] = 1
             record["tries"] = []
@@ -676,26 +715,45 @@ class AuditStage:
                 self._took(record, st.audit_model, client.budget(system, user, budget), reply)
                 if reply.finish != "length":
                     break
-        if record["reply"] is None and st.audit_fallback_model and (
-                "fallback_error" in record or record.get("reader") == st.audit_model):
-            # Cut off at every budget the auditor has, or finished with no verdict to read:
-            # the hosted model reads it. A fallback that cannot be asked leaves the table as
-            # the auditor left it, and is asked on the next run.
-            record["fallback_for"] = CUT_OFF if record["finish"] == "length" else NO_VERDICT
-            record.pop("fallback_error", None)
+        judge = partial(self._judge, record, job, t, item, printed, null)
+        judge()
+        # The fallback reads what the auditor left: a reply cut off at every budget it has, one
+        # with no verdict to read, a table too long for it, or a table nu could not read that it
+        # did not fill (James, 2026-12-10). A fallback that cannot be asked leaves the table as
+        # the auditor left it, and is asked on the next run.
+        why = (record["outcome"] if record["outcome"] in (CUT_OFF, NO_VERDICT, TOO_LONG)
+               else UNFILLED if unread and record["outcome"] != ACCEPTED else None)
+        if why and st.audit_fallback_model and record.get("reader") != st.audit_fallback_model:
             from ingestion_workflow.services.table_audit.client import FallbackUnavailable
 
+            record.pop("fallback_error", None)
             try:
                 reply = self.fallback().ask(system, user)
             except FallbackUnavailable as exc:
-                record["fallback_error"] = str(exc)[:300]
+                record.update(fallback_error=str(exc)[:300], fallback_for=why)
                 counts["fallback_unavailable"] = 1
-            else:
-                counts["fallback"] = 1
-                self._took(record, st.audit_fallback_model,
-                           getattr(self.fallback(), "max_tokens", None), reply)  # codex: no cap
+                return record
+            counts["fallback"] = 1
+            record.update(fallback_for=why, auditor_outcome=record["outcome"])
+            self._took(record, st.audit_fallback_model,
+                       getattr(self.fallback(), "max_tokens", None), reply)  # codex: no cap
+            judge()
+        return record
+
+    def _judge(self, record: Dict[str, Any], job: _Article, t: _Table, item: Dict[str, Any],
+               printed: Optional[set], null: bool) -> None:
+        """Set `record["outcome"]` from its reply: what the gate keeps of it, and why not."""
+        from ingestion_workflow.services.table_audit import answer
+        from ingestion_workflow.services.table_audit.gate import gate
+        from ingestion_workflow.services.table_audit.reply import as_target, canon
+
+        for name in ("outcome", "gate", "error", "_collection", "before", "after"):
+            record.pop(name, None)
+        serialised, cand = item["table_serialised"], t.candidate
         obj = record["reply"]
-        if record["finish"] == "length":
+        if record.get("too_long") and record.get("reader") is None:
+            record["outcome"] = TOO_LONG
+        elif record["finish"] == "length":
             record["outcome"] = CUT_OFF
         elif obj is None:
             record["outcome"] = NO_VERDICT
@@ -706,10 +764,10 @@ class AuditStage:
                 fixed = as_target(obj.get("target_json"))
             except (ValueError, TypeError):
                 record["outcome"] = BAD_TARGET
-                return record
+                return
             if canon(fixed) == canon(cand):
                 record["outcome"] = UNCHANGED
-                return record
+                return
             analyses = json.loads(fixed)["analyses"]
             points = [p for a in analyses for p in a.get("points") or []]
             why = gate(serialised, cand, fixed) or (
@@ -719,13 +777,11 @@ class AuditStage:
                     _xyz(p) in printed for p in points) else None)
             if why:
                 record.update(outcome=REJECTED, gate=why)
-                return record
+                return
             try:
                 rebuilt = answer.collection(fixed, t.table, t.stored, job.identifier, t.key,
                                             self.builder())
             except Exception as exc:  # noqa: BLE001 - this table's answer stands
                 record.update(outcome=BAD_TARGET, error=f"{type(exc).__name__}: {exc}"[:300])
-                return record
-            record.update(outcome=ACCEPTED, _collection=rebuilt,
-                          before=cand, after=fixed)
-        return record
+                return
+            record.update(outcome=ACCEPTED, _collection=rebuilt, before=cand, after=fixed)

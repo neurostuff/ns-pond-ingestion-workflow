@@ -671,6 +671,113 @@ def test_analyses_that_failed_otherwise_still_block_the_audit(tmp_path, evidence
         assert plan.pending == [] and plan.blocked
 
 
+# --- A table nu could not read that Qwen4 does not fill goes to the fallback -----------------
+#
+# James, 2026-12-10: "if qwen4 can't audit the table, then pass to codex to fill it out".
+
+def _fill_run(tmp_path, evidence, auditor, fallback, failed=None):
+    settings = _settings(tmp_path, audit_model="qwen4-audit", audit_workers=1,
+                         audit_api_base="http://localhost:8460/v1",
+                         audit_fallback_model="@gateway/fallback-model")
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path, EMPTY, failed=failed)
+    stage = AuditStage(settings)
+    stage._client = auditor(stage.client())
+    stage._fallback = fallback(stage.client()) if callable(fallback) else fallback
+    ctx = Context(settings, catalog)
+    (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    catalog.record([outcome])
+    return settings, catalog, ctx, ref, stage, outcome
+
+
+def _xyz_filler(client):
+    return _Filler(client, lambda n: n[-4:-1])
+
+
+def test_a_table_nu_could_not_read_that_qwen4_leaves_unfilled_is_filled_by_the_fallback(
+        tmp_path, evidence):
+    # Qwen4 says the empty answer is right; the fallback reads the table's peaks.
+    settings, catalog, ctx, ref, stage, outcome = _fill_run(
+        tmp_path, evidence, lambda c: _Auditor(c, 0), _xyz_filler, failed=UNREADABLE)
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["fallback_for"], record["auditor_outcome"]) == (
+        "accepted", "not filled", "unchanged")
+    assert record["reader"] == "@gateway/fallback-model"
+    assert [tr["reader"] for tr in record["tries"]] == ["qwen4-audit", "@gateway/fallback-model"]
+    assert outcome.summary["filled"] == {"tbl0003": "coordinates"}
+    assert (outcome.summary["fallback"], outcome.summary["asked"]) == (1, 1)
+    # Asked again: both replies reused, no model asked.
+    stage._client, stage._fallback = _Auditor(stage.client(), 0), _Fallback(error="not again")
+    again = Context(settings, catalog, refresh=["audit"])
+    (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
+    assert (second.summary["reused"], second.summary.get("fallback", 0)) == (1, 0)
+    assert stage._client.budgets == [] and stage._fallback.asked == 0
+    assert second.payload == outcome.payload
+    catalog.close()
+
+
+def test_a_table_nu_could_not_read_too_long_for_qwen4_is_read_by_the_fallback_alone(
+        tmp_path, evidence, monkeypatch):
+    from ingestion_workflow.pipeline.stages import audit
+
+    monkeypatch.setattr(audit, "MAX_TABLE_CHARS", 100)
+    _, catalog, _, _, stage, outcome = _fill_run(
+        tmp_path, evidence, lambda c: _Auditor(c, 0), _xyz_filler)
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["fallback_for"], record["auditor_outcome"]) == (
+        "accepted", "too long", "too long")
+    assert stage._client.budgets == []  # Qwen4 was never asked
+    assert outcome.summary["too_long"] == 1 and outcome.summary["filled"] == {
+        "tbl0003": "coordinates"}
+    catalog.close()
+
+
+def test_a_refused_fallback_leaves_the_table_unfilled_and_is_asked_next_run(tmp_path, evidence):
+    settings, catalog, ctx, ref, stage, outcome = _fill_run(
+        tmp_path, evidence, lambda c: _Auditor(c, 0), _Fallback(error="usage limit"))
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["fallback_for"], record["fallback_error"]) == (
+        "unchanged", "not filled", "usage limit")
+    assert "tbl0003" not in outcome.payload and outcome.summary["fallback_unavailable"] == 1
+    stage._fallback = _xyz_filler(stage.client())
+    again = Context(settings, catalog, refresh=["audit"])
+    (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
+    assert second.summary["fallback"] == 1 and second.summary["filled"] == {
+        "tbl0003": "coordinates"}
+    catalog.close()
+
+
+def test_only_tables_nu_could_not_read_go_to_the_fallback_when_qwen4_reads_them(
+        tmp_path, evidence):
+    # Every reply of the pilot article's smelly tables reads "unchanged": none goes on.
+    fallback = _Fallback()
+    _, catalog, _, _, outcome = _cut_off_run(tmp_path, evidence, 0, fallback,
+                                             audit_fallback_model="@gateway/fallback-model")
+    assert outcome.summary["asked"] > 0 and fallback.asked == 0
+    catalog.close()
+
+
+def test_the_fill_version_changes_only_articles_with_a_table_nu_could_not_read(
+        tmp_path, evidence, monkeypatch):
+    from ingestion_workflow.pipeline.stages import audit
+
+    on = _settings(tmp_path, audit_model="qwen4-audit",
+                   audit_fallback_model="@gateway/fallback-model")
+    with Catalog.open(on.catalog_root) as catalog:
+        ref, _ = _seed(catalog, evidence, tmp_path, EMPTY)
+        unreadable = catalog.artifacts([ref.id], "analyses")[ref.id][""]
+        catalog.record([Outcome(article_id=ref.id, stage="analyses", source="", fingerprint="an-1",
+                                payload=_table(), summary={"tables": 1})])
+        full = catalog.artifacts([ref.id], "analyses")[ref.id][""]
+    off = AuditStage(_settings(tmp_path, audit_model="qwen4-audit"))
+    before = (AuditStage(on).fingerprint_for(full), AuditStage(on).fingerprint_for(unreadable),
+              off.fingerprint_for(unreadable))
+    monkeypatch.setattr(audit, "FILL_VERSION", "another")
+    after = (AuditStage(on).fingerprint_for(full), AuditStage(on).fingerprint_for(unreadable),
+             off.fingerprint_for(unreadable))
+    assert before[0] == after[0] and before[2] == after[2] and before[1] != after[1]
+
+
 def test_a_fill_off_the_table_s_xyz_columns_is_refused(tmp_path, evidence):
     # Cluster size, x, y: three consecutive numbers of a row, so the gate's own check passes.
     catalog, _, outcome = _empty_run(tmp_path, evidence, lambda n: n[-5:-2])
