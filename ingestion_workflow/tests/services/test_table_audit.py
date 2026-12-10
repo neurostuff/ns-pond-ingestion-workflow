@@ -451,6 +451,45 @@ def test_a_guest_s_cap_holds_this_process_to_its_requests_in_flight_there(tmp_pa
         w.join()
     assert (engine.asked, most[0]) == (6, 2)
 
+def test_a_request_goes_to_the_engine_with_fewest_in_flight(tmp_path):
+    """Taken in turn, a slow engine got every other request and queued them while the other
+    sat idle (2026-12-10: 93 waiting on one small-node engine, 7 free slots on another)."""
+    import threading
+    import time
+
+    slow, fast = "http://localhost:28500/v1", "http://localhost:28510/v1"
+    client, engines, _ = _servers(tmp_path, [(slow, 600), (fast, 600)])
+    release = threading.Event()
+    stuck = _Engine(slow)
+    answer = stuck._create
+    entered = [0]
+
+    def hang(**request):
+        entered[0] += 1
+        release.wait(5)
+        return answer(**request)
+
+    stuck.chat.completions.create = hang
+    engines[slow] = stuck
+
+    def reached():
+        return entered[0] + (engines[fast].asked if fast in engines else 0)
+
+    workers = []
+    for i in range(5):
+        w = threading.Thread(target=client.ask, args=("system", "user"))
+        w.start()
+        workers.append(w)
+        deadline = time.time() + 5  # one request at a time: this one has reached an engine
+        while reached() <= i and time.time() < deadline:
+            time.sleep(0.01)
+    release.set()
+    for w in workers:
+        w.join()
+    assert (stuck.asked, engines[fast].asked) == (1, 4)
+    assert client._busy == {slow: 0, fast: 0}
+
+
 def test_with_no_engine_left_to_run_the_stage_stops(tmp_path):
     from ingestion_workflow.clients.model_server import ModelUnavailable
 

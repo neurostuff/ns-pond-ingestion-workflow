@@ -6,7 +6,8 @@ thinking settings at reasoning effort "high". `max_tokens` shrinks to fit a long
 stops answering is `ModelUnavailable`, so the stage stops and its articles stay pending; a server
 that answers but fails one input fails that table only. `audit_api_base` may name several
 servers, comma-separated (one engine per GPU, as `scripts/audit/ls6-serve-qwen4.sbatch` serves
-them): requests take them in turn. With several LS6 jobs, `audit_servers_file` lists the engines
+them): each request goes to the one with fewest of this process's requests in
+flight. With several LS6 jobs, `audit_servers_file` lists the engines
 and when each job ends (`scripts/audit/audit-ls6.sh` keeps it).
 
 `ask(..., max_tokens=)` raises the reply's budget for a retry of a reply cut off at its limit,
@@ -52,8 +53,9 @@ class Reply:
 
 
 class AuditClient:
-    """The auditor's servers, asked in turn: `audit_api_base` (fixed), or the engines listed in
-    `audit_servers_file`, which the runner rewrites as LS6 serving jobs start and end.
+    """The auditor's servers, each request to the least busy: `audit_api_base` (fixed), or the
+    engines listed in `audit_servers_file`, which the runner rewrites as LS6 serving jobs start
+    and end.
 
     Each line of the servers file is `<base url> <job end, unix seconds>`, then, for an engine
     another LS6 job serves (a guest: the same weights under another name), the name it serves
@@ -85,6 +87,8 @@ class AuditClient:
         self._read_at: Optional[float] = None
         self._dead: Dict[str, str] = {}
         self._turn = 0
+        #: base -> this process's requests in flight there.
+        self._busy: Dict[str, int] = {}
         self._lock = threading.Lock()
 
     def _client(self, base: str) -> openai.OpenAI:
@@ -148,8 +152,19 @@ class AuditClient:
                 raise ModelUnavailable(
                     f"no {self.model} engine left with {self.margin // 60} minutes to run"
                     + (f" (stopped answering: {gone})" if gone else ""))
+            # The engine with fewest of this process's requests in flight: replies vary in length,
+            # so taking engines in turn queued on one while another had free slots (2026-12-10:
+            # 16 running and 93 waiting on one small-node engine, 9 running on another). Ties go
+            # in turn.
             self._turn += 1
-            return live[self._turn % len(live)]
+            turn = live[self._turn % len(live):] + live[:self._turn % len(live)]
+            base = min(turn, key=lambda b: self._busy.get(b, 0))
+            self._busy[base] = self._busy.get(base, 0) + 1
+            return base
+
+    def _done(self, base: str) -> None:
+        with self._lock:
+            self._busy[base] -= 1
 
     def budget(self, system: str, user: str, max_tokens: Optional[int] = None) -> int:
         room = self.max_model_len - (len(system) + len(user)) // 3 - 512
@@ -176,6 +191,7 @@ class AuditClient:
                 finally:
                     if cap is not None:
                         cap.release()
+                    self._done(base)
             except (openai.APIConnectionError, openai.InternalServerError,
                     openai.RateLimitError) as exc:
                 last = f"{type(exc).__name__}: {exc}"
