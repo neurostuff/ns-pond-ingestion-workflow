@@ -70,7 +70,7 @@ APPENDED_TABLE_ROWS = 60
 
 #: Bumped when what `append` writes of a supplement changes: an extraction names it with the
 #: supplements' read digest, so the articles with supplements are joined again.
-APPEND_VERSION = 2
+APPEND_VERSION = 3
 
 _PIPE_RULE = re.compile(r"^\|[\s|:-]*-[\s|:-]*\|?$")
 
