@@ -6,10 +6,11 @@ A "fixed" answer is accepted only if, against the serialised table the auditor r
      candidate gave exactly as the fix does is not the fix's to prove (a cluster size printed in a
      banner row, or x, y, z packed in one cell, fails this check for the candidate too);
   2. no candidate point printed on the table is dropped, unless the fix reads that line again: a
-     new point of the fix on the same line stands for one dropped point there (nu read a Brodmann
-     area, a size or a statistic as a coordinate, one column off). It must be one the table's
-     x/y/z columns print on that line when they print one there (`table.parse`: nspond_tables'
-     coordinate blocks), else within `SHIFT_RANGE`;
+     new point of the fix on the same line, within `SHIFT_RANGE`, stands for one dropped point
+     there (nu read a Brodmann area, a size or a statistic as a coordinate, one column off). It
+     is not held to the x/y/z columns nspond_tables finds: on the 2026-12-11 corpus, every re-read
+     that test alone refused and that was checked (20 of about 60) was right, the row one cell
+     off its header (pppra223j7gf, qdwr5j7sf42h);
   3. no value the candidate had (and the table prints on that point's line) is set to null.
 
 Ported from the auditor bake-off (beast /data2/james/auditor-bakeoff-20261205/gate.py); rule 1
@@ -24,7 +25,7 @@ import json
 import re
 from typing import List, Optional
 
-GATE_VERSION = "2026-12-11.nspond-tables-lines"
+GATE_VERSION = "2026-12-11.nspond-tables-no-columns"
 
 #: |x|, |y|, |z| (mm) a re-read point must lie within on a table with no x/y/z columns found: a
 #: template brain's extent with 20 mm to spare (James, 2026-12-09), so a size, a voxel count or
@@ -102,33 +103,10 @@ def _same(p):
     return tuple(float(v) if _number(v) else v for v in p)
 
 
-def _columns(table: str):
-    """{line index: the points the table's coordinate blocks print on that line}, for the lines
-    that print one (`table.parse`). A line they print none on (a data row marked as header, a row
-    the blocks leave empty or a second block nspond_tables missed fills) is held to `SHIFT_RANGE`:
-    of 59 fixes the 2026-12-11 reader refused, 7ce6mvkbeo5j, bei7gwd432ba and e4l2fkqeddpd were
-    such."""
-    from nspond_tables.read import block_points
-
-    from .table import parse
-
-    t = parse(table)
-    body = {r[0].row: r for r in t.body}
-    out = {}
-    for i, row in enumerate(t.rows):
-        if row[0].row in body:
-            keys = {_key(p) for b in t.blocks for p in block_points(body[row[0].row], b)}
-            if keys:
-                out[i] = keys
-    return out
-
-
 def _rereadings(table, lines, pred, cand):
     """{line index: the fix's new points on it} that may stand for candidate points the fix drops
-    on that line (rule 2): not a point the candidate has, one the x/y/z columns print on that line
-    when they print one there, else within `SHIFT_RANGE`."""
+    on that line (rule 2): not a point the candidate has, and within `SHIFT_RANGE`."""
     given = {_key(p) for p in cand if None not in p[:3]}
-    columns = _columns(table)
     out = collections.defaultdict(list)
     for q in pred:
         if None in q[:3] or _key(q) in given:
@@ -136,10 +114,7 @@ def _rereadings(table, lines, pred, cand):
         line = point_line(lines, q)
         if line is None:
             continue
-        if line in columns:
-            if _key(q) not in columns[line]:
-                continue
-        elif any(abs(float(v)) > bound for v, bound in zip(q[:3], SHIFT_RANGE)):
+        if any(abs(float(v)) > bound for v, bound in zip(q[:3], SHIFT_RANGE)):
             continue
         out[line].append(_key(q))
     return out

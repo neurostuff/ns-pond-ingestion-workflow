@@ -112,7 +112,6 @@ def _answer(*points):
 
 def test_a_fix_that_reads_a_shifted_line_again_may_drop_nu_s_point_there():
     table = "#Region | #BA | #Coordinates | #Voxels | #Peak\n" + SHIFTED_ROW
-    assert gate._columns(table) == {}  # no x/y/z column to hold the fix to
     nu = _answer([17, 16, 1972, "Z", 5.104, None])
     assert gate.gate(table, nu, _answer([3, 17, 16, "Z", 5.104, 1972])) is None
     # Out of the brain's range, a re-reading stands for nothing: a size is not a coordinate.
@@ -122,25 +121,16 @@ def test_a_fix_that_reads_a_shifted_line_again_may_drop_nu_s_point_there():
     assert gate.gate(table, two, _answer([3, 17, 16, "Z", 5.104, 1972])) == gate.DROPPED
 
 
-def test_with_x_y_z_columns_a_re_read_point_must_be_under_them():
-    table = "#<3:Region | #BA | #x | #y | #z | #k | #Z\n" + SHIFTED_ROW  # spans as the row does
-    assert gate._columns(table) == {1: {(3.0, 17.0, 16.0)}}
-    nu = _answer([17, 16, 1972, "Z", 5.104, None])
-    assert gate.gate(table, nu, _answer([3, 17, 16, "Z", 5.104, 1972])) is None
-    assert gate.gate(table, nu, _answer([33, 3, 17, "Z", 5.104, None])) == gate.DROPPED
-
-# 7ce6mvkbeo5j S1 Table 2 (2026-12-11): the first data row is marked as header, so the x/y/z
-# columns print no point on it; nu read BA, x, y on both rows.
-HEADER_MARKED_ROW = ("#Fusiform gyrus | #R | #37 | #46 | #-60 | #-20 | #1114 | #6.62\n"
-                     "Middle occipital gyrus | L | 18 | -34 | -88 | -4 | 1860 | 8.05")
+# pppra223j7gf Table 3 (2026-12-11): the row is one cell short of its header, so the x/y/z
+# columns hold y, z and the T value; nu read them, the fix reads the row's x, y, z.
+SHORT_ROW = ("#Side | #^2:Areas | #<3:Coordinates | # | # | #T value*\n"
+             "# | ~ | # | #x | #y | #z | #\n"
+             "R | Rostral anterior cingulate gyrus | 16 | 50 | 12 | 4.99")
 
 
-def test_on_a_line_the_x_y_z_columns_print_nothing_a_re_read_point_is_held_to_the_brain():
-    columns = gate._columns(HEADER_MARKED_ROW)
-    assert columns == {1: {(-34.0, -88.0, -4.0)}}
-    nu = _answer([37, 46, -60, None, None, None], [18, -34, -88, None, None, None])
-    fixed = _answer([46, -60, -20, None, None, None], [-34, -88, -4, None, None, None])
-    assert gate.gate(HEADER_MARKED_ROW, nu, fixed) is None
+def test_a_re_read_point_is_not_held_to_the_x_y_z_columns_found():
+    nu = _answer([50, 12, 4.99, "T", None, None])
+    assert gate.gate(SHORT_ROW, nu, _answer([16, 50, 12, "T", 4.99, None])) is None
 
 
 def test_json_drafted_in_the_reasoning_does_not_count_when_the_reply_was_cut_off():
