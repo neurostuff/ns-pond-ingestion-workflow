@@ -34,8 +34,10 @@ from ingestion_workflow.extractors.table_captions import (
     LABEL,
     LABEL_LINE,
     LABEL_ONLY,
+    MAX_CAPTION,
     captions_from_text,
     label_parts,
+    recovered,
 )
 from ingestion_workflow.models import ExtractedContent, ExtractedTable
 
@@ -718,7 +720,7 @@ READ_VERSION = 3
 def table_label(caption: str, file_index: int, table_index: int, own_numbers: bool = True) -> str:
     """How the paper cites a supplementary table: "Table S3" ("Table ST3", "eTable 3", "S3 Table")
     when its caption says so ("Supplementary Table 3" too), or when it says "Table 3" and
-    `own_numbers` (the only file that numbers its tables, whose 3 is the paper's S3). Otherwise
+    `own_numbers` (no two files number a table alike, so its 3 is the paper's S3). Otherwise
     by file and position, in words no "Table N" citation matches."""
     match = LABEL.search(caption or "")
     if match:
@@ -731,6 +733,40 @@ def table_label(caption: str, file_index: int, table_index: int, own_numbers: bo
         if prefix or match["lead"] or own_numbers:
             return f"Table {prefix if len(prefix) == 2 else 'S'}{number}"
     return f"Supplementary file {file_index}, table #{table_index}"
+
+
+def file_origin(index: int, name: str) -> str:
+    """How a supplement's heading and its tables' captions name the file: "Supplementary file
+    2 (x.docx)"."""
+    return f"Supplementary file {index} ({name})"
+
+
+_ORIGIN = re.compile(r"(?s)(?P<origin>Supplementary file \d+ \(.*?\))(?::\s(?P<own>.*))?")
+
+
+def origin_last(caption: str) -> str:
+    """A supplement table's caption with the file it came from after its own words
+    ("Supplementary Table 2. Regions ... (Supplementary file 1 (x.docx))"); the file alone when
+    the table has no caption, and any other caption as it is. A model naming analyses copies
+    a caption's opening words, which should be the table's, not the file's."""
+    match = _ORIGIN.fullmatch(caption or "")
+    if not match or not (match["own"] or "").strip():
+        return caption
+    return f"{match['own'].strip()} ({match['origin']})"
+
+
+#: A journal's note of a file's format closing its description: "(DOCX)", "(DOC 38 kb)".
+_FORMAT_NOTE = re.compile(r"\s*\((?:[A-Za-z]{2,5})(?:\s+[\d.,]+\s*[kKmMgG]?[bB])?\)\s*$")
+
+
+def described_caption(caption: str, described: str) -> str:
+    """The caption of a file's only table, from how the journal describes the file when that
+    opens with a table label ("S3 Table White matter cluster ... (DOCX)") and the table has
+    none of its own; `caption` otherwise."""
+    described = _FORMAT_NOTE.sub("", " ".join((described or "").split()))
+    if not LABEL_LINE.match(described):
+        return caption
+    return recovered(caption, described[:MAX_CAPTION])
 
 
 def read_digest(items: Sequence[Supplement]) -> Optional[str]:
@@ -784,14 +820,15 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     if not base_path.is_file():
         raise FileNotFoundError(f"the extraction's text is not there: {base_path}")
     base = base_path.read_text(encoding="utf-8")
-    numbering = [s for s in read if any(LABEL.search(t.get("caption") or "") for t in s.tables)]
+    files = [_file_tables(item) for item in read]
+    own_numbers = _own_numbers(files)
     room = max_chars
     atx = re.search(r"(?m)^#{1,6} \S", base) is not None
     text = base.rstrip() + ("\n\n" if base.strip() else "") + ("## " if atx else "") + SUPPLEMENT_HEADING
     entries = []
     for k, item in enumerate(read, start=1):
-        heading = f"Supplementary file {k} ({item.name})"
-        described = " ".join(filter(None, (item.label, item.caption)))
+        heading = file_origin(k, item.name)
+        described = _described(item)
         text += "\n\n" + ("### " if atx else "") + heading + (f": {described}" if described else "")
         own_text = Path(item.text_path).read_text(encoding="utf-8")
         body = shortened_tables(own_text).strip()
@@ -801,16 +838,14 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
         start = len(text) + 2
         text += "\n\n" + body
         table_ids = []
-        tables = [ExtractedTable.from_dict(payload) for payload in item.tables]
-        captions = captions_from_text(own_text,
-                                      [(t.caption, partial(_table_html, t)) for t in tables])
+        tables, captions = files[k - 1]
         for n, (table, caption) in enumerate(zip(tables, captions), start=1):
             table.caption = caption
             table.table_id = f"s{k}-{table.table_id}"
             table.table_number = None
             table.metadata = {**table.metadata, "supplement": k,
-                              "table_label": table_label(table.caption, k, n, own_numbers=len(numbering) <= 1)}
-            origin = f"Supplementary file {k} ({item.name})"
+                              "table_label": table_label(table.caption, k, n, own_numbers=own_numbers)}
+            origin = file_origin(k, item.name)
             table.caption = f"{origin}: {table.caption}" if table.caption else origin
             content.tables.append(table)
             table_ids.append(table.table_id)
@@ -825,6 +860,42 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     content.full_text_path = joined
     content.supplements = entries
     return content
+
+
+def _own_numbers(files: Sequence[Tuple[List[ExtractedTable], List[str]]]) -> bool:
+    """Whether the files' bare "Table N" captions are the paper's Table SN: no two files number a
+    table alike (each numbering from 1), and no other file labels its tables as the paper's
+    ("Supplementary Table 2", "S3 Table"), beside which a protocol's "Table 1" is its own."""
+    first: Dict[str, int] = {}
+    labelled = set()
+    for k, (_, captions) in enumerate(files):
+        for caption in captions:
+            match = LABEL.search(caption)
+            if not match:
+                continue
+            word, prefix, number = label_parts(match)
+            if prefix or match["lead"] or word[0] in "eE":
+                labelled.add(k)
+            elif first.setdefault(number.lower(), k) != k:
+                return False
+    return set(first.values()) <= labelled or not labelled
+
+
+def _described(item: Supplement) -> str:
+    """How the journal describes a supplementary file: its label and caption."""
+    return " ".join(filter(None, (item.label, item.caption)))
+
+
+def _file_tables(item: Supplement) -> Tuple[List[ExtractedTable], List[str]]:
+    """A read file's tables and their captions, recovered from its text where the reader left
+    them out (`captions_from_text`), and from the journal's description of a file holding one
+    table (`described_caption`)."""
+    tables = [ExtractedTable.from_dict(payload) for payload in item.tables]
+    own_text = Path(item.text_path).read_text(encoding="utf-8")
+    captions = captions_from_text(own_text, [(t.caption, partial(_table_html, t)) for t in tables])
+    if len(tables) == 1:
+        captions = [described_caption(captions[0], _described(item))]
+    return tables, captions
 
 
 def _table_html(table: ExtractedTable) -> str:

@@ -417,11 +417,56 @@ def test_one_file_numbering_its_tables_names_them_as_the_paper_s_s_tables(tmp_pa
     assert joined.tables[-1].metadata["table_label"] == "Table S3"
 
 
+def test_files_numbering_their_tables_apart_are_the_paper_s_table_s(tmp_path):
+    """Two one-table files captioned only by the journal ("Table 3. Peaks", "Table 4. Peaks"):
+    their numbers, recovered from the descriptions, don't collide, so they are the paper's S3 and S4."""
+    items = [_numbered(tmp_path, f"s{k}.docx", "") for k in (1, 2)]
+    for k, item in enumerate(items, start=1):
+        item.label = f"Table {k + 2}. Peaks"
+
+    joined = sp.append(_content(tmp_path), items, tmp_path / "joined")
+
+    assert [t.caption for t in joined.tables[1:]] == [
+        "Supplementary file 1 (s1.docx): Table 3. Peaks", "Supplementary file 2 (s2.docx): Table 4. Peaks"]
+    assert [t.metadata["table_label"] for t in joined.tables[1:]] == ["Table S3", "Table S4"]
+
+
+def test_files_whose_recovered_captions_share_a_number_are_not_the_paper_s_table_s(tmp_path):
+    items = [_numbered(tmp_path, f"s{k}.docx", "") for k in (1, 2)]
+    for item in items:
+        item.label = "Table 1. Peaks"
+
+    joined = sp.append(_content(tmp_path), items, tmp_path / "joined")
+
+    assert [t.metadata["table_label"] for t in joined.tables[1:]] == [
+        "Supplementary file 1, table #1", "Supplementary file 2, table #1"]
+
+
 def test_a_supplementary_table_s_caption_says_which_file_it_is_from(tmp_path):
     joined = sp.append(_content(tmp_path), [_numbered(tmp_path, "s1.docx", "Table 3. Peaks")], tmp_path / "joined")
 
     assert joined.tables[-1].caption == "Supplementary file 1 (s1.docx): Table 3. Peaks"
     assert joined.tables[0].caption == "Table 1. Demographics"
+
+
+@pytest.mark.parametrize("caption, own", [
+    ("Supplementary file 2 (a (1).docx): Table S3. Peaks", "Table S3. Peaks (Supplementary file 2 (a (1).docx))"),
+    ("Supplementary file 2 (a.docx)", "Supplementary file 2 (a.docx)"),
+    ("Table 2. Peaks", "Table 2. Peaks"),
+])
+def test_origin_last_puts_the_tables_own_caption_first(caption, own):
+    assert sp.origin_last(caption) == own
+
+
+@pytest.mark.parametrize("caption, described, got", [
+    ("", "S3 Table White matter cluster of reduced axial anisotropy.(DOCX)",
+     "S3 Table White matter cluster of reduced axial anisotropy."),
+    ("", "Supplementary Table S3 (DOC 38 kb)", "Supplementary Table S3"),
+    ("", "Supplementary Material", ""),                      # names no table
+    ("Table 2. Peaks", "Supplementary Table S2 (DOCX)", "Table 2. Peaks"),  # has its own
+])
+def test_a_files_only_table_takes_the_journals_description_of_it(caption, described, got):
+    assert sp.described_caption(caption, described) == got
 
 
 def test_supplement_text_past_the_cap_is_left_out_and_its_tables_kept(tmp_path):
