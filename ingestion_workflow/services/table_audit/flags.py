@@ -36,7 +36,7 @@ def row_value_checks(t, cpts):
     from nspond_tables.read import block_points
     for r in t.data:
         for i, block in enumerate(triples):
-            for v in block_points(r, block):
+            for v in block_points(r, block, t.width):
                 pts = by_xyz.get(tuple(round(x, 1) for x in v))
                 if not pts:
                     continue

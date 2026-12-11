@@ -52,7 +52,7 @@ class Table:
         triple one body cell holds (jjmbo5oyh6kk, s25hupkrbopu: columns of packed triples
         `coordinate_blocks` leaves out)."""
         named = [p for row in self.body for x, _, z in self.named
-                 for p in read.block_points(row, (x, z))]
+                 for p in read.block_points(row, (x, z), self.width)]
         packed = [t for row in self.body for p in row if not p.cell.is_filler
                   for t in read.triples_in(p.cell.text)]
         return set(self.points) | {tuple(round(v, 1) for v in p) for p in named + packed}
@@ -112,6 +112,6 @@ def parse(serialised: str) -> Table:
     body = tuple(tuple(r) for r in grid.body_rows() if r and r[0].row not in standing_in)
     blocks = tuple(read.coordinate_blocks(grid))
     points = tuple(tuple(round(v, 1) for v in point) for row in body for b in blocks
-                   for point in read.block_points(row, b))
+                   for point in read.block_points(row, b, grid.width()))
     return Table(rows, header, body, blocks, grid.width(), points,
                  tuple(read.axis_blocks(grid)))
