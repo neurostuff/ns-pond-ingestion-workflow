@@ -177,13 +177,99 @@ def test_rows_of_another_width_anywhere_in_the_run_stop_it():
     assert caption_before(text, _rows(["Caudate", "12", "8", "6"]))[0] == ""
 
 
-@pytest.mark.parametrize("note", ["Note: values are peak t", "* p < 0.05 FWE", "a Corrected for age"])
+@pytest.mark.parametrize("note", [
+    "Note: values are peak t", "* p < 0.05 FWE", "a Corrected for age",
+    # Notes printed between the pieces of a table in the reprocess catalog (fpc4i6gtzfyb, wgsm3cf4vu3s,
+    # yuh3njiwpdjr, lndh2mop7cpy, traeikh5buwj):
+    "MNI (Montreal Neurological Institute), SDM-z (Signed Differential Mapping z-score)",
+    "p<.05 FWE-corrected at the cluster level", "p<.05 FWE-corrected at the cluster-level",
+    "#single streamlines only, care is taken in interpretation",
+    "TR, repetition time; TE, echo time; TI, inversion time; FOV, field of view", "Y=Yes; N=No; U=Unclear"])
 def test_a_note_above_a_table_stops_the_run(note):
     text = ("Table S2. Whole brain analyses\n\n"
             "| Region | x | y | z |\n|---|---|---|---|\n| Insula | 30 | 20 | 4 |\n\n"
             f"{note}\n\n"
             "| Region | x | y | z |\n|---|---|---|---|\n| Caudate | 12 | 8 | 6 |\n")
     assert caption_before(text, _rows(["Region", "x", "y", "z"], ["Caudate", "12", "8", "6"]))[0] == ""
+
+
+@pytest.mark.parametrize("heading", [
+    "Y = Default Mode Network Within-Network RSFC", "CI, confidence interval",
+    # fgfarpwd5kem: a title listing measures.
+    "Categories, Sensitivity, Specificity, Accuracy, PPV, NPV of the Four PET images"])
+def test_one_abbreviation_is_a_heading_not_a_note(heading):
+    # jwox6amdaeh3: each piece of a regression table headed by its outcome.
+    text = ("Table S7. Regression models\n\n"
+            "| Predictor | B | p |\n|---|---|---|\n| Age | 0.1 | 0.2 |\n\n"
+            f"{heading}\n\n"
+            "| Predictor | B | p |\n|---|---|---|\n| Group | 0.3 | 0.04 |\n")
+    assert caption_before(text, _rows(["Predictor", "B", "p"], ["Group", "0.3", "0.04"]))[0] == (
+        f"Table S7. Regression models: {heading}")
+
+
+@pytest.mark.parametrize("furniture", [
+    "Continued on next page", "(continued on next page)", "(Continued)", "001", "557\n\n559\n\n561"])
+def test_page_furniture_between_pieces_of_a_table_is_passed_over(furniture):
+    # aag47yq7w35y's "001", z2xg27gcskpw's "(continued on next page)" and others in the reprocess catalog.
+    text = ("Supplementary Table 2. Electrode localization\n\n"
+            "| Electrode | x | y | z |\n|---|---|---|---|\n| LA1 | -30 | 20 | 4 |\n\n"
+            f"{furniture}\n\n"
+            "| Electrode | x | y | z |\n|---|---|---|---|\n| LA2 | -32 | 18 | 6 |\n")
+    assert caption_before(text, _rows(["Electrode", "x", "y", "z"], ["LA2", "-32", "18", "6"]))[0] == (
+        "Supplementary Table 2. Electrode localization (continued)")
+
+
+@pytest.mark.parametrize("heading", [
+    "Means, standard deviations, and correlations with confidence intervals", "# of Years in Practice"])
+def test_a_heading_with_a_comma_or_hash_is_not_a_note(heading):
+    # Titles printed under a bare label in the reprocess catalog.
+    text = f"Table 3\n\n{heading}\n\n| Measure | M | SD |\n|---|---|---|\n| Age | 41 | 9 |\n"
+    assert caption_before(text, _rows(["Measure", "M", "SD"], ["Age", "41", "9"]))[0] == f"Table 3: {heading}"
+
+
+def test_a_tables_heading_under_the_note_of_the_table_above_keeps_the_run_label():
+    # fpc4i6gtzfyb (MinerU): each table's heading is printed under the footnote of the table above.
+    text = ("Supplementary Table 4: Omnibus results for text coordinates and maps combined- main peaks\n\n"
+            "- a) Anticipation win-vs-neutral maps/text activation main peaks\n\n"
+            "| Peak MNI coordinate | SDM-z | P |\n|---|---|---|\n| 10,8,-6 | 5.1 | 0.001 |\n\n"
+            "MNI (Montreal Neurological Institute), SDM-z (Signed Differential Mapping z-score)\n\n"
+            "- b) Anticipation win-vs-neutral maps/text deactivation main peaks\n\n"
+            "| Peak MNI coordinate | SDM-z | P |\n|---|---|---|\n| -4,50,2 | -3.2 | 0.002 |\n")
+    html = _rows(["Peak MNI coordinate", "SDM-z", "P"], ["-4,50,2", "-3.2", "0.002"])
+    assert caption_before(text, html)[0] == (
+        "Supplementary Table 4: Omnibus results for text coordinates and maps combined- main peaks: "
+        "- b) Anticipation win-vs-neutral maps/text deactivation main peaks")
+
+
+def test_a_piece_after_a_continued_marker_continues_the_caption_above_its_repeated_header():
+    # 3lsldk5kjite (MinerU): the second piece repeats the header, so its rows count as its own.
+    text = ("SUPPLEMENTAL TABLE 1 - Brain regions activated during VOL, CONV and WPHF protocols\n\n"
+            "Protocols | Regions | Side | x | y | z\nVOL>REST | Posterior cerebellum | R | 38 | -68 | -32\n\n"
+            "(continued on next page)\n\n"
+            "Protocols | Regions | Side | x | y | z\nCONV>REST | Precentral gyrus | L | -36 | -22 | 60\n")
+    html = _rows(["Protocols", "Regions", "Side", "x", "y", "z"],
+                 ["CONV>REST", "Precentral gyrus", "L", "-36", "-22", "60"])
+    assert caption_before(text, html)[0] == (
+        "SUPPLEMENTAL TABLE 1 - Brain regions activated during VOL, CONV and WPHF protocols (continued)")
+
+
+def test_a_tables_own_note_under_its_label_is_passed_over():
+    # ry3viz7bh337 (MinerU): the label, its abbreviation note, then the table.
+    text = ("Table S1. Anatomical locations and MNI coordinates of the peak activations\n\n"
+            "Hem = Hemisphere (L = left, R = right); BA = Brodmann area\n\n"
+            "| Region | Hem | BA | x | y | z |\n|---|---|---|---|---|---|\n| Insula | L | 13 | -30 | 20 | 4 |\n")
+    html = _rows(["Region", "Hem", "BA", "x", "y", "z"], ["Insula", "L", "13", "-30", "20", "4"])
+    assert caption_before(text, html)[0] == (
+        "Table S1. Anatomical locations and MNI coordinates of the peak activations")
+
+
+def test_a_heading_naming_an_abbreviation_is_not_a_note():
+    # omompxzkywhh: "Regions and MNI (Montreal Neurological Institute) coordinates of ROIs" over its table.
+    text = ("Table S2. Seeds\n\n| Region | x | y | z |\n|---|---|---|---|\n| Insula | 30 | 20 | 4 |\n\n"
+            "Regions and MNI (Montreal Neurological Institute) coordinates of ROIs\n\n"
+            "| Region | x | y | z |\n|---|---|---|---|\n| Caudate | 12 | 8 | 6 |\n")
+    assert caption_before(text, _rows(["Region", "x", "y", "z"], ["Caudate", "12", "8", "6"]))[0] == (
+        "Table S2. Seeds: Regions and MNI (Montreal Neurological Institute) coordinates of ROIs")
 
 
 def test_a_label_above_the_tables_own_header_rows_printed_apart_is_its_caption():
@@ -317,3 +403,45 @@ def test_a_label_that_cites_a_table_does_not_open_a_caption(text):
 ])
 def test_a_label_alone(text, alone):
     assert bool(LABEL_ONLY.fullmatch(text)) is alone
+
+
+def test_a_later_piece_under_a_captioned_table_continues_its_caption():
+    # ucbrbahzkdiq (MinerU): the first piece keeps its caption, the next repeats the header under a page number.
+    from ingestion_workflow.extractors.table_captions import captions_from_text
+
+    text = ("Table 3: The information of verbs used in zero pronoun MVPA analysis.\n\n"
+            "Verb CN | Verb EN | Subject | Frequency\n想 | think | wo | 4305.12\n\n"
+            "553\n\n"
+            "Verb CN | Verb EN | Subject | Frequency\n开 | open | hua | 3310.35\n")
+    first = _rows(["Verb CN", "Verb EN", "Subject", "Frequency"], ["想", "think", "wo", "4305.12"])
+    second = _rows(["Verb CN", "Verb EN", "Subject", "Frequency"], ["开", "open", "hua", "3310.35"])
+    caption = "Table 3: The information of verbs used in zero pronoun MVPA analysis."
+    assert captions_from_text(text, [(caption, lambda: first), ("", lambda: second)]) == [
+        caption, f"{caption} (continued)"]
+
+
+def test_a_table_under_a_captioned_table_of_another_width_is_not_its_piece():
+    # vdb2k3zcnqgk (MinerU): Table 2 under Table 1, its own label in its first row.
+    from ingestion_workflow.extractors.table_captions import captions_from_text
+
+    text = ("Table 1. MDE x,y,z for Elbow, Hand, Shoulder, and Wrist\n\n"
+            "Joint | x | y | z\nElbow | 1.2 | 0.4 | 0.9\n\n"
+            "Joint | Side | x | y | z\nNeck | L | 0.3 | 0.2 | 0.8\n")
+    first = _rows(["Joint", "x", "y", "z"], ["Elbow", "1.2", "0.4", "0.9"])
+    second = _rows(["Joint", "Side", "x", "y", "z"], ["Neck", "L", "0.3", "0.2", "0.8"])
+    caption = "Table 1. MDE x,y,z for Elbow, Hand, Shoulder, and Wrist"
+    assert captions_from_text(text, [(caption, lambda: first), ("", lambda: second)]) == [caption, ""]
+
+
+def test_a_note_under_a_table_stops_the_next_tables_run():
+    # ejsgcrg7q2qp (MinerU): Table 4's abbreviations, then Table 5 printing its caption as its first row.
+    from ingestion_workflow.extractors.table_captions import captions_from_text
+
+    caption = "Table 4. Results of Four Random Effects Meta-analyses"
+    text = (f"{caption}\n\n| Study | SMD | CI |\n|---|---|---|\n| A | 0.1 | 0.2 |\n\n"
+            "Abbreviations: CI=confidence interval, SMD=standardized mean difference\n\n"
+            "| Table 5. Power Analysis for Single Studies |\n| Study | SMD | CI |\n| B | 0.3 | 0.4 |\n")
+    first = _rows(["Study", "SMD", "CI"], ["A", "0.1", "0.2"])
+    second = _rows(["Table 5. Power Analysis for Single Studies"], ["Study", "SMD", "CI"], ["B", "0.3", "0.4"])
+    assert captions_from_text(text, [(caption, lambda: first), ("", lambda: second)]) == [
+        caption, "Table 5. Power Analysis for Single Studies"]

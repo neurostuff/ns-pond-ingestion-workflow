@@ -133,9 +133,17 @@ _RUN_BLOCKS = 40
 _HEADINGS = 3
 _HEADING_CHARS = 150
 _NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
-#: A table's note: "Note:", "Abbreviations: ...", "* p < 0.05", "a Corrected for ...".
-_NOTE = re.compile(r"^\W{0,2}(?:notes?|abbreviations?|sources?|key|legend)\b|^[*\u2020\u2021\u00a7\u00b6]"
-                   r"|^(?-i:\(?[a-z]\)?)\s", re.I)
+#: A table's note, printed under the table above rather than over the next: "Note:", "Abbreviations: ...",
+#: "* p < 0.05", "a Corrected for ...", "#single streamlines only ...", a threshold ("p<.05 FWE-corrected at the
+#: cluster level"). An abbreviation list is one too (`_ABBREVIATIONS`).
+_NOTE = re.compile(r"^\W{0,2}(?:notes?|abbreviations?|sources?|key|legend)\b|^[*\u2020\u2021\u00a7\u00b6]|^#\w"
+                   r"|^(?-i:\(?[a-z]\)?)\s|^\(?p\s*[<\u2264=]", re.I)
+#: An abbreviation's definition, in capitals: "MNI (Montreal ...)", "SDM-z (...)", "TR, repetition time", "Y=Yes". A list of two or more is a
+#: note ("Y=Yes; N=No; U=Unclear"); one alone may be a heading ("Y = Default Mode Network Within-Network RSFC").
+_ABBREVIATION = re.compile(r"(?:^|[;,]\s*)(?-i:[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)?)\s*(?:\([^)]*\)|[,=]\s*\S)")
+#: Page furniture between the pieces of a table cut at page breaks: "Continued on next page", "(Continued)",
+#: page numbers ("553", "557; 559; 561"). Passed over, as the rows of the piece above are.
+_FURNITURE = re.compile(r"(?i)\bcontinued\b|\bon next page\b|[\d\W_]")
 
 
 #: A list-of-tables line, its title dotted out to a page number: "Table 2.1. Title ......26".
@@ -172,23 +180,35 @@ def _run_caption(blocks: Sequence[str], own: set, width: int) -> str:
     another width anywhere in the run make it a table of its own, which no label names. ""
     when that, a note, prose or nothing labels the run."""
     headings: List[str] = []
-    continued = False
+    continued = closed = noted = False
     for block in blocks:
         if _ROW_LINE.search(block) and not _label_paragraph(block):
+            if noted and not (headings or continued):
+                return ""  # a note between this table and the rows above: the table above ends there
             cells = [c for line in block.split("\n") for c in _line_cells(line)]
             if sum(c in own for c in cells) * 2 < len(cells):
                 if max(len(_line_cells(line)) for line in block.split("\n")) != width:
                     return ""
                 continued = True
             continue
+        if not _FURNITURE.sub("", block):
+            # "(continued on next page)": a piece of the table above, whatever its header repeats.
+            continued = continued or bool(re.search(r"(?i)continued", block))
+            continue
         found = _label_paragraph(block)
         if found:
             if headings:
                 return f"{found}: {'; '.join(reversed(headings))}"[:MAX_CAPTION]
             return f"{found} (continued)" if continued else found
-        if not _heading(block) or _NOTE.match(block.strip()):
+        note = _NOTE.match(block.strip()) or len(_ABBREVIATION.findall(block.strip())) >= 2
+        if note and _heading(block):
+            # A one-line note: this table's own, under its label, or the table above's. Either way this
+            # table's own headings, printed below it, end here.
+            noted = closed = True
+            continue
+        if not _heading(block) or note:
             return ""
-        if not continued and len(headings) < _HEADINGS:
+        if not continued and not closed and len(headings) < _HEADINGS:
             headings.append(" ".join(block.split()))
     return ""
 
@@ -243,8 +263,15 @@ def captions_from_text(text: str, tables: Sequence[Tuple[str, Callable[[], str]]
         found, line = printed.caption_before(markup, cursor)
         if line is not None:
             cursor = line + 1
+        if found and found in own[:n] and not found.endswith("(continued)") and _width(markup) == _width(tables[own[:n].index(found)][1]()):
+            # The caption of a table above as wide, printed over its first piece: this is a later piece.
+            found = f"{found} (continued)"
         out.append(recovered(own[n], found or title_row(markup), own[:n] + own[n + 1:]))
     return out
+
+
+def _width(html: str) -> int:
+    return max((len(row) for row in table_rows(html)), default=0)
 
 
 def title_row(html: str) -> str:
