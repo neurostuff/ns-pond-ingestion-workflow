@@ -424,6 +424,26 @@ def test_a_supplementary_table_s_caption_says_which_file_it_is_from(tmp_path):
     assert joined.tables[0].caption == "Table 1. Demographics"
 
 
+@pytest.mark.parametrize("caption, own", [
+    ("Supplementary file 2 (a (1).docx): Table S3. Peaks", "Table S3. Peaks (Supplementary file 2 (a (1).docx))"),
+    ("Supplementary file 2 (a.docx)", "Supplementary file 2 (a.docx)"),
+    ("Table 2. Peaks", "Table 2. Peaks"),
+])
+def test_origin_last_puts_the_tables_own_caption_first(caption, own):
+    assert sp.origin_last(caption) == own
+
+
+@pytest.mark.parametrize("caption, described, got", [
+    ("", "S3 Table White matter cluster of reduced axial anisotropy.(DOCX)",
+     "S3 Table White matter cluster of reduced axial anisotropy."),
+    ("", "Supplementary Table S3 (DOC 38 kb)", "Supplementary Table S3"),
+    ("", "Supplementary Material", ""),                      # names no table
+    ("Table 2. Peaks", "Supplementary Table S2 (DOCX)", "Table 2. Peaks"),  # has its own
+])
+def test_a_files_only_table_takes_the_journals_description_of_it(caption, described, got):
+    assert sp.described_caption(caption, described) == got
+
+
 def test_supplement_text_past_the_cap_is_left_out_and_its_tables_kept(tmp_path):
     item = _read_supplement(tmp_path)
     Path(item.text_path).write_text("x" * 500)

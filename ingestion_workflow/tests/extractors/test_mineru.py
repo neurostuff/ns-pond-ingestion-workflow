@@ -123,6 +123,29 @@ def test_a_table_continued_over_pages_keeps_each_piece(tmp_path):
     assert "Anterior temporal pole" not in Path(continued.raw_content_path).read_text()
 
 
+def test_a_table_takes_the_caption_mineru_read_as_text(tmp_path):
+    """MinerU read a line-numbered PDF's caption (k5votyjtrwmq's supplement) as two text
+    blocks, each opened by its margin number, and gave the table none."""
+    rows = ("<table><tr><td>Region label</td><td>x</td><td>y</td><td>z</td><td>z-stat</td></tr>"
+            "<tr><td>R Middle Frontal Gyrus</td><td>31</td><td>47</td><td>23</td><td>-2.14</td></tr>"
+            "<tr><td>R Lateral Orbitofrontal Cortex</td><td>42</td><td>35</td><td>-11</td><td>-2.03</td></tr>"
+            "</table>")
+
+    def text(index, words):
+        return {"type": "text", "index": index, "content": [{"type": "text", "content": words}]}
+
+    middle = {"pages": [{"page_idx": 1, "blocks": [
+        text(0, "58 Supplementary Tables"),
+        text(1, "59 Supplementary Table 1. Regions identified in the group whole-brain Presentation 1 >"),
+        text(2, "60 Presentation 3 contrast."),
+        {"type": "table", "index": 3, "content": [{"type": "table_body", "content": rows}]}]}]}
+
+    content = _extract_mineru_article(_download(tmp_path / "a.pdf"), middle, tmp_path)
+
+    assert content.tables[0].caption == ("Supplementary Table 1. Regions identified in the group "
+                                         "whole-brain Presentation 1 > Presentation 3 contrast.")
+
+
 def test_a_joined_piece_leaves_the_next_tables_id_alone(tmp_path):
     """A captionless table is named by its position among MinerU's tables, and a
     page-split piece joined to the table before it still counts."""

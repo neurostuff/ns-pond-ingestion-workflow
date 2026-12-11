@@ -19,8 +19,10 @@ from ingestion_workflow.extractors.table_captions import (
     LABEL_LINE,
     LABEL_ONLY,
     caption_before,
+    captions_from_text,
     label_parts,
     recovered,
+    title_row,
 )
 
 DATA = Path(__file__).parents[1] / "data" / "table_captions"
@@ -105,13 +107,98 @@ def test_a_caption_paragraph_before_a_tables_rows_is_its_caption():
     assert line == 7  # its first data row
 
 
-def test_the_rows_of_another_table_are_not_a_caption():
-    """A table cut at a page break: the text before its rows is the previous table's last row."""
+def test_a_caption_cut_by_margin_line_numbers_is_read_whole():
+    """MinerU's text of a line-numbered supplement (k5votyjtrwmq, 1-s2.0-S1053811919304975-mmc1.pdf):
+    each caption line is its own paragraph, opened by its margin number. nu-v24 named the
+    122-point table "Supplementary file 1"."""
+    text = ("58 Supplementary Tables\n\n"
+            "59 Supplementary Table 1. Regions identified in the group whole-brain Presentation 1 >\n\n"
+            "60 Presentation 3 contrast.\n\n"
+            "Region label | x | y | z | z-stat\n"
+            "R Middle Frontal Gyrus | 31 | 47 | 23 | -2.14\n"
+            "R Lateral Orbitofrontal Cortex | 42 | 35 | -11 | -2.03\n")
+    html = _rows(["Region label", "x", "y", "z", "z-stat"], ["R Middle Frontal Gyrus", "31", "47", "23", "-2.14"],
+                 ["R Lateral Orbitofrontal Cortex", "42", "35", "-11", "-2.03"])
+    found, line = caption_before(text, html)
+    assert found == ("Supplementary Table 1. Regions identified in the group whole-brain "
+                     "Presentation 1 > Presentation 3 contrast.")
+    assert line == 7
+
+
+@pytest.mark.parametrize("above", [
+    # Numbered prose between the caption and the table: the caption is not the table's.
+    "12 Supplementary Table 1. Demographics.\n\n13 We then entered each region into the model.\n\n",
+    # Unnumbered paragraphs are never joined: only margin numbers mark a cut caption.
+    "Supplementary Table 1. Regions identified in the contrast\n\nof novel and familiar items.\n\n",
+    # Numbers that do not run on are not margin numbers.
+    "12 Supplementary Table 1. Regions identified\n\n40 in the contrast.\n\n",
+])
+def test_paragraphs_before_a_caption_are_joined_only_as_one_numbered_run(above):
+    text = above + "Region | x | y | z\nPrecuneus | 3 | -61 | 28\n"
+    html = _rows(["Region", "x", "y", "z"], ["Precuneus", "3", "-61", "28"])
+    assert caption_before(text, html)[0] == ""
+
+
+def test_a_table_cut_at_a_page_break_continues_the_caption_above_the_rows_before_it():
+    """The text before its rows is the previous piece's last row, as wide as its own."""
     text = ("Supplementary Table 7: Perspective effect in RIGHT caudate connectivity\n\n"
             "Postcentral Gyrus | L | -48 | -19 | 34 | 276 | 5.22 | 0.008\n\n"
             "Anterior Cingulate Gyrus | R | 6 | 44 | 16 | 2000 | 6.94 | <0.001\n")
     html = _rows(["Anterior Cingulate Gyrus", "R", "6", "44", "16", "2000", "6.94", "&lt;0.001"])
-    assert caption_before(text, html) == ("", 4)
+    assert caption_before(text, html) == (
+        "Supplementary Table 7: Perspective effect in RIGHT caudate connectivity (continued)", 4)
+
+
+def test_a_table_under_rows_of_another_width_is_a_table_of_its_own():
+    text = ("Supplementary Table 7: Perspective effect in RIGHT caudate connectivity\n\n"
+            "Postcentral Gyrus | L | -48 | -19 | 34 | 276 | 5.22 | 0.008\n\n"
+            "Group | n\nHC | 31\n")
+    assert caption_before(text, _rows(["Group", "n"], ["HC", "31"])) == ("", 5)
+
+
+def test_a_table_in_a_run_takes_the_label_above_the_run_and_its_own_heading():
+    # Docling's text of a Word supplement: one caption over a table per group.
+    text = ("Table S2. Whole brain analyses for the reward outcome condition.\n\n"
+            "Control Group:\n\n"
+            "| Region | x | y | z |\n|---|---|---|---|\n| Insula | 30 | 20 | 4 |\n\n"
+            "Patient Group:\n\n"
+            "| Region | x | y | z |\n|---|---|---|---|\n| Caudate | 12 | 8 | 6 |\n")
+    html = _rows(["Region", "x", "y", "z"], ["Caudate", "12", "8", "6"])
+    assert caption_before(text, html)[0] == (
+        "Table S2. Whole brain analyses for the reward outcome condition.: Patient Group:")
+
+
+def test_a_label_above_the_tables_own_header_rows_printed_apart_is_its_caption():
+    # MinerU's text of srep33171-s1.pdf: header rows a paragraph apart from the body.
+    text = ("Supplementary Table S2.\n\n"
+            "Brain Region | Coordinates (mm) | t | Cluster (voxels)\nx | y | z\n\n"
+            "L SMA | -6 | 6 | 62 | 6.00 | 2016\n")
+    html = _rows(["Brain Region", "Coordinates (mm)", "t", "Cluster (voxels)"], ["x", "y", "z"],
+                 ["L SMA", "-6", "6", "62", "6.00", "2016"])
+    assert caption_before(text, html)[0] == "Supplementary Table S2."
+
+
+@pytest.mark.parametrize("paragraph, caption", [
+    ("Supplementary Table 8 | Cortical clusters in the association analysis",
+     "Supplementary Table 8 | Cortical clusters in the association analysis"),
+    ("Table S7. Brain correlates of negative stimuli Size (mm3) | MNI coordinates | ALE value",
+     "Table S7. Brain correlates of negative stimuli Size (mm3)"),
+    ("Supplement Table 2. Significant Whole Brain Activations",
+     "Supplement Table 2. Significant Whole Brain Activations"),
+    ("SI-Table 1. The activation clusters", "SI-Table 1. The activation clusters"),
+    ("| Supplementary Table 8. Misclassification rates", "Supplementary Table 8. Misclassification rates"),
+    ("Table 2.1. Transition matrix for two categorical variables ............26", ""),
+])
+def test_label_forms_a_caption_opens_with(paragraph, caption):
+    text = paragraph + "\n\n| Region | x | y | z |\n|---|---|---|---|\n| Insula | 30 | 20 | 4 |\n"
+    assert caption_before(text, _rows(["Region", "x", "y", "z"], ["Insula", "30", "20", "4"]))[0] == caption
+
+
+def test_a_caption_printed_as_the_tables_first_row_is_taken():
+    html = _rows(["Supplementary Table 3. Regions associated with APOA1"],
+                 ["Region", "x", "y", "z"], ["Insula", "30", "20", "4"])
+    assert captions_from_text("", [("", lambda: html)]) == ["Supplementary Table 3. Regions associated with APOA1"]
+    assert title_row(_rows(["Region"], ["Insula", "30"])) == ""
 
 
 def test_prose_before_a_table_is_not_a_caption():

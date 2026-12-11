@@ -45,7 +45,7 @@ from ingestion_workflow.config import Settings, load_settings
 from ingestion_workflow.extractors.base import BaseExtractor
 from ingestion_workflow.extractors.bounded import Limits
 from ingestion_workflow.extractors.docling_convert import usable_cuda_devices
-from ingestion_workflow.extractors.table_captions import LABEL
+from ingestion_workflow.extractors.table_captions import LABEL, captions_from_text
 from ingestion_workflow.extractors.utils import safe_hash_stem, sanitize_table_id
 from ingestion_workflow.models import (
     DownloadedFile,
@@ -1281,8 +1281,11 @@ def _extract_mineru_article(
         return _set_aside(download_result, misread, len(document.tables))
 
     article_space = _article_space(full_text)
+    # MinerU reads some captions as text blocks (a line-numbered PDF's, each line its own).
+    captions = captions_from_text(document.text, [(t.caption, lambda t=t: t.html)
+                                                  for t in document.tables])
     extracted_tables: List[ExtractedTable] = []
-    for table in document.tables:
+    for table, caption in zip(document.tables, captions):
         html = normalize_text_tokens(table.html)
         if "<table" not in html.lower():
             # A caption whose body MinerU did not read: nothing to store but the caption,
@@ -1295,7 +1298,7 @@ def _extract_mineru_article(
             return path
 
         extracted_tables.append(_extracted_table(
-            download_result.identifier.slug, table.position, normalize_text_tokens(table.caption),
+            download_result.identifier.slug, table.position, normalize_text_tokens(caption),
             normalize_text_tokens(table.footer), table_frame(html), tables_dir, article_space,
             [t.table_id for t in extracted_tables], write_html,
         ))

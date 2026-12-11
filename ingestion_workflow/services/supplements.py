@@ -34,8 +34,10 @@ from ingestion_workflow.extractors.table_captions import (
     LABEL,
     LABEL_LINE,
     LABEL_ONLY,
+    MAX_CAPTION,
     captions_from_text,
     label_parts,
+    recovered,
 )
 from ingestion_workflow.models import ExtractedContent, ExtractedTable
 
@@ -733,6 +735,40 @@ def table_label(caption: str, file_index: int, table_index: int, own_numbers: bo
     return f"Supplementary file {file_index}, table #{table_index}"
 
 
+def file_origin(index: int, name: str) -> str:
+    """How a supplement's heading and its tables' captions name the file: "Supplementary file
+    2 (x.docx)"."""
+    return f"Supplementary file {index} ({name})"
+
+
+_ORIGIN = re.compile(r"(?s)(?P<origin>Supplementary file \d+ \(.*?\))(?::\s(?P<own>.*))?")
+
+
+def origin_last(caption: str) -> str:
+    """A supplement table's caption with the file it came from after its own words
+    ("Supplementary Table 2. Regions ... (Supplementary file 1 (x.docx))"); the file alone when
+    the table has no caption, and any other caption as it is. A model naming analyses copies
+    a caption's opening words, which should be the table's, not the file's."""
+    match = _ORIGIN.fullmatch(caption or "")
+    if not match or not (match["own"] or "").strip():
+        return caption
+    return f"{match['own'].strip()} ({match['origin']})"
+
+
+#: A journal's note of a file's format closing its description: "(DOCX)", "(DOC 38 kb)".
+_FORMAT_NOTE = re.compile(r"\s*\((?:[A-Za-z]{2,5})(?:\s+[\d.,]+\s*[kKmMgG]?[bB])?\)\s*$")
+
+
+def described_caption(caption: str, described: str) -> str:
+    """The caption of a file's only table, from how the journal describes the file when that
+    opens with a table label ("S3 Table White matter cluster ... (DOCX)") and the table has
+    none of its own; `caption` otherwise."""
+    described = _FORMAT_NOTE.sub("", " ".join((described or "").split()))
+    if not LABEL_LINE.match(described):
+        return caption
+    return recovered(caption, described[:MAX_CAPTION])
+
+
 def read_digest(items: Sequence[Supplement]) -> Optional[str]:
     """What an extraction appends of `items`, as one value: each read file's route, name,
     bytes (sha256) and reader, and `READ_VERSION`. None when nothing was read."""
@@ -790,7 +826,7 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     text = base.rstrip() + ("\n\n" if base.strip() else "") + ("## " if atx else "") + SUPPLEMENT_HEADING
     entries = []
     for k, item in enumerate(read, start=1):
-        heading = f"Supplementary file {k} ({item.name})"
+        heading = file_origin(k, item.name)
         described = " ".join(filter(None, (item.label, item.caption)))
         text += "\n\n" + ("### " if atx else "") + heading + (f": {described}" if described else "")
         own_text = Path(item.text_path).read_text(encoding="utf-8")
@@ -804,13 +840,15 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
         tables = [ExtractedTable.from_dict(payload) for payload in item.tables]
         captions = captions_from_text(own_text,
                                       [(t.caption, partial(_table_html, t)) for t in tables])
+        if len(tables) == 1:
+            captions = [described_caption(captions[0], described)]
         for n, (table, caption) in enumerate(zip(tables, captions), start=1):
             table.caption = caption
             table.table_id = f"s{k}-{table.table_id}"
             table.table_number = None
             table.metadata = {**table.metadata, "supplement": k,
                               "table_label": table_label(table.caption, k, n, own_numbers=len(numbering) <= 1)}
-            origin = f"Supplementary file {k} ({item.name})"
+            origin = file_origin(k, item.name)
             table.caption = f"{origin}: {table.caption}" if table.caption else origin
             content.tables.append(table)
             table_ids.append(table.table_id)
