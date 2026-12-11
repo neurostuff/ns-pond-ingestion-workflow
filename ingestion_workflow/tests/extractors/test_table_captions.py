@@ -168,6 +168,24 @@ def test_a_table_in_a_run_takes_the_label_above_the_run_and_its_own_heading():
         "Table S2. Whole brain analyses for the reward outcome condition.: Patient Group:")
 
 
+def test_rows_of_another_width_anywhere_in_the_run_stop_it():
+    """Same-width rows just above, then a narrower table: the label above that is not this one's."""
+    text = ("Table S1. Demographics\n\n"
+            "Group | n\nHC | 31\n\n"
+            "Insula | 30 | 20 | 4\n\n"
+            "Caudate | 12 | 8 | 6\n")
+    assert caption_before(text, _rows(["Caudate", "12", "8", "6"]))[0] == ""
+
+
+@pytest.mark.parametrize("note", ["Note: values are peak t", "* p < 0.05 FWE", "a Corrected for age"])
+def test_a_note_above_a_table_stops_the_run(note):
+    text = ("Table S2. Whole brain analyses\n\n"
+            "| Region | x | y | z |\n|---|---|---|---|\n| Insula | 30 | 20 | 4 |\n\n"
+            f"{note}\n\n"
+            "| Region | x | y | z |\n|---|---|---|---|\n| Caudate | 12 | 8 | 6 |\n")
+    assert caption_before(text, _rows(["Region", "x", "y", "z"], ["Caudate", "12", "8", "6"]))[0] == ""
+
+
 def test_a_label_above_the_tables_own_header_rows_printed_apart_is_its_caption():
     # MinerU's text of srep33171-s1.pdf: header rows a paragraph apart from the body.
     text = ("Supplementary Table S2.\n\n"

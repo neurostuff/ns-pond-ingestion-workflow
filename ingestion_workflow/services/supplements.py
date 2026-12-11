@@ -70,7 +70,7 @@ APPENDED_TABLE_ROWS = 60
 
 #: Bumped when what `append` writes of a supplement changes: an extraction names it with the
 #: supplements' read digest, so the articles with supplements are joined again.
-APPEND_VERSION = 3
+APPEND_VERSION = 4
 
 _PIPE_RULE = re.compile(r"^\|[\s|:-]*-[\s|:-]*\|?$")
 
@@ -820,14 +820,15 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     if not base_path.is_file():
         raise FileNotFoundError(f"the extraction's text is not there: {base_path}")
     base = base_path.read_text(encoding="utf-8")
-    numbering = [s for s in read if any(LABEL.search(t.get("caption") or "") for t in s.tables)]
+    files = [_file_tables(item) for item in read]
+    numbering = [k for k, (_, captions) in enumerate(files) if any(LABEL.search(c) for c in captions)]
     room = max_chars
     atx = re.search(r"(?m)^#{1,6} \S", base) is not None
     text = base.rstrip() + ("\n\n" if base.strip() else "") + ("## " if atx else "") + SUPPLEMENT_HEADING
     entries = []
     for k, item in enumerate(read, start=1):
         heading = file_origin(k, item.name)
-        described = " ".join(filter(None, (item.label, item.caption)))
+        described = _described(item)
         text += "\n\n" + ("### " if atx else "") + heading + (f": {described}" if described else "")
         own_text = Path(item.text_path).read_text(encoding="utf-8")
         body = shortened_tables(own_text).strip()
@@ -837,11 +838,7 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
         start = len(text) + 2
         text += "\n\n" + body
         table_ids = []
-        tables = [ExtractedTable.from_dict(payload) for payload in item.tables]
-        captions = captions_from_text(own_text,
-                                      [(t.caption, partial(_table_html, t)) for t in tables])
-        if len(tables) == 1:
-            captions = [described_caption(captions[0], described)]
+        tables, captions = files[k - 1]
         for n, (table, caption) in enumerate(zip(tables, captions), start=1):
             table.caption = caption
             table.table_id = f"s{k}-{table.table_id}"
@@ -863,6 +860,23 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     content.full_text_path = joined
     content.supplements = entries
     return content
+
+
+def _described(item: Supplement) -> str:
+    """How the journal describes a supplementary file: its label and caption."""
+    return " ".join(filter(None, (item.label, item.caption)))
+
+
+def _file_tables(item: Supplement) -> Tuple[List[ExtractedTable], List[str]]:
+    """A read file's tables and their captions, recovered from its text where the reader left
+    them out (`captions_from_text`), and from the journal's description of a file holding one
+    table (`described_caption`)."""
+    tables = [ExtractedTable.from_dict(payload) for payload in item.tables]
+    own_text = Path(item.text_path).read_text(encoding="utf-8")
+    captions = captions_from_text(own_text, [(t.caption, partial(_table_html, t)) for t in tables])
+    if len(tables) == 1:
+        captions = [described_caption(captions[0], _described(item))]
+    return tables, captions
 
 
 def _table_html(table: ExtractedTable) -> str:

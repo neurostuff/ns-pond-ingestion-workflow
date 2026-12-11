@@ -123,7 +123,7 @@ class PrintedText:
 #: A line opened by its margin number ("59 Supplementary Table 1. ...").
 _MARGIN_NUMBER = re.compile(r"^(\d{1,4})\s+(?=\S)")
 #: How many paragraphs a caption cut at its margin numbers may run to, after its first.
-_MARGIN_RUN = 2
+_MARGIN_RUN = 8
 _SENTENCE_END = re.compile(r"[.!?]$")
 
 
@@ -133,6 +133,9 @@ _RUN_BLOCKS = 40
 _HEADINGS = 3
 _HEADING_CHARS = 150
 _NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+#: A table's note: "Note:", "Abbreviations: ...", "* p < 0.05", "a Corrected for ...".
+_NOTE = re.compile(r"^\W{0,2}(?:notes?|abbreviations?|sources?|key|legend)\b|^[*\u2020\u2021\u00a7\u00b6]"
+                   r"|^(?-i:\(?[a-z]\)?)\s", re.I)
 
 
 #: A list-of-tables line, its title dotted out to a page number: "Table 2.1. Title ......26".
@@ -165,16 +168,16 @@ def _run_caption(blocks: Sequence[str], own: set, width: int) -> str:
     nearest first): the label above the run, past the table's own header rows printed apart
     from it, other tables' rows and short headings. A table under another table's rows of
     its own width (`width` cells) continues it, its caption marked so ("<caption>
-    (continued)"), or named by the headings just above it ("<caption>: <heading>"); under
-    rows of another width it is a table of its own, which no label names. "" when that, prose
-    or nothing labels the run."""
+    (continued)"), or named by the headings just above it ("<caption>: <heading>"); rows of
+    another width anywhere in the run make it a table of its own, which no label names. ""
+    when that, a note, prose or nothing labels the run."""
     headings: List[str] = []
     continued = False
     for block in blocks:
         if _ROW_LINE.search(block) and not _label_paragraph(block):
             cells = [c for line in block.split("\n") for c in _line_cells(line)]
             if sum(c in own for c in cells) * 2 < len(cells):
-                if not continued and max(len(_line_cells(line)) for line in block.split("\n")) != width:
+                if max(len(_line_cells(line)) for line in block.split("\n")) != width:
                     return ""
                 continued = True
             continue
@@ -183,7 +186,7 @@ def _run_caption(blocks: Sequence[str], own: set, width: int) -> str:
             if headings:
                 return f"{found}: {'; '.join(reversed(headings))}"[:MAX_CAPTION]
             return f"{found} (continued)" if continued else found
-        if not _heading(block):
+        if not _heading(block) or _NOTE.match(block.strip()):
             return ""
         if not continued and len(headings) < _HEADINGS:
             headings.append(" ".join(block.split()))

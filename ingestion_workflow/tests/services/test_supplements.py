@@ -417,6 +417,21 @@ def test_one_file_numbering_its_tables_names_them_as_the_paper_s_s_tables(tmp_pa
     assert joined.tables[-1].metadata["table_label"] == "Table S3"
 
 
+def test_files_numbering_their_tables_are_counted_by_their_recovered_captions(tmp_path):
+    """Two one-table files captioned only by the journal ("Table 3. Peaks"): both number their
+    tables, so neither's 3 is the paper's S3."""
+    items = [_numbered(tmp_path, f"s{k}.docx", "") for k in (1, 2)]
+    for k, item in enumerate(items, start=1):
+        item.label = f"Table {k + 2}. Peaks"
+
+    joined = sp.append(_content(tmp_path), items, tmp_path / "joined")
+
+    assert [t.caption for t in joined.tables[1:]] == [
+        "Supplementary file 1 (s1.docx): Table 3. Peaks", "Supplementary file 2 (s2.docx): Table 4. Peaks"]
+    assert [t.metadata["table_label"] for t in joined.tables[1:]] == [
+        "Supplementary file 1, table #1", "Supplementary file 2, table #1"]
+
+
 def test_a_supplementary_table_s_caption_says_which_file_it_is_from(tmp_path):
     joined = sp.append(_content(tmp_path), [_numbered(tmp_path, "s1.docx", "Table 3. Peaks")], tmp_path / "joined")
 
