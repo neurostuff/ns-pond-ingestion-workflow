@@ -582,6 +582,11 @@ class _Parent:
 # peaks (one under packed "(x, y, z)" cells, one nu's answer to which could not be read), and six
 # whose numbers only look like coordinates: head motion and acceleration under x/y/z, a
 # meta-analysis's study list with Foci counts, Brodmann area lists, tonalness, correlations.
+# Then seven the audit passed over in CogSynth papers (2026-12-11): four coordinate tables whose
+# axes the bake-off's parser missed (a spanned "Talairach Coordinates" naming no axes, a
+# "Coordinates" over "(X, Y, Z)", unmarked x | y | z rows, axis cells spanning two columns),
+# one whose caption names no coordinates (za2ruew2gtou: read as an unreadable answer instead),
+# and two of voxel counts and BOLD percentages.
 EMPTY_TABLES = json.loads((Path(__file__).parents[1] / "data" / "table_audit"
                            / "empty_tables.json").read_text())
 
