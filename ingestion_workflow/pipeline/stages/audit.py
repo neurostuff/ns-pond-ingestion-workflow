@@ -666,7 +666,7 @@ class AuditStage:
                     or coordinate_table(serialised, item["caption"], item["footer"])):
                 return None
             counts["lost"] = int(t.lost)
-            printed = set(parse(serialised).points)
+            printed = parse(serialised).stated
             counts["empty"] = 1
             item["empty"] = t.empty
             if null:

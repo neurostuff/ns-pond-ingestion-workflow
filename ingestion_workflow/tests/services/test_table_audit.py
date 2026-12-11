@@ -112,7 +112,7 @@ def _answer(*points):
 
 def test_a_fix_that_reads_a_shifted_line_again_may_drop_nu_s_point_there():
     table = "#Region | #BA | #Coordinates | #Voxels | #Peak\n" + SHIFTED_ROW
-    assert gate._columns(table) is None  # no x/y/z column to hold the fix to
+    assert gate._columns(table) == {}  # no x/y/z column to hold the fix to
     nu = _answer([17, 16, 1972, "Z", 5.104, None])
     assert gate.gate(table, nu, _answer([3, 17, 16, "Z", 5.104, 1972])) is None
     # Out of the brain's range, a re-reading stands for nothing: a size is not a coordinate.
@@ -124,10 +124,24 @@ def test_a_fix_that_reads_a_shifted_line_again_may_drop_nu_s_point_there():
 
 def test_with_x_y_z_columns_a_re_read_point_must_be_under_them():
     table = "#<3:Region | #BA | #x | #y | #z | #k | #Z\n" + SHIFTED_ROW  # spans as the row does
-    assert gate._columns(table) == {(3.0, 17.0, 16.0)}
+    assert gate._columns(table) == {1: {(3.0, 17.0, 16.0)}}
     nu = _answer([17, 16, 1972, "Z", 5.104, None])
     assert gate.gate(table, nu, _answer([3, 17, 16, "Z", 5.104, 1972])) is None
     assert gate.gate(table, nu, _answer([33, 3, 17, "Z", 5.104, None])) == gate.DROPPED
+
+# 7ce6mvkbeo5j S1 Table 2 (2026-12-11): the first data row is marked as header, so the x/y/z
+# columns print no point on it; nu read BA, x, y on both rows.
+HEADER_MARKED_ROW = ("#Fusiform gyrus | #R | #37 | #46 | #-60 | #-20 | #1114 | #6.62\n"
+                     "Middle occipital gyrus | L | 18 | -34 | -88 | -4 | 1860 | 8.05")
+
+
+def test_on_a_line_the_x_y_z_columns_print_nothing_a_re_read_point_is_held_to_the_brain():
+    columns = gate._columns(HEADER_MARKED_ROW)
+    assert columns == {1: {(-34.0, -88.0, -4.0)}}
+    nu = _answer([37, 46, -60, None, None, None], [18, -34, -88, None, None, None])
+    fixed = _answer([46, -60, -20, None, None, None], [-34, -88, -4, None, None, None])
+    assert gate.gate(HEADER_MARKED_ROW, nu, fixed) is None
+
 
 def test_json_drafted_in_the_reasoning_does_not_count_when_the_reply_was_cut_off():
     cut = next(i for i in ITEMS if i["expect"]["outcome"] == "cut off")
@@ -708,3 +722,13 @@ def test_only_a_short_named_item_gets_the_bare_label_module():
     assert short_mods == [*mods, "SHORT_NAME"]
     assert context.SHORT_NAME_MODULE in short and context.SHORT_NAME_MODULE not in plain
     assert short.endswith(prompt.PROCEDURE)
+
+
+def test_a_table_states_the_points_under_named_axes_and_in_packed_cells():
+    from ingestion_workflow.services.table_audit.table import parse
+
+    # qxo62jp67h4b sheet 6 (decimal MNI under x | y | z) and jjmbo5oyh6kk table 1 (a centroid
+    # column of packed triples), 2026-12-11: fills of both were refused as off the columns.
+    table = ("#x | #y | #z | #Centroid (linear)\n"
+             "20.4919825034 | -32.4229334996 | -20.9197695872 | -58,-18,14 (3.29)")
+    assert parse(table).stated == {(20.5, -32.4, -20.9), (-58.0, -18.0, 14.0)}

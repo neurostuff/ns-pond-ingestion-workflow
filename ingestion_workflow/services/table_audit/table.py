@@ -46,6 +46,18 @@ class Table:
         return max(len(self.named), len(self.triples))
 
     @property
+    def stated(self) -> set:
+        """Every point the table states: its blocks' points, the numbers under each x, y, z the
+        header names, whatever their unit (qxo62jp67h4b's decimal MNI columns), and any whole
+        triple one body cell holds (jjmbo5oyh6kk, s25hupkrbopu: columns of packed triples
+        `coordinate_blocks` leaves out)."""
+        named = [p for row in self.body for x, _, z in self.named
+                 for p in read.block_points(row, (x, z))]
+        packed = [t for row in self.body for p in row if not p.cell.is_filler
+                  for t in read.triples_in(p.cell.text)]
+        return set(self.points) | {tuple(round(v, 1) for v in p) for p in named + packed}
+
+    @property
     def header_text(self) -> str:
         return " ".join(p.cell.text for p in self.header if p.cell.text.strip()).lower()
 
