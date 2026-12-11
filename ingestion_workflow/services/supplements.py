@@ -70,7 +70,7 @@ APPENDED_TABLE_ROWS = 60
 
 #: Bumped when what `append` writes of a supplement changes: an extraction names it with the
 #: supplements' read digest, so the articles with supplements are joined again.
-APPEND_VERSION = 4
+APPEND_VERSION = 2
 
 _PIPE_RULE = re.compile(r"^\|[\s|:-]*-[\s|:-]*\|?$")
 
@@ -720,7 +720,7 @@ READ_VERSION = 3
 def table_label(caption: str, file_index: int, table_index: int, own_numbers: bool = True) -> str:
     """How the paper cites a supplementary table: "Table S3" ("Table ST3", "eTable 3", "S3 Table")
     when its caption says so ("Supplementary Table 3" too), or when it says "Table 3" and
-    `own_numbers` (the only file that numbers its tables, whose 3 is the paper's S3). Otherwise
+    `own_numbers` (no two files number a table alike, so its 3 is the paper's S3). Otherwise
     by file and position, in words no "Table N" citation matches."""
     match = LABEL.search(caption or "")
     if match:
@@ -821,7 +821,7 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
         raise FileNotFoundError(f"the extraction's text is not there: {base_path}")
     base = base_path.read_text(encoding="utf-8")
     files = [_file_tables(item) for item in read]
-    numbering = [k for k, (_, captions) in enumerate(files) if any(LABEL.search(c) for c in captions)]
+    own_numbers = _own_numbers(files)
     room = max_chars
     atx = re.search(r"(?m)^#{1,6} \S", base) is not None
     text = base.rstrip() + ("\n\n" if base.strip() else "") + ("## " if atx else "") + SUPPLEMENT_HEADING
@@ -844,7 +844,7 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
             table.table_id = f"s{k}-{table.table_id}"
             table.table_number = None
             table.metadata = {**table.metadata, "supplement": k,
-                              "table_label": table_label(table.caption, k, n, own_numbers=len(numbering) <= 1)}
+                              "table_label": table_label(table.caption, k, n, own_numbers=own_numbers)}
             origin = file_origin(k, item.name)
             table.caption = f"{origin}: {table.caption}" if table.caption else origin
             content.tables.append(table)
@@ -860,6 +860,25 @@ def append(content: ExtractedContent, supplements: Sequence[Supplement], out_dir
     content.full_text_path = joined
     content.supplements = entries
     return content
+
+
+def _own_numbers(files: Sequence[Tuple[List[ExtractedTable], List[str]]]) -> bool:
+    """Whether the files' bare "Table N" captions are the paper's Table SN: no two files number a
+    table alike (each numbering from 1), and no other file labels its tables as the paper's
+    ("Supplementary Table 2", "S3 Table"), beside which a protocol's "Table 1" is its own."""
+    first: Dict[str, int] = {}
+    labelled = set()
+    for k, (_, captions) in enumerate(files):
+        for caption in captions:
+            match = LABEL.search(caption)
+            if not match:
+                continue
+            word, prefix, number = label_parts(match)
+            if prefix or match["lead"] or word[0] in "eE":
+                labelled.add(k)
+            elif first.setdefault(number.lower(), k) != k:
+                return False
+    return set(first.values()) <= labelled or not labelled
 
 
 def _described(item: Supplement) -> str:
