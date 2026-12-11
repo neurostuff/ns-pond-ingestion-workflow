@@ -57,6 +57,13 @@ the same gate and `OFF_COLUMNS` rule. `records[table]["fallback_for"]` says why
 (`UNFILLED`, `TOO_LONG`) and `auditor_outcome` what the auditor's reading came to. Only articles
 with such a table carry `FILL_VERSION`, and only with the fallback set.
 
+A table with an analysis named by a bare label (`table_audit.context.short_named`: "A",
+"(b)", "2", "II", "P1") is read whatever its score, with a module saying when such a name
+misses what the caption says the label stands for (`context.SHORT_NAME_MODULE`). Which tables
+these are is read from the analyses' payload, which the plan does not open, so no version in
+the fingerprint marks them: an article audited before this selection is read for it only when
+the audit is refreshed for it (a targeted pass), and its other tables' replies are reused.
+
 Runs only when `audit_model` is set; unset, nothing changes.
 """
 
@@ -242,6 +249,8 @@ class _Table:
     source: str
     candidate: str = ""
     region: bool = False
+    #: Some analysis is named by a bare label (`context.short_named`).
+    short_named: bool = False
     #: Why nu left this table empty (`empty_tables`); None for a table with analyses.
     empty: Optional[str] = None
     #: An empty table of an article whose coordinates nu lost: read whatever `coordinate_table`
@@ -465,7 +474,8 @@ class AuditStage:
             cand = answer.candidate(stored)
             region = table is not None and context.region_split(cand, table.caption, table.footer)
             job.tables.append(_Table(key=key, stored=stored, table=table, source=kind,
-                                     candidate=cand, region=region))
+                                     candidate=cand, region=region,
+                                     short_named=context.short_named(cand)))
         from ingestion_workflow.services.naming import sanitize_table_id
 
         order = {t.table_id: i for i, t in enumerate(content.tables if content else [])}
@@ -661,8 +671,12 @@ class AuditStage:
             found = selector.features(item)
             smells = selector.smelly(found)
             counts["smelly"] = int(bool(smells))
-            if not (t.region or selector.chosen(found, self.settings.audit_min_score)):
+            if not (t.region or t.short_named
+                    or selector.chosen(found, self.settings.audit_min_score)):
                 return None
+            if t.short_named:
+                counts["short_named"] = 1
+                item["short_named"] = True
         counts["chosen"] = 1
         if t.region:
             counts["region"] = 1
@@ -682,6 +696,7 @@ class AuditStage:
         key = hashlib.sha256(json.dumps(asked, sort_keys=True).encode()).hexdigest()
         record: Dict[str, Any] = {"key": key, "smells": smells, "modules": modules,
                                   "region": t.region,
+                                  **({"short_named": True} if t.short_named else {}),
                                   **({"empty": t.empty} if t.empty else
                                      {"score": round(selector.score(found), 3)}),
                                   **({"lost": True} if t.lost else {}),

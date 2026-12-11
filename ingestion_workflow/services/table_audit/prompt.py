@@ -403,8 +403,9 @@ def system_prompt(it):
     context module, and one with "empty" (a table nu left empty) the empty-table module, or with
     "null_only" too (`context.null_only`) the null-only module in its place; any other prompt is
     the bake-off's, byte for byte. The null-only module reaches only articles with a table nu
-    left empty, whose audit fingerprint holds `audit.NULL_VERSION` for it."""
-    from .context import EMPTY_MODULE, MODULE, NULL_ONLY_MODULE
+    left empty, whose audit fingerprint holds `audit.NULL_VERSION` for it. One with
+    "short_named" (`context.short_named`) gets the bare-label module."""
+    from .context import EMPTY_MODULE, MODULE, NULL_ONLY_MODULE, SHORT_NAME_MODULE
 
     mods = modules(it)
     body = "".join(MODULES[k] + "\n" for k in mods)
@@ -414,6 +415,8 @@ def system_prompt(it):
         mods, body = [*mods, "NULL_ONLY"], body + NULL_ONLY_MODULE + "\n"
     elif it.get("empty"):
         mods, body = [*mods, "EMPTY"], body + EMPTY_MODULE + "\n"
+    if it.get("short_named"):
+        mods, body = [*mods, "SHORT_NAME"], body + SHORT_NAME_MODULE + "\n"
     head = "## Rules for this table's shape and source\n\n" if mods else ""
     return CORE + head + body + PROCEDURE, mods
 
