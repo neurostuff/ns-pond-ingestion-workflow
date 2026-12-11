@@ -443,6 +443,38 @@ def test_without_context_a_region_split_table_gets_the_bake_off_s_prompt(tmp_pat
     catalog.close()
 
 
+# --- A table whose analyses are named by a bare label ---------------------------------------
+
+
+def test_a_table_named_by_a_bare_label_is_read_whatever_its_score_with_its_module(
+        tmp_path, evidence):
+    """The pilot article with table 4's analysis renamed "A": no table passes by its score, so
+    only table 4 is read, with the bare-label module."""
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1,
+                         audit_min_score=100.0)
+    catalog = Catalog.open(settings.catalog_root)
+    manifest = json.loads((ARTICLE / "manifest.json").read_text())
+    manifest["analyses"]["4"]["analyses"][0]["name"] = "A"
+    (tmp_path / "short").mkdir()
+    (tmp_path / "short" / "manifest.json").write_text(json.dumps(manifest))
+    import shutil
+
+    shutil.copytree(ARTICLE / "tables", tmp_path / "short" / "tables")
+    ref, _ = _seed(catalog, evidence, tmp_path, tmp_path / "short")
+    stage = AuditStage(settings)
+    stage._client = _Reader(stage.client())
+    ctx = Context(settings, catalog)
+    (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    assert outcome.summary["chosen"] == outcome.summary["short_named"] == 1
+    record = catalog.blobs.get(outcome.summary["records"])
+    assert set(record) == {"4"}
+    assert record["4"]["short_named"] and "SHORT_NAME" in record["4"]["modules"]
+    ((system, _),) = stage._client.users
+    assert "### Analyses named by a bare label" in system
+    catalog.close()
+
+
 def test_a_reply_with_no_verdict_goes_to_the_fallback_without_a_retry(tmp_path, evidence):
     settings = _settings(tmp_path, audit_model="qwen4-audit",
                          audit_api_base="http://localhost:8460/v1", audit_workers=1,

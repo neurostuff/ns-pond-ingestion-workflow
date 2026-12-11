@@ -670,3 +670,36 @@ def test_only_an_empty_null_only_item_gets_the_null_only_module_in_place_of_the_
     assert context.EMPTY_MODULE in empty and context.NULL_ONLY_MODULE not in empty
     # "null_only" alone (a table with analyses) changes nothing.
     assert prompt.system_prompt({**item, "null_only": True}) == (plain, mods)
+
+
+@pytest.mark.parametrize("names, short", [
+    (["A", "B"], True), (["(a)", "Patients > Controls"], True), (["[c]"], True), (["2"], True),
+    (["05)"], True), (["II"], True), (["P1"], True), (["60%"], True), (["45°"], True),
+    (["Patients > Controls"], False), (["Left", "Right"], False), (["L", "R"], False),
+    (["Cluster 1"], False), (["A — regions correlating positively"], False), ([""], False),
+])
+def test_an_analysis_named_by_a_bare_label_is_short_named(names, short):
+    from ingestion_workflow.services.table_audit import context
+
+    cand = json.dumps({"space": "MNI", "analyses": [{"name": n, "points": [[1, 2, 3, None, None, None]]}
+                                                    for n in names]})
+    assert context.short_named(cand) is short
+
+
+def test_a_bare_label_on_an_analysis_without_points_is_not_short_named():
+    from ingestion_workflow.services.table_audit import context
+
+    assert not context.short_named(json.dumps({"analyses": [{"name": "A", "points": []}]}))
+
+
+def test_only_a_short_named_item_gets_the_bare_label_module():
+    from ingestion_workflow.services.table_audit import context
+
+    item = {"title": "", "caption": "(A) positively and (B) negatively correlated regions",
+            "footer": "", "table_serialised": "#Region | x | y | z\nInsula | 1 | 2 | 3",
+            "candidate": '{"space": null, "analyses": []}', "source": "elsevier", "table_id": "t1"}
+    plain, mods = prompt.system_prompt(item)
+    short, short_mods = prompt.system_prompt({**item, "short_named": True})
+    assert short_mods == [*mods, "SHORT_NAME"]
+    assert context.SHORT_NAME_MODULE in short and context.SHORT_NAME_MODULE not in plain
+    assert short.endswith(prompt.PROCEDURE)

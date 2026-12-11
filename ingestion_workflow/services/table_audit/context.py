@@ -57,6 +57,23 @@ def region_named(name: str) -> bool:
     return bool(REGION.search(name or "") or SIDE.match(name or "") or CLUSTER.match(name or ""))
 
 
+#: A name that is only a panel or block label: a letter, a number, a numeral, a letter and a
+#: number ("A", "(b)", "[c]", "2", "05)", "II", "P1", "60%", "45°"). A side ("L", "R") is not one.
+SHORT_NAME = re.compile(
+    r"^\W*(?:[A-Za-z]|\d{1,3}(?:\.\d+)?\s*(?:%|°)?|[A-Za-z]\d{1,2}|\d{1,2}[A-Za-z]|"
+    r"(?i:[ivx]{1,5}))\W*$")
+
+
+def short_named(candidate: str) -> bool:
+    """Some analysis with points is named by a bare label (`SHORT_NAME`), not by a side alone."""
+    try:
+        analyses = json.loads(candidate).get("analyses") or []
+    except (ValueError, AttributeError):
+        return False
+    return any(a.get("points") and SHORT_NAME.match(name) and not SIDE_ONLY.match(name)
+               for a in analyses for name in [str(a.get("name") or "")])
+
+
 def region_split(candidate: str, caption: str, footer: str) -> bool:
     """The answer is split by place: `MIN_ANALYSES` analyses or more, at least half of them
     region-named or holding one point; or two or more, every one named by a side alone (Right,
@@ -253,6 +270,20 @@ NULL_ONLY_MODULE = r"""### A table the extraction model left empty that reports 
   name one the table does not print.
 - If its rows are not results of an imaging analysis (demographics, behaviour, medication,
   clinical scores), answer "unchanged" with the empty answer."""
+
+
+#: Added to the system prompt of a table with an analysis named by a bare label (`short_named`).
+SHORT_NAME_MODULE = r"""### Analyses named by a bare label
+- At least one analysis is named only by a letter, number or numeral ("A", "(b)", "2", "II",
+  "P1"). Such a name is usually a panel or block label, not what the block is.
+- When the caption, footer, a banner or a header says what the label stands for ("(A) regions
+  correlating positively with ...", "1: patients > controls"), the name misses the label's meaning:
+  answer "fixed" with the label then those printed words, joined with " — " ("A — regions
+  correlating positively with ..."), in the caption's words, not the whole sentence.
+- Keep a bare name that is itself what the block is and says nothing more anywhere: a region (V1,
+  M1, S1), or a participant, time point, component or study number the table prints as such.
+- A name that is not a label of the block at all (a stray number from a threshold, footnote or
+  reference: "05)", "[15]") misstates it: name the block from the printed words as rule 3 says."""
 
 
 #: What a caption, footer or header of a coordinate table says.
