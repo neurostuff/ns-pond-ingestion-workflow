@@ -112,7 +112,6 @@ def _answer(*points):
 
 def test_a_fix_that_reads_a_shifted_line_again_may_drop_nu_s_point_there():
     table = "#Region | #BA | #Coordinates | #Voxels | #Peak\n" + SHIFTED_ROW
-    assert gate._columns(table) is None  # no x/y/z column to hold the fix to
     nu = _answer([17, 16, 1972, "Z", 5.104, None])
     assert gate.gate(table, nu, _answer([3, 17, 16, "Z", 5.104, 1972])) is None
     # Out of the brain's range, a re-reading stands for nothing: a size is not a coordinate.
@@ -122,12 +121,17 @@ def test_a_fix_that_reads_a_shifted_line_again_may_drop_nu_s_point_there():
     assert gate.gate(table, two, _answer([3, 17, 16, "Z", 5.104, 1972])) == gate.DROPPED
 
 
-def test_with_x_y_z_columns_a_re_read_point_must_be_under_them():
-    table = "#<3:Region | #BA | #x | #y | #z | #k | #Z\n" + SHIFTED_ROW  # spans as the row does
-    assert gate._columns(table) == {(3.0, 17.0, 16.0)}
-    nu = _answer([17, 16, 1972, "Z", 5.104, None])
-    assert gate.gate(table, nu, _answer([3, 17, 16, "Z", 5.104, 1972])) is None
-    assert gate.gate(table, nu, _answer([33, 3, 17, "Z", 5.104, None])) == gate.DROPPED
+# pppra223j7gf Table 3 (2026-12-11): the row is one cell short of its header, so the x/y/z
+# columns hold y, z and the T value; nu read them, the fix reads the row's x, y, z.
+SHORT_ROW = ("#Side | #^2:Areas | #<3:Coordinates | # | # | #T value*\n"
+             "# | ~ | # | #x | #y | #z | #\n"
+             "R | Rostral anterior cingulate gyrus | 16 | 50 | 12 | 4.99")
+
+
+def test_a_re_read_point_is_not_held_to_the_x_y_z_columns_found():
+    nu = _answer([50, 12, 4.99, "T", None, None])
+    assert gate.gate(SHORT_ROW, nu, _answer([16, 50, 12, "T", 4.99, None])) is None
+
 
 def test_json_drafted_in_the_reasoning_does_not_count_when_the_reply_was_cut_off():
     cut = next(i for i in ITEMS if i["expect"]["outcome"] == "cut off")
@@ -582,6 +586,11 @@ class _Parent:
 # peaks (one under packed "(x, y, z)" cells, one nu's answer to which could not be read), and six
 # whose numbers only look like coordinates: head motion and acceleration under x/y/z, a
 # meta-analysis's study list with Foci counts, Brodmann area lists, tonalness, correlations.
+# Then seven the audit passed over in CogSynth papers (2026-12-11): four coordinate tables whose
+# axes the bake-off's parser missed (a spanned "Talairach Coordinates" naming no axes, a
+# "Coordinates" over "(X, Y, Z)", unmarked x | y | z rows, axis cells spanning two columns),
+# one whose caption names no coordinates (za2ruew2gtou: read as an unreadable answer instead),
+# and two of voxel counts and BOLD percentages.
 EMPTY_TABLES = json.loads((Path(__file__).parents[1] / "data" / "table_audit"
                            / "empty_tables.json").read_text())
 
@@ -703,3 +712,13 @@ def test_only_a_short_named_item_gets_the_bare_label_module():
     assert short_mods == [*mods, "SHORT_NAME"]
     assert context.SHORT_NAME_MODULE in short and context.SHORT_NAME_MODULE not in plain
     assert short.endswith(prompt.PROCEDURE)
+
+
+def test_a_table_states_the_points_under_named_axes_and_in_packed_cells():
+    from ingestion_workflow.services.table_audit.table import parse
+
+    # qxo62jp67h4b sheet 6 (decimal MNI under x | y | z) and jjmbo5oyh6kk table 1 (a centroid
+    # column of packed triples), 2026-12-11: fills of both were refused as off the columns.
+    table = ("#x | #y | #z | #Centroid (linear)\n"
+             "20.4919825034 | -32.4229334996 | -20.9197695872 | -58,-18,14 (3.29)")
+    assert parse(table).stated == {(20.5, -32.4, -20.9), (-58.0, -18.0, 14.0)}

@@ -274,7 +274,7 @@ class _Article:
 
 
 def _xyz(point) -> Optional[tuple]:
-    """A point's x, y, z as `flags.table_points` keys them."""
+    """A point's x, y, z as `table.parse` keys them."""
     try:
         return tuple(round(float(v), 1) for v in point[:3])
     except (TypeError, ValueError):
@@ -648,19 +648,25 @@ class AuditStage:
                 "table_id": t.key}
         printed = None
         null = False
+        # A table the audit read before stays read: its reply is reused while its request is the
+        # same, and judged by the current gate. A change to how tables are read (2026-12-11: the
+        # table reader moved to nspond_tables) would otherwise drop accepted fixes of tables
+        # it no longer finds smelly, e.g. eoi5edce3kyt's t5 and t6.
+        before = job.earlier.get(t.key)
         if t.empty:
-            from ingestion_workflow.services.table_audit import flags
-
             from ingestion_workflow.services.table_audit.context import coordinate_table, null_only
+            from ingestion_workflow.services.table_audit.table import parse
 
             counts["empty_seen"] = 1
             null = null_only(serialised, item["caption"], item["footer"])
-            if not (t.lost or null or coordinate_table(serialised, item["caption"],
-                                                       item["footer"])):
+            # A table whose answer could not be read is read whatever it looks like: of the empty
+            # CogSynth tables the audit passed over on 2026-12-11, coordinate tables whose
+            # caption names no coordinates (za2ruew2gtou, yfavtepfkdgv) were such.
+            if not (t.lost or null or unread or before is not None
+                    or coordinate_table(serialised, item["caption"], item["footer"])):
                 return None
             counts["lost"] = int(t.lost)
-            _, _, _, cols, data, _ = flags.parse(serialised)
-            printed = {tuple(p) for p in flags.table_points(cols, data, serialised)}
+            printed = parse(serialised).stated
             counts["empty"] = 1
             item["empty"] = t.empty
             if null:
@@ -671,7 +677,7 @@ class AuditStage:
             found = selector.features(item)
             smells = selector.smelly(found)
             counts["smelly"] = int(bool(smells))
-            if not (t.region or t.short_named
+            if not (t.region or t.short_named or before is not None
                     or selector.chosen(found, self.settings.audit_min_score)):
                 return None
             if t.short_named:
@@ -702,7 +708,6 @@ class AuditStage:
                                   **({"lost": True} if t.lost else {}),
                                   **({"null_only": True} if null else {}),
                                   **({"too_long": True} if too_long else {})}
-        before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1
             for name in ("reply", "finish", "reader", "tries", "fallback_error", "fallback_for",

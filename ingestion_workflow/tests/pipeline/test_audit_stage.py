@@ -203,7 +203,8 @@ def _seed(catalog, evidence, tmp_path, article=ARTICLE, failed=None):
 
 
 @pytest.mark.vcr(**_qwen4_vcr_config())
-def test_the_stage_keeps_what_the_gate_allows_of_real_qwen4_replies(tmp_path, evidence):
+def test_the_stage_keeps_what_the_gate_allows_of_real_qwen4_replies(tmp_path, evidence,
+                                                                  monkeypatch):
     settings = _settings(tmp_path, audit_model="qwen4-audit",
                          audit_api_base="http://localhost:8460/v1", audit_workers=1)
     with Catalog.open(settings.catalog_root) as catalog:
@@ -234,6 +235,14 @@ def test_the_stage_keeps_what_the_gate_allows_of_real_qwen4_replies(tmp_path, ev
         (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
         assert (second.summary["asked"], second.summary["reused"]) == (0, len(records))
         assert second.payload == outcome.payload
+        # A table read before stays read when the selector no longer chooses it: its accepted
+        # fix is kept, not dropped.
+        from ingestion_workflow.services.table_audit import selector
+
+        monkeypatch.setattr(selector, "chosen", lambda *a: False)
+        (third,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
+        assert (third.summary["asked"], third.summary["reused"]) == (0, len(records))
+        assert third.payload == outcome.payload
 
 
 # --- A reply cut off at its limit: asked again with more room, then the fallback ----------
@@ -557,11 +566,11 @@ class _Filler(_Auditor):
 
     def ask(self, system, user, max_tokens=None):
         from ingestion_workflow.services.table_audit.client import Reply
-        from ingestion_workflow.services.table_audit.gate import line_numbers
+        from ingestion_workflow.services.table_audit.gate import table_lines
 
         self.systems.append(system)
         table = user.split("table_serialised:\n", 1)[1].split("\n\nThe extraction model", 1)[0]
-        rows = [n for n in map(line_numbers, table.splitlines()) if len(n) >= 5][:3]
+        rows = [n for n in table_lines(table) if len(n) >= 5][:3]
         points = [self.pick(n) + ["Z", None, None] for n in rows]
         answer = {"space": "MNI", "analyses": [{"name": "group x session", "measure": None,
                                                 "points": points}]}
@@ -854,12 +863,15 @@ def test_an_uploaded_article_that_lost_its_coordinates_has_every_empty_table_rea
     catalog.close()
 
 
-def test_a_never_uploaded_article_keeps_the_coordinate_table_check(tmp_path, evidence,
-                                                                   monkeypatch):
-    # Its fingerprint is the one it had before lost articles were read: its audit stays fresh.
+def test_a_table_nu_could_not_read_is_read_though_it_does_not_look_like_a_coordinate_table(
+        tmp_path, evidence, monkeypatch):
+    # A never-uploaded article: not read as lost, so `coordinate_table` would decide; but nu's
+    # answer to the table could not be read, and such a table is read whatever it looks like
+    # (za2ruew2gtou's Table 2: peaks under x | y | z, a caption naming no coordinates).
     catalog, stage, work, outcome = _lost_run(tmp_path, evidence, monkeypatch, uploaded=False)
-    assert outcome.summary["outcomes"] == {} and "filled" not in outcome.summary
-    assert outcome.summary.get("lost", 0) == 0 and "tbl0003" not in outcome.payload
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["empty"]) == ("accepted", "unreadable answer")
+    assert outcome.summary.get("lost", 0) == 0 and outcome.summary["filled"] == {"tbl0003": "coordinates"}
     analyses = catalog.artifacts([work.article_id], "analyses")[work.article_id][""]
     assert work.fingerprint == stage.fingerprint_for(analyses)
     catalog.close()
