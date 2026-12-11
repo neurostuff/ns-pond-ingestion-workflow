@@ -70,7 +70,8 @@ def short_named(candidate: str) -> bool:
         analyses = json.loads(candidate).get("analyses") or []
     except (ValueError, AttributeError):
         return False
-    return any(a.get("points") and SHORT_NAME.match(name) and not SIDE_ONLY.match(name)
+    return any(a.get("points") and SHORT_NAME.match(name)
+               and not SIDE_ONLY.match(re.sub(r"[\W_]+", " ", name))
                for a in analyses for name in [str(a.get("name") or "")])
 
 

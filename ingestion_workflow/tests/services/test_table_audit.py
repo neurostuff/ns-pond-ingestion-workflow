@@ -676,7 +676,7 @@ def test_only_an_empty_null_only_item_gets_the_null_only_module_in_place_of_the_
     (["A", "B"], True), (["(a)", "Patients > Controls"], True), (["[c]"], True), (["2"], True),
     (["05)"], True), (["II"], True), (["P1"], True), (["60%"], True), (["45°"], True),
     (["Patients > Controls"], False), (["Left", "Right"], False), (["L", "R"], False),
-    (["Cluster 1"], False), (["A — regions correlating positively"], False), ([""], False),
+    (["(L)", "R."], False), (["[R]"], False), (["Cluster 1"], False), (["A — regions correlating positively"], False), ([""], False),
 ])
 def test_an_analysis_named_by_a_bare_label_is_short_named(names, short):
     from ingestion_workflow.services.table_audit import context
