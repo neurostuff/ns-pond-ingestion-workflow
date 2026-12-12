@@ -112,7 +112,8 @@ def parse(serialised: str) -> Table:
     body = tuple(tuple(r) for r in grid.body_rows() if r and r[0].row not in standing_in)
     blocks = tuple(read.coordinate_blocks(grid))
     pairs = {b: b[0] == b[1] and read.names_coordinates(grid, b[0]) for b in blocks}
+    width = grid.width()
     points = tuple(tuple(round(v, 1) for v in point) for row in body for b in blocks
-                   for point in read.block_points(row, b, grid.width(), pairs[b]))
-    return Table(rows, header, body, blocks, grid.width(), points,
+                   for point in read.block_points(row, b, width, pairs[b]))
+    return Table(rows, header, body, blocks, width, points,
                  tuple(read.axis_blocks(grid)))
