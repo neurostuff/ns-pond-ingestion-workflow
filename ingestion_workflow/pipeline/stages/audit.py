@@ -76,7 +76,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import partial
-from typing import Any, Dict, Iterator, List, Optional, Sequence
+from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence
 
 from ingestion_workflow.catalog import ArticleRef, Artifact, Outcome, Status, fingerprint
 from ingestion_workflow.clients.model_server import ModelUnavailable
@@ -279,6 +279,19 @@ def _xyz(point) -> Optional[tuple]:
         return tuple(round(float(v), 1) for v in point[:3])
     except (TypeError, ValueError):
         return None
+
+
+def _point_count(answer: Any) -> int:
+    """How many points an answer (`{"analyses": [...]}`, or its JSON) holds."""
+    if isinstance(answer, str):
+        try:
+            answer = json.loads(answer)
+        except ValueError:
+            return 0
+    if not isinstance(answer, dict):
+        return 0
+    return sum(len(a.get("points") or []) for a in answer.get("analyses") or []
+               if isinstance(a, dict))
 
 
 class AuditStage:
@@ -758,7 +771,34 @@ class AuditStage:
             self._took(record, st.audit_fallback_model,
                        getattr(self.fallback(), "max_tokens", None), reply)  # codex: no cap
             judge()
+        self._keep_earlier(record, before, t.candidate, judge, counts)
         return record
+
+    @staticmethod
+    def _keep_earlier(record: Dict[str, Any], before: Optional[Dict[str, Any]], cand: Any,
+                      judge: Callable[[], None], counts: Dict[str, int]) -> None:
+        """Keep the earlier reply when this one would leave the table with no coordinates and the
+        earlier one gave it some (James, 2026-12-12). Of 857 tables asked again after the
+        prompt changed, 17 lost every point an earlier audit had read; every one of those points
+        is printed in its table. The earlier reply is judged by the current gate, and kept only
+        if it passes."""
+        if (before is None or before.get("outcome") != ACCEPTED
+                or record.get("outcome") == ACCEPTED
+                or _point_count(cand) or not _point_count(before.get("after"))):
+            return
+        new, outcome = dict(record), record.get("outcome")
+        for name in ("reply", "finish", "reader", "tries", "fallback_for", "auditor_outcome",
+                     "fallback_error"):
+            record.pop(name, None)
+            if name in before and name != "fallback_error":
+                record[name] = before[name]
+        judge()
+        if record.get("outcome") == ACCEPTED:
+            record["kept_earlier"] = outcome
+            counts["kept_earlier"] = 1
+        else:
+            record.clear()
+            record.update(new)
 
     def _judge(self, record: Dict[str, Any], job: _Article, t: _Table, item: Dict[str, Any],
                printed: Optional[set], null: bool) -> None:

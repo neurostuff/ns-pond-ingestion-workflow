@@ -788,6 +788,32 @@ def test_a_refused_fallback_leaves_the_table_unfilled_and_is_asked_next_run(tmp_
     catalog.close()
 
 
+def test_a_new_reply_that_would_empty_a_table_an_earlier_audit_filled_keeps_the_earlier_one(
+        tmp_path, evidence, monkeypatch):
+    # James, 2026-12-12: of 857 tables asked again after the prompt changed, 17 lost every
+    # point an earlier audit had read (all printed in their tables).
+    from ingestion_workflow.services.table_audit import prompt
+
+    settings, catalog, ctx, ref, stage, outcome = _fill_run(
+        tmp_path, evidence, lambda c: _Auditor(c, 0), _xyz_filler, failed=UNREADABLE)
+    filled = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert filled["outcome"] == "accepted" and outcome.summary["filled"] == {
+        "tbl0003": "coordinates"}
+    # A changed prompt asks again; Qwen4 and the fallback both leave the table empty.
+    system_prompt = prompt.system_prompt
+    monkeypatch.setattr(prompt, "system_prompt",
+                        lambda item: (system_prompt(item)[0] + "\nRevised.", system_prompt(item)[1]))
+    stage._client, stage._fallback = _Auditor(stage.client(), 0), _Fallback()
+    again = Context(settings, catalog, refresh=["audit"])
+    (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
+    record = catalog.blobs.get(second.summary["records"])["tbl0003"]
+    assert second.summary["asked"] == 1 and stage._fallback.asked == 1
+    assert (record["outcome"], record["kept_earlier"]) == ("accepted", "unchanged")
+    assert record["reply"] == filled["reply"] and record["key"] != filled["key"]
+    assert second.summary["kept_earlier"] == 1 and second.payload == outcome.payload
+    catalog.close()
+
+
 def test_only_tables_nu_could_not_read_go_to_the_fallback_when_qwen4_reads_them(
         tmp_path, evidence):
     # Every reply of the pilot article's smelly tables reads "unchanged": none goes on.
