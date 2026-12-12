@@ -752,10 +752,12 @@ class AuditStage:
         judge()
         # The fallback reads what the auditor left: a reply cut off at every budget it has, one
         # with no verdict to read, a table too long for it, or a table nu could not read that it
-        # did not fill (James, 2026-12-10). A fallback that cannot be asked leaves the table as
-        # the auditor left it, and is asked on the next run.
-        why = (record["outcome"] if record["outcome"] in (CUT_OFF, NO_VERDICT, TOO_LONG)
-               else UNFILLED if unread and record["outcome"] != ACCEPTED else None)
+        # did not fill (James, 2026-12-10); and a "fixed" with no answer object to read (James,
+        # 2026-12-12: 7 of the first 11,900 tables, 3 of them real fixes, 5x5iumbslavz's
+        # table-2 among them). A fallback that cannot be asked leaves the table as the auditor
+        # left it, and is asked on the next run.
+        why = (record["outcome"]
+               if record["outcome"] in (CUT_OFF, NO_VERDICT, TOO_LONG, BAD_TARGET) else UNFILLED if unread and record["outcome"] != ACCEPTED else None)
         if why and st.audit_fallback_model and record.get("reader") != st.audit_fallback_model:
             from ingestion_workflow.services.table_audit.client import FallbackUnavailable
 

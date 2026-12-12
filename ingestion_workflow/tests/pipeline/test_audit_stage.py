@@ -283,6 +283,19 @@ class _Mumbler(_Auditor):
                      finish="stop", completion_tokens=3000, seconds=1.0)
 
 
+class _Fumbler(_Auditor):
+    """Stands in for the Qwen4 client: says "fixed" and gives no answer object, as it did for
+    5x5iumbslavz's table-2 (2026-12-12)."""
+
+    def ask(self, system, user, max_tokens=None):
+        from ingestion_workflow.services.table_audit.client import Reply
+
+        self.budgets.append(self.real.budget(system, user, max_tokens))
+        return Reply(content='{"verdict": "fixed", "confidence": "high", "doubts": [], '
+                             '"changes": ["corrected the coordinate triples"]}',
+                     finish="stop", completion_tokens=2864, seconds=1.0)
+
+
 class _Fallback:
     def __init__(self, error=None):
         self.error, self.asked = error, 0
@@ -514,6 +527,25 @@ def test_a_reply_with_no_verdict_goes_to_the_fallback_without_a_retry(tmp_path, 
     assert all(r["reader"] == "@psyc-aid338-ope-333f18/gpt-6-luna" for r in records.values())
     catalog.close()
 
+
+
+def test_a_fixed_reply_with_no_answer_object_goes_to_the_fallback(tmp_path, evidence):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1,
+                         audit_fallback_model="@psyc-aid338-ope-333f18/gpt-6-luna")
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path)
+    stage = AuditStage(settings)
+    stage._client = _Fumbler(stage.client(), 0)
+    stage._fallback = working = _Fallback()
+    ctx = Context(settings, catalog)
+    (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    records = catalog.blobs.get(outcome.summary["records"])
+    assert working.asked == len(records) > 0
+    assert {(r["outcome"], r["fallback_for"], r["auditor_outcome"], r["reader"])
+            for r in records.values()} == {
+        ("unchanged", "bad target", "bad target", "@psyc-aid338-ope-333f18/gpt-6-luna")}
+    catalog.close()
 
 
 def test_turning_the_fallback_on_reuses_the_auditor_s_replies_and_asks_it_only_for_the_rest(
