@@ -10,6 +10,12 @@ them): each request goes to the one with fewest of this process's requests in
 flight. With several LS6 jobs, `audit_servers_file` lists the engines
 and when each job ends (`scripts/audit/audit-ls6.sh` keeps it).
 
+With `reply_schema`, the server holds the reply after the reasoning to that JSON schema (vLLM
+structured output, applied once the qwen4 reasoning parser sees the reasoning end): of the first
+11,900 tables of the nspond re-audit, 7 came back "fixed" with no answer object (James,
+2026-12-12). The schema is not part of `request`, so the keys of replies read without it still
+match and those replies are reused.
+
 `ask(..., max_tokens=)` raises the reply's budget for a retry of a reply cut off at its limit,
 still within the context. A table the auditor could not finish even then goes to a hosted model
 (Luna), with the same prompt and a strict JSON schema for its final object, by one of two routes
@@ -67,8 +73,11 @@ class AuditClient:
     `ModelUnavailable`: the stage stops and its articles stay pending.
     """
 
-    def __init__(self, settings) -> None:
+    def __init__(self, settings, reply_schema: Optional[Dict[str, Any]] = None) -> None:
         self.model = settings.audit_model
+        self.reply_format = ({"response_format": {"type": "json_schema", "json_schema": {
+            "name": "audit_reply", "schema": reply_schema, "strict": True}}}
+            if reply_schema else {})
         self.base_url = settings.audit_api_base
         self.max_tokens = settings.audit_reply_budget
         self.max_model_len = settings.audit_max_model_len
@@ -187,7 +196,8 @@ class AuditClient:
                     cap.acquire()
                 try:
                     response = client.chat.completions.create(
-                        **{**self.request(system, user, max_tokens), "model": self.served(base)})
+                        **{**self.request(system, user, max_tokens), **self.reply_format,
+                           "model": self.served(base)})
                 finally:
                     if cap is not None:
                         cap.release()

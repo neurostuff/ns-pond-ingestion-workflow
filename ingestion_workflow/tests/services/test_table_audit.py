@@ -328,6 +328,7 @@ class _Engine:
 
         self.asked += 1
         self.models_asked = getattr(self, "models_asked", []) + [request.get("model")]
+        self.formats = getattr(self, "formats", []) + [request.get("response_format")]
         if not self.up:
             raise openai.APIConnectionError(request=httpx.Request("POST", self.base))
         message = types.SimpleNamespace(content='{"verdict": "unchanged"}')
@@ -419,6 +420,28 @@ def test_a_guest_engine_is_asked_by_the_name_it_serves_with_its_own_key(tmp_path
     assert engines["http://localhost:28500/v1"].models_asked == ["qwen4-audit"] * 2
     # What the reply is keyed and recorded under stays the auditor's name.
     assert client.request("system", "user")["model"] == "qwen4-audit"
+
+
+def test_the_audit_s_replies_are_held_to_the_reply_schema_outside_the_request_key(tmp_path):
+    """7 of the first 11,900 tables of the nspond re-audit came back "fixed" with no answer
+    object (2026-12-12): the table audit's requests carry the reply schema, the prose audit's do
+    not, and neither request (what a reply is keyed by) changes."""
+    from ingestion_workflow.config import Settings
+    from ingestion_workflow.pipeline.stages.audit import AuditStage
+    from ingestion_workflow.services.table_audit.client import REPLY_SCHEMA, AuditClient
+
+    base = "http://localhost:28500/v1"
+    settings = Settings(audit_model="qwen4-audit", audit_api_base=base)
+    table, plain = AuditStage(settings).client(), AuditClient(settings)
+    engine = _Engine(base)
+    for client in (table, plain):
+        client._client = lambda _: engine
+        client.ask("system", "user")
+    schema, none = engine.formats
+    assert schema["json_schema"]["schema"] is REPLY_SCHEMA and schema["json_schema"]["strict"]
+    assert none is None
+    assert table.request("system", "user") == plain.request("system", "user")
+    assert "response_format" not in table.request("system", "user")
 
 
 def test_a_guest_s_cap_holds_this_process_to_its_requests_in_flight_there(tmp_path):

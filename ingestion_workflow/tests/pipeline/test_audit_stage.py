@@ -161,7 +161,8 @@ def test_the_audit_plans_only_analyses_that_hold_tables_and_needs_its_server(tmp
 # `table_audit/article/` is one pilot article from the 2026-12-08 catalog copy: its triage
 # verdict, the tables of the extraction triage judged (their raw files beside the manifest),
 # its title and nu-v24's analyses. The cassette holds Qwen4's replies to the stage's requests
-# for it (LS6 job 3656422, served by scripts/audit/ls6-serve-qwen4.sbatch), matched by body.
+# for it (LS6 job 3656422, served by scripts/audit/ls6-serve-qwen4.sbatch), matched by body
+# (but for the reply schema, which they were recorded without).
 
 ARTICLE = Path(__file__).parents[1] / "data" / "table_audit" / "article"
 
@@ -169,7 +170,7 @@ ARTICLE = Path(__file__).parents[1] / "data" / "table_audit" / "article"
 def _qwen4_vcr_config():
     # The recorded server was reached through a tunnel on loopback, which the suite's
     # default config leaves out of cassettes.
-    return {"match_on": ["method", "path", "body"], "ignore_hosts": [],
+    return {"match_on": ["method", "path", "audit_request"], "ignore_hosts": [],
             "allow_playback_repeats": False}
 
 

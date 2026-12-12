@@ -317,9 +317,9 @@ class AuditStage:
 
     def client(self):
         if self._client is None:
-            from ingestion_workflow.services.table_audit.client import AuditClient
+            from ingestion_workflow.services.table_audit.client import REPLY_SCHEMA, AuditClient
 
-            self._client = AuditClient(self.settings)
+            self._client = AuditClient(self.settings, reply_schema=REPLY_SCHEMA)
         return self._client
 
     def fallback(self):
