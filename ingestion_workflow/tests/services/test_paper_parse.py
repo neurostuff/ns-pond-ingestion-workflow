@@ -1417,9 +1417,9 @@ def _prose_parse(passage, names_and_points):
     )
 
 
-def test_each_table_extractor_s_parse_of_the_same_analyses_is_its_own_parse():
-    """James 2026-12-13: the nu-v24 upload is a new version, so a parse names its extractor and
-    two extractors that read the same analyses still give two parses."""
+def test_a_parse_names_its_extractor_and_the_same_analyses_keep_one_parse_id():
+    """James 2026-12-13: the parse names its extractor; parse_id is content-based, so two
+    extractors that read the same analyses give the same parse."""
     passage = "The left amygdala responded to fear (x = -22, y = -4, z = -18)."
     text = f"Results\n\n{passage}\n"
     paper = SimpleNamespace(header=SimpleNamespace(identifiers=IDENTIFIERS),
@@ -1435,7 +1435,7 @@ def test_each_table_extractor_s_parse_of_the_same_analyses_is_its_own_parse():
 
     v23, v24, again = parse("nu-v23"), parse("nu-v24"), parse("nu-v24")
     assert [a.key for a in v23.analyses] == [a.key for a in v24.analyses]
-    assert v23.parse_id != v24.parse_id == again.parse_id
+    assert v23.parse_id == v24.parse_id == again.parse_id
     assert (v23.header.producer.model, v24.header.producer.model) == ("nu-v23", "nu-v24")
 
 
