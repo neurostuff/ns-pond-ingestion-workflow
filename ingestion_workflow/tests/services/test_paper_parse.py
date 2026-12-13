@@ -1417,6 +1417,28 @@ def _prose_parse(passage, names_and_points):
     )
 
 
+def test_each_table_extractor_s_parse_of_the_same_analyses_is_its_own_parse():
+    """James 2026-12-13: the nu-v24 upload is a new version, so a parse names its extractor and
+    two extractors that read the same analyses still give two parses."""
+    passage = "The left amygdala responded to fear (x = -22, y = -4, z = -18)."
+    text = f"Results\n\n{passage}\n"
+    paper = SimpleNamespace(header=SimpleNamespace(identifiers=IDENTIFIERS),
+                            text_sha256="0" * 64, tables=[])
+
+    def parse(model):
+        collection = _collection([Analysis(
+            name="fear", table_id="prose", metadata={"source": "prose", "passages": [0]},
+            coordinates=[Coordinate(x=-22, y=-4, z=-18)])])
+        return paper_parse.coordinate_parse(
+            paper, text, {}, {"prose": collection},
+            _inputs(prose=_prose(text, passage), model=model))[0]
+
+    v23, v24, again = parse("nu-v23"), parse("nu-v24"), parse("nu-v24")
+    assert [a.key for a in v23.analyses] == [a.key for a in v24.analyses]
+    assert v23.parse_id != v24.parse_id == again.parse_id
+    assert (v23.header.producer.model, v24.header.producer.model) == ("nu-v23", "nu-v24")
+
+
 def test_one_sentence_naming_four_analyses_on_two_point_sets_keeps_all_four():
     passage = (
         "Relative to silence, PO and PC both activated the right insula (12, -2, 8), "
@@ -2204,9 +2226,9 @@ def test_an_analysis_whose_points_mix_t_and_z_states_no_statistic():
 def test_the_parse_is_stamped_with_the_version_that_keys_analyses_by_content(written):
     """Stored parses from before content keys carry location keys, so they must re-parse."""
     paper, parse, _ = written
-    assert paper_parse.PAPER_PARSE_VERSION == 17
+    assert paper_parse.PAPER_PARSE_VERSION == 18
     assert {paper["header"]["producer"]["version"], parse["header"]["producer"]["version"]} == {
-        "paper_parse.17"
+        "paper_parse.18"
     }
 
 

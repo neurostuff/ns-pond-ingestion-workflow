@@ -60,7 +60,9 @@ logger = get_logger(__name__)
 #: 16: points stacked down cells are read only in a table that names coordinates.
 #: 17: a table that names no coordinates and whose points look like statistics is read as
 #:     holding none (`_reads_statistics`).
-PAPER_PARSE_VERSION = 17
+#: 18: the producer names the table extractor (`model`), and the parse_id hashes it with the
+#:     analyses, so each extractor's parse of a paper is its own version on Neurostore.
+PAPER_PARSE_VERSION = 18
 PRODUCER = "ns-pond-ingestion-workflow"
 PARSE_DIR = "parse"
 
@@ -109,6 +111,9 @@ class ParseInputs:
     #: The references stage's list, whose ids the links' occurrences name; None while it
     #: has not read the paper.
     references: Optional[Sequence[Mapping[str, Any]]] = None
+    #: The table extractor the analyses come from (`llm_model`, e.g. "nu-v24"): the producer's
+    #: `model`, which Neurostore keeps each parse's version by.
+    model: Optional[str] = None
 
 
 @dataclass
@@ -938,7 +943,8 @@ def _header(kind: str, inputs: ParseInputs, ids, stage: str, refs):
         article_id=inputs.article_id,
         identifiers=ids,
         producer=pp.Producer(
-            name=PRODUCER, version=f"paper_parse.{PAPER_PARSE_VERSION}", stage=stage
+            name=PRODUCER, version=f"paper_parse.{PAPER_PARSE_VERSION}", stage=stage,
+            model=inputs.model,
         ),
         inputs=[pp.InputRef(artifact_kind=k, fingerprint=f) for k, f in refs if f] or None,
         neurostore_base_study_id=inputs.base_study_id,
@@ -1052,7 +1058,8 @@ def coordinate_parse(
     omitted += _restatements(text, inputs)
     payload = [a.model_dump(mode="json", exclude_none=True) for a in analyses]
     parse_id = hashlib.sha256(
-        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        json.dumps({"model": inputs.model, "analyses": payload}, sort_keys=True,
+                   separators=(",", ":")).encode()
     ).hexdigest()
     parse = pp.CoordinateParse(
         header=_header(
