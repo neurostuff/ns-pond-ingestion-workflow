@@ -672,7 +672,8 @@ class AuditStage:
 
             counts["empty_seen"] = 1
             null = null_only(serialised, item["caption"], item["footer"])
-            # A table whose answer could not be read is read whatever it looks like: of the empty
+            # A table whose answer could not be read is read whatever it looks like, if a reader
+            # takes its length (one over `MAX_TABLE_CHARS` needs the fallback, above): of the empty
             # CogSynth tables the audit passed over on 2026-12-11, coordinate tables whose
             # caption names no coordinates (za2ruew2gtou, yfavtepfkdgv) were such.
             if not (t.lost or null or unread or before is not None
