@@ -9,13 +9,13 @@ from typing import Callable, List, Optional, Sequence, Tuple
 #: "Table S3", "Table S.3", "Table ST3" and "Table SM1" (a second letter counts only as a capital
 #: before digits, so "Table states" is none), "Table IV" and "Table iii" (lower case up to four
 #: letters, so "Table civil" is none), "Table 2b"; "Supplementary", "Supplemental", "Supplement",
-#: "Suppl.", "Supporting", "Additional", "Online" or "SI Table ..." ("SI-Table" too); "eTable 1";
-#: and PLOS's "S1 Table" (also "S1 Table 3").
+#: "Suppl.", "Supporting", "Additional", "Online" or "SI Table ..." ("SI-Table", "S-Table" and
+#: "Sup-Table" too); "eTable 1" ("E-Table 1" too); and PLOS's "S1 Table" (also "S1 Table 3").
 LABEL = re.compile(
     r"\b(?:(?P<plos>S)(?P<plos_number>\d+)\s+(?P<plos_word>Table)(?:\s*\d+)?"
-    r"|(?:(?P<lead>Supplementa(?:ry|l)|Supplement|Suppl\.?|Supporting|Additional|Online|(?-i:SI))"
-    r"(?:\s+|(?<=SI)-))?"
-    r"(?P<word>e?Table)\s*"
+    r"|(?:(?P<lead>Supplementa(?:ry|l)|Supplement|Suppl\.?|Supporting|Additional|Online|(?-i:SI)"
+    r"|(?-i:Sup|S)(?=-))(?:\s+|(?<=I|p|S)-))?"
+    r"(?P<word>(?:e-?)?Table)\s*"
     r"(?P<prefix>(?-i:S[A-Z])(?=\s*\d)|S\.?)?\s*"
     r"(?P<number>\d+|(?-i:[IVXLC]+)|(?-i:[ivxlc]{1,4})(?![a-z]))(?P<suffix>[a-z]?))\b", re.I)
 

@@ -361,6 +361,11 @@ def test_a_caption_labelled_st_is_taken_from_the_text():
     ("Table S.3: Approximate memory usage", "S.", "3", ""),
     ("Supporting Table S1. Characteristics", "S", "1", ""),
     ("SI Table 5: Age-adjusted associations", None, "5", ""),
+    # Hyphenated forms printed in supplements: zx3CGvuAe7De, etFxTrjhQeP7, 3GYcFUkRa88D, 6WGk3wgpezrE.
+    ("E-Table 2.Results from whole brain parametric analyses", None, "2", ""),
+    ("e-Table 1: Clusters within the Left Fronto-Parietal Network", None, "1", ""),
+    ("S-Table 1. Mean ratings from the pilot rating studies", None, "1", ""),
+    ("Sup-Table 2.: Brain regions with significant classification accuracy", None, "2", ""),
 ])
 def test_every_label_form_is_one_label(text, prefix, number, suffix):
     match = LABEL_LINE.match(text)
@@ -387,6 +392,22 @@ def test_plos_labels_put_the_number_first(text, parts):
 ])
 def test_a_word_after_table_is_no_label(text):
     assert not LABEL.search(text)
+
+
+@pytest.mark.parametrize("text, word, lead", [
+    ("E-Table 2.Results", "E-Table", None),
+    ("S-Table 1. Mean ratings", "Table", "S"),
+    ("Sup-Table 2.: Brain regions", "Table", "Sup"),
+    ("SI-Table 1. The activation clusters", "Table", "SI"),
+])
+def test_a_hyphenated_label_is_a_supplements(text, word, lead):
+    match = LABEL_LINE.match(text)
+    assert (match["word"], match["lead"]) == (word, lead)
+
+
+@pytest.mark.parametrize("text", ["MS-Table 2 lists the runs", "Online-Table 2"])
+def test_a_hyphen_after_another_word_opens_no_caption(text):
+    assert not CAPTION_START.match(text)
 
 
 @pytest.mark.parametrize("text", [
