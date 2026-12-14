@@ -892,9 +892,11 @@ def _file_tables(item: Supplement) -> Tuple[List[ExtractedTable], List[str]]:
     table (`described_caption`)."""
     tables = [ExtractedTable.from_dict(payload) for payload in item.tables]
     own_text = Path(item.text_path).read_text(encoding="utf-8")
-    # Only a coordinate table may take an unlabelled title over it: measured there, few are wrong.
+    # Only a coordinate table in a file Docling read may take an unlabelled title over it: of
+    # those 1,243 titles 24 were wrong, against 49 of MinerU's 199.
+    bare = item.read_by == "docling"
     captions = captions_from_text(own_text, [(t.caption, partial(_table_html, t)) for t in tables],
-                                  bare_titles=[t.contains_coordinates for t in tables])
+                                  bare_titles=[bare and t.contains_coordinates for t in tables])
     if len(tables) == 1:
         captions = [described_caption(captions[0], _described(item))]
     return tables, captions

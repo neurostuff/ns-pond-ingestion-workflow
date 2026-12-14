@@ -799,10 +799,13 @@ def test_a_plos_label_finds_the_sentences_citing_either_order():
     assert citing_sentences(text, "Table S3") == ["Thickness did not (Table S3)."]
 
 
-def test_only_a_coordinate_table_takes_the_unlabelled_title_over_it(tmp_path):
-    # uldbofhvkrkv's MinerU supplement (1-s2.0-S2451902226003101-mmc1.pdf), cut to two of its tables: a
+@pytest.mark.parametrize("reader", ["docling", "mineru"])
+def test_only_a_coordinate_table_docling_read_takes_the_unlabelled_title_over_it(tmp_path, reader):
+    # uldbofhvkrkv's supplement (1-s2.0-S2451902226003101-mmc1.pdf), cut to two of its tables: a
     # correlation table and a table of clusters, each under a section heading and a title with no label.
+    # MinerU read it; a quarter of the titles MinerU's files would take this way are wrong, so they take none.
     item = _read_supplement(tmp_path, "mmc1.pdf")
+    item.read_by = reader
     out = tmp_path / "read"
     titles = ["Zero-order Pearson correlations between behavioral and model-derived measures",
               "Summary of clusters showing a significant RPE modulated average BOLD activation across all "
@@ -822,5 +825,5 @@ def test_only_a_coordinate_table_takes_the_unlabelled_title_over_it(tmp_path):
 
     joined = sp.append(_content(tmp_path), [item], tmp_path / "joined")
 
-    assert [t.caption for t in joined.tables[1:]] == [
-        "Supplementary file 1 (mmc1.pdf)", f"Supplementary file 1 (mmc1.pdf): {titles[1]}"]
+    titled = f"Supplementary file 1 (mmc1.pdf): {titles[1]}" if reader == "docling" else "Supplementary file 1 (mmc1.pdf)"
+    assert [t.caption for t in joined.tables[1:]] == ["Supplementary file 1 (mmc1.pdf)", titled]
