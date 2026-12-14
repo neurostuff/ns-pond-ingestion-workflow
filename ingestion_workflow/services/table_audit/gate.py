@@ -6,9 +6,11 @@ A "fixed" answer is accepted only if, against the serialised table the auditor r
      candidate gave exactly as the fix does is not the fix's to prove (a cluster size printed in a
      banner row, or x, y, z packed in one cell, fails this check for the candidate too);
   2. no candidate point printed on the table is dropped, unless the fix reads that line again: a
-     new point of the fix on the same line, under the table's x/y/z columns when it has any
-     (`flags.table_points`), else within `SHIFT_RANGE`, stands for one dropped point there (nu
-     read a Brodmann area, a size or a statistic as a coordinate, one column off);
+     new point of the fix on the same line, within `SHIFT_RANGE`, stands for one dropped point
+     there (nu read a Brodmann area, a size or a statistic as a coordinate, one column off). It
+     is not held to the x/y/z columns nspond_tables finds: on the 2026-12-11 corpus, every re-read
+     that test alone refused and that was checked (20 of about 60) was right, the row one cell
+     off its header (pppra223j7gf, qdwr5j7sf42h);
   3. no value the candidate had (and the table prints on that point's line) is set to null.
 
 Ported from the auditor bake-off (beast /data2/james/auditor-bakeoff-20261205/gate.py); rule 1
@@ -23,7 +25,7 @@ import json
 import re
 from typing import List, Optional
 
-GATE_VERSION = "2026-12-09.column-shift"
+GATE_VERSION = "2026-12-11.nspond-tables-no-columns"
 
 #: |x|, |y|, |z| (mm) a re-read point must lie within on a table with no x/y/z columns found: a
 #: template brain's extent with 20 mm to spare (James, 2026-12-09), so a size, a voxel count or
@@ -35,7 +37,6 @@ SHIFT_RANGE = (100.0, 140.0, 110.0)
 # and p-values may be in E notation.
 NUM = re.compile(r"(?<![\w.])[+\-−]?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?|\.\d+)"
                  r"(?:[eE][+\-−]?\d+)?")
-MARKUP = re.compile(r"(?:^|(?<=\|))\s*#?(?:\^\d+:|<\d+:)")
 
 #: Why `gate` refused a fix.
 OFF_TABLE = "point not on the table"
@@ -43,10 +44,10 @@ DROPPED = "dropped a printed point"
 NULLED = "nulled a printed value"
 
 
-def line_numbers(line: str) -> List[float]:
-    text = MARKUP.sub(" ", line).replace("−", "-")
+def line_numbers(text: str) -> List[float]:
+    """Every number in `text` (a cell, or a row's cells joined), in order."""
     out = []
-    for m in NUM.finditer(text):
+    for m in NUM.finditer(text.replace("−", "-")):
         try:
             out.append(float(m.group(0).replace(",", "")))
         except ValueError:
@@ -55,7 +56,11 @@ def line_numbers(line: str) -> List[float]:
 
 
 def table_lines(table: str) -> List[List[float]]:
-    return [line_numbers(line) for line in table.splitlines()]
+    """Each row's numbers, cell by cell, as `table.parse` (nspond_tables) reads the rows."""
+    from .table import parse
+
+    return [[n for p in row if not p.cell.is_filler for n in line_numbers(p.cell.text)]
+            for row in parse(table).rows]
 
 
 def close(a, b) -> bool:
@@ -98,26 +103,10 @@ def _same(p):
     return tuple(float(v) if _number(v) else v for v in p)
 
 
-def _columns(table: str):
-    """The points under the table's x/y/z columns (or packed coordinate cells), or None when no
-    such column is found."""
-    from . import flags
-
-    try:
-        _, _, _, cols, data, _ = flags.parse(table)
-    except (ValueError, IndexError):
-        return None
-    if not (cols[0] or cols[1]):
-        return None
-    return {_key(p) for p in flags.table_points(cols, data, table)}
-
-
 def _rereadings(table, lines, pred, cand):
     """{line index: the fix's new points on it} that may stand for candidate points the fix drops
-    on that line (rule 2): not a point the candidate has, under the x/y/z columns when the table
-    has them, else within `SHIFT_RANGE`."""
+    on that line (rule 2): not a point the candidate has, and within `SHIFT_RANGE`."""
     given = {_key(p) for p in cand if None not in p[:3]}
-    columns = _columns(table)
     out = collections.defaultdict(list)
     for q in pred:
         if None in q[:3] or _key(q) in given:
@@ -125,10 +114,7 @@ def _rereadings(table, lines, pred, cand):
         line = point_line(lines, q)
         if line is None:
             continue
-        if columns is not None:
-            if _key(q) not in columns:
-                continue
-        elif any(abs(float(v)) > bound for v, bound in zip(q[:3], SHIFT_RANGE)):
+        if any(abs(float(v)) > bound for v, bound in zip(q[:3], SHIFT_RANGE)):
             continue
         out[line].append(_key(q))
     return out

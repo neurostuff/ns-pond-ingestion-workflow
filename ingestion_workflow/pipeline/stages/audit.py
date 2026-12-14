@@ -76,7 +76,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import partial
-from typing import Any, Dict, Iterator, List, Optional, Sequence
+from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence
 
 from ingestion_workflow.catalog import ArticleRef, Artifact, Outcome, Status, fingerprint
 from ingestion_workflow.clients.model_server import ModelUnavailable
@@ -274,11 +274,24 @@ class _Article:
 
 
 def _xyz(point) -> Optional[tuple]:
-    """A point's x, y, z as `flags.table_points` keys them."""
+    """A point's x, y, z as `table.parse` keys them."""
     try:
         return tuple(round(float(v), 1) for v in point[:3])
     except (TypeError, ValueError):
         return None
+
+
+def _point_count(answer: Any) -> int:
+    """How many points an answer (`{"analyses": [...]}`, or its JSON) holds."""
+    if isinstance(answer, str):
+        try:
+            answer = json.loads(answer)
+        except ValueError:
+            return 0
+    if not isinstance(answer, dict):
+        return 0
+    return sum(len(a.get("points") or []) for a in answer.get("analyses") or []
+               if isinstance(a, dict))
 
 
 class AuditStage:
@@ -304,9 +317,9 @@ class AuditStage:
 
     def client(self):
         if self._client is None:
-            from ingestion_workflow.services.table_audit.client import AuditClient
+            from ingestion_workflow.services.table_audit.client import REPLY_SCHEMA, AuditClient
 
-            self._client = AuditClient(self.settings)
+            self._client = AuditClient(self.settings, reply_schema=REPLY_SCHEMA)
         return self._client
 
     def fallback(self):
@@ -648,19 +661,26 @@ class AuditStage:
                 "table_id": t.key}
         printed = None
         null = False
+        # A table the audit read before stays read: its reply is reused while its request is the
+        # same, and judged by the current gate. A change to how tables are read (2026-12-11: the
+        # table reader moved to nspond_tables) would otherwise drop accepted fixes of tables
+        # it no longer finds smelly, e.g. eoi5edce3kyt's t5 and t6.
+        before = job.earlier.get(t.key)
         if t.empty:
-            from ingestion_workflow.services.table_audit import flags
-
             from ingestion_workflow.services.table_audit.context import coordinate_table, null_only
+            from ingestion_workflow.services.table_audit.table import parse
 
             counts["empty_seen"] = 1
             null = null_only(serialised, item["caption"], item["footer"])
-            if not (t.lost or null or coordinate_table(serialised, item["caption"],
-                                                       item["footer"])):
+            # A table whose answer could not be read is read whatever it looks like, if a reader
+            # takes its length (one over `MAX_TABLE_CHARS` needs the fallback, above): of the empty
+            # CogSynth tables the audit passed over on 2026-12-11, coordinate tables whose
+            # caption names no coordinates (za2ruew2gtou, yfavtepfkdgv) were such.
+            if not (t.lost or null or unread or before is not None
+                    or coordinate_table(serialised, item["caption"], item["footer"])):
                 return None
             counts["lost"] = int(t.lost)
-            _, _, _, cols, data, _ = flags.parse(serialised)
-            printed = {tuple(p) for p in flags.table_points(cols, data, serialised)}
+            printed = parse(serialised).stated
             counts["empty"] = 1
             item["empty"] = t.empty
             if null:
@@ -671,7 +691,7 @@ class AuditStage:
             found = selector.features(item)
             smells = selector.smelly(found)
             counts["smelly"] = int(bool(smells))
-            if not (t.region or t.short_named
+            if not (t.region or t.short_named or before is not None
                     or selector.chosen(found, self.settings.audit_min_score)):
                 return None
             if t.short_named:
@@ -702,7 +722,6 @@ class AuditStage:
                                   **({"lost": True} if t.lost else {}),
                                   **({"null_only": True} if null else {}),
                                   **({"too_long": True} if too_long else {})}
-        before = job.earlier.get(t.key)
         if before is not None and before.get("key") == key and before.get("outcome") != ERROR:
             counts["reused"] = 1
             for name in ("reply", "finish", "reader", "tries", "fallback_error", "fallback_for",
@@ -734,10 +753,12 @@ class AuditStage:
         judge()
         # The fallback reads what the auditor left: a reply cut off at every budget it has, one
         # with no verdict to read, a table too long for it, or a table nu could not read that it
-        # did not fill (James, 2026-12-10). A fallback that cannot be asked leaves the table as
-        # the auditor left it, and is asked on the next run.
-        why = (record["outcome"] if record["outcome"] in (CUT_OFF, NO_VERDICT, TOO_LONG)
-               else UNFILLED if unread and record["outcome"] != ACCEPTED else None)
+        # did not fill (James, 2026-12-10); and a "fixed" with no answer object to read (James,
+        # 2026-12-12: 7 of the first 11,900 tables, 3 of them real fixes, 5x5iumbslavz's
+        # table-2 among them). A fallback that cannot be asked leaves the table as the auditor
+        # left it, and is asked on the next run.
+        why = (record["outcome"]
+               if record["outcome"] in (CUT_OFF, NO_VERDICT, TOO_LONG, BAD_TARGET) else UNFILLED if unread and record["outcome"] != ACCEPTED else None)
         if why and st.audit_fallback_model and record.get("reader") != st.audit_fallback_model:
             from ingestion_workflow.services.table_audit.client import FallbackUnavailable
 
@@ -753,7 +774,34 @@ class AuditStage:
             self._took(record, st.audit_fallback_model,
                        getattr(self.fallback(), "max_tokens", None), reply)  # codex: no cap
             judge()
+        self._keep_earlier(record, before, t.candidate, judge, counts)
         return record
+
+    @staticmethod
+    def _keep_earlier(record: Dict[str, Any], before: Optional[Dict[str, Any]], cand: Any,
+                      judge: Callable[[], None], counts: Dict[str, int]) -> None:
+        """Keep the earlier reply when this one would leave the table with no coordinates and the
+        earlier one gave it some (James, 2026-12-12). Of 857 tables asked again after the
+        prompt changed, 17 lost every point an earlier audit had read; every one of those points
+        is printed in its table. The earlier reply is judged by the current gate, and kept only
+        if it passes."""
+        if (before is None or before.get("outcome") != ACCEPTED
+                or record.get("outcome") == ACCEPTED
+                or _point_count(cand) or not _point_count(before.get("after"))):
+            return
+        new, outcome = dict(record), record.get("outcome")
+        for name in ("reply", "finish", "reader", "tries", "fallback_for", "auditor_outcome",
+                     "fallback_error"):
+            record.pop(name, None)
+            if name in before and name != "fallback_error":
+                record[name] = before[name]
+        judge()
+        if record.get("outcome") == ACCEPTED:
+            record["kept_earlier"] = outcome
+            counts["kept_earlier"] = 1
+        else:
+            record.clear()
+            record.update(new)
 
     def _judge(self, record: Dict[str, Any], job: _Article, t: _Table, item: Dict[str, Any],
                printed: Optional[set], null: bool) -> None:

@@ -22,8 +22,26 @@ def vcr_cassette_dir() -> str:
     return str(Path(__file__).parent / "cassettes")
 
 
+def _without_reply_format(request):
+    body = request.body
+    try:
+        body = json.loads(body)
+    except (TypeError, ValueError):
+        return body
+    body.pop("response_format", None)
+    return body
+
+
+def same_audit_request(r1, r2):
+    """The bodies match but for `response_format`: the Qwen4 cassettes were recorded before the
+    table audit held its replies to the reply schema (2026-12-12), which is not part of what a
+    reply is keyed by either."""
+    assert _without_reply_format(r1) == _without_reply_format(r2)
+
+
 def pytest_recording_configure(config, vcr):
     vcr.register_matcher("wiley_token", wiley_tdm.same_token)
+    vcr.register_matcher("audit_request", same_audit_request)
 
 
 @pytest.fixture(scope="session")

@@ -161,7 +161,8 @@ def test_the_audit_plans_only_analyses_that_hold_tables_and_needs_its_server(tmp
 # `table_audit/article/` is one pilot article from the 2026-12-08 catalog copy: its triage
 # verdict, the tables of the extraction triage judged (their raw files beside the manifest),
 # its title and nu-v24's analyses. The cassette holds Qwen4's replies to the stage's requests
-# for it (LS6 job 3656422, served by scripts/audit/ls6-serve-qwen4.sbatch), matched by body.
+# for it (LS6 job 3656422, served by scripts/audit/ls6-serve-qwen4.sbatch), matched by body
+# (but for the reply schema, which they were recorded without).
 
 ARTICLE = Path(__file__).parents[1] / "data" / "table_audit" / "article"
 
@@ -169,7 +170,7 @@ ARTICLE = Path(__file__).parents[1] / "data" / "table_audit" / "article"
 def _qwen4_vcr_config():
     # The recorded server was reached through a tunnel on loopback, which the suite's
     # default config leaves out of cassettes.
-    return {"match_on": ["method", "path", "body"], "ignore_hosts": [],
+    return {"match_on": ["method", "path", "audit_request"], "ignore_hosts": [],
             "allow_playback_repeats": False}
 
 
@@ -203,7 +204,8 @@ def _seed(catalog, evidence, tmp_path, article=ARTICLE, failed=None):
 
 
 @pytest.mark.vcr(**_qwen4_vcr_config())
-def test_the_stage_keeps_what_the_gate_allows_of_real_qwen4_replies(tmp_path, evidence):
+def test_the_stage_keeps_what_the_gate_allows_of_real_qwen4_replies(tmp_path, evidence,
+                                                                  monkeypatch):
     settings = _settings(tmp_path, audit_model="qwen4-audit",
                          audit_api_base="http://localhost:8460/v1", audit_workers=1)
     with Catalog.open(settings.catalog_root) as catalog:
@@ -234,6 +236,14 @@ def test_the_stage_keeps_what_the_gate_allows_of_real_qwen4_replies(tmp_path, ev
         (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
         assert (second.summary["asked"], second.summary["reused"]) == (0, len(records))
         assert second.payload == outcome.payload
+        # A table read before stays read when the selector no longer chooses it: its accepted
+        # fix is kept, not dropped.
+        from ingestion_workflow.services.table_audit import selector
+
+        monkeypatch.setattr(selector, "chosen", lambda *a: False)
+        (third,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
+        assert (third.summary["asked"], third.summary["reused"]) == (0, len(records))
+        assert third.payload == outcome.payload
 
 
 # --- A reply cut off at its limit: asked again with more room, then the fallback ----------
@@ -272,6 +282,19 @@ class _Mumbler(_Auditor):
         self.budgets.append(self.real.budget(system, user, max_tokens))
         return Reply(content="STEP 1 - ROWS ... STEP 3 - the answer is as extracted.",
                      finish="stop", completion_tokens=3000, seconds=1.0)
+
+
+class _Fumbler(_Auditor):
+    """Stands in for the Qwen4 client: says "fixed" and gives no answer object, as it did for
+    5x5iumbslavz's table-2 (2026-12-12)."""
+
+    def ask(self, system, user, max_tokens=None):
+        from ingestion_workflow.services.table_audit.client import Reply
+
+        self.budgets.append(self.real.budget(system, user, max_tokens))
+        return Reply(content='{"verdict": "fixed", "confidence": "high", "doubts": [], '
+                             '"changes": ["corrected the coordinate triples"]}',
+                     finish="stop", completion_tokens=2864, seconds=1.0)
 
 
 class _Fallback:
@@ -507,6 +530,25 @@ def test_a_reply_with_no_verdict_goes_to_the_fallback_without_a_retry(tmp_path, 
 
 
 
+def test_a_fixed_reply_with_no_answer_object_goes_to_the_fallback(tmp_path, evidence):
+    settings = _settings(tmp_path, audit_model="qwen4-audit",
+                         audit_api_base="http://localhost:8460/v1", audit_workers=1,
+                         audit_fallback_model="@psyc-aid338-ope-333f18/gpt-6-luna")
+    catalog = Catalog.open(settings.catalog_root)
+    ref, _ = _seed(catalog, evidence, tmp_path)
+    stage = AuditStage(settings)
+    stage._client = _Fumbler(stage.client(), 0)
+    stage._fallback = working = _Fallback()
+    ctx = Context(settings, catalog)
+    (outcome,) = stage.execute(ctx, _plan(stage, ctx, catalog, ref).pending)
+    records = catalog.blobs.get(outcome.summary["records"])
+    assert working.asked == len(records) > 0
+    assert {(r["outcome"], r["fallback_for"], r["auditor_outcome"], r["reader"])
+            for r in records.values()} == {
+        ("unchanged", "bad target", "bad target", "@psyc-aid338-ope-333f18/gpt-6-luna")}
+    catalog.close()
+
+
 def test_turning_the_fallback_on_reuses_the_auditor_s_replies_and_asks_it_only_for_the_rest(
         tmp_path, evidence):
     """The production run's first 2,017 articles were audited with no fallback; 279 replies had
@@ -557,11 +599,11 @@ class _Filler(_Auditor):
 
     def ask(self, system, user, max_tokens=None):
         from ingestion_workflow.services.table_audit.client import Reply
-        from ingestion_workflow.services.table_audit.gate import line_numbers
+        from ingestion_workflow.services.table_audit.gate import table_lines
 
         self.systems.append(system)
         table = user.split("table_serialised:\n", 1)[1].split("\n\nThe extraction model", 1)[0]
-        rows = [n for n in map(line_numbers, table.splitlines()) if len(n) >= 5][:3]
+        rows = [n for n in table_lines(table) if len(n) >= 5][:3]
         points = [self.pick(n) + ["Z", None, None] for n in rows]
         answer = {"space": "MNI", "analyses": [{"name": "group x session", "measure": None,
                                                 "points": points}]}
@@ -779,6 +821,32 @@ def test_a_refused_fallback_leaves_the_table_unfilled_and_is_asked_next_run(tmp_
     catalog.close()
 
 
+def test_a_new_reply_that_would_empty_a_table_an_earlier_audit_filled_keeps_the_earlier_one(
+        tmp_path, evidence, monkeypatch):
+    # James, 2026-12-12: of 857 tables asked again after the prompt changed, 17 lost every
+    # point an earlier audit had read (all printed in their tables).
+    from ingestion_workflow.services.table_audit import prompt
+
+    settings, catalog, ctx, ref, stage, outcome = _fill_run(
+        tmp_path, evidence, lambda c: _Auditor(c, 0), _xyz_filler, failed=UNREADABLE)
+    filled = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert filled["outcome"] == "accepted" and outcome.summary["filled"] == {
+        "tbl0003": "coordinates"}
+    # A changed prompt asks again; Qwen4 and the fallback both leave the table empty.
+    system_prompt = prompt.system_prompt
+    monkeypatch.setattr(prompt, "system_prompt",
+                        lambda item: (system_prompt(item)[0] + "\nRevised.", system_prompt(item)[1]))
+    stage._client, stage._fallback = _Auditor(stage.client(), 0), _Fallback()
+    again = Context(settings, catalog, refresh=["audit"])
+    (second,) = stage.execute(again, _plan(stage, again, catalog, ref).pending)
+    record = catalog.blobs.get(second.summary["records"])["tbl0003"]
+    assert second.summary["asked"] == 1 and stage._fallback.asked == 1
+    assert (record["outcome"], record["kept_earlier"]) == ("accepted", "unchanged")
+    assert record["reply"] == filled["reply"] and record["key"] != filled["key"]
+    assert second.summary["kept_earlier"] == 1 and second.payload == outcome.payload
+    catalog.close()
+
+
 def test_only_tables_nu_could_not_read_go_to_the_fallback_when_qwen4_reads_them(
         tmp_path, evidence):
     # Every reply of the pilot article's smelly tables reads "unchanged": none goes on.
@@ -854,12 +922,15 @@ def test_an_uploaded_article_that_lost_its_coordinates_has_every_empty_table_rea
     catalog.close()
 
 
-def test_a_never_uploaded_article_keeps_the_coordinate_table_check(tmp_path, evidence,
-                                                                   monkeypatch):
-    # Its fingerprint is the one it had before lost articles were read: its audit stays fresh.
+def test_a_table_nu_could_not_read_is_read_though_it_does_not_look_like_a_coordinate_table(
+        tmp_path, evidence, monkeypatch):
+    # A never-uploaded article: not read as lost, so `coordinate_table` would decide; but nu's
+    # answer to the table could not be read, and such a table is read whatever it looks like
+    # (za2ruew2gtou's Table 2: peaks under x | y | z, a caption naming no coordinates).
     catalog, stage, work, outcome = _lost_run(tmp_path, evidence, monkeypatch, uploaded=False)
-    assert outcome.summary["outcomes"] == {} and "filled" not in outcome.summary
-    assert outcome.summary.get("lost", 0) == 0 and "tbl0003" not in outcome.payload
+    record = catalog.blobs.get(outcome.summary["records"])["tbl0003"]
+    assert (record["outcome"], record["empty"]) == ("accepted", "unreadable answer")
+    assert outcome.summary.get("lost", 0) == 0 and outcome.summary["filled"] == {"tbl0003": "coordinates"}
     analyses = catalog.artifacts([work.article_id], "analyses")[work.article_id][""]
     assert work.fingerprint == stage.fingerprint_for(analyses)
     catalog.close()

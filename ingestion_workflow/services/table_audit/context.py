@@ -294,24 +294,21 @@ COORDINATE_WORDS = re.compile(
 
 
 def coordinate_table(serialised: str, caption: str, footer: str) -> bool:
-    """A table nu left empty that looks like a coordinate table: `flags.table_points` finds
-    points in it (rows under x/y/z columns; two or more packed "(x, y, z)" cells), at least half
-    of them in brain range with a value beyond 10 mm, some negative, and its caption, footer or
-    header names coordinates (MNI, Talairach, coordinates, peaks, foci, maxima). On nu-v24's
-    empty tables, points alone picked tonalness values, Brodmann area lists, head motion and
-    acceleration tables; words alone, meta-analysis study lists with Foci counts."""
-    from . import flags
+    """A table nu left empty that looks like a coordinate table: nspond_tables finds coordinate
+    blocks in it (`table.parse`), at least half of their points in brain range with a value
+    beyond 10 mm, some negative, and its caption, footer or header names coordinates (MNI,
+    Talairach, coordinates, peaks, foci, maxima). On nu-v24's empty tables, points alone picked
+    tonalness values, Brodmann area lists, head motion and acceleration tables; words alone,
+    meta-analysis study lists with Foci counts."""
+    from .table import parse
 
-    try:
-        _, _, header, cols, data, _ = flags.parse(serialised)
-        points = flags.table_points(cols, data, serialised)
-    except (ValueError, IndexError):
-        return False
+    t = parse(serialised)
+    points = t.points
     brain = [p for p in points if all(abs(v) <= 100 for v in p) and max(abs(v) for v in p) >= 10]
-    enough = len(brain) >= (1 if cols[0] else 2) and 2 * len(brain) >= len(points)
+    enough = len(brain) >= (1 if t.triples else 2) and 2 * len(brain) >= len(points)
     signed = any(v < 0 for p in brain for v in p)
     return enough and signed and bool(
-        COORDINATE_WORDS.search(" ".join([caption, footer, header])))
+        COORDINATE_WORDS.search(" ".join([caption, footer, t.header_text])))
 
 
 #: A cell that reports a null result and nothing else: "None", "n.s.", "No significant
@@ -335,12 +332,11 @@ def null_cell(cell: str) -> bool:
     return bool(text) and bool(NULL_CELL.fullmatch(text))
 
 
-def _row_kind(line: str) -> str:
+def _row_kind(cells) -> str:
     """"null" (labels, then null markers only), "label" (one text cell: a block name), "blank"
-    or "result" (anything else: a row reporting something, with or without coordinates)."""
-    from .prompt import PREFIX
-
-    cells = [PREFIX.sub("", c.strip()).strip() for c in line.split("|")]
+    or "result" (anything else: a row reporting something, with or without coordinates).
+    `cells`: the row's cell texts, `~` where a rowspan covers one."""
+    cells = [c.strip() for c in cells]
     filled = [c for c in cells if c and c != "~"]
     if not filled:
         return "blank"
@@ -360,10 +356,11 @@ def null_only(serialised: str, caption: str, footer: str) -> bool:
     coordinates or without (rziduqciuj4d's "CAG | 104 | 3.82 | ..." beside "Left 2D:4D | None"),
     is not: filling only its null blocks would make the study look null-only. None of the 2,718
     tables nu-v24 left empty on 2026-12-08 (reprocess-20261208/check/nocoord-qwen) is one."""
-    lines = [line for line in (serialised or "").splitlines() if line.strip()]
-    header = " ".join(line for line in lines if line.lstrip().startswith("#"))
-    kinds = [_row_kind(line) for line in lines if not line.lstrip().startswith("#")]
-    words = " ".join([caption or "", footer or "", header])
+    from .table import parse, texts
+
+    t = parse(serialised)
+    kinds = [_row_kind(texts(row)) for row in t.body]
+    words = " ".join([caption or "", footer or "", t.header_text])
     return ("null" in kinds and "result" not in kinds
             and bool(RESULT_WORDS.search(words) or COORDINATE_WORDS.search(words)))
 

@@ -9,7 +9,7 @@ import json
 import re
 
 #: Bump with any change to the text below, `modules` or `user_message`.
-PROMPT_VERSION = "2026-12-09.modular-context-empty"
+PROMPT_VERSION = "2026-12-11.nspond-tables-routing"
 
 
 CORE = r"""You audit coordinate tables extracted from neuroimaging papers. You get one table as an
@@ -309,7 +309,6 @@ rename or reformat anything that is right.
 ORDER = ["GROUP", "MULTISTAT", "CLUSTER", "SIDEBYSIDE", "SEED", "NULL", "SPACE", "NUM", "NOTCOORD",
          "SRC_ACE", "SRC_ELSEVIER", "SRC_JATS", "SRC_PDF", "SRC_SUPP"]
 
-PREFIX = re.compile(r"^#?(?:\^\d+:|<\d+:)*")
 STAT_HDR = re.compile(r"^(t|z|f|p|r|β|beta|d|t\(.*|z\(.*|f\(.*|t[- ]?(value|score|stat)|z[- ]?(value|score)|"
                       r"f[- ]?value|peak intensity|value|max z|max t|peak t|peak z score|z score|t score|pfwe|pfdr|"
                       r"p ?\(?(fwe|fdr|unc|corr)\)?.*)$", re.I)
@@ -334,18 +333,15 @@ NUM_TXT = re.compile(r"[−–—‐∧±]|(^|[\s|(])_\d|\d,\d{1,2}(\s|\||$)|\d+
                      r"[+\-−]?\d+(\.\d+)?[ ,;]+[+\-−]?\d+(\.\d+)?[ ,;]+[+\-−]?\d+(\.\d+)?", re.M)
 
 
-def _cells(line):
-    return [PREFIX.sub("", c.strip()).strip() for c in line.split("|")]
-
-
 def modules(it):
     """The modules this item's table, caption, footer, answer and source call for, in prompt order."""
+    from .table import parse, texts
+
     table = it.get("table_serialised") or ""
-    lines = [l for l in table.splitlines() if l.strip()]
-    hdr_lines = [l for l in lines if l.lstrip().startswith("#")]
-    data_lines = [l for l in lines if not l.lstrip().startswith("#")]
-    hdr_cells = [c for l in hdr_lines for c in _cells(l) if c]
+    t = parse(table)
+    hdr_cells = [p.cell.text.strip() for p in t.header]
     htext = " ".join(hdr_cells)
+    data_cells = [c.strip() for row in t.body for c in texts(row)]
     side = " ".join([it.get("title") or "", it.get("caption") or "", it.get("footer") or ""])
     try:
         cand = json.loads(it.get("candidate") or "{}")
@@ -355,9 +351,9 @@ def modules(it):
     src = (it.get("source") or "").lower()
     tid = (it.get("table_id") or "").lower()
     m = set()
-    banners = sum(bool(re.match(r"^<\d+:", l.strip())) for l in data_lines)
+    banners = sum(t.banner(row) for row in t.body)
     if banners or len(names) >= 2 or GROUP_HDR.search(htext) or \
-            any(re.match(r"^\^\d+:", c.strip()) for l in data_lines for c in l.split("|")[:3]):
+            any(p.cell.rowspan > 1 for row in t.body for p in row[:3]):
         m.add("GROUP")
     stat_cols = sum(bool(STAT_HDR.match(c)) for c in hdr_cells)
     if stat_cols >= 2 or (re.search(r"\bf\b", htext, re.I) and re.search(r"post ?hoc|direction", htext + side, re.I)) \
@@ -366,19 +362,18 @@ def modules(it):
     if CLUSTER_TXT.search(table) or any(re.match(r"cluster\s*\d", n, re.I) for n in names):
         m.add("CLUSTER")
     xcols = sum(bool(re.fullmatch(r"(peak |mni |tal )?x( ?\(mm\))?", c, re.I)) for c in hdr_cells)
-    if xcols >= 2 or sum(l.count("<3:") for l in hdr_lines) >= 2 or re.search(r"\d+\s*/\s*[-−]?\d+\s*/", table):
+    if xcols >= 2 or sum(p.cell.colspan == 3 for p in t.header) >= 2 or re.search(r"\d+\s*/\s*[-−]?\d+\s*/", table):
         m.add("SIDEBYSIDE")
     if SEED_TXT.search(side + " " + htext):
         m.add("SEED")
-    if NULL_TXT.search("\n".join(data_lines)):
+    if NULL_TXT.search("\n".join(" | ".join(texts(row)) for row in t.body)):
         m.add("NULL")
     if SPACE_TXT.search(side + " " + table) or cand.get("space"):
         m.add("SPACE")
-    width = max((len(l.split("|")) for l in lines), default=0)
-    ragged = sum(1 < len(l.split("|")) < width for l in data_lines)
+    ragged = sum(1 < len(row) and sum(p.cell.colspan for p in row) < t.width for row in t.data)
     if NUM_TXT.search(table) or ragged >= 2:
         m.add("NUM")
-    ci_cells = sum(bool(CI_CELL.match(c)) for l in data_lines for c in _cells(l))
+    ci_cells = sum(bool(CI_CELL.match(c)) for c in data_cells)
     if not names or (hdr_cells and not COORD_TXT.search(htext + " " + side)) or NOTCOORD_HDR.search(htext) \
             or NOTCOORD_CAP.search(side) or ci_cells >= 2:
         m.add("NOTCOORD")
