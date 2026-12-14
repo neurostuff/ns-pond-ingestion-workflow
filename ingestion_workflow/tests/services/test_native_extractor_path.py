@@ -47,6 +47,17 @@ def test_the_document_is_exactly_what_the_trainer_built():
     )
 
 
+def test_a_supplement_tables_caption_opens_with_its_own_words_not_its_file():
+    """nu-v24 named 1,274 supplement tables' analyses "Supplementary file 1", the caption's
+    opening words, when the table's own caption came after them."""
+    table = SimpleNamespace(caption="Supplementary file 1 (mmc1.docx): Supplementary Table 15. Regions",
+                            footer=None, metadata={"supplement": 1})
+    got = _service()._build_document(_bundle(), table, "T")
+    assert "Caption: Supplementary Table 15. Regions (Supplementary file 1 (mmc1.docx))\n" in got
+    bare = SimpleNamespace(caption="Supplementary file 1 (mmc1.docx)", footer=None, metadata={"supplement": 1})
+    assert "Caption: Supplementary file 1 (mmc1.docx)\n" in _service()._build_document(_bundle(), bare, "T")
+
+
 def test_absent_fields_are_omitted_not_sent_empty():
     """Training rows omitted them, so an empty `Caption: ` line is a shape the
     model has not seen."""

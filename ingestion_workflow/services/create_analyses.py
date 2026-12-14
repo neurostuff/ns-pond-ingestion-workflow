@@ -34,6 +34,7 @@ from ingestion_workflow.services.coordinate_flags import (
 )
 from ingestion_workflow.services import column_shift
 from ingestion_workflow.services.naming import sanitize_table_id
+from ingestion_workflow.services.supplements import origin_last
 from ingestion_workflow.services.nuextract_payload import UnreadableAnswer
 from ingestion_workflow.utils.progress import emit_progress
 
@@ -621,11 +622,13 @@ class CreateAnalysesService:
         table: ExtractedTable,
         table_text: str,
     ) -> str:
-        """The document the fine-tuned extractor was trained on."""
+        """The document the fine-tuned extractor was trained on. A supplement table's caption
+        is given with its file last (`supplements.origin_last`)."""
         return build_document(
             title=bundle.article_metadata.title,
             abstract=bundle.article_metadata.abstract,
-            caption=table.caption,
+            caption=(origin_last(table.caption)
+                     if "supplement" in (getattr(table, "metadata", None) or {}) else table.caption),
             footer=table.footer,
             table_text=table_text,
         )
