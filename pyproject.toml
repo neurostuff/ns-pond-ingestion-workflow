@@ -42,7 +42,9 @@ dependencies = [
   # The table reader, serialiser and the two gates that decide which tables are
   # worth an LLM call. Its own repo so the models can be refitted and the
   # generator iterated on without touching the pipeline.
-  "nspond-tables @ git+https://github.com/neurostuff/coordinate-table-identifier.git@main",
+  # read.header_cells (the audit's table reader) is public from coordinate-table-identifier#10;
+  # back to @main once that merges.
+  "nspond-tables @ git+https://github.com/neurostuff/coordinate-table-identifier.git@f6d89b129ed54fef0685d48f00b6e5bee608fc81",
   "paramiko>=3,<4",
   "pubget @ git+https://github.com/neuroquery/pubget.git@main",
   "ACE @ git+https://github.com/neurosynth/ACE.git@master",
