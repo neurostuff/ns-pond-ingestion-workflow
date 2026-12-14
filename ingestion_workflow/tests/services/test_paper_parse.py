@@ -113,7 +113,8 @@ def written(tmp_path):
     return _written(tmp_path)
 
 
-def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=False, **metadata):
+def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=False,
+             split_name="Faces > Houses", **metadata):
     identifier = identifier or Identifier(
         pmid="22848644", pmcid="PMC3407125", doi="10.1371/journal.pone.0041873"
     )
@@ -154,7 +155,7 @@ def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=
             [
                 # The analyses stage's sign split, declared on both halves.
                 Analysis(
-                    name="Faces > Houses",
+                    name=split_name,
                     table_id="tbl1",
                     metadata={"split": {"half": "original", "index": 0}},
                     coordinates=[
@@ -170,7 +171,7 @@ def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=
                     ],
                 ),
                 Analysis(
-                    name="Faces > Houses",
+                    name=split_name,
                     table_id="tbl1",
                     metadata={"split": {"half": "inverse", "original_index": 0}},
                     coordinates=[
@@ -598,6 +599,18 @@ def test_cells_name_the_rows_the_points_sit_in(written):
     # A contrast with no coordinates cites the row that names it.
     null = by_name["Houses > Faces"][0]
     assert null["points"] == [] and null["cells"] == [{"row": 3, "column_group": 0}]
+
+
+def test_a_nul_the_model_wrote_in_a_name_is_sent_as_a_replacement_character(tmp_path):
+    # kyxkihptrdtb's table lost the x of "x = 33"; the analyses model wrote a NUL in its place.
+    name = "Face vs Random. Seed: right fusiform. \u00d7 \x00 = 33"
+    _, parse, _ = _written(tmp_path, split_name=name)
+    halves = [pp.ParsedAnalysis(**a) for a in parse["analyses"] if a["name"].startswith("Face vs")]
+    assert len(halves) == 2
+    for a in halves:
+        assert a.name == "Face vs Random. Seed: right fusiform. \u00d7 \ufffd = 33"
+        assert a.key == keys.analysis_key(a.name, "MNI", a.points)
+    assert "\x00" not in json.dumps(parse, ensure_ascii=False)
 
 
 def test_every_key_is_the_one_its_name_space_and_points_give(written):

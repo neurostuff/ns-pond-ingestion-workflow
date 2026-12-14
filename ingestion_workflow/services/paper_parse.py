@@ -1503,7 +1503,10 @@ def _analysis(
     text_spans=None,
 ):
     role = roles.of(analysis, table_id)
-    name = analysis.name
+    # The analyses model writes a NUL for a glyph its table lost ("\u00d7 \x00 = 33" where the
+    # x of "x = 33" was dropped). Postgres stores no NUL, so the name, and the key it mints,
+    # carry U+FFFD instead, as `neurostore_ingest.without_nul` sends a record's strings.
+    name = analysis.name.replace("\x00", "\ufffd")
     space = _space_value(collection.coordinate_space)
     # The roles stage found the coordinates are not human template millimetres (an animal
     # brain, a head frame, voxel indices): the analysis is in OTHER space, whatever the table
