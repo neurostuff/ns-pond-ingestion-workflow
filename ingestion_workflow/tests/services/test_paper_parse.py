@@ -231,6 +231,7 @@ def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=
         passages_kept=1,
         restated=2,
         fingerprints={"extract": "fp-extract", "space": "fp-space"},
+        model="nu-v24",
     )
     splits = {}
     summary = paper_parse.write(
@@ -265,6 +266,12 @@ def test_a_supplement_is_listed_its_tables_labelled_and_its_text_a_supplement_se
     labels = {t["table_id"]: t.get("label") for t in paper["tables"]}
     assert labels["s1-table-s1"] == "Table S1" and labels["tbl1"] is None
     assert paper["sections"][-1]["kind"] == "supplement"
+
+
+def test_only_the_coordinate_parse_names_the_table_extractor(written):
+    paper, parse, _ = written
+    assert "model" not in paper["header"]["producer"]
+    assert parse["header"]["producer"]["model"] == "nu-v24"
 
 
 def test_a_paper_without_supplements_lists_none(written):
@@ -1447,6 +1454,7 @@ def test_a_parse_names_its_extractor_and_the_same_analyses_keep_one_parse_id():
             _inputs(prose=_prose(text, passage), model=model))[0]
 
     v23, v24, again = parse("nu-v23"), parse("nu-v24"), parse("nu-v24")
+    assert [a.name for a in v23.analyses] == [a.name for a in v24.analyses] == ["fear"]
     assert [a.key for a in v23.analyses] == [a.key for a in v24.analyses]
     assert v23.parse_id == v24.parse_id == again.parse_id
     assert (v23.header.producer.model, v24.header.producer.model) == ("nu-v23", "nu-v24")

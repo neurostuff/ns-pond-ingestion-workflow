@@ -936,7 +936,9 @@ def _pubmed_pmcid(meta) -> Optional[str]:
                  if isinstance(item, dict) and item.get("@IdType") == "pmc"), None)
 
 
-def _header(kind: str, inputs: ParseInputs, ids, stage: str, refs):
+def _header(kind: str, inputs: ParseInputs, ids, stage: str, refs, model: Optional[str] = None):
+    """The header of a parse artifact; `model` is the language model that produced it, which
+    the parsed paper (ns-pond's own reading of the text) has none of."""
     return pp.ArtifactHeader(
         artifact_kind=kind,
         schema_version=pp.version,
@@ -944,7 +946,7 @@ def _header(kind: str, inputs: ParseInputs, ids, stage: str, refs):
         identifiers=ids,
         producer=pp.Producer(
             name=PRODUCER, version=f"paper_parse.{PAPER_PARSE_VERSION}", stage=stage,
-            model=inputs.model,
+            model=model,
         ),
         inputs=[pp.InputRef(artifact_kind=k, fingerprint=f) for k, f in refs if f] or None,
         neurostore_base_study_id=inputs.base_study_id,
@@ -1067,6 +1069,7 @@ def coordinate_parse(
             paper.header.identifiers,
             "sync",
             [("parsed_paper", paper.text_sha256), ("analyses", inputs.fingerprints.get("space"))],
+            model=inputs.model,
         ),
         parse_id=parse_id,
         text_sha256=paper.text_sha256,
