@@ -18,6 +18,7 @@ from ingestion_workflow.extractors.table_captions import (
     LABEL,
     LABEL_LINE,
     LABEL_ONLY,
+    PrintedText,
     caption_before,
     captions_from_text,
     label_parts,
@@ -445,3 +446,63 @@ def test_a_note_under_a_table_stops_the_next_tables_run():
     second = _rows(["Table 5. Power Analysis for Single Studies"], ["Study", "SMD", "CI"], ["B", "0.3", "0.4"])
     assert captions_from_text(text, [(caption, lambda: first), ("", lambda: second)]) == [
         caption, "Table 5. Power Analysis for Single Studies"]
+
+
+# MinerU's text of uldbofhvkrkv's supplement (1-s2.0-S2451902226003101-mmc1.pdf): its coordinate tables
+# are printed under a section heading and a title, with no "Table" label.
+_ULDB_TITLED = ("^{1} ARI - Affective Reactivity Index, parent report; ^{2} L - left hemisphere\n\n"
+                "Supplementary Section 10\n\n"
+                "Summary of clusters showing a significant RPE modulated average BOLD activation across all "
+                "participants and across pre- and post-frustration trials. ^{1}\n\n"
+                "ROI overlap and location | Cluster size k | Coordinates (center of mass) | Peak x\n"
+                "CM RL | CM AP | CM IS | Peak y | Peak z\n"
+                "R occipital cortex, calcarine sulcus (area hOc1, 28.7%; hOo2, 26.8%); | 974 | -22.8 | 92.9 | 0.1\n")
+_ULDB_TITLED_ROWS = (["ROI overlap and location", "Cluster size k", "Coordinates (center of mass)", "Peak x"],
+                     ["CM RL", "CM AP", "CM IS", "Peak y", "Peak z"],
+                     ["R occipital cortex, calcarine sulcus (area hOc1, 28.7%; hOo2, 26.8%);", "974", "-22.8",
+                      "92.9", "0.1"])
+_ULDB_PROSE = ("Supplementary Section 13\n\n"
+               "Paired t-test of RPE-modulated activation differences between pre- and post-frustration trials\n\n"
+               "The three clusters in which significant RPE-modulated activation differences emerged between pre- and "
+               "post-frustration trials are shown in Supplementary Figure 5. The results indicate that, across all three "
+               "clusters, the magnitude of the modulated BOLD signal was significantly smaller during post-frustration "
+               "trials compared to pre-frustration trials.\n\n"
+               "Cluster # | ROI Overlap and Location | Cluster size, k | CM RL\n"
+               "1 | L inferior parietal lobule, 78.5%; L postcentral sulcus, 21.5% | 18 | 57.2\n")
+_ULDB_PROSE_ROWS = (["Cluster #", "ROI Overlap and Location", "Cluster size, k", "CM RL"],
+                    ["1", "L inferior parietal lobule, 78.5%; L postcentral sulcus, 21.5%", "18", "57.2"])
+
+
+def test_a_flagged_table_takes_the_unlabelled_title_printed_over_it():
+    html = _rows(*_ULDB_TITLED_ROWS)
+    title = ("Summary of clusters showing a significant RPE modulated average BOLD activation across all "
+             "participants and across pre- and post-frustration trials. ^{1}")
+    assert captions_from_text(_ULDB_TITLED, [("", lambda: html)], bare_titles=[True]) == [title]
+    assert captions_from_text(_ULDB_TITLED, [("", lambda: html)]) == [""]  # unflagged: no label, no caption
+
+
+def test_prose_over_a_flagged_table_is_not_its_title():
+    html = _rows(*_ULDB_PROSE_ROWS)
+    assert captions_from_text(_ULDB_PROSE, [("", lambda: html)], bare_titles=[True]) == [""]
+
+
+@pytest.mark.parametrize("above", [
+    # Paragraphs printed over supplements' coordinate tables that a measured sample showed are not titles.
+    "We found the expected atrophy patterns in both groups.",
+    "Clusters are whole-brain FWE corrected at p < 0.05. Number of participants is 24 per group.",
+    "FWE corrected, P<0.05",
+    "PCC: posterior cingulate, RAI: right anterior insula, RAmy: right amygdala",
+    "PPA = Primary Progressive Aphasia; PPA-G = Agrammatic Variant of PPA",
+    "SI-Figure 1: Line-plots showing each participants DTI measures during wake and sleep",
+    "Keywords: melancholic depression, resting-state, magnetic resonance imaging",
+    "^{a} Regions reported at p < 0.05, using small-volume FWE voxel-level correction",
+    "Supplementary Materials",
+    "1 Supplementary 1 (S1)",
+    "frequency. Video onset, average, and offset regressors parametrically modulated",
+    "Side x y z R 33.71 2.23 0.91 L -31.48 -3.81 7.41",
+])
+def test_what_is_no_title_is_not_taken(above):
+    text = f"{above}\n\n| Region | x | y | z |\n| Insula | 30 | 20 | 4 |\n"
+    html = _rows(["Region", "x", "y", "z"], ["Insula", "30", "20", "4"])
+    assert caption_before(text, html) == ("", 3)
+    assert PrintedText(text).caption_before(html, bare_title=True) == ("", 3)

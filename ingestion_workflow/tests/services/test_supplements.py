@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 import requests
 from ingestion_workflow.models import DownloadSource, ExtractedContent, ExtractedTable, Identifier
+from ingestion_workflow.models.analysis import Coordinate
 from ingestion_workflow.services import supplements as sp
 from lxml import etree
 
@@ -796,3 +797,30 @@ def test_a_plos_label_finds_the_sentences_citing_either_order():
     text = "Scores differed (S2 Table). Thickness did not (Table S3)."
     assert citing_sentences(text, "S2 Table") == ["Scores differed (S2 Table)."]
     assert citing_sentences(text, "Table S3") == ["Thickness did not (Table S3)."]
+
+
+def test_only_a_coordinate_table_takes_the_unlabelled_title_over_it(tmp_path):
+    # uldbofhvkrkv's MinerU supplement (1-s2.0-S2451902226003101-mmc1.pdf), cut to two of its tables: a
+    # correlation table and a table of clusters, each under a section heading and a title with no label.
+    item = _read_supplement(tmp_path, "mmc1.pdf")
+    out = tmp_path / "read"
+    titles = ["Zero-order Pearson correlations between behavioral and model-derived measures",
+              "Summary of clusters showing a significant RPE modulated average BOLD activation across all "
+              "participants and across pre- and post-frustration trials. ^{1}"]
+    rows = [["ARI parent | 1 | .262**", "TA Gamma, post | -.091 | .097"],
+            ["ROI overlap and location | Cluster size k | Peak x", "R occipital cortex | 974 | -22.8"]]
+    text = ""
+    for k, (title, (header, row)) in enumerate(zip(titles, rows)):
+        text += f"Supplementary Section {9 + k}\n\n{title}\n\n{header}\n{row}\n\n"
+        cells = [line.split(" | ") for line in (header, row)]
+        (out / "tables" / f"table-{k}.html").write_text(
+            "<table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cells) + "</table>")
+    (out / "text.txt").write_text(text)
+    item.tables = [ExtractedTable(table_id=f"table-{k}", raw_content_path=out / "tables" / f"table-{k}.html",
+                                  caption="", coordinates=[Coordinate(-22.8, 92.9, 0.1)] if k else []).to_dict()
+                   for k in range(2)]
+
+    joined = sp.append(_content(tmp_path), [item], tmp_path / "joined")
+
+    assert [t.caption for t in joined.tables[1:]] == [
+        "Supplementary file 1 (mmc1.pdf)", f"Supplementary file 1 (mmc1.pdf): {titles[1]}"]

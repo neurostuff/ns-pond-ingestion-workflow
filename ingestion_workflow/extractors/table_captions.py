@@ -70,7 +70,8 @@ class PrintedText:
         self.lines = text.split("\n")
         self.cells = [_line_cells(line) for line in self.lines]
 
-    def caption_before(self, html: str, start: int = 0) -> Tuple[str, Optional[int]]:
+    def caption_before(self, html: str, start: int = 0, *,
+                       bare_title: bool = False) -> Tuple[str, Optional[int]]:
         """The caption printed just before the table `html`, and the line its first data row
         is on (search the next table from there).
 
@@ -80,7 +81,9 @@ class PrintedText:
         Rows above that are not the table's own are the table before: this one continues it (a
         piece cut at a page break, or one of a run printed under one caption), and takes the
         label above the run, as "<caption> (continued)", or with the headings printed just above
-        this table, as "<caption>: <heading>". Returns ("", None) when the table is not found."""
+        this table, as "<caption>: <heading>". With `bare_title`, a table no label names and
+        whose first row is no caption takes the paragraph just above it when that reads as a
+        title (`_bare_title`). Returns ("", None) when the table is not found."""
         every = [r for r in table_rows(html) if r]
         rows = [r for r in every if len(r) >= 2]
         if not rows:
@@ -110,14 +113,15 @@ class PrintedText:
                 i -= 1
         if not blocks:
             return "", first
-        if _label_paragraph(blocks[0]):
-            return _label_paragraph(blocks[0]), first
-        if not _ROW_LINE.search(blocks[0]):
-            numbered = _numbered_caption(blocks[:1 + _MARGIN_RUN])[:MAX_CAPTION]
-            if numbered or not _heading(blocks[0]):
-                return numbered, first
-        return _run_caption(blocks, {c for r in every for c in r},
-                            max(len(r) for r in every)), first
+        row = bool(_ROW_LINE.search(blocks[0]))
+        found = _label_paragraph(blocks[0])
+        if not found and not row:
+            found = _numbered_caption(blocks[:1 + _MARGIN_RUN])[:MAX_CAPTION]
+        if not found and (row or _heading(blocks[0])):
+            found = _run_caption(blocks, {c for r in every for c in r}, max(len(r) for r in every))
+        if not found and bare_title and not title_row(html):
+            found = _bare_title(blocks[0])
+        return found, first
 
 
 #: A line opened by its margin number ("59 Supplementary Table 1. ...").
@@ -213,6 +217,47 @@ def _run_caption(blocks: Sequence[str], own: set, width: int) -> str:
     return ""
 
 
+#: What a paragraph over a table opens with when it is not the table's title: prose ("We found ...",
+#: "No significant ..."), a figure's legend, keywords, a footnote ("^{a} Regions ...", "(1) ...").
+_PROSE = re.compile(r"(?i)^(?:we|our|in (?:this|the|our)|to|as|this|these|there|here|although|however|after|before"
+                    r"|it|they|no significant|a possible|the (?:results?|analys[ie]s|findings) (?:show|reveal|indicate|were|was))\b")
+_FIGURE = re.compile(r"(?i)^\W*(?:supplementa\w*\s+|suppl\.?\s+|si[-\s]?|s)?(?:fig(?:ure)?s?\.?|movie|video|box|equation)\b")
+_KEYWORDS = re.compile(r"(?i)^key\s?words?\s*:")
+#: A threshold alone: "FWE corrected, P<0.05", "Uncorrected p < .001".
+_THRESHOLD = re.compile(r"(?i)^(?:fwe|fdr|uncorrected|corrected|thresholded|height threshold|cluster[- ]level|voxel[- ]level)\b")
+_FOOTNOTE = re.compile(r"^(?:\^\{|\(?\d\)\s)")
+#: A file's heading that names no table: "Supplementary Materials", "2.1 Supplementary Tables", "Online Resource 6".
+_STUB = re.compile(r"(?i)^[\d.\s]*(?:on\s*line\s+|online\s+|electronic\s+)?(?:supplement\w*|supporting|resource)"
+                   r"(?:\s+(?:materials?|information|data|tables?|files?|results|resource))?[\s:.]*(?:[A-Z]?\d+[a-z]?|S\d+)?"
+                   r"[\s:.]*(?:\(S?\d+\))?[\s:.]*$")
+#: A definition in a list of them, in any case: "L: left", "PPA = Primary Progressive Aphasia".
+_DEFINITION = re.compile(r"(?:^|[,;.(]\s*)[A-Za-z][\w\-/+]{0,9}\s*[:=]\s+\w")
+#: The label a title may open with, its sentences counted past it ("Table S1. Regions ...").
+_LEAD_LABEL = re.compile(r"(?i)^[\w\s.\-:]{0,40}?\b(?:table|tab|appendix|data|file|resource)\.?\s*[A-Z]?[\-\s]?[\dIVX]+[a-z]?(?:\.\d+)?[.:]?\s*")
+_SENTENCE_STOP = re.compile(r"[\w)\]][.!?](?:\s+[A-Z]|$)")
+_TITLE_CHARS = (15, 300)
+
+
+def _bare_title(block: str) -> str:
+    """`block`, the paragraph printed just above a table that no label names, as that table's
+    title: one line of 15 to 300 characters and one sentence (past a label it may open with),
+    not a row, a note, a list of abbreviations, a figure's legend, prose, keywords, a footnote,
+    a row of numbers or a file's heading that names no table ("Supplementary Materials").
+    "" otherwise. Measured on the supplements' coordinate tables, where about one in fifteen
+    titles taken this way is not the table's."""
+    text = block.strip()
+    title = " ".join(text.split())
+    if ("\n" in text or not _TITLE_CHARS[0] <= len(title) <= _TITLE_CHARS[1] or _ROW_LINE.search(text)
+            or title[0].islower() or _NOTE.match(title) or _FOOTNOTE.match(title)
+            or len(_ABBREVIATION.findall(title)) >= 2 or len(_DEFINITION.findall(title)) >= 2
+            or _FIGURE.match(title) or _PROSE.match(title) or _KEYWORDS.match(title) or _STUB.match(title)
+            or _THRESHOLD.match(title)
+            or sum(map(len, _NUMBER.findall(title))) * 3 > len(title.replace(" ", ""))):
+        return ""
+    body = _LEAD_LABEL.sub("", title, count=1).rstrip(". ^{}0123456789") + "."
+    return "" if len(_SENTENCE_STOP.findall(body)) > 1 else title
+
+
 def _numbered_caption(blocks: Sequence[str]) -> str:
     """The caption of a line-numbered document, where each caption line is its own paragraph
     opened by its margin number: `blocks` are the paragraphs above the table, nearest first.
@@ -246,10 +291,12 @@ def wants_caption(caption: str) -> bool:
     return not (caption or "").strip() or bool(LABEL_ONLY.fullmatch(caption))
 
 
-def captions_from_text(text: str, tables: Sequence[Tuple[str, Callable[[], str]]]) -> List[str]:
+def captions_from_text(text: str, tables: Sequence[Tuple[str, Callable[[], str]]],
+                       bare_titles: Sequence[bool] = ()) -> List[str]:
     """Each of a file's tables' caption, given as (caption, a reader of its html) in reading
     order, with the one `text` prints just before its rows in place of an empty one or a
-    label alone (`recovered`). Only those tables' html is read."""
+    label alone (`recovered`). A table flagged in `bare_titles` may take an unlabelled title
+    printed over it (`PrintedText.caption_before`). Only those tables' html is read."""
     own = [caption or "" for caption, _ in tables]
     if not any(map(wants_caption, own)):
         return own
@@ -260,7 +307,8 @@ def captions_from_text(text: str, tables: Sequence[Tuple[str, Callable[[], str]]
             out.append(own[n])
             continue
         markup = html()
-        found, line = printed.caption_before(markup, cursor)
+        found, line = printed.caption_before(markup, cursor,
+                                             bare_title=n < len(bare_titles) and bare_titles[n])
         if line is not None:
             cursor = line + 1
         if found and found in own[:n] and not found.endswith("(continued)") and _width(markup) == _width(tables[own[:n].index(found)][1]()):
