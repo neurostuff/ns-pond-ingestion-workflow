@@ -113,7 +113,8 @@ def written(tmp_path):
     return _written(tmp_path)
 
 
-def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=False, **metadata):
+def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=False,
+             split_name="Faces > Houses", **metadata):
     identifier = identifier or Identifier(
         pmid="22848644", pmcid="PMC3407125", doi="10.1371/journal.pone.0041873"
     )
@@ -154,7 +155,7 @@ def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=
             [
                 # The analyses stage's sign split, declared on both halves.
                 Analysis(
-                    name="Faces > Houses",
+                    name=split_name,
                     table_id="tbl1",
                     metadata={"split": {"half": "original", "index": 0}},
                     coordinates=[
@@ -170,7 +171,7 @@ def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=
                     ],
                 ),
                 Analysis(
-                    name="Faces > Houses",
+                    name=split_name,
                     table_id="tbl1",
                     metadata={"split": {"half": "inverse", "original_index": 0}},
                     coordinates=[
@@ -230,6 +231,7 @@ def _written(tmp_path, identifier=None, text_copy=COPY, dois=None, supplemented=
         passages_kept=1,
         restated=2,
         fingerprints={"extract": "fp-extract", "space": "fp-space"},
+        model="nu-v24",
     )
     splits = {}
     summary = paper_parse.write(
@@ -264,6 +266,12 @@ def test_a_supplement_is_listed_its_tables_labelled_and_its_text_a_supplement_se
     labels = {t["table_id"]: t.get("label") for t in paper["tables"]}
     assert labels["s1-table-s1"] == "Table S1" and labels["tbl1"] is None
     assert paper["sections"][-1]["kind"] == "supplement"
+
+
+def test_only_the_coordinate_parse_names_the_table_extractor(written):
+    paper, parse, _ = written
+    assert "model" not in paper["header"]["producer"]
+    assert parse["header"]["producer"]["model"] == "nu-v24"
 
 
 def test_a_paper_without_supplements_lists_none(written):
@@ -598,6 +606,18 @@ def test_cells_name_the_rows_the_points_sit_in(written):
     # A contrast with no coordinates cites the row that names it.
     null = by_name["Houses > Faces"][0]
     assert null["points"] == [] and null["cells"] == [{"row": 3, "column_group": 0}]
+
+
+def test_a_nul_the_model_wrote_in_a_name_is_sent_as_a_replacement_character(tmp_path):
+    # kyxkihptrdtb's table lost the x of "x = 33"; the analyses model wrote a NUL in its place.
+    name = "Face vs Random. Seed: right fusiform. \u00d7 \x00 = 33"
+    _, parse, _ = _written(tmp_path, split_name=name)
+    halves = [pp.ParsedAnalysis(**a) for a in parse["analyses"] if a["name"].startswith("Face vs")]
+    assert len(halves) == 2
+    for a in halves:
+        assert a.name == "Face vs Random. Seed: right fusiform. \u00d7 \ufffd = 33"
+        assert a.key == keys.analysis_key(a.name, "MNI", a.points)
+    assert "\x00" not in json.dumps(parse, ensure_ascii=False)
 
 
 def test_every_key_is_the_one_its_name_space_and_points_give(written):
@@ -1417,6 +1437,29 @@ def _prose_parse(passage, names_and_points):
     )
 
 
+def test_a_parse_names_its_extractor_and_the_same_analyses_keep_one_parse_id():
+    """James 2026-12-13: the parse names its extractor; parse_id is content-based, so two
+    extractors that read the same analyses give the same parse."""
+    passage = "The left amygdala responded to fear (x = -22, y = -4, z = -18)."
+    text = f"Results\n\n{passage}\n"
+    paper = SimpleNamespace(header=SimpleNamespace(identifiers=IDENTIFIERS),
+                            text_sha256="0" * 64, tables=[])
+
+    def parse(model):
+        collection = _collection([Analysis(
+            name="fear", table_id="prose", metadata={"source": "prose", "passages": [0]},
+            coordinates=[Coordinate(x=-22, y=-4, z=-18)])])
+        return paper_parse.coordinate_parse(
+            paper, text, {}, {"prose": collection},
+            _inputs(prose=_prose(text, passage), model=model))[0]
+
+    v23, v24, again = parse("nu-v23"), parse("nu-v24"), parse("nu-v24")
+    assert [a.name for a in v23.analyses] == [a.name for a in v24.analyses] == ["fear"]
+    assert [a.key for a in v23.analyses] == [a.key for a in v24.analyses]
+    assert v23.parse_id == v24.parse_id == again.parse_id
+    assert (v23.header.producer.model, v24.header.producer.model) == ("nu-v23", "nu-v24")
+
+
 def test_one_sentence_naming_four_analyses_on_two_point_sets_keeps_all_four():
     passage = (
         "Relative to silence, PO and PC both activated the right insula (12, -2, 8), "
@@ -2204,9 +2247,9 @@ def test_an_analysis_whose_points_mix_t_and_z_states_no_statistic():
 def test_the_parse_is_stamped_with_the_version_that_keys_analyses_by_content(written):
     """Stored parses from before content keys carry location keys, so they must re-parse."""
     paper, parse, _ = written
-    assert paper_parse.PAPER_PARSE_VERSION == 17
+    assert paper_parse.PAPER_PARSE_VERSION == 18
     assert {paper["header"]["producer"]["version"], parse["header"]["producer"]["version"]} == {
-        "paper_parse.17"
+        "paper_parse.18"
     }
 
 

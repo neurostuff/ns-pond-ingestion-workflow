@@ -60,7 +60,9 @@ logger = get_logger(__name__)
 #: 16: points stacked down cells are read only in a table that names coordinates.
 #: 17: a table that names no coordinates and whose points look like statistics is read as
 #:     holding none (`_reads_statistics`).
-PAPER_PARSE_VERSION = 17
+#: 18: the producer names the table extractor (`model`). The parse_id stays the hash of the
+#:     analyses alone, so two extractors that read the same analyses give one parse.
+PAPER_PARSE_VERSION = 18
 PRODUCER = "ns-pond-ingestion-workflow"
 PARSE_DIR = "parse"
 
@@ -109,6 +111,9 @@ class ParseInputs:
     #: The references stage's list, whose ids the links' occurrences name; None while it
     #: has not read the paper.
     references: Optional[Sequence[Mapping[str, Any]]] = None
+    #: The table extractor the analyses come from (`llm_model`, e.g. "nu-v24"): the producer's
+    #: `model`.
+    model: Optional[str] = None
 
 
 @dataclass
@@ -931,14 +936,17 @@ def _pubmed_pmcid(meta) -> Optional[str]:
                  if isinstance(item, dict) and item.get("@IdType") == "pmc"), None)
 
 
-def _header(kind: str, inputs: ParseInputs, ids, stage: str, refs):
+def _header(kind: str, inputs: ParseInputs, ids, stage: str, refs, model: Optional[str] = None):
+    """The header of a parse artifact; `model` is the language model that produced it, which
+    the parsed paper (ns-pond's own reading of the text) has none of."""
     return pp.ArtifactHeader(
         artifact_kind=kind,
         schema_version=pp.version,
         article_id=inputs.article_id,
         identifiers=ids,
         producer=pp.Producer(
-            name=PRODUCER, version=f"paper_parse.{PAPER_PARSE_VERSION}", stage=stage
+            name=PRODUCER, version=f"paper_parse.{PAPER_PARSE_VERSION}", stage=stage,
+            model=model,
         ),
         inputs=[pp.InputRef(artifact_kind=k, fingerprint=f) for k, f in refs if f] or None,
         neurostore_base_study_id=inputs.base_study_id,
@@ -1061,6 +1069,7 @@ def coordinate_parse(
             paper.header.identifiers,
             "sync",
             [("parsed_paper", paper.text_sha256), ("analyses", inputs.fingerprints.get("space"))],
+            model=inputs.model,
         ),
         parse_id=parse_id,
         text_sha256=paper.text_sha256,
@@ -1497,7 +1506,10 @@ def _analysis(
     text_spans=None,
 ):
     role = roles.of(analysis, table_id)
-    name = analysis.name
+    # The analyses model writes a NUL for a glyph its table lost ("\u00d7 \x00 = 33" where the
+    # x of "x = 33" was dropped). Postgres stores no NUL, so the name, and the key it mints,
+    # carry U+FFFD instead, as `neurostore_ingest.without_nul` sends a record's strings.
+    name = analysis.name.replace("\x00", "\ufffd")
     space = _space_value(collection.coordinate_space)
     # The roles stage found the coordinates are not human template millimetres (an animal
     # brain, a head frame, voxel indices): the analysis is in OTHER space, whatever the table

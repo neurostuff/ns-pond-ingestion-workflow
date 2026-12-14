@@ -812,6 +812,7 @@ def _parse_inputs(
         links=_paper_links(read, ctx.payload(probe) if probe is not None else None),
         links_text_sha256=read["text_sha256"] if read is not None else None,
         references=(ctx.payload(listed) or {}).get("references") if listed is not None else None,
+        model=getattr(ctx.settings, "llm_model", None),
     )
 
 
